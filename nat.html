@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NAT Bible</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky chapter rail (left on desktop, top strip on phones) + one long field guide of interactive chapters. */
+:root{
+  --bg:#f4f1ec; --paper:#fffdf9; --ink:#1b1d22; --muted:#61656e; --line:#ddd6cb; --accent:#e0531f; --accent-soft:#fbe6dc;
+  --teal:#11706a; --teal-soft:#dcf0ee; --bad:#c0392b; --bad-soft:#f8e0dc; --ok:#23784a; --ok-soft:#dff2e6; --code:#f0ece5; --hl:#ffe58f;
+  --display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body)}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1260px;margin:0 auto;gap:28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+nav.rail{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;padding-block:28px;display:flex;flex-direction:column;gap:2px;max-height:100vh;overflow:auto}
+nav.rail .brand{font:800 1.5rem/1 var(--display);margin-bottom:14px}
+nav.rail .brand span{color:var(--accent)}
+nav.rail a{font:500 .9rem var(--body);color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px;display:flex;gap:8px}
+nav.rail a b{font:600 .74rem var(--mono);color:var(--accent);min-width:20px;padding-top:2px}
+nav.rail a:hover,nav.rail a.cur{background:var(--paper);color:var(--ink)}
+main{padding-block:28px 80px;min-width:0}
+.hero{padding:6px 0 18px}
+.hero .eyebrow{font:600 .78rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.hero h1{font:800 clamp(2.4rem,6vw,4.2rem)/.95 var(--display);margin:8px 0 12px;letter-spacing:-.02em;text-wrap:balance}
+.hero p{max-width:62ch;color:var(--muted);font-size:1.08rem;margin:0}
+.hero .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tag{font:600 .76rem var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:5px 10px}
+section.ch{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px 28px;margin-top:22px;scroll-margin-top:16px}
+.ch .num{font:600 .78rem var(--mono);color:var(--accent);letter-spacing:.08em}
+.ch h2{font:800 1.9rem/1.1 var(--display);margin:4px 0 6px;letter-spacing:-.01em;text-wrap:balance}
+.ch .sub{color:var(--muted);margin:0 0 18px;max-width:66ch}
+h3{font:600 1.05rem var(--body);margin:20px 0 6px}
+p{max-width:70ch}
+code{font:.86em var(--mono);background:var(--code);padding:1px 5px;border-radius:4px}
+pre{font:13px/1.55 var(--mono);background:var(--code);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:8px 0}
+.btn{font:600 .88rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0}
+.new{display:inline-block;font:600 .7rem var(--mono);background:var(--teal);color:var(--paper);border-radius:6px;padding:2px 7px;vertical-align:2px}
+/* story */
+.story{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.panel .em{font-size:1.8rem;line-height:1}
+.panel b{display:block;margin:6px 0 2px}
+/* journey */
+.jgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.jsvg{border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
+.jsvg svg{display:block;width:100%;height:auto}
+.node rect{fill:var(--paper);stroke:var(--line);stroke-width:1.6;transition:stroke .3s,fill .3s}
+.node text{fill:var(--ink);font:600 12px var(--mono)}
+.node .s{font:400 10.5px var(--mono);fill:var(--muted)}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.zone{fill:none;stroke:var(--line);stroke-dasharray:5 4}
+.zl{font:600 11px var(--mono);fill:var(--muted)}
+.wire{stroke:var(--line);stroke-width:2;fill:none}
+#pkt{transition:transform .8s cubic-bezier(.5,0,.3,1)}
+#pkt circle{fill:var(--accent)}
+#pkt.bad circle{fill:var(--bad)}
+.hdr{font:13px/1.5 var(--mono);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.hdr .r{display:grid;grid-template-columns:88px 1fr;border-bottom:1px solid var(--line)}
+.hdr .r:last-child{border-bottom:0}
+.hdr .k{background:var(--code);padding:6px 10px;color:var(--muted)}
+.hdr .v{padding:6px 10px;transition:background .4s}
+.hdr .v.chg{background:var(--hl)}
+.ttab{width:100%;border-collapse:collapse;font:12.5px var(--mono);margin-top:10px}
+.ttab th,.ttab td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.ttab th{background:var(--code);color:var(--muted);font-weight:600}
+.jtext{margin-top:12px;min-height:110px}
+.jtext .stepn{font:600 .74rem var(--mono);color:var(--accent)}
+.jtext h4{margin:2px 0 4px;font:700 1.15rem var(--display)}
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;cursor:pointer;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flip.f .in{transform:rotateY(180deg)}
+.flip .fa,.flip .ba{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column}
+.flip .fa{background:var(--bg)}
+.flip .fa .big{font:800 2.1rem/1 var(--display);color:var(--accent);margin-top:auto}
+.flip .fa .lab{font:600 .82rem var(--body)}
+.flip .fa .hint{font:.7rem var(--mono);color:var(--muted)}
+.flip .ba{background:var(--ink);color:var(--paper);transform:rotateY(180deg);font-size:.86rem;line-height:1.45;overflow:auto}
+.flip .ba i{display:block;font-style:normal;color:var(--hl);font-weight:600;margin-top:6px}
+:root[data-theme="dark"] .flip .ba i{color:#ffd76a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .flip .ba i{color:#8a5a00}}
+/* sim */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim input[type=range]{width:100%;accent-color:var(--accent)}
+.gauge{height:26px;border-radius:99px;background:var(--code);overflow:hidden;border:1px solid var(--line);margin-top:8px}
+.gauge i{display:block;height:100%;background:var(--ok);transition:width .3s,background .3s}
+.gauge.over i{background:var(--bad)}
+.big2{font:800 2rem/1.1 var(--display)}
+.status{border-radius:12px;padding:12px 14px;margin-top:12px;font-weight:600}
+.status.ok{background:var(--ok-soft);color:var(--ok)}
+.status.bad{background:var(--bad-soft);color:var(--bad)}
+/* ha */
+.ha svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.az rect.box{fill:var(--paper);stroke:var(--line);stroke-width:1.6}
+.az.down rect.box{fill:var(--bad-soft);stroke:var(--bad)}
+.az text{font:600 12px var(--mono);fill:var(--ink)}
+.natb rect{fill:var(--accent);stroke:none}
+.natb text{fill:#fff;font:600 11px var(--mono)}
+.natb.dead rect{fill:var(--muted)}
+.ec{fill:var(--paper);stroke:var(--ink);stroke-width:1.2}
+.lk{stroke-width:2.4;fill:none;stroke-dasharray:6 5}
+.lk.good{stroke:var(--teal)}
+.lk.cross{stroke:var(--bad)}
+.lk.dead{stroke:var(--muted);opacity:.35}
+.lk.anim{animation:d 1s linear infinite}
+@keyframes d{to{stroke-dashoffset:-22}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.kpi .l{font:600 .72rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.kpi .v{font:800 1.35rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.inline-in{font:inherit;width:110px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+/* compare */
+.cmp{width:100%;border-collapse:collapse;font-size:.92rem}
+.cmp th,.cmp td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+.cmp th{font:600 .74rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.cmp td:first-child{font-weight:600;width:22%}
+.cmp tr.ex td:first-child::after{content:" ★";color:var(--accent)}
+.cmp.only tr:not(.ex){display:none}
+.tw{overflow-x:auto}
+/* lab */
+.lab ol{list-style:none;padding:0;margin:0;counter-reset:s}
+.lab li{counter-increment:s;border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 52px;margin-bottom:10px;position:relative;background:var(--bg)}
+.lab li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:600 .82rem/26px var(--mono);text-align:center}
+.lab li.done{opacity:.6}
+.lab li.done::before{content:"✓";background:var(--ok-soft);color:var(--ok)}
+.lab .cb{position:absolute;right:12px;top:10px}
+.copy{font:600 .72rem var(--mono);border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:6px;padding:3px 8px;cursor:pointer;float:right}
+/* traps */
+.traps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.trap{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg);text-align:left;font:inherit;color:inherit;cursor:pointer}
+.trap .t1{font:600 .72rem var(--mono);color:var(--bad);text-transform:uppercase;letter-spacing:.06em}
+.trap .q{font-weight:600;margin:4px 0}
+.trap .a{display:none;border-top:1px dashed var(--line);margin-top:8px;padding-top:8px;font-size:.92rem}
+.trap .a b{color:var(--ok)}
+.trap.open .a{display:block}
+.trap .tap{font:.72rem var(--mono);color:var(--muted)}
+.trap.open .tap{display:none}
+/* metrics */
+.mx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
+.sym{display:flex;flex-direction:column;gap:6px}
+.sym button{text-align:left}
+.mcard{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);min-height:180px}
+.mcard .mn{font:600 1.15rem var(--mono);color:var(--teal)}
+/* triggers */
+.trg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.trg details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.trg summary{cursor:pointer;font-weight:600}
+.trg details p{margin:6px 0 0;color:var(--teal);font-weight:600}
+/* quiz */
+.bar{height:8px;background:var(--code);border-radius:99px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+/* bank-style quiz */
+.qstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.qs{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.qs b{display:block;font:800 1.5rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.qs span{font:600 .7rem var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.qctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.qctl select,.qjump input{font:500 .9rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.qctl select{flex:1 1 220px;min-width:0}
+.qjump{display:flex;gap:6px}
+.qjump input{width:110px}
+.qcard{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--bg)}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.qtag{font:600 .76rem var(--body);background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:4px 10px}
+.qpos{font:600 .78rem var(--mono);color:var(--muted)}
+.qz .q{font:600 1.1rem var(--body);margin:12px 0 14px}
+.qz .opts{display:grid;gap:8px}
+.qz .opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--paper);font-weight:500}
+.qz .opt .L{flex:none;width:26px;height:26px;border-radius:7px;background:var(--code);font:600 .8rem/26px var(--mono);text-align:center}
+.qz .opt:disabled{opacity:1;cursor:default}
+.qz .opt.ok{background:var(--ok-soft);border-color:var(--ok)}
+.qz .opt.no{background:var(--bad-soft);border-color:var(--bad)}
+.qz .why{margin-top:12px;font-size:.95rem;border-radius:10px;padding:10px 12px}
+.qz .why.ok{background:var(--ok-soft)}.qz .why.no{background:var(--bad-soft)}
+.qnav{display:flex;justify-content:space-between;margin-top:16px}
+@media (max-width:600px){.qstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.src{font-size:.82rem;color:var(--muted)}
+.src a{color:var(--teal)}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:0}nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);flex-direction:row;overflow-x:auto;padding-block:10px;max-height:none;border-bottom:1px solid var(--line)}nav.rail .brand{display:none}nav.rail a{white-space:nowrap}.jgrid,.sim,.mx{grid-template-columns:minmax(0,1fr)}section.ch{padding:20px 16px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#pkt,.flip .in{transition:none}.lk.anim{animation:none}}
+</style>
+
+</head>
+<body>
+<div class="shell">
+<nav class="rail" aria-label="Chapters">
+  <a class="home" href="index.html" style="font:600 .8rem var(--mono);color:var(--teal);margin-bottom:10px;padding:0 10px">← All bibles</a><div class="brand">NAT <span>Bible</span></div>
+  <a href="#c1"><b>01</b>Why NAT exists</a>
+  <a href="#c2"><b>02</b>Packet journey</a>
+  <a href="#c3"><b>03</b>The numbers</a>
+  <a href="#c4"><b>04</b>Break the 55K</a>
+  <a href="#c5"><b>05</b>HA &amp; cost designer</a>
+  <a href="#c6"><b>06</b>Gateway vs instance</a>
+  <a href="#c7"><b>07</b>Build a NAT instance</a>
+  <a href="#c8"><b>08</b>Trap cards</a>
+  <a href="#c9"><b>09</b>Private, v6, Regional</a>
+  <a href="#c10"><b>10</b>Metrics decoder</a>
+  <a href="#c11"><b>11</b>Exam triggers</a>
+  <a href="#c12"><b>12</b>Boss quiz</a>
+</nav>
+
+<main>
+  <header class="hero">
+    <div class="eyebrow">SAA-C03 field guide</div>
+    <h1>Everything about NAT, down to the packet.</h1>
+    <p>NAT Gateway and NAT instance from every angle: what happens to each packet, every number and limit, the traps the exam sets, and how to design it right. Click, slide and flip your way through.</p>
+    <div class="tags"><span class="tag">🦟 the gnat sits on the porch</span><span class="tag">the caller holds the link</span><span class="tag">drives 55 · sleeps at 350</span><span class="tag">DIY gnat: badge off</span></div>
+  </header>
+
+  <!-- 1 -->
+  <section class="ch" id="c1">
+    <div class="num">CHAPTER 01</div>
+    <h2>Why NAT exists, in four panels</h2>
+    <p class="sub">The problem first. Every fact later hangs off this story.</p>
+    <div class="story">
+      <div class="panel"><div class="em">🔒</div><b>Private servers are safe</b>Your app and database live in a private subnet: no public IP, no route to the IGW. Nobody on the internet can reach them.</div>
+      <div class="panel"><div class="em">📦</div><b>…but they need to go out</b>OS patches, npm packages, calling Stripe. Without a public IP, they can't reach anything outside.</div>
+      <div class="panel"><div class="em">🦟</div><b>Send a messenger</b>A NAT sits in a <b>public</b> subnet, goes out on their behalf using <b>its own</b> public IP, and brings the replies back.</div>
+      <div class="panel"><div class="em">🚫</div><b>One-way door</b>Your servers can <b>start</b> connections; replies return. The internet can never start one in. That's "out-only."</div>
+    </div>
+    <div class="callout"><b>Web dev picture:</b> a forward proxy. Your backend calls the proxy, the proxy calls the API, and the API only ever sees the proxy's IP.</div>
+    <h3>The two flavors</h3>
+    <p><b>NAT Gateway</b>: AWS-managed, scales itself, the default answer. <b>NAT instance</b>: an EC2 you configure yourself; cheaper and more flexible, but you patch it, scale it and fail it over.</p>
+  </section>
+
+  <!-- 2 -->
+  <section class="ch" id="c2">
+    <div class="num">CHAPTER 02</div>
+    <h2>Follow one packet, header by header</h2>
+    <p class="sub">Step through a real request to an API, then a reply, then an attacker. Watch the source and destination fields change (yellow) and the NAT's translation table fill in.</p>
+    <div class="jgrid">
+      <div>
+        <div class="jsvg">
+          <svg viewBox="0 0 640 380" role="img" aria-label="Packet path diagram">
+            <rect class="zone" x="10" y="10" width="440" height="360" rx="14"/><text class="zl" x="22" y="30">VPC 10.0.0.0/16 · one AZ</text>
+            <rect class="zone" x="24" y="200" width="200" height="160" rx="10"/><text class="zl" x="34" y="218">private subnet 10.0.1.0/24</text>
+            <rect class="zone" x="236" y="40" width="200" height="150" rx="10"/><text class="zl" x="246" y="58">public subnet 10.0.0.0/24</text>
+            <path class="wire" d="M124,270 L124,240 L336,240 L336,150"/>
+            <path class="wire" d="M336,110 L336,75 L470,75"/>
+            <path class="wire" d="M530,75 L560,75 L560,250"/>
+            <path class="wire" d="M560,300 L560,330 L470,330"/>
+            <g class="node" id="n-ec2"><rect x="54" y="260" width="140" height="56" rx="10"/><text x="70" y="282">app EC2</text><text class="s" x="70" y="300">10.0.1.25</text></g>
+            <g class="node" id="n-prt"><rect x="34" y="324" width="180" height="30" rx="8"/><text class="s" x="44" y="343">RT: 0.0.0.0/0 → nat-0a1</text></g>
+            <g class="node" id="n-nat"><rect x="276" y="96" width="120" height="58" rx="10"/><text x="292" y="118">NAT GW</text><text class="s" x="292" y="136">priv 10.0.0.12</text></g>
+            <g class="node" id="n-pub"><rect x="246" y="160" width="180" height="24" rx="8"/><text class="s" x="256" y="176">RT: 0.0.0.0/0 → igw-77</text></g>
+            <g class="node" id="n-igw"><rect x="470" y="56" width="62" height="40" rx="8"/><text x="475" y="81">IGW</text></g>
+            <g class="node" id="n-net"><rect x="500" y="250" width="124" height="56" rx="10"/><text x="512" y="272">api server</text><text class="s" x="512" y="290">52.1.2.3:443</text></g>
+            <g class="node" id="n-bad"><rect x="470" y="318" width="154" height="40" rx="10"/><text x="482" y="342">attacker</text></g>
+            <text class="zl" x="252" y="90">EIP 3.15.88.200 (at IGW)</text>
+            <g id="pkt"><circle r="9" cx="0" cy="0"/></g>
+          </svg>
+        </div>
+        <div class="row" style="margin-top:10px"><button class="btn" id="jPrev" type="button">← Back</button><button class="btn pri" id="jNext" type="button">Next step →</button><span class="src" id="jCount"></span></div>
+      </div>
+      <div>
+        <div class="hdr" aria-live="polite">
+          <div class="r"><div class="k">src IP</div><div class="v" id="hSip"></div></div>
+          <div class="r"><div class="k">src port</div><div class="v" id="hSp"></div></div>
+          <div class="r"><div class="k">dst IP</div><div class="v" id="hDip"></div></div>
+          <div class="r"><div class="k">dst port</div><div class="v" id="hDp"></div></div>
+        </div>
+        <table class="ttab"><thead><tr><th>NAT translation table</th><th>maps to</th></tr></thead><tbody id="tt"><tr><td colspan="2">empty</td></tr></tbody></table>
+        <div class="jtext"><div class="stepn" id="jN"></div><h4 id="jT"></h4><div id="jD"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="ch" id="c3">
+    <div class="num">CHAPTER 03</div>
+    <h2>The numbers wall</h2>
+    <p class="sub">Every number the exam can throw at you. Guess what each one means, then tap to flip.</p>
+    <div class="nums" id="nums"></div>
+  </section>
+
+  <!-- 4 -->
+  <section class="ch" id="c4">
+    <div class="num">CHAPTER 04</div>
+    <h2>Break the 55K limit</h2>
+    <p class="sub">Each NAT IP can hold 55,000 simultaneous connections to one unique destination (same IP + port + protocol). Push the load up and watch ErrorPortAllocation fire, then fix it.</p>
+    <div class="sim">
+      <div>
+        <label for="sConn">Simultaneous connections to <code>api.stripe.com:443</code>: <span id="sConnV"></span></label>
+        <input type="range" id="sConn" min="5000" max="500000" step="5000" value="40000">
+        <label for="sIps">IPs on the NAT gateway (1 primary + up to 7 secondary): <span id="sIpsV"></span></label>
+        <input type="range" id="sIps" min="1" max="8" step="1" value="1">
+        <label for="sNats">Number of NAT gateways sharing the load: <span id="sNatsV"></span></label>
+        <input type="range" id="sNats" min="1" max="4" step="1" value="1">
+      </div>
+      <div>
+        <div class="kpi"><div class="l">Capacity to this destination</div><div class="v" id="sCap"></div></div>
+        <div class="gauge" id="sGauge"><i></i></div>
+        <div class="status" id="sStat"></div>
+        <p class="src" style="margin-top:10px">Connections to <b>different</b> destinations don't share this limit. Each unique destination gets its own 55,000 per IP.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="ch" id="c5">
+    <div class="num">CHAPTER 05</div>
+    <h2>HA &amp; cost designer</h2>
+    <p class="sub">Pick a design, then knock out AZ-a. See who loses the internet, where cross-AZ charges appear, and what the month costs.</p>
+    <div class="row" role="group" aria-label="Design">
+      <button class="btn" type="button" data-mode="shared" aria-pressed="true">1 shared NAT</button>
+      <button class="btn" type="button" data-mode="peraz" aria-pressed="false">1 NAT per AZ</button>
+      <button class="btn" type="button" data-mode="regional" aria-pressed="false">Regional NAT <span class="new">NEW</span></button>
+      <button class="btn" type="button" id="fail" aria-pressed="false">💥 Fail AZ-a</button>
+    </div>
+    <div class="ha" style="margin-top:12px"><svg id="haSvg" viewBox="0 0 660 250" role="img" aria-label="AZ diagram"></svg></div>
+    <div class="row" style="margin-top:12px"><label for="gb">Data processed per month (GB):</label><input class="inline-in" id="gb" type="number" min="0" value="2000"><label for="xaz">share from other AZs that crosses AZs (%):</label><input class="inline-in" id="xaz" type="number" min="0" max="100" value="66"></div>
+    <div class="kpis">
+      <div class="kpi"><div class="l">AZs with internet</div><div class="v" id="kInet"></div></div>
+      <div class="kpi"><div class="l">NAT-hours / month</div><div class="v" id="kHrs"></div></div>
+      <div class="kpi"><div class="l">Hourly charges</div><div class="v" id="kHour"></div></div>
+      <div class="kpi"><div class="l">Processing</div><div class="v" id="kProc"></div></div>
+      <div class="kpi"><div class="l">Cross-AZ transfer</div><div class="v" id="kX"></div></div>
+      <div class="kpi"><div class="l">Est. total / month</div><div class="v" id="kTot"></div></div>
+    </div>
+    <p class="src" id="haNote" style="margin-top:10px"></p>
+    <p class="src">Example rates from the AWS pricing page's US East (Ohio) example: $0.045 per NAT-hour, $0.045 per GB processed. Cross-AZ estimated at about $0.01/GB each way. Internet data-transfer-out and public IPv4 charges are extra and the same in every design. Check the <a href="https://aws.amazon.com/vpc/pricing/">VPC pricing page</a> for your Region.</p>
+  </section>
+
+  <!-- 6 -->
+  <section class="ch" id="c6">
+    <div class="num">CHAPTER 06</div>
+    <h2>NAT Gateway vs NAT instance, row by row</h2>
+    <p class="sub">The full official comparison. ★ marks rows the exam loves.</p>
+    <div class="row" style="margin-bottom:10px"><button class="btn" id="onlyEx" type="button" aria-pressed="false">Show ★ rows only</button></div>
+    <div class="tw"><table class="cmp" id="cmp"><thead><tr><th>Feature</th><th>NAT Gateway</th><th>NAT instance</th></tr></thead><tbody></tbody></table></div>
+    <div class="callout">AWS's own advice: use NAT gateways, because they give better availability and bandwidth and need less admin. A NAT instance wins only on cost, port forwarding, bastion duty, security groups, or full packet reassembly.</div>
+  </section>
+
+  <!-- 7 -->
+  <section class="ch lab" id="c7">
+    <div class="num">CHAPTER 07</div>
+    <h2>Build a NAT instance (the DIY gnat)</h2>
+    <p class="sub">The official NAT AMI is retired: it's built on Amazon Linux AMI 2018.03, whose maintenance support ended Dec 31, 2023. Today you build your own from Amazon Linux 2023. Tick each step as you understand it.</p>
+    <ol id="labList">
+      <li><label class="cb"><input type="checkbox" aria-label="Done"></label><b>Network.</b> A VPC with one public and one private subnet per AZ. The NAT instance goes in a <b>public</b> subnet (route to the IGW).</li>
+      <li><label class="cb"><input type="checkbox" aria-label="Done"></label><b>Security group for the NAT.</b> Inbound TCP 80 and 443 from the private subnet's CIDR; TCP 22 from your own network. Outbound TCP 80 and 443 to 0.0.0.0/0. (A NAT Gateway can't even have an SG.)</li>
+      <li><label class="cb"><input type="checkbox" aria-label="Done"></label><b>Install iptables.</b><button class="copy" type="button">copy</button><pre>sudo yum install iptables-services -y
+sudo systemctl enable iptables
+sudo systemctl start iptables</pre></li>
+      <li><label class="cb"><input type="checkbox" aria-label="Done"></label><b>Turn on IP forwarding</b>, so Linux passes packets that aren't for itself.<button class="copy" type="button">copy</button><pre>echo "net.ipv4.ip_forward=1" | sudo tee /etc/sysctl.d/custom-ip-forwarding.conf
+sudo sysctl -p /etc/sysctl.d/custom-ip-forwarding.conf</pre></li>
+      <li><label class="cb"><input type="checkbox" aria-label="Done"></label><b>Masquerade</b>: rewrite outgoing sources to the instance's own IP. Find the interface name with <code>netstat -i</code> (eth0, enX0, ens5…).<button class="copy" type="button">copy</button><pre>sudo /sbin/iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE
+sudo /sbin/iptables -F FORWARD
+sudo service iptables save</pre></li>
+      <li><label class="cb"><input type="checkbox" aria-label="Done"></label><b>Public IP.</b> Launch it (from an AMI of this setup) with auto-assign public IP, or attach an Elastic IP.</li>
+      <li><label class="cb"><input type="checkbox" aria-label="Done"></label><b>Badge off: disable source/destination check</b> on the instance (Actions → Networking → Change source/destination check → Stop). It's a setting on the <b>ENI</b>; repeat for any secondary ENI.</li>
+      <li><label class="cb"><input type="checkbox" aria-label="Done"></label><b>Route.</b> In the <b>private</b> subnet's table: <code>0.0.0.0/0 → i-xxxx</code> (the NAT instance). The caller holds the link.</li>
+      <li><label class="cb"><input type="checkbox" aria-label="Done"></label><b>HA is your job.</b> No built-in failover: you script it (watch health, move the route or EIP to a standby). Bandwidth depends on the instance type.</li>
+    </ol>
+  </section>
+
+  <!-- 8 -->
+  <section class="ch" id="c8">
+    <div class="num">CHAPTER 08</div>
+    <h2>Trap cards</h2>
+    <p class="sub">Each card is a wrong belief the exam baits you with. Decide if it's true, then tap.</p>
+    <div class="traps" id="traps"></div>
+  </section>
+
+  <!-- 9 -->
+  <section class="ch" id="c9">
+    <div class="num">CHAPTER 09</div>
+    <h2>Private NAT, IPv6 and the new Regional NAT</h2>
+    <p class="sub">Three variations that change the rules.</p>
+    <h3>🔁 Private NAT Gateway: a translator between twins</h3>
+    <p><b>Connectivity type: private.</b> No Elastic IP, no internet. It translates your instances' IPs to the NAT's own private IP so they can talk to <b>other VPCs or on-prem</b> through a Transit Gateway or virtual private gateway. The classic use: two networks with <b>overlapping CIDRs</b>.</p>
+    <pre>VPC-A 10.0.0.0/16 ─► private NAT ─► TGW ─► VPC-B 10.0.0.0/16 (same range!)
+                    no EIP · no IGW · no internet</pre>
+    <h3>🌐 IPv6: when to use NAT, when not</h3>
+    <ul>
+      <li>IPv6 instances that only need out-only internet → <b>Egress-only IGW</b>, not NAT. ("Six eggs roll out.")</li>
+      <li>IPv6-only instances that must reach <b>IPv4-only</b> services → <b>NAT64 on the NAT Gateway + DNS64</b> on the subnet (Route 53 Resolver). Route <code>64:ff9b::/96 → nat-xxxx</code>. DNS64 invents an IPv6 address for the IPv4 site; the NAT translates.</li>
+    </ul>
+    <h3>🗺️ Regional NAT Gateway <span class="new">NEW · Nov 2025</span></h3>
+    <p>A newer <b>availability mode</b>: one NAT gateway that <b>expands across AZs automatically</b> wherever your workloads appear, and contracts where they leave.</p>
+    <ul>
+      <li><b>No public subnet needed</b>; it has its own route table, pre-configured with a route to the IGW. One NAT ID for all AZs.</li>
+      <li><b>Up to 32 IPs per AZ</b> (a zonal NAT: 8). Each IP adds 55,000 connections to a popular destination.</li>
+      <li>Expanding into a new AZ can take <b>up to 60 minutes</b>; meanwhile traffic is processed cross-zone.</li>
+      <li><b>Public only</b>: no private connectivity. For private NAT, use a zonal NAT gateway.</li>
+      <li>Billed <b>per AZ-hour</b> it runs in, plus the usual per-GB processing.</li>
+    </ul>
+    <div class="callout">Exam note: SAA-C03 questions were written around <b>zonal</b> NAT gateways. Answer "one NAT gateway per AZ" for HA unless a question explicitly mentions the regional mode.</div>
+  </section>
+
+  <!-- 10 -->
+  <section class="ch" id="c10">
+    <div class="num">CHAPTER 10</div>
+    <h2>Metrics decoder</h2>
+    <p class="sub">Pick a symptom. Get the CloudWatch metric that proves it and the fix.</p>
+    <div class="mx">
+      <div class="sym" id="sym"></div>
+      <div class="mcard" id="mcard" aria-live="polite"><p class="src">Pick a symptom on the left.</p></div>
+    </div>
+  </section>
+
+  <!-- 11 -->
+  <section class="ch" id="c11">
+    <div class="num">CHAPTER 11</div>
+    <h2>Exam triggers</h2>
+    <p class="sub">When the question says this, think that. Open to check yourself.</p>
+    <div class="trg" id="trg"></div>
+  </section>
+
+  <!-- 12 -->
+  <section class="ch qz" id="c12">
+    <div class="num">CHAPTER 12</div>
+    <h2>Boss quiz</h2>
+    <p class="sub">45 questions across every chapter, in the same format as your main question bank. Your progress is saved in this browser.</p>
+    <div class="qstats">
+      <div class="qs"><b id="qTotal">0</b><span>Questions</span></div>
+      <div class="qs"><b id="qDone">0</b><span>Answered</span></div>
+      <div class="qs"><b id="qPct">–</b><span>Accuracy</span></div>
+      <div class="qs"><b id="qMiss">0</b><span>Missed</span></div>
+    </div>
+    <div class="bar"><i id="qBar"></i></div>
+    <div class="qctl">
+      <select id="qCat" aria-label="Topic"></select>
+      <select id="qMode" aria-label="Mode"><option value="all">All questions</option><option value="new">Unanswered only</option><option value="miss">Missed only</option></select>
+      <button class="btn" id="qShuf" type="button">Shuffle: off</button>
+      <button class="btn" id="qReset" type="button">Reset progress</button>
+      <form class="qjump" id="qJumpF"><input id="qJump" type="number" min="1" inputmode="numeric" placeholder="Go to Q#" aria-label="Go to question number"><button class="btn" type="submit">Go</button></form>
+    </div>
+    <div class="qcard" id="qCard"></div>
+    <p class="src">Keys (while the quiz is on screen): 1–4 or A–D to answer · ← → to move · Enter for next</p>
+    <p class="src" style="margin-top:22px">Sources: AWS docs — <a href="https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html">NAT gateway basics</a> · <a href="https://docs.aws.amazon.com/AmazonVPC/latest/UserGuide/vpc-nat-comparison.html">NAT gateway vs NAT instance</a> · <a href="https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateways-regional.html">Regional NAT gateways</a> · <a href="https://docs.aws.amazon.com/vpc/latest/userguide/VPC_NAT_Instance.html">NAT instances</a> · <a href="https://docs.aws.amazon.com/vpc/latest/userguide/metrics-dimensions-nat-gateway.html">NAT gateway metrics</a> · <a href="https://aws.amazon.com/vpc/pricing/">VPC pricing</a>. Checked Nov 28, 2026.</p>
+  </section>
+</main>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- chapter rail highlight ---------- */
+const links=[...document.querySelectorAll("nav.rail a")];
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle("cur",a.getAttribute("href")==="#"+e.target.id));}});},{rootMargin:"-40% 0px -55% 0px"});
+document.querySelectorAll("section.ch").forEach(s=>io.observe(s));
+
+/* ---------- 2: packet journey ---------- */
+const P={ec2:[124,288],prt:[124,339],nat:[336,125],pub:[336,172],igw:[518,76],net:[562,278],bad:[547,338]};
+const J=[
+ {at:"ec2",on:["n-ec2"],h:["10.0.1.25","49152","52.1.2.3","443"],t:"The app builds a packet",d:"Your app calls an API. Source = its private IP and a random <b>ephemeral port</b> (49152). Destination = the API's public IP on 443.",tt:[]},
+ {at:"prt",on:["n-prt"],h:["10.0.1.25","49152","52.1.2.3","443"],t:"Private route table decides",d:"52.1.2.3 isn't in 10.0.0.0/16, so the <b>local</b> route doesn't match. The catch-all <code>0.0.0.0/0 → nat</code> wins. This route lives in the <b>private</b> table: the caller holds the link.",tt:[]},
+ {at:"nat",on:["n-nat"],h:["10.0.0.12","1031","52.1.2.3","443"],chg:[0,1],t:"NAT rewrites the source",d:"The NAT Gateway swaps the source to <b>its own private IP</b> (10.0.0.12) and a port from <b>1024–65535</b>, and writes the pair into its translation table. Many app servers can share it: many → 1.",tt:[["10.0.0.12:1031 ↔ 52.1.2.3:443","10.0.1.25:49152"]]},
+ {at:"pub",on:["n-pub"],h:["10.0.0.12","1031","52.1.2.3","443"],t:"Public route table",d:"The NAT sits in the <b>public</b> subnet, whose table sends <code>0.0.0.0/0 → igw</code>. Without this, the NAT itself would be stuck.",tt:"keep"},
+ {at:"igw",on:["n-igw"],h:["3.15.88.200","1031","52.1.2.3","443"],chg:[0],t:"IGW swaps to the Elastic IP",d:"The IGW does the 1:1 swap: the NAT's private IP becomes its <b>Elastic IP</b> 3.15.88.200. The API only ever sees the EIP.",tt:"keep"},
+ {at:"net",on:["n-net"],h:["52.1.2.3","443","3.15.88.200","1031"],chg:[0,1,2,3],t:"The reply comes back",d:"The API answers the EIP on port 1031. Out-only doesn't block this: <b>the app started the conversation</b>, so this is a reply.",tt:"keep"},
+ {at:"nat",on:["n-nat","n-igw"],h:["52.1.2.3","443","10.0.0.12","1031"],chg:[2],t:"Reverse: IGW then NAT",d:"The IGW maps the EIP back to 10.0.0.12. The NAT looks up <code>1031</code> in its table and finds the original owner.",tt:"keep"},
+ {at:"ec2",on:["n-ec2"],h:["52.1.2.3","443","10.0.1.25","49152"],chg:[2,3],t:"Delivered to the app",d:"Destination restored to 10.0.1.25:49152. The app never knew a NAT existed.",tt:"keep"},
+ {at:"bad",bad:true,on:["n-bad"],h:["66.6.6.6","5555","3.15.88.200","22"],chg:[0,1,2,3],t:"An attacker knocks",d:"Someone sends SSH to the EIP. The NAT has <b>no table entry</b> for this, because nobody inside started it, so the packet is <b>dropped</b>. This is what out-only means.",tt:"keep"},
+ {at:"nat",on:["n-nat"],h:["—","—","—","—"],t:"350 seconds of silence",d:"If the connection sits idle for <b>350 s</b>, the NAT removes the entry. If the app then sends again, the NAT answers with an <b>RST</b> (a NAT instance would send FIN). Fix: TCP keepalives under 350 s.",tt:[]}
+];
+let js=0,lastTT=[];
+function jgo(i){js=Math.max(0,Math.min(J.length-1,i));const s=J[js];
+  const [x,y]=P[s.at];const pk=$("pkt");pk.style.transform=`translate(${x}px,${y}px)`;pk.classList.toggle("bad",!!s.bad);
+  document.querySelectorAll(".node").forEach(n=>n.classList.toggle("on",s.on.includes(n.id)));
+  ["hSip","hSp","hDip","hDp"].forEach((id,k)=>{const v=$(id);v.textContent=s.h[k];v.classList.toggle("chg",(s.chg||[]).includes(k));});
+  let tt=s.tt==="keep"?lastTT:s.tt;if(js<2)tt=[];lastTT=tt;
+  $("tt").innerHTML=tt.length?tt.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join(""):(js===J.length-1?'<tr><td colspan="2">entry expired after 350 s</td></tr>':'<tr><td colspan="2">empty</td></tr>');
+  $("jN").textContent="STEP "+(js+1)+" OF "+J.length;$("jT").textContent=s.t;$("jD").innerHTML=s.d;
+  $("jPrev").disabled=js===0;$("jNext").disabled=js===J.length-1;$("jCount").textContent="";}
+$("jNext").onclick=()=>jgo(js+1);$("jPrev").onclick=()=>jgo(js-1);jgo(0);
+
+/* ---------- 3: numbers ---------- */
+const N=[
+ ["5 → 100","Gbps","Bandwidth","Starts at 5 Gbps and scales automatically to 100 Gbps. Need more? Split workloads across subnets, each with its own NAT.","NAT instance bandwidth = whatever its instance type gives."],
+ ["1M → 10M","packets/s","Packet rate","Starts at 1 million pps, scales to 10 million. Above that, packets are dropped.","Shows up as PacketsDropCount."],
+ ["55,000","connections","Per IP, per destination","Simultaneous connections from ONE NAT IP to ONE unique destination (IP + port + protocol).","Over it → ErrorPortAllocation. Fix: more IPs or more NATs."],
+ ["8","IPs max","Per zonal NAT","1 primary + up to 7 secondary IPs, each adding 55,000 per destination.","Regional NAT: up to 32 per AZ."],
+ ["2","EIPs default","Elastic IPs per public NAT","Default quota of Elastic IPs you can associate with a public NAT gateway; raise it with a quota request.","Separate from the 5 EIPs per Region account quota."],
+ ["350","seconds","Idle timeout","An idle connection is dropped after 350 s. The NAT then answers with RST.","Hook: the gnat sleeps at 3-5-0. Use keepalives."],
+ ["1024–65535","ports","Ports the NAT uses","The NAT gateway uses these ports for its translations, so the subnet's NACL must allow them.","Same range as ephemeral reply ports."],
+ ["8500","MTU","Max packet size","NAT gateways support MTU 8500. Bigger packets are dropped or fragmented.","For internet traffic, keep instance MTU at 1500."],
+ ["1","AZ","Where a zonal NAT lives","Redundant inside its own AZ only. Another AZ's failure doesn't touch it; its own AZ's failure kills it.","So: one NAT per AZ."],
+ ["0","security groups","SGs on a NAT GW","None, ever. Control traffic with the instances' SGs and the subnet's NACL.","A NAT instance CAN have an SG."],
+ ["TCP·UDP·ICMP","protocols","Supported","Those three. Fragmented packets: UDP only through a NAT GW (TCP/ICMP fragments dropped).","A NAT instance reassembles all three."],
+ ["$0.045","/hr + /GB","Example price","Ohio example: $0.045 per NAT-hour + $0.045 per GB processed. Partial hours bill as full hours.","Gateway Endpoint for S3/DynamoDB = $0. Great cost fix."],
+ ["60","minutes","Regional NAT expansion","A regional NAT can take up to 60 min to expand into a new AZ; until then traffic goes cross-zone.","New feature, Nov 2025."],
+ ["64:ff9b::/96","prefix","NAT64 route","Route this prefix to the NAT gateway so IPv6-only instances can reach IPv4 sites (with DNS64).","DNS64 = Route 53 Resolver, set per subnet."]
+];
+$("nums").innerHTML=N.map(n=>`<button type="button" class="flip" aria-label="${esc(n[2])}: tap to flip"><div class="in"><div class="fa"><span class="lab">${esc(n[2])}</span><span class="hint">tap to flip</span><span class="big">${esc(n[0])}</span><span class="hint">${esc(n[1])}</span></div><div class="ba">${esc(n[3])}<i>${esc(n[4])}</i></div></div></button>`).join("");
+document.querySelectorAll(".flip").forEach(f=>f.onclick=()=>f.classList.toggle("f"));
+
+/* ---------- 4: 55K sim ---------- */
+function sim(){const c=+$("sConn").value,ip=+$("sIps").value,n=+$("sNats").value,cap=55000*ip*n;
+  $("sConnV").textContent=c.toLocaleString();$("sIpsV").textContent=ip;$("sNatsV").textContent=n;
+  $("sCap").textContent=cap.toLocaleString()+" connections";
+  const r=Math.min(1,c/cap);const g=$("sGauge");g.querySelector("i").style.width=(r*100)+"%";g.classList.toggle("over",c>cap);
+  const st=$("sStat");
+  if(c>cap){st.className="status bad";st.innerHTML=`ErrorPortAllocation &gt; 0. ${(c-cap).toLocaleString()} connections can't get a source port. Add more IPs (up to 8) or spread across more NAT gateways.`;}
+  else{st.className="status ok";st.textContent=`Healthy: ${Math.round(r*100)}% of capacity used.`;}}
+["sConn","sIps","sNats"].forEach(id=>$(id).addEventListener("input",sim));sim();
+
+/* ---------- 5: HA designer ---------- */
+let mode="shared",failed=false;
+function ha(){const svg=$("haSvg");let h="";
+  const AZ=["a","b","c"],X=[30,240,450];
+  AZ.forEach((z,i)=>{const down=failed&&i===0;h+=`<g class="az${down?" down":""}"><rect class="box" x="${X[i]}" y="20" width="180" height="210" rx="12"/><text x="${X[i]+12}" y="42">AZ-${z}${down?" 💥 down":""}</text><rect class="ec" x="${X[i]+20}" y="170" width="70" height="34" rx="6"/><text x="${X[i]+30}" y="192">app</text></g>`;});
+  const natsAt=mode==="shared"?[0]:[0,1,2];
+  natsAt.forEach(i=>{const dead=failed&&i===0;h+=`<g class="natb${dead?" dead":""}"><rect x="${X[i]+80}" y="70" width="${mode==="regional"?84:76}" height="34" rx="7"/><text x="${X[i]+88}" y="92">${mode==="regional"?"NAT (rgnl)":"NAT GW"}</text></g>`;});
+  AZ.forEach((z,i)=>{const appX=X[i]+55,appY=170;let tx,cls;
+    if(mode==="shared"){tx=X[0]+118;cls=i===0?"good":"cross";if(failed)cls="dead";}
+    else{tx=X[i]+118;cls="good";if(failed&&i===0)cls="dead";}
+    if(failed&&i===0)cls="dead";
+    h+=`<path class="lk ${cls}${cls!=="dead"?" anim":""}" d="M${appX},${appY} C${appX},130 ${tx},140 ${tx},104"/>`;});
+  if(mode==="regional")h+=`<text x="30" y="246" style="font:600 11px var(--mono);fill:var(--teal)">one NAT ID spans the AZs · no public subnet · up to 60 min to expand</text>`;
+  svg.innerHTML=h;
+  const hrs=730,gb=Math.max(0,+$("gb").value||0),xp=Math.min(100,Math.max(0,+$("xaz").value||0))/100;
+  const nNat=mode==="shared"?1:3,natHrs=nNat*hrs;
+  let inet=failed?(mode==="shared"?0:2):3;
+  const hourly=natHrs*0.045,proc=gb*0.045,cross=mode==="shared"?gb*xp*0.02:0,tot=hourly+proc+cross;
+  $("kInet").textContent=inet+" of 3";$("kHrs").textContent=natHrs.toLocaleString();
+  $("kHour").textContent="$"+hourly.toFixed(0);$("kProc").textContent="$"+proc.toFixed(0);$("kX").textContent="$"+cross.toFixed(0);$("kTot").textContent="$"+tot.toFixed(0);
+  const notes={shared:"Cheapest hourly bill, but AZ-a is a single point of failure, and every GB from AZ-b and AZ-c pays cross-AZ transfer.",peraz:"The SAA-C03 answer for HA: each AZ's private route table points to its own AZ's NAT. An AZ failure only affects that AZ, and there's no cross-AZ traffic.",regional:"Newer mode: billed per AZ-hour like one-per-AZ, but managed as one gateway with zonal affinity. Public only."};
+  $("haNote").textContent=(failed?(mode==="shared"?"AZ-a failed: the only NAT is gone, so ALL three AZs lose outbound internet. ":"AZ-a failed: only AZ-a is affected; AZ-b and AZ-c keep going. "):"")+notes[mode];}
+document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(x=>x.setAttribute("aria-pressed",x===b));ha();});
+$("fail").onclick=()=>{failed=!failed;$("fail").setAttribute("aria-pressed",failed);$("fail").textContent=failed?"♻️ Restore AZ-a":"💥 Fail AZ-a";ha();};
+["gb","xaz"].forEach(id=>$(id).addEventListener("input",ha));ha();
+
+/* ---------- 6: compare ---------- */
+const C=[
+ ["Availability",1,"Highly available inside its AZ (redundant within the AZ). One per AZ for multi-AZ HA.","You script failover between instances."],
+ ["Bandwidth",1,"5 Gbps, scales automatically to 100 Gbps.","Depends on the instance type."],
+ ["Maintenance",1,"Managed by AWS.","You patch the OS and software."],
+ ["Performance",0,"Software optimized for NAT traffic.","A generic AMI configured for NAT."],
+ ["Cost",1,"Per NAT-hour + per GB processed.","Per instance-hour by instance type and size (can be cheaper)."],
+ ["Type and size",0,"One uniform offering.","You pick the instance type and size."],
+ ["Public IP",0,"Elastic IP chosen at creation.","Elastic IP or public IP; change it any time."],
+ ["Private IP",0,"Picked from the subnet at creation (primary can't be changed later).","You assign a specific private IP at launch."],
+ ["Security groups",1,"Not supported. Use SGs on the instances behind it.","Supported on the NAT instance itself."],
+ ["NACLs",0,"Subnet-level NACL on the NAT's subnet.","Subnet-level NACL on the instance's subnet."],
+ ["Flow logs",0,"Yes.","Yes."],
+ ["Port forwarding",1,"Not supported.","Supported (manual config)."],
+ ["Bastion host",1,"Not supported.","Can double as a bastion."],
+ ["Metrics",0,"CloudWatch NAT gateway metrics.","CloudWatch instance metrics."],
+ ["Idle timeout",1,"After 350 s idle, replies with RST.","Sends FIN to close the connection."],
+ ["IP fragmentation",0,"Forwards UDP fragments only; TCP and ICMP fragments dropped.","Reassembles UDP, TCP and ICMP."],
+ ["Source/dest check",1,"Nothing to configure.","Must be turned OFF on its ENI."]
+];
+$("cmp").querySelector("tbody").innerHTML=C.map(r=>`<tr class="${r[1]?"ex":""}"><td>${esc(r[0])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join("");
+$("onlyEx").onclick=()=>{const on=$("onlyEx").getAttribute("aria-pressed")!=="true";$("onlyEx").setAttribute("aria-pressed",on);$("cmp").classList.toggle("only",on);};
+
+/* ---------- 7: lab ---------- */
+document.querySelectorAll("#labList input").forEach(cb=>cb.onchange=()=>cb.closest("li").classList.toggle("done",cb.checked));
+document.querySelectorAll(".copy").forEach(b=>b.onclick=async()=>{const t=b.parentElement.querySelector("pre").textContent;try{await navigator.clipboard.writeText(t);b.textContent="copied";}catch(e){const r=document.createRange();r.selectNodeContents(b.parentElement.querySelector("pre"));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent="selected";}setTimeout(()=>b.textContent="copy",1500);});
+
+/* ---------- 8: traps ---------- */
+const T=[
+ ["Placement","Put the NAT Gateway in the private subnet, next to the servers it serves.","<b>False.</b> It lives in a <b>public</b> subnet so it can reach the IGW. Only its route lives in the private table."],
+ ["Route","Add 0.0.0.0/0 → nat to the public subnet's route table.","<b>False.</b> The <b>private</b> subnet's table points to the NAT. The public table points to the IGW."],
+ ["HA","One NAT Gateway serves the whole VPC with high availability.","<b>False.</b> A zonal NAT is redundant only inside its AZ. For HA: one per AZ."],
+ ["Security","Lock down the NAT Gateway with a security group.","<b>False.</b> NAT Gateways take no SG. Use the instances' SGs and the subnet NACL."],
+ ["Inbound","With a NAT, the internet can reach a private server on a forwarded port.","<b>False.</b> NAT Gateways don't do port forwarding, and nothing can start a connection in. A NAT instance can be configured for port forwarding."],
+ ["Peering","A peered VPC can send its internet traffic through your NAT Gateway.","<b>False.</b> Client → peering → NAT → internet is not supported. (Client → NAT → peering → destination is.)"],
+ ["Hybrid","On-prem servers over a VPN on a virtual private gateway can use your NAT Gateway to reach the internet.","<b>False</b> through a VGW. It works only through a <b>Transit Gateway</b>."],
+ ["IPv6","IPv6 instances need a NAT Gateway for out-only internet.","<b>False.</b> Use an <b>Egress-only IGW</b>. A NAT gateway's IPv6 role is NAT64 to reach IPv4-only services."],
+ ["Cost","Heavy S3 traffic through a NAT is fine; data to S3 is free.","<b>False.</b> The NAT charges per GB processed whatever the destination. Add a free <b>Gateway Endpoint</b> for S3/DynamoDB."],
+ ["NAT instance","A NAT instance works once it's in a public subnet with a public IP.","<b>False.</b> You must also turn <b>source/dest check OFF</b> on its ENI, enable IP forwarding and masquerading, and route the private table to it."],
+ ["Limits","ErrorPortAllocation means the NAT ran out of bandwidth: pick a bigger NAT.","<b>False.</b> There are no NAT sizes. It means over 55,000 connections to one destination: add IPs or more NATs."],
+ ["Timeout","After 350 s idle, the NAT closes the connection politely with FIN.","<b>False.</b> The NAT Gateway sends <b>RST</b> when you try to use it again. The NAT <i>instance</i> sends FIN."],
+ ["Private NAT","A private NAT Gateway gives internet access without an Elastic IP.","<b>False.</b> Private NAT never reaches the internet. It's for other VPCs/on-prem, often overlapping CIDRs."],
+ ["Endpoints","A NAT Gateway is the best way for private EC2s to reach DynamoDB cheaply.","<b>False.</b> A <b>DynamoDB Gateway Endpoint</b> is free and private."]
+];
+$("traps").innerHTML=T.map(t=>`<button type="button" class="trap"><span class="t1">${esc(t[0])} · true or false?</span><div class="q">${esc(t[1])}</div><span class="tap">tap to reveal</span><div class="a">${t[2]}</div></button>`).join("");
+document.querySelectorAll(".trap").forEach(b=>b.onclick=()=>b.classList.toggle("open"));
+
+/* ---------- 10: metrics ---------- */
+const M=[
+ ["Some connections fail to one busy API","ErrorPortAllocation","Count of times the NAT couldn't allocate a source port. Above 0 = over 55,000 simultaneous connections to one destination.","Add secondary IPs (up to 8 total) or split across more NAT gateways."],
+ ["Random packet loss","PacketsDropCount","Packets the NAT dropped. AWS says if it's above 0.01% of total traffic, check the AWS Health Dashboard.","Check for an AWS event; check if you're near 10M pps."],
+ ["Long-lived connections die after a quiet spell","IdleTimeoutCount","Connections that went idle for 350 s without a graceful close.","Send TCP keepalives more often than every 350 s."],
+ ["How many connections right now?","ActiveConnectionCount","Concurrent active TCP connections (use the Max statistic).","Baseline it; alarm on unusual jumps."],
+ ["Are new connections being attempted / succeeding?","ConnectionAttemptCount + ConnectionEstablishedCount","Attempts count initial SYNs; established counts completed connections. A big gap = connections failing.","Compare the two; look at SG/NACL/route issues or the destination."],
+ ["How much data, which direction?","BytesOutToDestination / BytesInFromDestination","Bytes to and from the internet side (also BytesInFromSource / BytesOutToSource for the VPC side).","High NAT bytes to S3? Add a Gateway Endpoint."],
+ ["Are we near the bandwidth/pps ceiling?","PeakBytesPerSecond / PeakPacketsPerSecond","Highest 10-second average rate within each minute.","Near 100 Gbps / 10M pps: split subnets across more NATs."]
+];
+$("sym").innerHTML=M.map((m,i)=>`<button type="button" class="btn" data-i="${i}">${esc(m[0])}</button>`).join("");
+document.querySelectorAll("#sym button").forEach(b=>b.onclick=()=>{const m=M[+b.dataset.i];document.querySelectorAll("#sym button").forEach(x=>x.setAttribute("aria-pressed",x===b));$("mcard").innerHTML=`<div class="src">Metric</div><div class="mn">${esc(m[1])}</div><p>${esc(m[2])}</p><p><b>Fix:</b> ${esc(m[3])}</p>`;});
+
+/* ---------- 11: triggers ---------- */
+const G=[
+ ["“Private instances need to download patches; must not be reachable from the internet”","NAT Gateway in a public subnet, 0.0.0.0/0 → nat in the private table"],
+ ["“Least operational overhead” for outbound internet","NAT Gateway (managed), not a NAT instance"],
+ ["“Highly available outbound internet across AZs”","One NAT Gateway per AZ, each AZ's private table → its own NAT"],
+ ["“Cheapest”, “dev environment”, “team can manage it”","NAT instance (source/dest check off)"],
+ ["“Port forwarding” or “also act as a bastion”","NAT instance"],
+ ["“ErrorPortAllocation”","Add IPs to the NAT, or more NAT Gateways"],
+ ["“IPv6 instances, outbound only”","Egress-only Internet Gateway, not NAT"],
+ ["“IPv6-only workloads must reach IPv4-only services”","NAT64 on the NAT Gateway + DNS64"],
+ ["“Overlapping CIDRs must communicate”","Private NAT Gateway (with Transit Gateway)"],
+ ["“NAT costs high, traffic mostly to S3/DynamoDB”","Gateway VPC Endpoint (free)"],
+ ["“Connections drop after ~6 minutes idle”","350 s idle timeout: use keepalives"],
+ ["“Need to filter traffic at the NAT with a security group”","Not possible on a NAT Gateway: use instance SGs + NACLs, or a NAT instance"]
+];
+$("trg").innerHTML=G.map(g=>`<details><summary>${esc(g[0])}</summary><p>→ ${esc(g[1])}</p></details>`).join("");
+
+/* ---------- 12: quiz (question-bank pattern) ---------- */
+const QC={B:"Why NAT & the packet journey",L:"Numbers & limits",H:"HA & cost",I:"Gateway vs instance",V:"Private NAT, IPv6 & Regional",M:"Metrics",T:"Routing traps"};
+const QB=[
+{c:"B",q:"Where does a public NAT Gateway live?",o:["A public subnet, with an Elastic IP","A private subnet, next to the servers","Attached to the VPC like an IGW","Any subnet, no IP needed"],a:0,e:"It needs the public subnet's route to the IGW and an EIP."},
+{c:"B",q:"Which route table gets 0.0.0.0/0 → nat-xxxx?",o:["The private subnet's table","The public subnet's table","The IGW's gateway route table","The main table, always"],a:0,e:"The caller holds the link: the private servers send the traffic, so their table points to the NAT."},
+{c:"B",q:"What does the NAT Gateway put in the packet's source before it reaches the IGW?",o:["Its own private IP and a port from 1024–65535","The Elastic IP directly","The instance's IP, unchanged","The IGW's IP"],a:0,e:"The NAT uses its private IP; the IGW then swaps that 1:1 for the EIP."},
+{c:"L",q:"How many simultaneous connections can one NAT IP hold to one unique destination?",o:["55,000","65,535","10,000","Unlimited"],a:0,e:"Unique destination = destination IP + port + protocol."},
+{c:"L",q:"What's the maximum number of IPs on a zonal NAT Gateway?",o:["8 (1 primary + 7 secondary)","2","5","32"],a:0,e:"32 is per AZ on the regional mode."},
+{c:"I",q:"A connection through a NAT Gateway sat idle for 350 s, and then the app sends again. What does the NAT Gateway do?",o:["Replies with RST","Sends FIN","Silently queues the packet","Reopens the connection"],a:0,e:"A NAT instance would send FIN instead."},
+{c:"I",q:"Which IP fragments does a NAT Gateway forward?",o:["UDP only","TCP only","TCP, UDP and ICMP","None"],a:0,e:"A NAT instance reassembles all three."},
+{c:"I",q:"A NAT instance passes no traffic. What's the usual cause?",o:["Source/destination check is still on","It has no security group","It's in a public subnet","It has an Elastic IP"],a:0,e:"Turn it off on the instance's ENI. Also enable IP forwarding and masquerading."},
+{c:"T",q:"Can a peered VPC send internet traffic through your NAT Gateway?",o:["No","Yes, automatically","Yes, with route propagation","Yes, if CIDRs don't overlap"],a:0,e:"Client → peering → NAT → internet is not supported."},
+{c:"T",q:"On-prem servers connect over a VPN on a virtual private gateway. They want to use your NAT Gateway to reach the internet. Does it work?",o:["Not through a VGW; it works through a Transit Gateway","Yes, directly","Only with a private NAT","Only if you add a security group"],a:0,e:"Straight from the NAT gateway docs."},
+{c:"L",q:"What's the bandwidth of a NAT Gateway?",o:["5 Gbps, scaling automatically to 100 Gbps","A fixed 10 Gbps","It depends on the instance type","1 Gbps"],a:0,e:"\"Depends on the instance type\" describes a NAT instance."},
+{c:"V",q:"IPv6 instances need outbound-only internet access. What do you use?",o:["An Egress-only Internet Gateway","A NAT Gateway","A private NAT Gateway","A virtual private gateway"],a:0,e:"Six eggs roll out: the EIGW is the IPv6 out-only gateway."},
+{c:"V",q:"Two VPCs both use 10.0.0.0/16 and must talk. What helps?",o:["A private NAT Gateway, through a Transit Gateway","A public NAT with two EIPs","VPC peering","An Egress-only IGW"],a:0,e:"A private NAT hides one side behind an IP that doesn't overlap."},
+{c:"V",q:"What's TRUE about a regional NAT Gateway?",o:["It needs no public subnet and expands across AZs automatically","It supports private connectivity","It's limited to 8 IPs","It must be created once per AZ"],a:0,e:"Up to 32 IPs per AZ, public only, new since Nov 2025."},
+{c:"H",q:"What's the cheapest fix for big NAT bills caused by S3 traffic?",o:["An S3 Gateway Endpoint","A second NAT Gateway","A bigger NAT","An Elastic IP"],a:0,e:"It's free, and the more specific prefix-list route sends S3 traffic around the NAT."},
+{c:"B",q:"A private EC2 calls an external API through a NAT Gateway. Which source IP does the API see?",o:["The NAT Gateway's Elastic IP","The EC2's private IP","The NAT Gateway's private IP","The IGW's own IP"],a:0,e:"The NAT rewrites the source to its private IP, and the IGW swaps that 1:1 for the EIP. The API never sees anything inside your VPC."},
+{c:"B",q:"Someone on the internet sends SSH to your NAT Gateway's Elastic IP. What happens?",o:["It's dropped: no translation entry exists for it","It's forwarded to the first private instance","It reaches the NAT, which asks for a password","It's allowed if the NACL allows port 22"],a:0,e:"Only connections started from inside create an entry. That's what out-only means."},
+{c:"B",q:"Which route must the NAT Gateway's own subnet have?",o:["0.0.0.0/0 → igw","0.0.0.0/0 → nat","Only the local route","0.0.0.0/0 → vgw"],a:0,e:"The NAT sits in a public subnet. Without the route to the IGW, the NAT itself is stuck."},
+{c:"B",q:"Your NAT subnet's NACL must allow which port range for the NAT's translations?",o:["1024–65535","0–1023","443 only","22 and 80"],a:0,e:"The NAT Gateway uses ports 1024–65535. NACLs are stateless, so allow that range."},
+{c:"L",q:"What's the most packets per second a NAT Gateway handles before dropping packets?",o:["10 million (it starts at 1 million)","100,000","55,000","No limit"],a:0,e:"Above that, drops show up in PacketsDropCount."},
+{c:"L",q:"By default, how many Elastic IPs can you associate with one public NAT Gateway?",o:["2 (you can request more)","1, never more","5","8"],a:0,e:"That's a default quota per NAT, separate from the account's 5 EIPs per Region."},
+{c:"L",q:"What's the largest MTU a NAT Gateway supports?",o:["8500","1500","9001","65535"],a:0,e:"For traffic leaving to the internet, keep instances at 1500."},
+{c:"L",q:"A workload needs 150 Gbps of outbound traffic. What do you do?",o:["Split it across subnets, each with its own NAT Gateway","Pick a larger NAT Gateway size","Add more Elastic IPs","Turn on enhanced networking on the NAT"],a:0,e:"One NAT Gateway tops out at 100 Gbps, and there are no sizes to choose from."},
+{c:"L",q:"The 55,000 limit counts connections per what?",o:["Unique destination: destination IP + port + protocol","Source instance","Subnet","AZ"],a:0,e:"Connections to different destinations don't share the same 55,000."},
+{c:"H",q:"All 3 AZs use one NAT Gateway in AZ-a. AZ-a goes down. What happens?",o:["All three AZs lose outbound internet","Only AZ-a loses it","AWS fails the NAT over to AZ-b","Nothing, because the NAT is regional"],a:0,e:"A zonal NAT is redundant only inside its own AZ."},
+{c:"H",q:"Besides the outage risk, what's the hidden cost of one shared NAT for all AZs?",o:["Cross-AZ data transfer for traffic from the other AZs","A higher NAT-hour charge","A charge per route table","Higher EIP charges"],a:0,e:"The hourly charge is actually lower. The extra cost is cross-AZ transfer."},
+{c:"H",q:"How is a NAT Gateway billed?",o:["Per NAT-hour (a partial hour counts as a full one) plus per GB processed","Per GB only","A flat monthly fee","Per connection"],a:0,e:"Standard data transfer charges come on top."},
+{c:"H",q:"For a highly available NAT setup across 3 AZs, how do you set up the route tables?",o:["Each AZ's private table points to its own AZ's NAT","One table points to all three NATs","The public table points to the NATs","The main table points to one NAT"],a:0,e:"An AZ failure then affects only that AZ, and there's no cross-AZ traffic."},
+{c:"I",q:"You need a security group on the NAT itself. What do you choose?",o:["A NAT instance","A NAT Gateway","A private NAT Gateway","A regional NAT Gateway"],a:0,e:"NAT Gateways of every type take no security group."},
+{c:"I",q:"Who patches the operating system of a NAT instance?",o:["You do","AWS does","Nobody, it has no OS","AWS Systems Manager, automatically"],a:0,e:"It's your EC2, so you patch it."},
+{c:"I",q:"Which Linux setting lets a NAT instance forward packets that aren't addressed to itself?",o:["net.ipv4.ip_forward=1","iptables -F FORWARD","Turning off the source/dest check","net.ipv6.disable=1"],a:0,e:"The source/dest check is the AWS-side setting; ip_forward is the Linux-side one. You need both."},
+{c:"I",q:"Which iptables rule rewrites outgoing sources to the NAT instance's own IP?",o:["-t nat -A POSTROUTING -o eth0 -j MASQUERADE","-A INPUT -j ACCEPT","-t nat -A PREROUTING -j DNAT","-F FORWARD"],a:0,e:"MASQUERADE in POSTROUTING is the NAT step."},
+{c:"I",q:"What's the status of the old official NAT AMI?",o:["Retired: built on Amazon Linux AMI 2018.03, now out of support; build your own on Amazon Linux 2023","Current and recommended","Replaced by a NAT AMI on Amazon Linux 2023","Only available in us-east-1"],a:0,e:"Maintenance support ended Dec 31, 2023."},
+{c:"I",q:"How does a private subnet route to a NAT instance?",o:["0.0.0.0/0 → the instance ID, in the private table","0.0.0.0/0 → igw","0.0.0.0/0 → the instance's EIP","Through a gateway route table"],a:0,e:"The caller holds the link, and the target is the instance."},
+{c:"V",q:"What does a private NAT Gateway have?",o:["No Elastic IP and no internet access","An EIP but no internet","Internet access through a TGW","An Egress-only IGW attached"],a:0,e:"It's for reaching other VPCs or on-prem, often with overlapping CIDRs."},
+{c:"V",q:"IPv6-only instances must reach an IPv4-only site. Which route do you add, and with what?",o:["64:ff9b::/96 → NAT Gateway, plus DNS64 on the subnet","::/0 → Egress-only IGW","0.0.0.0/0 → NAT Gateway","::/0 → NAT Gateway, with no DNS change"],a:0,e:"DNS64 invents an IPv6 address for the IPv4 site, and NAT64 on the NAT Gateway translates."},
+{c:"V",q:"A workload starts in a new AZ. How long can a regional NAT take to expand there, and what happens meanwhile?",o:["Up to 60 minutes; traffic is processed cross-zone","Instantly","Up to 24 hours; traffic is dropped","5 minutes; the workload has no internet"],a:0,e:"It also contracts from AZs where your workloads leave."},
+{c:"V",q:"You want a private NAT that expands across AZs automatically. What's the answer?",o:["Not possible: regional mode is public only, so use zonal private NAT Gateways","A regional private NAT Gateway","A NAT instance in an Auto Scaling group","A Transit Gateway attachment"],a:0,e:"Regional NAT doesn't support private connectivity."},
+{c:"M",q:"Some connections to one busy API fail. Which metric proves the 55K limit is the cause?",o:["ErrorPortAllocation","PacketsDropCount","IdleTimeoutCount","ActiveConnectionCount"],a:0,e:"Above 0 means the NAT couldn't allocate a source port."},
+{c:"M",q:"PacketsDropCount is above 0.01% of total traffic. What does AWS say to check?",o:["The AWS Health Dashboard","Your security groups","The EIP quota","Your IAM policies"],a:0,e:"Also check whether you're near 10 million packets per second."},
+{c:"M",q:"Long-lived connections die after a quiet spell. Which metric and which fix?",o:["IdleTimeoutCount; send keepalives more often than every 350 s","ErrorPortAllocation; add IPs","PacketsDropCount; add a NAT","BytesOutToDestination; add an endpoint"],a:0,e:"The NAT drops connections idle for 350 s."},
+{c:"M",q:"ConnectionAttemptCount is much higher than ConnectionEstablishedCount. What does that mean?",o:["Many connections are failing to complete","The NAT is out of bandwidth","Traffic is going cross-AZ","Everything is healthy"],a:0,e:"Attempts count the first packets (SYNs); established counts completed connections. Check SGs, NACLs, routes or the destination."},
+{c:"T",q:"Is the path Client → NAT Gateway → peering connection → destination supported?",o:["Yes","No","Only with a Transit Gateway","Only for IPv6"],a:0,e:"What's not supported is the reverse: a client coming through peering to use your NAT."},
+{c:"T",q:"Fragmented TCP packets go through a NAT Gateway. What happens?",o:["They're dropped","They're forwarded","They're reassembled","They're converted to UDP"],a:0,e:"A NAT Gateway forwards UDP fragments only."},
+{c:"T",q:"VPC-A and VPC-B are peered. Only VPC-A has a NAT Gateway. How do VPC-B's private instances get outbound internet?",o:["Give VPC-B its own NAT, or use a central egress VPC through a Transit Gateway","Peered VPCs share NAT Gateways automatically","Peering a NAT needs an endpoint policy","Peering gives the NAT a second EIP"],a:0,e:"Peering has no edge-to-edge routing. Central egress uses a Transit Gateway."}
+];
+QB.forEach((q,i)=>q.id=i);
+const QKEY="nat-bible-quiz-v1";
+let qst={};try{qst=JSON.parse(localStorage.getItem(QKEY)||"{}")||{};}catch(e){qst={};}
+function qsave(){try{localStorage.setItem(QKEY,JSON.stringify(qst));}catch(e){}}
+const qperm={};
+function shuffleArr(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function qord(q){if(!qperm[q.id])qperm[q.id]=shuffleArr(q.o.map((_,i)=>i));return qperm[q.id];}
+let qdeck=[],qpos=0,qshuf=false;
+$("qCat").innerHTML=`<option value="all">All topics (${QB.length})</option>`+Object.entries(QC).map(([k,v])=>`<option value="${k}">${esc(v)} (${QB.filter(q=>q.c===k).length})</option>`).join("");
+function qbuild(){const c=$("qCat").value,m=$("qMode").value;
+  qdeck=QB.filter(q=>(c==="all"||q.c===c)&&(m==="all"||(m==="new"&&!qst[q.id])||(m==="miss"&&qst[q.id]&&!qst[q.id].ok)));
+  if(qshuf)qdeck=shuffleArr(qdeck);qpos=0;}
+function qstats(){const ans=QB.filter(q=>qst[q.id]),ok=ans.filter(q=>qst[q.id].ok).length;
+  $("qTotal").textContent=QB.length;$("qDone").textContent=ans.length;$("qPct").textContent=ans.length?Math.round(ok/ans.length*100)+"%":"–";$("qMiss").textContent=ans.length-ok;
+  $("qBar").style.width=(ans.length/QB.length*100)+"%";}
+function qrender(){qstats();const box=$("qCard");
+  if(!qdeck.length){box.innerHTML=`<p>No questions match this filter.</p>`;return;}
+  const q=qdeck[qpos],st=qst[q.id],L="ABCD";
+  box.innerHTML=`<div class="qhead"><span class="qtag">${esc(QC[q.c])}</span><span class="qpos">Q${q.id+1} · ${qpos+1} / ${qdeck.length}</span></div>
+  <div class="q">${esc(q.q)}</div>
+  <div class="opts">${qord(q).map((oi,k)=>{let cls="";if(st){if(oi===q.a)cls=" ok";else if(oi===st.p)cls=" no";}
+    return `<button type="button" class="btn opt${cls}" data-o="${oi}"${st?" disabled":""}><span class="L">${L[k]}</span><span>${esc(q.o[oi])}</span></button>`;}).join("")}</div>
+  ${st?`<div class="why ${st.ok?"ok":"no"}"><b>${st.ok?"✓ Correct.":"✗ Not quite."}</b> ${esc(q.e)}</div>`:""}
+  <div class="qnav"><button class="btn" type="button" id="qPrev"${qpos===0?" disabled":""}>← Prev</button><button class="btn pri" type="button" id="qNext"${qpos===qdeck.length-1?" disabled":""}>Next →</button></div>`;
+  box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>qpick(+b.dataset.o));
+  $("qPrev").onclick=()=>qgo(-1);$("qNext").onclick=()=>qgo(1);}
+function qpick(oi){const q=qdeck[qpos];if(!q||qst[q.id])return;qst[q.id]={p:oi,ok:oi===q.a};qsave();qrender();}
+function qgo(d){const n=qpos+d;if(n<0||n>=qdeck.length)return;qpos=n;qrender();try{history.replaceState(null,"","#q="+(qdeck[qpos].id+1));}catch(e){}}
+function qjump(n){n=parseInt(n,10);if(!(n>=1&&n<=QB.length))return false;let i=qdeck.findIndex(q=>q.id===n-1);
+  if(i<0){$("qCat").value="all";$("qMode").value="all";qbuild();i=qdeck.findIndex(q=>q.id===n-1);}
+  qpos=i;qrender();try{history.replaceState(null,"","#q="+n);}catch(e){}return true;}
+$("qCat").onchange=$("qMode").onchange=()=>{qbuild();qrender();};
+$("qShuf").onclick=()=>{qshuf=!qshuf;$("qShuf").textContent="Shuffle: "+(qshuf?"on":"off");qbuild();qrender();};
+$("qReset").onclick=()=>{if(!confirm("Reset all quiz answers?"))return;qst={};qsave();for(const k in qperm)delete qperm[k];qbuild();qrender();};
+$("qJumpF").onsubmit=e=>{e.preventDefault();if(qjump($("qJump").value)){$("qJump").value="";$("qCard").scrollIntoView({block:"nearest"});}};
+let qVis=false;new IntersectionObserver(es=>es.forEach(e=>qVis=e.isIntersecting),{threshold:.25}).observe($("c12"));
+document.addEventListener("keydown",e=>{if(!qVis||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
+  const q=qdeck[qpos];if(!q)return;const k=e.key.toUpperCase();const idx="1234".indexOf(k)>=0?"1234".indexOf(k):"ABCD".indexOf(k);
+  if(idx>=0&&k.length===1){const oi=qord(q)[idx];if(oi!==undefined){qpick(oi);e.preventDefault();}}
+  else if(e.key==="ArrowRight"||(e.key==="Enter"&&qst[q.id])){qgo(1);e.preventDefault();}
+  else if(e.key==="ArrowLeft"){qgo(-1);e.preventDefault();}});
+qbuild();
+(function(){const m=(location.hash+"&"+location.search).match(/(?:^|[#?&])(?:q|page)=(\d+)/i);if(m&&qjump(m[1]))setTimeout(()=>$("c12").scrollIntoView(),50);else qrender();})();
+</script>
+
+</body>
+</html>

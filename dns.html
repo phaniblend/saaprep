@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VPC DNS Bible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky chapter rail (left on desktop, top strip on phones) + one long field guide of interactive chapters. */
+:root{
+  --bg:#f4f1ec; --paper:#fffdf9; --ink:#1b1d22; --muted:#61656e; --line:#ddd6cb; --accent:#e0531f; --accent-soft:#fbe6dc;
+  --teal:#11706a; --teal-soft:#dcf0ee; --bad:#c0392b; --bad-soft:#f8e0dc; --ok:#23784a; --ok-soft:#dff2e6; --code:#f0ece5; --hl:#ffe58f;
+  --display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body)}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1260px;margin:0 auto;gap:28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+nav.rail{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;padding-block:28px;display:flex;flex-direction:column;gap:2px;max-height:100vh;overflow:auto}
+nav.rail .brand{font:800 1.5rem/1 var(--display);margin-bottom:14px}
+nav.rail .brand span{color:var(--accent)}
+nav.rail a{font:500 .9rem var(--body);color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px;display:flex;gap:8px}
+nav.rail a b{font:600 .74rem var(--mono);color:var(--accent);min-width:20px;padding-top:2px}
+nav.rail a:hover,nav.rail a.cur{background:var(--paper);color:var(--ink)}
+main{padding-block:28px 80px;min-width:0}
+.hero{padding:6px 0 18px}
+.hero .eyebrow{font:600 .78rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.hero h1{font:800 clamp(2.4rem,6vw,4.2rem)/.95 var(--display);margin:8px 0 12px;letter-spacing:-.02em;text-wrap:balance}
+.hero p{max-width:62ch;color:var(--muted);font-size:1.08rem;margin:0}
+.hero .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tag{font:600 .76rem var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:5px 10px}
+section.ch{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px 28px;margin-top:22px;scroll-margin-top:16px}
+.ch .num{font:600 .78rem var(--mono);color:var(--accent);letter-spacing:.08em}
+.ch h2{font:800 1.9rem/1.1 var(--display);margin:4px 0 6px;letter-spacing:-.01em;text-wrap:balance}
+.ch .sub{color:var(--muted);margin:0 0 18px;max-width:66ch}
+h3{font:600 1.05rem var(--body);margin:20px 0 6px}
+p{max-width:70ch}
+code{font:.86em var(--mono);background:var(--code);padding:1px 5px;border-radius:4px}
+pre{font:13px/1.55 var(--mono);background:var(--code);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:8px 0}
+.btn{font:600 .88rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0}
+.new{display:inline-block;font:600 .7rem var(--mono);background:var(--teal);color:var(--paper);border-radius:6px;padding:2px 7px;vertical-align:2px}
+/* story */
+.story{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.panel .em{font-size:1.8rem;line-height:1}
+.panel b{display:block;margin:6px 0 2px}
+/* journey */
+.jgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.jsvg{border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
+.jsvg svg{display:block;width:100%;height:auto}
+.node rect{fill:var(--paper);stroke:var(--line);stroke-width:1.6;transition:stroke .3s,fill .3s}
+.node text{fill:var(--ink);font:600 12px var(--mono)}
+.node .s{font:400 10.5px var(--mono);fill:var(--muted)}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.zone{fill:none;stroke:var(--line);stroke-dasharray:5 4}
+.zl{font:600 11px var(--mono);fill:var(--muted)}
+.wire{stroke:var(--line);stroke-width:2;fill:none}
+#pkt{transition:transform .8s cubic-bezier(.5,0,.3,1)}
+#pkt circle{fill:var(--accent)}
+#pkt.bad circle{fill:var(--bad)}
+.hdr{font:13px/1.5 var(--mono);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.hdr .r{display:grid;grid-template-columns:88px 1fr;border-bottom:1px solid var(--line)}
+.hdr .r:last-child{border-bottom:0}
+.hdr .k{background:var(--code);padding:6px 10px;color:var(--muted)}
+.hdr .v{padding:6px 10px;transition:background .4s}
+.hdr .v.chg{background:var(--hl)}
+.ttab{width:100%;border-collapse:collapse;font:12.5px var(--mono);margin-top:10px}
+.ttab th,.ttab td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.ttab th{background:var(--code);color:var(--muted);font-weight:600}
+.jtext{margin-top:12px;min-height:110px}
+.jtext .stepn{font:600 .74rem var(--mono);color:var(--accent)}
+.jtext h4{margin:2px 0 4px;font:700 1.15rem var(--display)}
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;cursor:pointer;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flip.f .in{transform:rotateY(180deg)}
+.flip .fa,.flip .ba{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column}
+.flip .fa{background:var(--bg)}
+.flip .fa .big{font:800 2.1rem/1 var(--display);color:var(--accent);margin-top:auto}
+.flip .fa .lab{font:600 .82rem var(--body)}
+.flip .fa .hint{font:.7rem var(--mono);color:var(--muted)}
+.flip .ba{background:var(--ink);color:var(--paper);transform:rotateY(180deg);font-size:.86rem;line-height:1.45;overflow:auto}
+.flip .ba i{display:block;font-style:normal;color:var(--hl);font-weight:600;margin-top:6px}
+:root[data-theme="dark"] .flip .ba i{color:#ffd76a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .flip .ba i{color:#8a5a00}}
+/* sim */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim input[type=range]{width:100%;accent-color:var(--accent)}
+.gauge{height:26px;border-radius:99px;background:var(--code);overflow:hidden;border:1px solid var(--line);margin-top:8px}
+.gauge i{display:block;height:100%;background:var(--ok);transition:width .3s,background .3s}
+.gauge.over i{background:var(--bad)}
+.big2{font:800 2rem/1.1 var(--display)}
+.status{border-radius:12px;padding:12px 14px;margin-top:12px;font-weight:600}
+.status.ok{background:var(--ok-soft);color:var(--ok)}
+.status.bad{background:var(--bad-soft);color:var(--bad)}
+/* ha */
+.ha svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.az rect.box{fill:var(--paper);stroke:var(--line);stroke-width:1.6}
+.az.down rect.box{fill:var(--bad-soft);stroke:var(--bad)}
+.az text{font:600 12px var(--mono);fill:var(--ink)}
+.natb rect{fill:var(--accent);stroke:none}
+.natb text{fill:#fff;font:600 11px var(--mono)}
+.natb.dead rect{fill:var(--muted)}
+.ec{fill:var(--paper);stroke:var(--ink);stroke-width:1.2}
+.lk{stroke-width:2.4;fill:none;stroke-dasharray:6 5}
+.lk.good{stroke:var(--teal)}
+.lk.cross{stroke:var(--bad)}
+.lk.dead{stroke:var(--muted);opacity:.35}
+.lk.anim{animation:d 1s linear infinite}
+@keyframes d{to{stroke-dashoffset:-22}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.kpi .l{font:600 .72rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.kpi .v{font:800 1.35rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.inline-in{font:inherit;width:110px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+/* compare */
+.cmp{width:100%;border-collapse:collapse;font-size:.92rem}
+.cmp th,.cmp td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+.cmp th{font:600 .74rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.cmp td:first-child{font-weight:600;width:22%}
+.cmp tr.ex td:first-child::after{content:" ★";color:var(--accent)}
+.cmp.only tr:not(.ex){display:none}
+.tw{overflow-x:auto}
+/* lab */
+.lab ol{list-style:none;padding:0;margin:0;counter-reset:s}
+.lab li{counter-increment:s;border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 52px;margin-bottom:10px;position:relative;background:var(--bg)}
+.lab li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:600 .82rem/26px var(--mono);text-align:center}
+.lab li.done{opacity:.6}
+.lab li.done::before{content:"✓";background:var(--ok-soft);color:var(--ok)}
+.lab .cb{position:absolute;right:12px;top:10px}
+.copy{font:600 .72rem var(--mono);border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:6px;padding:3px 8px;cursor:pointer;float:right}
+/* traps */
+.traps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.trap{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg);text-align:left;font:inherit;color:inherit;cursor:pointer}
+.trap .t1{font:600 .72rem var(--mono);color:var(--bad);text-transform:uppercase;letter-spacing:.06em}
+.trap .q{font-weight:600;margin:4px 0}
+.trap .a{display:none;border-top:1px dashed var(--line);margin-top:8px;padding-top:8px;font-size:.92rem}
+.trap .a b{color:var(--ok)}
+.trap.open .a{display:block}
+.trap .tap{font:.72rem var(--mono);color:var(--muted)}
+.trap.open .tap{display:none}
+/* metrics */
+.mx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
+.sym{display:flex;flex-direction:column;gap:6px}
+.sym button{text-align:left}
+.mcard{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);min-height:180px}
+.mcard .mn{font:600 1.15rem var(--mono);color:var(--teal)}
+/* triggers */
+.trg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.trg details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.trg summary{cursor:pointer;font-weight:600}
+.trg details p{margin:6px 0 0;color:var(--teal);font-weight:600}
+/* quiz */
+.bar{height:8px;background:var(--code);border-radius:99px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+/* bank-style quiz */
+.qstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.qs{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.qs b{display:block;font:800 1.5rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.qs span{font:600 .7rem var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.qctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.qctl select,.qjump input{font:500 .9rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.qctl select{flex:1 1 220px;min-width:0}
+.qjump{display:flex;gap:6px}
+.qjump input{width:110px}
+.qcard{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--bg)}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.qtag{font:600 .76rem var(--body);background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:4px 10px}
+.qpos{font:600 .78rem var(--mono);color:var(--muted)}
+.qz .q{font:600 1.1rem var(--body);margin:12px 0 14px}
+.qz .opts{display:grid;gap:8px}
+.qz .opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--paper);font-weight:500}
+.qz .opt .L{flex:none;width:26px;height:26px;border-radius:7px;background:var(--code);font:600 .8rem/26px var(--mono);text-align:center}
+.qz .opt:disabled{opacity:1;cursor:default}
+.qz .opt.ok{background:var(--ok-soft);border-color:var(--ok)}
+.qz .opt.no{background:var(--bad-soft);border-color:var(--bad)}
+.qz .why{margin-top:12px;font-size:.95rem;border-radius:10px;padding:10px 12px}
+.qz .why.ok{background:var(--ok-soft)}.qz .why.no{background:var(--bad-soft)}
+.qnav{display:flex;justify-content:space-between;margin-top:16px}
+@media (max-width:600px){.qstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.src{font-size:.82rem;color:var(--muted)}
+.src a{color:var(--teal)}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:0}nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);flex-direction:row;overflow-x:auto;padding-block:10px;max-height:none;border-bottom:1px solid var(--line)}nav.rail .brand{display:none}nav.rail a{white-space:nowrap}.jgrid,.sim,.mx{grid-template-columns:minmax(0,1fr)}section.ch{padding:20px 16px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#pkt,.flip .in{transition:none}.lk.anim{animation:none}}
+
+nav.rail .home{font:600 .8rem var(--mono);color:var(--teal);margin-bottom:10px;padding:0 10px}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.pkt{transition:transform .8s cubic-bezier(.5,0,.3,1),opacity .3s}
+.pkt circle{fill:var(--accent)}.pkt.bad circle{fill:var(--bad)}
+.kv{margin-bottom:10px}
+.jd{line-height:1.55}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim label select,.sim label input.wide{display:block;margin-top:4px;width:100%;max-width:320px}
+.inline-sel{font:inherit;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.kpis.co{margin-top:0}
+.tree{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.tq{font:700 1.15rem var(--display);margin-bottom:10px}
+.crumbs{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;font-size:.88rem;color:var(--muted)}
+.leaf .big2{color:var(--teal);font-size:1.6rem}
+.deep details{border:1px solid var(--line);border-radius:12px;background:var(--bg);margin-bottom:8px}
+.deep summary{cursor:pointer;padding:12px 14px;font-weight:600;display:flex;justify-content:space-between;gap:10px}
+.deep .cnt{font:600 .72rem var(--mono);color:var(--muted);white-space:nowrap}
+.deep ul{margin:0;padding:0 18px 12px 34px}
+.deep li{margin:5px 0}
+.qz .sub{margin-bottom:14px}
+table.mini{border-collapse:collapse;font-size:.9rem;margin:8px 0}table.mini td,table.mini th{border:1px solid var(--line);padding:5px 9px;text-align:left}
+.kpis.co .v{font:700 1.05rem/1.35 var(--mono);overflow-wrap:anywhere}
+.kpi.w{grid-column:1/-1}.kpi.w .v{font-size:.92rem}
+</style>
+</head>
+<body>
+<div class="shell"><nav class="rail" id="rail" aria-label="Chapters"></nav><main id="main"></main></div>
+<script>window.D={
+code:"DNS",short:"VPC DNS",title:"VPC DNS & Route 53 Resolver",
+tagline:"DNS attributes, the .2 resolver, private hosted zones, inbound/outbound endpoints, forwarding rules",
+h1:"Who answers when your instance asks for a name?",
+intro:"Every VPC has a built-in DNS resolver. Private hosted zones add your own names, and Resolver endpoints connect DNS between AWS and on-prem in both directions.",
+hooks:["resolver at base + 2","inbound = on-prem asks AWS","outbound = AWS asks on-prem","both DNS settings on"],
+chapters:[
+{type:"story",nav:"Why",title:"Why DNS matters in a VPC",sub:"Four panels.",panels:[
+ ["❓","Code uses names, not IPs","Your app connects to <code>db.internal.example</code> or an RDS endpoint name, never a hard-coded IP."],
+ ["📒","The VPC has a resolver","The Route 53 Resolver sits at the VPC CIDR base + 2 (and 169.254.169.253). It answers public names and AWS names."],
+ ["🏷️","Private hosted zones add yours","A private hosted zone holds your internal records, visible only to VPCs you associate."],
+ ["🌉","Endpoints bridge to on-prem","Inbound endpoints let on-prem DNS ask AWS; outbound endpoints let AWS forward questions to on-prem DNS."]],
+ callout:"<b>Web dev picture:</b> like <code>/etc/hosts</code> plus your company's internal DNS. Private hosted zones are the hosts file for your VPCs."},
+{type:"stepper",nav:"Hybrid lookups",title:"Two lookups, two directions",sub:"AWS asking on-prem, then on-prem asking AWS.",
+ svg:{w:640,h:320,zones:[[10,10,390,300,"VPC (DNS support + hostnames on)"],[440,10,190,300,"on-prem"]],
+  nodes:[{id:"ec2",x:30,y:40,w:160,h:50,t:"app EC2"},{id:"res",x:30,y:130,w:160,h:56,t:"Resolver (.2)",s:"rules + PHZs"},
+   {id:"out",x:220,y:40,w:160,h:50,t:"outbound endpoint",s:"ENIs in 2 AZs"},{id:"in",x:220,y:220,w:160,h:50,t:"inbound endpoint",s:"ENIs in 2 AZs"},
+   {id:"phz",x:30,y:220,w:160,h:56,t:"private hosted zone",s:"aws.corp.example"},{id:"onp",x:460,y:40,w:150,h:50,t:"on-prem DNS",s:"corp.example"},{id:"lap",x:460,y:220,w:150,h:50,t:"on-prem server"}],
+  wires:[["ec2","res"],["res","out"],["out","onp"],["res","phz"],["lap","in"],["in","res"]]},
+ steps:[
+ {at:"ec2",t:"EC2 asks for ldap.corp.example",d:"The instance sends the query to the VPC resolver (base + 2).",kv:[["query","ldap.corp.example"]]},
+ {at:"res",t:"A forwarding rule matches",d:"A Resolver <b>forwarding rule</b> says: queries for <code>corp.example</code> go to on-prem DNS servers 192.168.1.10/11 via the outbound endpoint.",kv:[["rule","corp.example → 192.168.1.10"]]},
+ {at:"out",t:"Outbound endpoint forwards",d:"The outbound endpoint (ENIs in your subnets) sends the query over VPN/DX to on-prem DNS.",kv:[["direction","AWS → on-prem",1]]},
+ {at:"onp",t:"On-prem answers",d:"The answer returns the same path to the EC2.",kv:[["answer","192.168.5.20"]]},
+ {at:"lap",t:"Now on-prem asks for db.aws.corp.example",d:"That name lives in a Route 53 private hosted zone that only VPCs can see.",kv:[["query","db.aws.corp.example"]]},
+ {at:"in",t:"On-prem DNS forwards to the inbound endpoint",d:"Configure a conditional forwarder on-prem: <code>aws.corp.example</code> → the inbound endpoint's IPs.",kv:[["direction","on-prem → AWS",1]]},
+ {at:"phz",on:["res","phz"],t:"Resolver answers from the private hosted zone",d:"The Resolver looks up the private hosted zone associated with the VPC and replies.",kv:[["answer","10.0.2.15"]]}]},
+{type:"numbers",nav:"The numbers",title:"The numbers wall",sub:"Tap to flip.",cards:[
+ ["+2","address","Resolver address","The VPC CIDR base + 2 (e.g. 10.0.0.2). Also 169.254.169.253 from any instance.",""],
+ ["2","attributes","VPC DNS settings","enableDnsSupport (resolver works) and enableDnsHostnames (instances get DNS names). Both needed for private hosted zones.",""],
+ ["2+","AZs","Endpoint ENIs","Resolver endpoints need IPs in at least two AZs (2 subnets) for HA.",""],
+ ["2","directions","Endpoint types","Inbound (on-prem → AWS) and outbound (AWS → on-prem, with forwarding rules).",""],
+ ["1","zone, many VPCs","Private hosted zone","One PHZ can be associated with many VPCs, even across accounts (with authorization).",""],
+ ["RAM","share","Rule sharing","Share Resolver forwarding rules with other accounts via AWS RAM.",""]]},
+{type:"tree",nav:"Which DNS piece?",title:"Which DNS feature?",sub:"Answer the questions.",root:{q:"What do you need?",opts:[
+ ["Internal names only my VPCs can see",{a:"Route 53 private hosted zone",why:"Associate it with the VPCs; turn on both DNS attributes."}],
+ ["AWS instances must resolve on-prem names",{a:"Outbound endpoint + forwarding rule",why:"Rule for the on-prem domain → on-prem DNS IPs."}],
+ ["On-prem servers must resolve AWS private names",{a:"Inbound endpoint",why:"On-prem DNS conditionally forwards to the inbound endpoint IPs."}],
+ ["Block lookups of malicious domains from VPCs",{a:"Route 53 Resolver DNS Firewall",why:"Domain lists with allow/block actions."}],
+ ["Log every DNS query from the VPC",{a:"Resolver query logging",why:"Send to CloudWatch Logs, S3 or Firehose."}]]}},
+{type:"compare",nav:"Inbound vs outbound",title:"Inbound vs outbound endpoints",sub:"★ marks exam favorites.",cols:["Inbound endpoint","Outbound endpoint"],rows:[
+ ["Direction",1,"On-prem → AWS","AWS → on-prem"],
+ ["Who sends queries to it",1,"Your on-prem DNS servers (conditional forwarders)","The VPC Resolver, based on forwarding rules"],
+ ["Needs rules",1,"No (on-prem side configures forwarders)","Yes, forwarding rules per domain"],
+ ["What it is",0,"ENIs with IPs in 2+ AZs","ENIs with IPs in 2+ AZs"],
+ ["Security group",0,"Yes","Yes"]]},
+{type:"deep",nav:"Nano facts",title:"Nano facts",sub:"Grouped details.",groups:[
+ {h:"VPC DNS basics",items:["Amazon-provided DNS (Route 53 Resolver) answers at base + 2 and 169.254.169.253.","enableDnsSupport: whether the resolver works. enableDnsHostnames: whether instances with public IPs get public DNS names.","Default VPC: both on. Custom VPC: DNS support on, hostnames off by default.","DHCP options set controls the DNS servers instances are told to use (default AmazonProvidedDNS)."]},
+ {h:"Private hosted zones",items:["Associate with one or more VPCs; only those VPCs resolve its records.","Cross-account association needs an authorization from the zone owner.","Split-horizon: a public and a private zone with the same name; VPCs see the private answers.","Interface Endpoint private DNS uses a hidden private hosted zone."]},
+ {h:"Resolver endpoints & rules",items:["Inbound endpoint: IPs in your VPC that on-prem DNS forwards to.","Outbound endpoint: IPs the Resolver uses to forward to on-prem.","Forwarding rules: domain → target IPs; system rules for AWS names; most specific domain wins.","Share rules across accounts with RAM; associate them with VPCs.","Endpoints are billed per ENI-hour plus per query."]},
+ {h:"Security & visibility",items:["DNS Firewall: managed or custom domain lists, block/allow/alert, associated per VPC.","Query logging: CloudWatch Logs, S3, Kinesis Data Firehose.","NACLs don't filter traffic to the Amazon DNS server."]}]},
+{type:"traps",nav:"Trap cards",title:"Trap cards",sub:"True or false?",cards:[
+ ["Direction","On-prem servers need an outbound endpoint to resolve AWS names.","<b>False.</b> Inbound endpoint (direction is from AWS's view)."],
+ ["Attributes","A private hosted zone works with DNS hostnames off.","<b>False.</b> Both enableDnsSupport and enableDnsHostnames must be on."],
+ ["Scope","A private hosted zone is visible to every VPC in the account.","<b>False.</b> Only to associated VPCs."],
+ ["Address","The VPC DNS server is at .1.","<b>False.</b> .1 is the router; DNS is base + 2."],
+ ["Rules","Inbound endpoints use forwarding rules.","<b>False.</b> Rules are for outbound."]]},
+{type:"triggers",nav:"Exam triggers",title:"Exam triggers",sub:"Question says → you think.",items:[
+ ["“On-prem must resolve names in a private hosted zone”","Inbound Resolver endpoint"],["“EC2 must resolve on-prem domain names”","Outbound endpoint + forwarding rule"],
+ ["“Share DNS forwarding rules across accounts”","RAM-shared Resolver rules"],["“Block DNS exfiltration / malicious domains”","DNS Firewall"],
+ ["“Private hosted zone not resolving”","Check VPC association and both DNS attributes"],["“Same domain, different answers inside vs outside”","Split-horizon (public + private zones)"]]}
+],
+quiz:[
+ {q:"On-prem DNS must resolve records in a Route 53 private hosted zone. What do you create?",o:["An inbound Resolver endpoint","An outbound Resolver endpoint","A public hosted zone","A NAT Gateway"],a:0,e:"On-prem forwards to its IPs."},
+ {q:"EC2 instances must resolve corp.example from on-prem DNS. What do you create?",o:["Outbound endpoint + forwarding rule","Inbound endpoint","Private hosted zone","DHCP options with public DNS"],a:0,e:"Rules live on the outbound side."},
+ {q:"Which VPC attributes must be on for private hosted zones?",o:["enableDnsSupport and enableDnsHostnames","Auto-assign public IP","Dedicated tenancy","Flow logs"],a:0,e:"Both."},
+ {q:"Where is the Amazon DNS server in 10.0.0.0/16?",o:["10.0.0.2","10.0.0.1","10.0.0.3","10.0.255.255"],a:0,e:"Base + 2."},
+ {q:"Block lookups of known malicious domains from your VPCs.",o:["Route 53 Resolver DNS Firewall","NACL","AWS WAF","Shield"],a:0,e:"Domain lists, per VPC."},
+ {q:"How do many accounts reuse the same forwarding rules?",o:["Share them with AWS RAM","Copy them","Peering","Global tables"],a:0,e:"Then associate with each VPC."}],
+sources:[["DNS attributes in your VPC","https://docs.aws.amazon.com/vpc/latest/userguide/vpc-dns.html"],["Route 53 Resolver","https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver.html"],["Private hosted zones","https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/hosted-zones-private.html"],["DNS Firewall","https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-dns-firewall.html"]]
+};
+
+window.BANK=[{"n":289,"q":"Where is the Amazon-provided DNS server (Route 53 Resolver) in a VPC?","o":["VPC base + 2 (e.g. 10.0.0.2) and 169.254.169.253","10.0.0.1","8.8.8.8","The last IP in each subnet"],"a":0,"e":"Also reachable at fd00:ec2::253 for IPv6 (Nitro)."},{"n":290,"q":"What does enableDnsHostnames do?","o":["Gives instances with public IPs public DNS hostnames","Turns on the Amazon DNS server","Creates a public hosted zone","Enables reverse DNS only"],"a":0,"e":"enableDnsSupport turns on the resolver itself. Both are needed for private hosted zones and endpoint private DNS."},{"n":291,"q":"How do instances in a VPC resolve records in a Route 53 private hosted zone?","o":["Associate the private hosted zone with the VPC (and enable DNS support/hostnames)","Make the zone public","Use a NAT Gateway","Add an IGW"],"a":0,"e":"PHZs can be associated with many VPCs, including cross-account."},{"n":292,"q":"On-prem servers must resolve names in a Route 53 private hosted zone. What do you use?","o":["Route 53 Resolver inbound endpoint","Outbound endpoint","Public hosted zone","NAT Gateway"],"a":0,"e":"On-prem DNS forwards queries to the inbound endpoint's IPs."},{"n":293,"q":"EC2 instances must resolve on-prem domain names (e.g. corp.local). What do you use?","o":["Route 53 Resolver outbound endpoint with forwarding rules","Inbound endpoint","Public hosted zone","DHCP only"],"a":0,"e":"Forwarding rules send corp.local queries to on-prem DNS."},{"n":294,"q":"How do multiple VPCs/accounts reuse the same Resolver forwarding rules?","o":["Share them with AWS RAM and associate them with each VPC","Copy them manually","Use VPC peering","Use a public zone"],"a":0,"e":"Central networking accounts own the rules."},{"n":295,"q":"On-prem must use an Interface Endpoint's private DNS name. What else is needed?","o":["A Route 53 Resolver inbound endpoint to resolve it","Nothing","A NAT Gateway","A Gateway Endpoint"],"a":0,"e":"Private DNS records only resolve via the VPC's resolver."},{"n":296,"q":"What is split-horizon DNS in Route 53?","o":["Public and private hosted zones with the same name returning different answers inside vs outside the VPC","Two Regions with one zone","DNS failover","Geolocation routing"],"a":0,"e":"Internal clients get private IPs."},{"n":297,"q":"Which service filters outbound DNS queries from a VPC to block malicious domains?","o":["Route 53 Resolver DNS Firewall","Network Firewall only","Security groups","NACLs"],"a":0,"e":"Domain allow/deny lists for queries through the resolver."},{"n":298,"q":"How do you point instances at your own DNS servers instead of Amazon DNS?","o":["Create a DHCP options set with your DNS servers and associate it with the VPC","Change the route table","Edit the SG","Disable DNS support"],"a":0,"e":"Only one DHCP options set per VPC at a time."},{"n":299,"q":"Which logs capture DNS queries made from a VPC?","o":["Route 53 Resolver query logs","VPC Flow Logs","CloudTrail","S3 access logs"],"a":0,"e":"Flow Logs don't capture traffic to the Amazon DNS server."}];
+/* Bible engine: renders window.D (topic data) and window.BANK (bank questions for this topic). */
+(function(){
+const D=window.D,BANK=window.BANK||[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const main=$("main"),rail=$("rail");
+document.title=D.short+" Bible";
+rail.innerHTML=`<a class="home" href="index.html">← All bibles</a><div class="brand">${esc(D.short)} <span>Bible</span></div>`;
+let html=`<header class="hero"><div class="eyebrow">SAA-C03 field guide · ${esc(D.title)}</div><h1>${D.h1}</h1><p>${D.intro}</p>${D.hooks?`<div class="tags">${D.hooks.map(h=>`<span class="tag">${h}</span>`).join("")}</div>`:""}</header>`;
+const R={};let n=0;
+const chs=D.chapters.concat([{type:"quiz",title:"Boss quiz",sub:""}]);
+chs.forEach((c,i)=>{n++;const id="c"+n,num=String(n).padStart(2,"0");
+  rail.insertAdjacentHTML("beforeend",`<a href="#${id}"><b>${num}</b>${esc(c.nav||c.title)}</a>`);
+  html+=`<section class="ch t-${c.type}" id="${id}"><div class="num">CHAPTER ${num}</div><h2>${c.title}</h2>${c.sub?`<p class="sub">${c.sub}</p>`:""}<div class="cb" data-i="${i}"></div>${c.callout?`<div class="callout">${c.callout}</div>`:""}${c.after||""}</section>`;});
+main.innerHTML=html;
+const links=[...rail.querySelectorAll("a[href^='#']")];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle("cur",a.getAttribute("href")==="#"+e.target.id));}),{rootMargin:"-40% 0px -55% 0px"});
+document.querySelectorAll("section.ch").forEach(s=>io.observe(s));
+
+const T={
+story(c,el){el.innerHTML=`<div class="story">${c.panels.map(p=>`<div class="panel"><div class="em">${p[0]}</div><b>${p[1]}</b>${p[2]}</div>`).join("")}</div>${c.body||""}`;},
+html(c,el){el.innerHTML=c.body;},
+stepper(c,el){const S=c.svg,uid="st"+Math.random().toString(36).slice(2,7);
+  const ctr={};S.nodes.forEach(nd=>ctr[nd.id]=[nd.x+nd.w/2,nd.y+nd.h/2]);const dot={};S.nodes.forEach(nd=>dot[nd.id]=[nd.x+nd.w-14,nd.y+nd.h/2]);
+  let svg=`<svg viewBox="0 0 ${S.w} ${S.h}" role="img" aria-label="${esc(c.title)} diagram">`;
+  (S.zones||[]).forEach(z=>svg+=`<rect class="zone" x="${z[0]}" y="${z[1]}" width="${z[2]}" height="${z[3]}" rx="12"/><text class="zl" x="${z[0]+10}" y="${z[1]+18}">${esc(z[4])}</text>`);
+  (S.wires||[]).forEach(w=>{let d=w;if(Array.isArray(w)){const a=ctr[w[0]],b=ctr[w[1]];d=`M${a[0]},${a[1]} L${b[0]},${b[1]}`;}svg+=`<path class="wire" d="${d}"/>`;});
+  S.nodes.forEach(nd=>svg+=`<g class="node" data-id="${nd.id}"><rect x="${nd.x}" y="${nd.y}" width="${nd.w}" height="${nd.h}" rx="9"/><text x="${nd.x+10}" y="${nd.y+(nd.s?20:nd.h/2+4)}">${esc(nd.t)}</text>${nd.s?`<text class="s" x="${nd.x+10}" y="${nd.y+37}">${esc(nd.s)}</text>`:""}</g>`);
+  svg+=`<g class="pkt"><circle r="8" cx="0" cy="0"/></g></svg>`;
+  el.innerHTML=`<div class="jgrid"><div><div class="jsvg">${svg}</div><div class="row" style="margin-top:10px"><button class="btn sp" type="button">← Back</button><button class="btn pri sn" type="button">Next step →</button><button class="btn sr" type="button">Restart</button></div></div><div><div class="kv"></div><div class="jtext"><div class="stepn"></div><h4></h4><div class="jd"></div></div></div></div>`;
+  let k=0;const pk=el.querySelector(".pkt");
+  function go(i){k=Math.max(0,Math.min(c.steps.length-1,i));const s=c.steps[k];
+    if(s.at&&ctr[s.at]){pk.style.opacity=1;pk.style.transform=`translate(${dot[s.at][0]}px,${dot[s.at][1]}px)`;}else pk.style.opacity=0;
+    pk.classList.toggle("bad",!!s.bad);
+    el.querySelectorAll(".node").forEach(g=>g.classList.toggle("on",(s.on||[s.at]).includes(g.dataset.id)));
+    el.querySelector(".kv").innerHTML=s.kv?`<div class="hdr">${s.kv.map(r=>`<div class="r"><div class="k">${esc(r[0])}</div><div class="v${r[2]?" chg":""}">${r[1]}</div></div>`).join("")}</div>`:"";
+    el.querySelector(".stepn").textContent=`STEP ${k+1} OF ${c.steps.length}`;el.querySelector("h4").innerHTML=s.t;el.querySelector(".jd").innerHTML=s.d;
+    el.querySelector(".sp").disabled=k===0;el.querySelector(".sn").disabled=k===c.steps.length-1;}
+  el.querySelector(".sp").onclick=()=>go(k-1);el.querySelector(".sn").onclick=()=>go(k+1);el.querySelector(".sr").onclick=()=>go(0);go(0);},
+numbers(c,el){el.innerHTML=`<div class="nums">${c.cards.map(n=>`<button type="button" class="flip" aria-label="${esc(n[2])}: tap to flip"><div class="in"><div class="fa"><span class="lab">${n[2]}</span><span class="hint">tap to flip</span><span class="big">${n[0]}</span><span class="hint">${n[1]}</span></div><div class="ba">${n[3]}${n[4]?`<i>${n[4]}</i>`:""}</div></div></button>`).join("")}</div>`;
+  el.querySelectorAll(".flip").forEach(f=>f.onclick=()=>f.classList.toggle("f"));},
+calc(c,el){el.innerHTML=`<div class="sim"><div>${c.inputs.map(p=>{
+    if(p.type==="select")return `<label>${p.label}<select data-k="${p.id}" class="inline-sel">${p.opts.map(o=>`<option value="${esc(o[0])}"${o[0]==p.val?" selected":""}>${esc(o[1])}</option>`).join("")}</select></label>`;
+    if(p.type==="number"||p.type==="text")return `<label>${p.label}<input data-k="${p.id}" class="inline-in wide" type="${p.type}" value="${esc(p.val)}"${p.min!=null?` min="${p.min}"`:""}${p.max!=null?` max="${p.max}"`:""}></label>`;
+    return `<label>${p.label}: <span class="rv"></span><input data-k="${p.id}" type="range" min="${p.min}" max="${p.max}" step="${p.step||1}" value="${p.val}"></label>`;}).join("")}</div><div><div class="kpis co"></div><div class="gauge" hidden><i></i></div><div class="status"></div>${c.note?`<p class="src" style="margin-top:10px">${c.note}</p>`:""}</div></div>`;
+  const f=new Function("v",c.fn);
+  function run(){const v={};el.querySelectorAll("[data-k]").forEach(x=>{v[x.dataset.k]=x.type==="range"||x.type==="number"?+x.value:x.value;const rv=x.parentElement.querySelector(".rv");if(rv)rv.textContent=(+x.value).toLocaleString();});
+    let r;try{r=f(v);}catch(e){r={out:[["Error",esc(e.message)]]};}
+    el.querySelector(".co").innerHTML=(r.out||[]).map(o=>`<div class="kpi${o[2]?" w":""}"><div class="l">${o[0]}</div><div class="v">${o[1]}</div></div>`).join("");
+    const g=el.querySelector(".gauge");if(r.bar!=null){g.hidden=false;g.querySelector("i").style.width=Math.min(100,r.bar*100)+"%";g.classList.toggle("over",r.bar>1);}else g.hidden=true;
+    const st=el.querySelector(".status");if(r.status){st.hidden=false;st.className="status "+r.status[0];st.innerHTML=r.status[1];}else st.hidden=true;}
+  el.querySelectorAll("[data-k]").forEach(x=>x.addEventListener("input",run));run();},
+tree(c,el){let path=[];function node(){let nd=c.root;path.forEach(i=>nd=nd.opts[i][1]);return nd;}
+  function draw(){const nd=node();let crumbs="";let cur=c.root;path.forEach(i=>{crumbs+=`<span class="crumb">${cur.q} → <b>${cur.opts[i][0]}</b></span>`;cur=cur.opts[i][1];});
+    el.innerHTML=`<div class="tree">${crumbs?`<div class="crumbs">${crumbs}</div>`:""}${nd.a?`<div class="leaf"><div class="src">Answer</div><div class="big2">${nd.a}</div><p>${nd.why||""}</p></div>`:`<div class="tq">${nd.q}</div><div class="row">${nd.opts.map((o,i)=>`<button class="btn" type="button" data-i="${i}">${o[0]}</button>`).join("")}</div>`}<div class="row" style="margin-top:12px">${path.length?`<button class="btn" type="button" data-b="1">← Back</button><button class="btn" type="button" data-r="1">Start over</button>`:""}</div></div>`;
+    el.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{path.push(+b.dataset.i);draw();});
+    const bb=el.querySelector("[data-b]");if(bb)bb.onclick=()=>{path.pop();draw();};const rr=el.querySelector("[data-r]");if(rr)rr.onclick=()=>{path=[];draw();};}
+  draw();},
+compare(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn ox" type="button" aria-pressed="false">Show ★ rows only</button></div><div class="tw"><table class="cmp"><thead><tr><th>Feature</th>${c.cols.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${c.rows.map(r=>`<tr class="${r[1]?"ex":""}"><td>${r[0]}</td>${r.slice(2).map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const b=el.querySelector(".ox");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);el.querySelector(".cmp").classList.toggle("only",on);};},
+deep(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn oa" type="button">Open all</button><button class="btn ca" type="button">Close all</button></div><div class="deep">${c.groups.map(g=>`<details><summary>${g.h}<span class="cnt">${g.items.length} facts</span></summary><ul>${g.items.map(x=>`<li>${x}</li>`).join("")}</ul></details>`).join("")}</div>`;
+  el.querySelector(".oa").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=true);el.querySelector(".ca").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=false);},
+traps(c,el){el.innerHTML=`<div class="traps">${c.cards.map(t=>`<button type="button" class="trap"><span class="t1">${t[0]} · true or false?</span><div class="q">${t[1]}</div><span class="tap">tap to reveal</span><div class="a">${t[2]}</div></button>`).join("")}</div>`;
+  el.querySelectorAll(".trap").forEach(b=>b.onclick=()=>b.classList.toggle("open"));},
+triggers(c,el){el.innerHTML=`<div class="trg">${c.items.map(g=>`<details><summary>${g[0]}</summary><p>→ ${g[1]}</p></details>`).join("")}</div>`;},
+quiz(c,el){quiz(el);}
+};
+document.querySelectorAll(".cb").forEach(el=>{const c=chs[+el.dataset.i];T[c.type](c,el);});
+
+/* ---- quiz (question-bank pattern) ---- */
+function quiz(el){
+  const sec=el.closest("section");sec.classList.add("qz");
+  const QB=[];(D.quiz||[]).forEach(q=>QB.push(Object.assign({c:"X"},q)));BANK.forEach(q=>QB.push({c:"B",q:q.q,o:q.o,a:q.a,e:q.e,n:q.n}));
+  QB.forEach((q,i)=>q.id=i);
+  const QC={X:"Bible questions",B:"From your question bank"};
+  sec.querySelector(".sub")?.remove();
+  el.innerHTML=`<p class="sub">${QB.length} questions: ${(D.quiz||[]).length} new ones from this bible, plus all ${BANK.length} from your question bank's "${esc(D.title)}" topic (each shows its bank Q#). Same controls as your bank; progress saves in this browser.</p>
+  <div class="qstats"><div class="qs"><b class="qTotal">0</b><span>Questions</span></div><div class="qs"><b class="qDone">0</b><span>Answered</span></div><div class="qs"><b class="qPct">–</b><span>Accuracy</span></div><div class="qs"><b class="qMiss">0</b><span>Missed</span></div></div>
+  <div class="bar"><i class="qBar"></i></div>
+  <div class="qctl"><select class="qCat" aria-label="Source"><option value="all">All questions (${QB.length})</option><option value="X">Bible questions (${(D.quiz||[]).length})</option><option value="B">From your bank (${BANK.length})</option></select>
+  <select class="qMode" aria-label="Mode"><option value="all">All questions</option><option value="new">Unanswered only</option><option value="miss">Missed only</option></select>
+  <button class="btn qShuf" type="button">Shuffle: off</button><button class="btn qReset" type="button">Reset progress</button>
+  <form class="qjump"><input type="number" min="1" inputmode="numeric" placeholder="Go to Q#" aria-label="Go to question number"><button class="btn" type="submit">Go</button></form></div>
+  <div class="qcard"></div><p class="src">Keys (while the quiz is on screen): 1–4 or A–D to answer · ← → to move · Enter for next</p>
+  ${D.sources?`<p class="src" style="margin-top:22px">Sources: ${D.sources.map(s=>`<a href="${s[1]}">${esc(s[0])}</a>`).join(" · ")}. Checked ${D.checked||"Nov 2026"}.</p>`:""}`;
+  const q$=s=>el.querySelector(s);
+  const KEY="bible-"+D.code+"-v1";let st={};try{st=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+  const perm={};const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const ord=q=>perm[q.id]||(perm[q.id]=sh(q.o.map((_,i)=>i)));
+  let deck=[],pos=0,shuf=false;
+  function build(){const c=q$(".qCat").value,m=q$(".qMode").value;deck=QB.filter(q=>(c==="all"||q.c===c)&&(m==="all"||(m==="new"&&!st[q.id])||(m==="miss"&&st[q.id]&&!st[q.id].ok)));if(shuf)deck=sh(deck);pos=0;}
+  function stats(){const ans=QB.filter(q=>st[q.id]),ok=ans.filter(q=>st[q.id].ok).length;q$(".qTotal").textContent=QB.length;q$(".qDone").textContent=ans.length;q$(".qPct").textContent=ans.length?Math.round(ok/ans.length*100)+"%":"–";q$(".qMiss").textContent=ans.length-ok;q$(".qBar").style.width=(ans.length/QB.length*100)+"%";}
+  function render(){stats();const box=q$(".qcard");if(!deck.length){box.innerHTML="<p>No questions match this filter.</p>";return;}
+    const q=deck[pos],s=st[q.id],L="ABCD";
+    box.innerHTML=`<div class="qhead"><span class="qtag">${QC[q.c]}${q.n?` · bank Q${q.n}`:""}</span><span class="qpos">Q${q.id+1} · ${pos+1} / ${deck.length}</span></div><div class="q">${esc(q.q)}</div>
+    <div class="opts">${ord(q).map((oi,k)=>{let cl="";if(s){if(oi===q.a)cl=" ok";else if(oi===s.p)cl=" no";}return `<button type="button" class="btn opt${cl}" data-o="${oi}"${s?" disabled":""}><span class="L">${L[k]}</span><span>${esc(q.o[oi])}</span></button>`;}).join("")}</div>
+    ${s?`<div class="why ${s.ok?"ok":"no"}"><b>${s.ok?"✓ Correct.":"✗ Not quite."}</b> ${esc(q.e)}</div>`:""}
+    <div class="qnav"><button class="btn qp" type="button"${pos===0?" disabled":""}>← Prev</button><button class="btn pri qn" type="button"${pos===deck.length-1?" disabled":""}>Next →</button></div>`;
+    box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(+b.dataset.o));box.querySelector(".qp").onclick=()=>go(-1);box.querySelector(".qn").onclick=()=>go(1);}
+  function pick(oi){const q=deck[pos];if(!q||st[q.id])return;st[q.id]={p:oi,ok:oi===q.a};save();render();}
+  function go(d){const k=pos+d;if(k<0||k>=deck.length)return;pos=k;render();try{history.replaceState(null,"","#q="+(deck[pos].id+1));}catch(e){}}
+  function jump(v){v=parseInt(v,10);if(!(v>=1&&v<=QB.length))return false;let i=deck.findIndex(q=>q.id===v-1);if(i<0){q$(".qCat").value="all";q$(".qMode").value="all";build();i=deck.findIndex(q=>q.id===v-1);}pos=i;render();try{history.replaceState(null,"","#q="+v);}catch(e){}return true;}
+  q$(".qCat").onchange=q$(".qMode").onchange=()=>{build();render();};
+  q$(".qShuf").onclick=()=>{shuf=!shuf;q$(".qShuf").textContent="Shuffle: "+(shuf?"on":"off");build();render();};
+  q$(".qReset").onclick=()=>{if(!confirm("Reset all quiz answers for this bible?"))return;st={};save();for(const k in perm)delete perm[k];build();render();};
+  q$(".qjump").onsubmit=e=>{e.preventDefault();const inp=q$(".qjump input");if(jump(inp.value)){inp.value="";q$(".qcard").scrollIntoView({block:"nearest"});}};
+  let vis=false;new IntersectionObserver(es=>es.forEach(e=>vis=e.isIntersecting),{threshold:.2}).observe(sec);
+  document.addEventListener("keydown",e=>{if(!vis||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;const q=deck[pos];if(!q)return;const k=e.key.toUpperCase();
+    let idx="1234".indexOf(k);if(idx<0)idx="ABCD".indexOf(k);
+    if(k.length===1&&idx>=0){const oi=ord(q)[idx];if(oi!==undefined){pick(oi);e.preventDefault();}}
+    else if(e.key==="ArrowRight"||(e.key==="Enter"&&st[q.id])){go(1);e.preventDefault();}else if(e.key==="ArrowLeft"){go(-1);e.preventDefault();}});
+  build();const m=(location.hash+"&"+location.search).match(/(?:^|[#?&])(?:q|page)=(\d+)/i);if(m&&jump(m[1]))setTimeout(()=>sec.scrollIntoView(),60);else render();
+}
+})();
+</script>
+</body>
+</html>

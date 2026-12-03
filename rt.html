@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Route Tables Bible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky chapter rail (left on desktop, top strip on phones) + one long field guide of interactive chapters. */
+:root{
+  --bg:#f4f1ec; --paper:#fffdf9; --ink:#1b1d22; --muted:#61656e; --line:#ddd6cb; --accent:#e0531f; --accent-soft:#fbe6dc;
+  --teal:#11706a; --teal-soft:#dcf0ee; --bad:#c0392b; --bad-soft:#f8e0dc; --ok:#23784a; --ok-soft:#dff2e6; --code:#f0ece5; --hl:#ffe58f;
+  --display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body)}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1260px;margin:0 auto;gap:28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+nav.rail{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;padding-block:28px;display:flex;flex-direction:column;gap:2px;max-height:100vh;overflow:auto}
+nav.rail .brand{font:800 1.5rem/1 var(--display);margin-bottom:14px}
+nav.rail .brand span{color:var(--accent)}
+nav.rail a{font:500 .9rem var(--body);color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px;display:flex;gap:8px}
+nav.rail a b{font:600 .74rem var(--mono);color:var(--accent);min-width:20px;padding-top:2px}
+nav.rail a:hover,nav.rail a.cur{background:var(--paper);color:var(--ink)}
+main{padding-block:28px 80px;min-width:0}
+.hero{padding:6px 0 18px}
+.hero .eyebrow{font:600 .78rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.hero h1{font:800 clamp(2.4rem,6vw,4.2rem)/.95 var(--display);margin:8px 0 12px;letter-spacing:-.02em;text-wrap:balance}
+.hero p{max-width:62ch;color:var(--muted);font-size:1.08rem;margin:0}
+.hero .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tag{font:600 .76rem var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:5px 10px}
+section.ch{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px 28px;margin-top:22px;scroll-margin-top:16px}
+.ch .num{font:600 .78rem var(--mono);color:var(--accent);letter-spacing:.08em}
+.ch h2{font:800 1.9rem/1.1 var(--display);margin:4px 0 6px;letter-spacing:-.01em;text-wrap:balance}
+.ch .sub{color:var(--muted);margin:0 0 18px;max-width:66ch}
+h3{font:600 1.05rem var(--body);margin:20px 0 6px}
+p{max-width:70ch}
+code{font:.86em var(--mono);background:var(--code);padding:1px 5px;border-radius:4px}
+pre{font:13px/1.55 var(--mono);background:var(--code);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:8px 0}
+.btn{font:600 .88rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0}
+.new{display:inline-block;font:600 .7rem var(--mono);background:var(--teal);color:var(--paper);border-radius:6px;padding:2px 7px;vertical-align:2px}
+/* story */
+.story{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.panel .em{font-size:1.8rem;line-height:1}
+.panel b{display:block;margin:6px 0 2px}
+/* journey */
+.jgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.jsvg{border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
+.jsvg svg{display:block;width:100%;height:auto}
+.node rect{fill:var(--paper);stroke:var(--line);stroke-width:1.6;transition:stroke .3s,fill .3s}
+.node text{fill:var(--ink);font:600 12px var(--mono)}
+.node .s{font:400 10.5px var(--mono);fill:var(--muted)}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.zone{fill:none;stroke:var(--line);stroke-dasharray:5 4}
+.zl{font:600 11px var(--mono);fill:var(--muted)}
+.wire{stroke:var(--line);stroke-width:2;fill:none}
+#pkt{transition:transform .8s cubic-bezier(.5,0,.3,1)}
+#pkt circle{fill:var(--accent)}
+#pkt.bad circle{fill:var(--bad)}
+.hdr{font:13px/1.5 var(--mono);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.hdr .r{display:grid;grid-template-columns:88px 1fr;border-bottom:1px solid var(--line)}
+.hdr .r:last-child{border-bottom:0}
+.hdr .k{background:var(--code);padding:6px 10px;color:var(--muted)}
+.hdr .v{padding:6px 10px;transition:background .4s}
+.hdr .v.chg{background:var(--hl)}
+.ttab{width:100%;border-collapse:collapse;font:12.5px var(--mono);margin-top:10px}
+.ttab th,.ttab td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.ttab th{background:var(--code);color:var(--muted);font-weight:600}
+.jtext{margin-top:12px;min-height:110px}
+.jtext .stepn{font:600 .74rem var(--mono);color:var(--accent)}
+.jtext h4{margin:2px 0 4px;font:700 1.15rem var(--display)}
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;cursor:pointer;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flip.f .in{transform:rotateY(180deg)}
+.flip .fa,.flip .ba{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column}
+.flip .fa{background:var(--bg)}
+.flip .fa .big{font:800 2.1rem/1 var(--display);color:var(--accent);margin-top:auto}
+.flip .fa .lab{font:600 .82rem var(--body)}
+.flip .fa .hint{font:.7rem var(--mono);color:var(--muted)}
+.flip .ba{background:var(--ink);color:var(--paper);transform:rotateY(180deg);font-size:.86rem;line-height:1.45;overflow:auto}
+.flip .ba i{display:block;font-style:normal;color:var(--hl);font-weight:600;margin-top:6px}
+:root[data-theme="dark"] .flip .ba i{color:#ffd76a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .flip .ba i{color:#8a5a00}}
+/* sim */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim input[type=range]{width:100%;accent-color:var(--accent)}
+.gauge{height:26px;border-radius:99px;background:var(--code);overflow:hidden;border:1px solid var(--line);margin-top:8px}
+.gauge i{display:block;height:100%;background:var(--ok);transition:width .3s,background .3s}
+.gauge.over i{background:var(--bad)}
+.big2{font:800 2rem/1.1 var(--display)}
+.status{border-radius:12px;padding:12px 14px;margin-top:12px;font-weight:600}
+.status.ok{background:var(--ok-soft);color:var(--ok)}
+.status.bad{background:var(--bad-soft);color:var(--bad)}
+/* ha */
+.ha svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.az rect.box{fill:var(--paper);stroke:var(--line);stroke-width:1.6}
+.az.down rect.box{fill:var(--bad-soft);stroke:var(--bad)}
+.az text{font:600 12px var(--mono);fill:var(--ink)}
+.natb rect{fill:var(--accent);stroke:none}
+.natb text{fill:#fff;font:600 11px var(--mono)}
+.natb.dead rect{fill:var(--muted)}
+.ec{fill:var(--paper);stroke:var(--ink);stroke-width:1.2}
+.lk{stroke-width:2.4;fill:none;stroke-dasharray:6 5}
+.lk.good{stroke:var(--teal)}
+.lk.cross{stroke:var(--bad)}
+.lk.dead{stroke:var(--muted);opacity:.35}
+.lk.anim{animation:d 1s linear infinite}
+@keyframes d{to{stroke-dashoffset:-22}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.kpi .l{font:600 .72rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.kpi .v{font:800 1.35rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.inline-in{font:inherit;width:110px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+/* compare */
+.cmp{width:100%;border-collapse:collapse;font-size:.92rem}
+.cmp th,.cmp td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+.cmp th{font:600 .74rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.cmp td:first-child{font-weight:600;width:22%}
+.cmp tr.ex td:first-child::after{content:" ★";color:var(--accent)}
+.cmp.only tr:not(.ex){display:none}
+.tw{overflow-x:auto}
+/* lab */
+.lab ol{list-style:none;padding:0;margin:0;counter-reset:s}
+.lab li{counter-increment:s;border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 52px;margin-bottom:10px;position:relative;background:var(--bg)}
+.lab li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:600 .82rem/26px var(--mono);text-align:center}
+.lab li.done{opacity:.6}
+.lab li.done::before{content:"✓";background:var(--ok-soft);color:var(--ok)}
+.lab .cb{position:absolute;right:12px;top:10px}
+.copy{font:600 .72rem var(--mono);border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:6px;padding:3px 8px;cursor:pointer;float:right}
+/* traps */
+.traps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.trap{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg);text-align:left;font:inherit;color:inherit;cursor:pointer}
+.trap .t1{font:600 .72rem var(--mono);color:var(--bad);text-transform:uppercase;letter-spacing:.06em}
+.trap .q{font-weight:600;margin:4px 0}
+.trap .a{display:none;border-top:1px dashed var(--line);margin-top:8px;padding-top:8px;font-size:.92rem}
+.trap .a b{color:var(--ok)}
+.trap.open .a{display:block}
+.trap .tap{font:.72rem var(--mono);color:var(--muted)}
+.trap.open .tap{display:none}
+/* metrics */
+.mx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
+.sym{display:flex;flex-direction:column;gap:6px}
+.sym button{text-align:left}
+.mcard{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);min-height:180px}
+.mcard .mn{font:600 1.15rem var(--mono);color:var(--teal)}
+/* triggers */
+.trg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.trg details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.trg summary{cursor:pointer;font-weight:600}
+.trg details p{margin:6px 0 0;color:var(--teal);font-weight:600}
+/* quiz */
+.bar{height:8px;background:var(--code);border-radius:99px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+/* bank-style quiz */
+.qstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.qs{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.qs b{display:block;font:800 1.5rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.qs span{font:600 .7rem var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.qctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.qctl select,.qjump input{font:500 .9rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.qctl select{flex:1 1 220px;min-width:0}
+.qjump{display:flex;gap:6px}
+.qjump input{width:110px}
+.qcard{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--bg)}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.qtag{font:600 .76rem var(--body);background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:4px 10px}
+.qpos{font:600 .78rem var(--mono);color:var(--muted)}
+.qz .q{font:600 1.1rem var(--body);margin:12px 0 14px}
+.qz .opts{display:grid;gap:8px}
+.qz .opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--paper);font-weight:500}
+.qz .opt .L{flex:none;width:26px;height:26px;border-radius:7px;background:var(--code);font:600 .8rem/26px var(--mono);text-align:center}
+.qz .opt:disabled{opacity:1;cursor:default}
+.qz .opt.ok{background:var(--ok-soft);border-color:var(--ok)}
+.qz .opt.no{background:var(--bad-soft);border-color:var(--bad)}
+.qz .why{margin-top:12px;font-size:.95rem;border-radius:10px;padding:10px 12px}
+.qz .why.ok{background:var(--ok-soft)}.qz .why.no{background:var(--bad-soft)}
+.qnav{display:flex;justify-content:space-between;margin-top:16px}
+@media (max-width:600px){.qstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.src{font-size:.82rem;color:var(--muted)}
+.src a{color:var(--teal)}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:0}nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);flex-direction:row;overflow-x:auto;padding-block:10px;max-height:none;border-bottom:1px solid var(--line)}nav.rail .brand{display:none}nav.rail a{white-space:nowrap}.jgrid,.sim,.mx{grid-template-columns:minmax(0,1fr)}section.ch{padding:20px 16px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#pkt,.flip .in{transition:none}.lk.anim{animation:none}}
+
+nav.rail .home{font:600 .8rem var(--mono);color:var(--teal);margin-bottom:10px;padding:0 10px}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.pkt{transition:transform .8s cubic-bezier(.5,0,.3,1),opacity .3s}
+.pkt circle{fill:var(--accent)}.pkt.bad circle{fill:var(--bad)}
+.kv{margin-bottom:10px}
+.jd{line-height:1.55}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim label select,.sim label input.wide{display:block;margin-top:4px;width:100%;max-width:320px}
+.inline-sel{font:inherit;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.kpis.co{margin-top:0}
+.tree{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.tq{font:700 1.15rem var(--display);margin-bottom:10px}
+.crumbs{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;font-size:.88rem;color:var(--muted)}
+.leaf .big2{color:var(--teal);font-size:1.6rem}
+.deep details{border:1px solid var(--line);border-radius:12px;background:var(--bg);margin-bottom:8px}
+.deep summary{cursor:pointer;padding:12px 14px;font-weight:600;display:flex;justify-content:space-between;gap:10px}
+.deep .cnt{font:600 .72rem var(--mono);color:var(--muted);white-space:nowrap}
+.deep ul{margin:0;padding:0 18px 12px 34px}
+.deep li{margin:5px 0}
+.qz .sub{margin-bottom:14px}
+table.mini{border-collapse:collapse;font-size:.9rem;margin:8px 0}table.mini td,table.mini th{border:1px solid var(--line);padding:5px 9px;text-align:left}
+.kpis.co .v{font:700 1.05rem/1.35 var(--mono);overflow-wrap:anywhere}
+.kpi.w{grid-column:1/-1}.kpi.w .v{font-size:.92rem}
+</style>
+</head>
+<body>
+<div class="shell"><nav class="rail" id="rail" aria-label="Chapters"></nav><main id="main"></main></div>
+<script>window.D={
+code:"RT",short:"Route Tables",title:"Route Tables & Subnets",
+tagline:"Local route, main table, longest prefix, targets, blackholes, gateway route tables, propagation",
+h1:"Every packet asks one question: where next?",
+intro:"How a route table picks a path, which table a subnet uses, every target type, and the less obvious pieces: blackholes, gateway route tables, route propagation and middlebox routing.",
+hooks:["local can't be deleted","most specific wins","1 subnet → 1 table","main = keep private"],
+chapters:[
+{type:"story",nav:"Why route tables",title:"Why route tables exist",sub:"Four panels.",panels:[
+ ["📦","A packet leaves an instance","It has a destination IP. Something has to decide where it goes next."],
+ ["🗺️","The subnet's route table decides","Each row says: traffic to <i>this range</i> goes to <i>this target</i> (IGW, NAT, peering, endpoint…)."],
+ ["🎯","The most specific row wins","If two rows match, the one with the longest prefix (biggest /n) wins. /32 beats /24 beats /0."],
+ ["🏠","Local is always there","Every table has a <b>local</b> route for the VPC's CIDR, so instances in a VPC can always reach each other."]],
+ callout:"<b>Web dev picture:</b> a route table is like an Express router: the most specific path (<code>/api/users/:id</code>) wins over the catch-all (<code>*</code>). <code>0.0.0.0/0</code> is the catch-all."},
+{type:"stepper",nav:"Route lookup",title:"Watch a route lookup",sub:"One private-subnet route table, four destinations. See which row wins and why.",
+ svg:{w:640,h:330,zones:[[10,10,620,310,"private subnet's route table"]],
+  nodes:[{id:"r1",x:30,y:40,w:580,h:46,t:"10.0.0.0/16 → local",s:"the VPC itself · can't be deleted"},
+   {id:"r2",x:30,y:96,w:580,h:46,t:"10.1.0.0/16 → pcx-11 (peering)",s:"a peered VPC"},
+   {id:"r3",x:30,y:152,w:580,h:46,t:"pl-63a5400a (S3) → vpce-22",s:"Gateway Endpoint prefix list"},
+   {id:"r4",x:30,y:208,w:580,h:46,t:"0.0.0.0/0 → nat-33",s:"catch-all to the NAT Gateway"},
+   {id:"r5",x:30,y:264,w:580,h:46,t:"172.16.0.0/16 → nat-deleted   blackhole",s:"target deleted"}]},
+ steps:[
+ {at:"r1",t:"To 10.0.5.20 (another subnet)",d:"Matches <code>10.0.0.0/16</code> (and <code>0.0.0.0/0</code>). /16 is longer than /0, so <b>local</b> wins. Traffic stays in the VPC.",kv:[["dst","10.0.5.20"],["matches","/16, /0"],["winner","local",1]]},
+ {at:"r2",t:"To 10.1.3.7 (peered VPC)",d:"Matches <code>10.1.0.0/16</code> and the catch-all. /16 wins → peering connection.",kv:[["dst","10.1.3.7"],["winner","pcx-11",1]]},
+ {at:"r3",t:"To an S3 IP (52.216.x.x)",d:"The S3 prefix list holds S3's IP ranges for this Region. Those prefixes are more specific than /0, so S3 traffic goes to the <b>Gateway Endpoint</b>, around the NAT, for free.",kv:[["dst","52.216.8.10"],["winner","vpce-22",1]]},
+ {at:"r4",t:"To 142.250.1.1 (any website)",d:"Only the catch-all matches → NAT Gateway → internet.",kv:[["dst","142.250.1.1"],["winner","nat-33",1]]},
+ {at:"r5",bad:true,t:"To 172.16.4.4: blackhole",d:"The NAT this route pointed to was deleted, so the route shows <b>blackhole</b> and matching traffic is dropped. Note: the more specific /16 still beats /0, so it doesn't fall back to the catch-all. Fix: delete or retarget the route.",kv:[["dst","172.16.4.4"],["winner","blackhole ✗",1]]}]},
+{type:"numbers",nav:"The numbers",title:"The numbers wall",sub:"Tap to flip.",cards:[
+ ["1","table","Tables per subnet","A subnet is associated with exactly one route table at a time. One table can serve many subnets.",""],
+ ["1","main","Main route table","Every VPC has one main table. Subnets without an explicit association use it.","Best practice: keep main private."],
+ ["200","per VPC","Route tables per VPC","Default quota (adjustable).",""],
+ ["50","routes","Routes per table","Default for routes you add (adjustable, up to 1,000). Propagated routes have their own limit (100).","A prefix list counts as its max entries."],
+ ["/32","beats /0","Longest prefix wins","The most specific matching route wins, regardless of row order.",""],
+ ["0.0.0.0/0","IPv4","Catch-all","Default route for IPv4. For IPv6 it's ::/0.",""],
+ ["1","per edge","Gateway route table","A route table edge-associated with an IGW or VGW handles traffic coming <b>in</b> through that gateway.","Used for ingress inspection."]]},
+{type:"tree",nav:"Pick the target",title:"Pick the target",sub:"Where should this route point?",root:{q:"Where is the traffic going?",opts:[
+ ["The internet",{q:"Who starts the connections?",opts:[["Both sides (public servers)",{a:"0.0.0.0/0 → igw",why:"Public subnet. Instances need public IPs."}],["Only my instances (IPv4)",{a:"0.0.0.0/0 → nat-xxxx",why:"In the private subnet's table. The NAT lives in a public subnet."}],["Only my instances (IPv6)",{a:"::/0 → eigw-xxxx",why:"Egress-only IGW."}]]}],
+ ["S3 or DynamoDB",{a:"pl-xxxx → vpce-xxxx (Gateway Endpoint)",why:"Added automatically to the tables you select when creating the endpoint. Free."}],
+ ["Another VPC",{q:"How many VPCs?",opts:[["Just one",{a:"Other VPC's CIDR → pcx-xxxx",why:"Peering. Add routes on both sides."}],["Many (hub)",{a:"Other CIDRs → tgw-xxxx",why:"Transit Gateway; routes can be propagated in the TGW's own route tables."}]]}],
+ ["On-premises",{a:"On-prem CIDR → vgw-xxxx (or tgw)",why:"VPN/Direct Connect. Turn on route propagation to learn routes via BGP."}],
+ ["Through a firewall appliance",{a:"Route → eni-xxxx / instance / GWLB endpoint",why:"Middlebox routing: point the route at the appliance's network interface or a Gateway Load Balancer endpoint."}]]}},
+{type:"compare",nav:"Table types",title:"Main vs custom vs gateway route tables",sub:"★ marks exam favorites.",cols:["Main","Custom (subnet)","Gateway route table"],rows:[
+ ["Created",0,"Automatically with the VPC","By you","By you"],
+ ["Associated with",1,"Any subnet with no explicit association","Subnets you choose","An IGW or VGW (edge association)"],
+ ["Handles",1,"Traffic leaving those subnets","Traffic leaving those subnets","Traffic <b>entering</b> the VPC through that gateway"],
+ ["Typical use",1,"Keep it private (safe default)","Public tables, per-AZ NAT tables","Send inbound traffic to an inspection appliance"],
+ ["Can be deleted",0,"No (you can make another table main)","Yes, when no subnets use it","Yes, after removing the edge association"]]},
+{type:"deep",nav:"Nano facts",title:"Nano facts",sub:"Grouped details.",groups:[
+ {h:"Basics",items:["Every route table has a local route for each VPC CIDR (IPv4 and IPv6). You can't delete it.","You can add a route more specific than local (for a subnet's CIDR) pointing to an appliance, for middlebox inspection between subnets.","Each subnet uses exactly one table; a table can serve many subnets.","New subnets use the main table until you associate another.","Route order in the console doesn't matter; longest prefix match does."]},
+ {h:"Targets",items:["local · igw · nat · eigw (Egress-only IGW) · vgw (virtual private gateway) · tgw (Transit Gateway) · pcx (peering) · vpce (Gateway Endpoint or GWLB endpoint) · eni / instance · carrier gateway (Wavelength) · core network (Cloud WAN).","Gateway Endpoint routes use a prefix list destination (pl-xxxx) and can't be added by hand; AWS adds them to the tables you select.","A NAT instance route targets the instance ID (or its ENI)."]},
+ {h:"Blackholes",items:["When a target is deleted (NAT, peering, ENI, instance), the route stays but its state becomes blackhole.","Matching traffic is dropped; it does not fall back to a less specific route.","Fix by deleting or replacing the route."]},
+ {h:"Propagation",items:["With a VGW attached, you can turn on route propagation per route table: routes learned over VPN/DX (BGP) appear automatically.","If a static route and a propagated route have the same prefix, the static route is preferred.","Transit Gateways have their own route tables with associations and propagations."]},
+ {h:"Gateway route tables (ingress routing)",items:["Associate a route table with the IGW or VGW (an 'edge association').","Its routes send incoming traffic for a subnet's CIDR to an appliance ENI or GWLB endpoint first.","This is how you inspect all inbound internet traffic before it reaches public subnets.","Missed it before: the gateway route table lives on the IGW; endpoint routes live in the subnets' tables."]},
+ {h:"Best practices",items:["Keep the main table private; give public subnets their own custom table.","One private table per AZ when each AZ has its own NAT Gateway.","Never point a private subnet's 0.0.0.0/0 to an IGW."]}]},
+{type:"traps",nav:"Trap cards",title:"Trap cards",sub:"True or false?",cards:[
+ ["Order","Routes are evaluated top to bottom like NACL rules.","<b>False.</b> Longest prefix match wins, regardless of order."],
+ ["Local","You can delete the local route to isolate subnets.","<b>False.</b> It can't be deleted. Isolate with SGs/NACLs."],
+ ["Association","A subnet can use two route tables.","<b>False.</b> One table per subnet."],
+ ["Main","Put the IGW route in the main table so every subnet gets internet.","<b>False</b> as a practice: new subnets would become public by accident. Keep main private."],
+ ["Blackhole","If a NAT is deleted, its traffic falls back to the next route.","<b>False.</b> The route becomes a blackhole and drops traffic."],
+ ["Endpoints","Gateway Endpoint routes go in the gateway route table.","<b>False.</b> They go in the subnets' route tables you select."],
+ ["Peering","Adding a peering connection makes traffic flow automatically.","<b>False.</b> You add routes on both sides (and allow it in SGs)."]]},
+{type:"triggers",nav:"Exam triggers",title:"Exam triggers",sub:"Question says → you think.",items:[
+ ["“Instances can't reach the internet, IGW attached”","Check the subnet's route table for 0.0.0.0/0 → igw"],["“Route shows blackhole”","The target was deleted"],
+ ["“Inspect inbound traffic before it reaches the web tier”","Gateway route table on the IGW → firewall/GWLB endpoint"],["“Learn on-prem routes automatically”","Route propagation from the VGW"],
+ ["“Inspect traffic between two subnets”","More specific route than local → appliance ENI"],["“New subnets shouldn't be public by default”","Keep the main route table private"],
+ ["“S3 traffic should bypass the NAT”","Gateway Endpoint adds pl → vpce route"]]}
+],
+quiz:[
+ {q:"Routes 10.0.0.0/16 → local, 10.0.8.0/24 → eni-fw and 0.0.0.0/0 → nat. Traffic to 10.0.8.9 goes where?",o:["eni-fw","local","nat","Dropped"],a:0,e:"/24 is more specific than /16."},
+ {q:"A subnet has no explicit route table association. Which table does it use?",o:["The main route table","None, it can't send traffic","The most recent custom table","The gateway route table"],a:0,e:"Implicit association with main."},
+ {q:"Can you delete the local route?",o:["No","Yes","Only in custom tables","Only if the VPC has one subnet"],a:0,e:"It's always there."},
+ {q:"You delete a NAT Gateway that a route points to. The route's status becomes…",o:["Blackhole","Active","Deleted automatically","Propagated"],a:0,e:"Traffic matching it is dropped."},
+ {q:"How do you send all inbound internet traffic through a firewall appliance before the public subnets?",o:["Gateway route table associated with the IGW","A NACL","A route in the main table","An SG on the IGW"],a:0,e:"Ingress routing via edge association."},
+ {q:"On-prem routes over VPN should appear in your route table automatically. Turn on…",o:["Route propagation (with a VGW)","Auto-assign public IP","DNS hostnames","Peering"],a:0,e:"BGP-learned routes propagate."},
+ {q:"How many route tables can one subnet be associated with at a time?",o:["1","2","5","Unlimited"],a:0,e:"One table can serve many subnets, not the reverse."},
+ {q:"Best practice for the main route table?",o:["Keep it private and give public subnets a custom table","Add the IGW route","Delete it","Use it only for endpoints"],a:0,e:"New subnets then start private."},
+ {q:"A static route and a propagated route have the same prefix. Which wins?",o:["The static route","The propagated route","Whichever is newer","Both, load balanced"],a:0,e:"Static is preferred for identical prefixes."},
+ {q:"Which route can you NOT type in by hand?",o:["A Gateway Endpoint's pl-xxxx → vpce route","0.0.0.0/0 → igw","A peering route","A route to an ENI"],a:0,e:"AWS adds it to the tables you select on the endpoint."}],
+sources:[["Route tables","https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html"],["Route priority","https://docs.aws.amazon.com/vpc/latest/userguide/route-tables-priority.html"],["Gateway route tables","https://docs.aws.amazon.com/vpc/latest/userguide/gateway-route-tables.html"],["Middlebox routing","https://docs.aws.amazon.com/vpc/latest/userguide/route-table-options.html"],["VPC quotas","https://docs.aws.amazon.com/vpc/latest/userguide/amazon-vpc-limits.html"]]
+};
+
+window.BANK=[{"n":44,"q":"Which route table does a subnet use if it has no explicit association?","o":["The VPC's main route table","No route table","The default NACL","The last route table created"],"a":0,"e":"Best practice: keep the main route table private so new subnets aren't accidentally public."},{"n":45,"q":"How many route tables can one subnet be associated with?","o":["Exactly one","Two","One per AZ","Unlimited"],"a":0,"e":"One subnet → one route table. One route table → many subnets."},{"n":46,"q":"What is true about the 'local' route?","o":["It exists in every route table for the VPC CIDR and cannot be deleted","It must be added manually","It routes to the internet","It only exists in the main route table"],"a":0,"e":"It lets all subnets in the VPC reach each other."},{"n":47,"q":"When two routes match a destination, which one wins?","o":["The most specific (longest prefix) route","The oldest route","The route with lower cost","A random one"],"a":0,"e":"Longest prefix match. That's why an S3 prefix list route beats 0.0.0.0/0."},{"n":48,"q":"Why create one private route table per AZ?","o":["So each AZ's private subnets use the NAT Gateway in their own AZ","Route tables are AZ-scoped","It's required for endpoints","To avoid the local route"],"a":0,"e":"This keeps NAT traffic in-AZ for resilience and avoids cross-AZ data charges."},{"n":49,"q":"What is a gateway route table (edge association)?","o":["A route table associated with an IGW or VGW to steer incoming traffic, e.g. through a firewall appliance","The main route table","A Transit Gateway route table","A route table for Gateway Endpoints"],"a":0,"e":"Called ingress routing: inspect inbound traffic before it reaches subnets."},{"n":50,"q":"Which of these is NOT a valid route table target?","o":["An S3 bucket","An Internet Gateway","A NAT Gateway","A network interface (ENI)"],"a":0,"e":"Targets include IGW, NAT, VGW, TGW, peering, endpoints, ENIs/instances. S3 is reached via an endpoint, not a bucket target."},{"n":51,"q":"A route shows status 'blackhole'. What does it mean?","o":["Its target (e.g. a NAT Gateway or peering connection) was deleted or is unavailable","Traffic is being inspected","The route is the default","The route is propagated"],"a":0,"e":"Traffic matching a blackhole route is dropped."},{"n":52,"q":"Can a route send traffic to a specific ENI or EC2 instance, such as a firewall appliance?","o":["Yes","No","Only in the default VPC","Only for IPv6"],"a":0,"e":"Common for NAT instances and third-party appliances."},{"n":53,"q":"How do routes from a VPN or Direct Connect appear in a route table automatically?","o":["Enable route propagation for the virtual private gateway","They are always added","Add them to the NACL","Enable DNS hostnames"],"a":0,"e":"With BGP, propagation pushes learned on-prem routes into the route table."},{"n":54,"q":"Best practice for the main route table?","o":["Keep it private and create a separate custom route table for public subnets","Add the IGW route to it","Delete it","Associate every subnet explicitly with it"],"a":0,"e":"Prevents new subnets from becoming public by accident."}];
+/* Bible engine: renders window.D (topic data) and window.BANK (bank questions for this topic). */
+(function(){
+const D=window.D,BANK=window.BANK||[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const main=$("main"),rail=$("rail");
+document.title=D.short+" Bible";
+rail.innerHTML=`<a class="home" href="index.html">← All bibles</a><div class="brand">${esc(D.short)} <span>Bible</span></div>`;
+let html=`<header class="hero"><div class="eyebrow">SAA-C03 field guide · ${esc(D.title)}</div><h1>${D.h1}</h1><p>${D.intro}</p>${D.hooks?`<div class="tags">${D.hooks.map(h=>`<span class="tag">${h}</span>`).join("")}</div>`:""}</header>`;
+const R={};let n=0;
+const chs=D.chapters.concat([{type:"quiz",title:"Boss quiz",sub:""}]);
+chs.forEach((c,i)=>{n++;const id="c"+n,num=String(n).padStart(2,"0");
+  rail.insertAdjacentHTML("beforeend",`<a href="#${id}"><b>${num}</b>${esc(c.nav||c.title)}</a>`);
+  html+=`<section class="ch t-${c.type}" id="${id}"><div class="num">CHAPTER ${num}</div><h2>${c.title}</h2>${c.sub?`<p class="sub">${c.sub}</p>`:""}<div class="cb" data-i="${i}"></div>${c.callout?`<div class="callout">${c.callout}</div>`:""}${c.after||""}</section>`;});
+main.innerHTML=html;
+const links=[...rail.querySelectorAll("a[href^='#']")];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle("cur",a.getAttribute("href")==="#"+e.target.id));}),{rootMargin:"-40% 0px -55% 0px"});
+document.querySelectorAll("section.ch").forEach(s=>io.observe(s));
+
+const T={
+story(c,el){el.innerHTML=`<div class="story">${c.panels.map(p=>`<div class="panel"><div class="em">${p[0]}</div><b>${p[1]}</b>${p[2]}</div>`).join("")}</div>${c.body||""}`;},
+html(c,el){el.innerHTML=c.body;},
+stepper(c,el){const S=c.svg,uid="st"+Math.random().toString(36).slice(2,7);
+  const ctr={};S.nodes.forEach(nd=>ctr[nd.id]=[nd.x+nd.w/2,nd.y+nd.h/2]);const dot={};S.nodes.forEach(nd=>dot[nd.id]=[nd.x+nd.w-14,nd.y+nd.h/2]);
+  let svg=`<svg viewBox="0 0 ${S.w} ${S.h}" role="img" aria-label="${esc(c.title)} diagram">`;
+  (S.zones||[]).forEach(z=>svg+=`<rect class="zone" x="${z[0]}" y="${z[1]}" width="${z[2]}" height="${z[3]}" rx="12"/><text class="zl" x="${z[0]+10}" y="${z[1]+18}">${esc(z[4])}</text>`);
+  (S.wires||[]).forEach(w=>{let d=w;if(Array.isArray(w)){const a=ctr[w[0]],b=ctr[w[1]];d=`M${a[0]},${a[1]} L${b[0]},${b[1]}`;}svg+=`<path class="wire" d="${d}"/>`;});
+  S.nodes.forEach(nd=>svg+=`<g class="node" data-id="${nd.id}"><rect x="${nd.x}" y="${nd.y}" width="${nd.w}" height="${nd.h}" rx="9"/><text x="${nd.x+10}" y="${nd.y+(nd.s?20:nd.h/2+4)}">${esc(nd.t)}</text>${nd.s?`<text class="s" x="${nd.x+10}" y="${nd.y+37}">${esc(nd.s)}</text>`:""}</g>`);
+  svg+=`<g class="pkt"><circle r="8" cx="0" cy="0"/></g></svg>`;
+  el.innerHTML=`<div class="jgrid"><div><div class="jsvg">${svg}</div><div class="row" style="margin-top:10px"><button class="btn sp" type="button">← Back</button><button class="btn pri sn" type="button">Next step →</button><button class="btn sr" type="button">Restart</button></div></div><div><div class="kv"></div><div class="jtext"><div class="stepn"></div><h4></h4><div class="jd"></div></div></div></div>`;
+  let k=0;const pk=el.querySelector(".pkt");
+  function go(i){k=Math.max(0,Math.min(c.steps.length-1,i));const s=c.steps[k];
+    if(s.at&&ctr[s.at]){pk.style.opacity=1;pk.style.transform=`translate(${dot[s.at][0]}px,${dot[s.at][1]}px)`;}else pk.style.opacity=0;
+    pk.classList.toggle("bad",!!s.bad);
+    el.querySelectorAll(".node").forEach(g=>g.classList.toggle("on",(s.on||[s.at]).includes(g.dataset.id)));
+    el.querySelector(".kv").innerHTML=s.kv?`<div class="hdr">${s.kv.map(r=>`<div class="r"><div class="k">${esc(r[0])}</div><div class="v${r[2]?" chg":""}">${r[1]}</div></div>`).join("")}</div>`:"";
+    el.querySelector(".stepn").textContent=`STEP ${k+1} OF ${c.steps.length}`;el.querySelector("h4").innerHTML=s.t;el.querySelector(".jd").innerHTML=s.d;
+    el.querySelector(".sp").disabled=k===0;el.querySelector(".sn").disabled=k===c.steps.length-1;}
+  el.querySelector(".sp").onclick=()=>go(k-1);el.querySelector(".sn").onclick=()=>go(k+1);el.querySelector(".sr").onclick=()=>go(0);go(0);},
+numbers(c,el){el.innerHTML=`<div class="nums">${c.cards.map(n=>`<button type="button" class="flip" aria-label="${esc(n[2])}: tap to flip"><div class="in"><div class="fa"><span class="lab">${n[2]}</span><span class="hint">tap to flip</span><span class="big">${n[0]}</span><span class="hint">${n[1]}</span></div><div class="ba">${n[3]}${n[4]?`<i>${n[4]}</i>`:""}</div></div></button>`).join("")}</div>`;
+  el.querySelectorAll(".flip").forEach(f=>f.onclick=()=>f.classList.toggle("f"));},
+calc(c,el){el.innerHTML=`<div class="sim"><div>${c.inputs.map(p=>{
+    if(p.type==="select")return `<label>${p.label}<select data-k="${p.id}" class="inline-sel">${p.opts.map(o=>`<option value="${esc(o[0])}"${o[0]==p.val?" selected":""}>${esc(o[1])}</option>`).join("")}</select></label>`;
+    if(p.type==="number"||p.type==="text")return `<label>${p.label}<input data-k="${p.id}" class="inline-in wide" type="${p.type}" value="${esc(p.val)}"${p.min!=null?` min="${p.min}"`:""}${p.max!=null?` max="${p.max}"`:""}></label>`;
+    return `<label>${p.label}: <span class="rv"></span><input data-k="${p.id}" type="range" min="${p.min}" max="${p.max}" step="${p.step||1}" value="${p.val}"></label>`;}).join("")}</div><div><div class="kpis co"></div><div class="gauge" hidden><i></i></div><div class="status"></div>${c.note?`<p class="src" style="margin-top:10px">${c.note}</p>`:""}</div></div>`;
+  const f=new Function("v",c.fn);
+  function run(){const v={};el.querySelectorAll("[data-k]").forEach(x=>{v[x.dataset.k]=x.type==="range"||x.type==="number"?+x.value:x.value;const rv=x.parentElement.querySelector(".rv");if(rv)rv.textContent=(+x.value).toLocaleString();});
+    let r;try{r=f(v);}catch(e){r={out:[["Error",esc(e.message)]]};}
+    el.querySelector(".co").innerHTML=(r.out||[]).map(o=>`<div class="kpi${o[2]?" w":""}"><div class="l">${o[0]}</div><div class="v">${o[1]}</div></div>`).join("");
+    const g=el.querySelector(".gauge");if(r.bar!=null){g.hidden=false;g.querySelector("i").style.width=Math.min(100,r.bar*100)+"%";g.classList.toggle("over",r.bar>1);}else g.hidden=true;
+    const st=el.querySelector(".status");if(r.status){st.hidden=false;st.className="status "+r.status[0];st.innerHTML=r.status[1];}else st.hidden=true;}
+  el.querySelectorAll("[data-k]").forEach(x=>x.addEventListener("input",run));run();},
+tree(c,el){let path=[];function node(){let nd=c.root;path.forEach(i=>nd=nd.opts[i][1]);return nd;}
+  function draw(){const nd=node();let crumbs="";let cur=c.root;path.forEach(i=>{crumbs+=`<span class="crumb">${cur.q} → <b>${cur.opts[i][0]}</b></span>`;cur=cur.opts[i][1];});
+    el.innerHTML=`<div class="tree">${crumbs?`<div class="crumbs">${crumbs}</div>`:""}${nd.a?`<div class="leaf"><div class="src">Answer</div><div class="big2">${nd.a}</div><p>${nd.why||""}</p></div>`:`<div class="tq">${nd.q}</div><div class="row">${nd.opts.map((o,i)=>`<button class="btn" type="button" data-i="${i}">${o[0]}</button>`).join("")}</div>`}<div class="row" style="margin-top:12px">${path.length?`<button class="btn" type="button" data-b="1">← Back</button><button class="btn" type="button" data-r="1">Start over</button>`:""}</div></div>`;
+    el.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{path.push(+b.dataset.i);draw();});
+    const bb=el.querySelector("[data-b]");if(bb)bb.onclick=()=>{path.pop();draw();};const rr=el.querySelector("[data-r]");if(rr)rr.onclick=()=>{path=[];draw();};}
+  draw();},
+compare(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn ox" type="button" aria-pressed="false">Show ★ rows only</button></div><div class="tw"><table class="cmp"><thead><tr><th>Feature</th>${c.cols.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${c.rows.map(r=>`<tr class="${r[1]?"ex":""}"><td>${r[0]}</td>${r.slice(2).map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const b=el.querySelector(".ox");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);el.querySelector(".cmp").classList.toggle("only",on);};},
+deep(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn oa" type="button">Open all</button><button class="btn ca" type="button">Close all</button></div><div class="deep">${c.groups.map(g=>`<details><summary>${g.h}<span class="cnt">${g.items.length} facts</span></summary><ul>${g.items.map(x=>`<li>${x}</li>`).join("")}</ul></details>`).join("")}</div>`;
+  el.querySelector(".oa").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=true);el.querySelector(".ca").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=false);},
+traps(c,el){el.innerHTML=`<div class="traps">${c.cards.map(t=>`<button type="button" class="trap"><span class="t1">${t[0]} · true or false?</span><div class="q">${t[1]}</div><span class="tap">tap to reveal</span><div class="a">${t[2]}</div></button>`).join("")}</div>`;
+  el.querySelectorAll(".trap").forEach(b=>b.onclick=()=>b.classList.toggle("open"));},
+triggers(c,el){el.innerHTML=`<div class="trg">${c.items.map(g=>`<details><summary>${g[0]}</summary><p>→ ${g[1]}</p></details>`).join("")}</div>`;},
+quiz(c,el){quiz(el);}
+};
+document.querySelectorAll(".cb").forEach(el=>{const c=chs[+el.dataset.i];T[c.type](c,el);});
+
+/* ---- quiz (question-bank pattern) ---- */
+function quiz(el){
+  const sec=el.closest("section");sec.classList.add("qz");
+  const QB=[];(D.quiz||[]).forEach(q=>QB.push(Object.assign({c:"X"},q)));BANK.forEach(q=>QB.push({c:"B",q:q.q,o:q.o,a:q.a,e:q.e,n:q.n}));
+  QB.forEach((q,i)=>q.id=i);
+  const QC={X:"Bible questions",B:"From your question bank"};
+  sec.querySelector(".sub")?.remove();
+  el.innerHTML=`<p class="sub">${QB.length} questions: ${(D.quiz||[]).length} new ones from this bible, plus all ${BANK.length} from your question bank's "${esc(D.title)}" topic (each shows its bank Q#). Same controls as your bank; progress saves in this browser.</p>
+  <div class="qstats"><div class="qs"><b class="qTotal">0</b><span>Questions</span></div><div class="qs"><b class="qDone">0</b><span>Answered</span></div><div class="qs"><b class="qPct">–</b><span>Accuracy</span></div><div class="qs"><b class="qMiss">0</b><span>Missed</span></div></div>
+  <div class="bar"><i class="qBar"></i></div>
+  <div class="qctl"><select class="qCat" aria-label="Source"><option value="all">All questions (${QB.length})</option><option value="X">Bible questions (${(D.quiz||[]).length})</option><option value="B">From your bank (${BANK.length})</option></select>
+  <select class="qMode" aria-label="Mode"><option value="all">All questions</option><option value="new">Unanswered only</option><option value="miss">Missed only</option></select>
+  <button class="btn qShuf" type="button">Shuffle: off</button><button class="btn qReset" type="button">Reset progress</button>
+  <form class="qjump"><input type="number" min="1" inputmode="numeric" placeholder="Go to Q#" aria-label="Go to question number"><button class="btn" type="submit">Go</button></form></div>
+  <div class="qcard"></div><p class="src">Keys (while the quiz is on screen): 1–4 or A–D to answer · ← → to move · Enter for next</p>
+  ${D.sources?`<p class="src" style="margin-top:22px">Sources: ${D.sources.map(s=>`<a href="${s[1]}">${esc(s[0])}</a>`).join(" · ")}. Checked ${D.checked||"Nov 2026"}.</p>`:""}`;
+  const q$=s=>el.querySelector(s);
+  const KEY="bible-"+D.code+"-v1";let st={};try{st=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+  const perm={};const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const ord=q=>perm[q.id]||(perm[q.id]=sh(q.o.map((_,i)=>i)));
+  let deck=[],pos=0,shuf=false;
+  function build(){const c=q$(".qCat").value,m=q$(".qMode").value;deck=QB.filter(q=>(c==="all"||q.c===c)&&(m==="all"||(m==="new"&&!st[q.id])||(m==="miss"&&st[q.id]&&!st[q.id].ok)));if(shuf)deck=sh(deck);pos=0;}
+  function stats(){const ans=QB.filter(q=>st[q.id]),ok=ans.filter(q=>st[q.id].ok).length;q$(".qTotal").textContent=QB.length;q$(".qDone").textContent=ans.length;q$(".qPct").textContent=ans.length?Math.round(ok/ans.length*100)+"%":"–";q$(".qMiss").textContent=ans.length-ok;q$(".qBar").style.width=(ans.length/QB.length*100)+"%";}
+  function render(){stats();const box=q$(".qcard");if(!deck.length){box.innerHTML="<p>No questions match this filter.</p>";return;}
+    const q=deck[pos],s=st[q.id],L="ABCD";
+    box.innerHTML=`<div class="qhead"><span class="qtag">${QC[q.c]}${q.n?` · bank Q${q.n}`:""}</span><span class="qpos">Q${q.id+1} · ${pos+1} / ${deck.length}</span></div><div class="q">${esc(q.q)}</div>
+    <div class="opts">${ord(q).map((oi,k)=>{let cl="";if(s){if(oi===q.a)cl=" ok";else if(oi===s.p)cl=" no";}return `<button type="button" class="btn opt${cl}" data-o="${oi}"${s?" disabled":""}><span class="L">${L[k]}</span><span>${esc(q.o[oi])}</span></button>`;}).join("")}</div>
+    ${s?`<div class="why ${s.ok?"ok":"no"}"><b>${s.ok?"✓ Correct.":"✗ Not quite."}</b> ${esc(q.e)}</div>`:""}
+    <div class="qnav"><button class="btn qp" type="button"${pos===0?" disabled":""}>← Prev</button><button class="btn pri qn" type="button"${pos===deck.length-1?" disabled":""}>Next →</button></div>`;
+    box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(+b.dataset.o));box.querySelector(".qp").onclick=()=>go(-1);box.querySelector(".qn").onclick=()=>go(1);}
+  function pick(oi){const q=deck[pos];if(!q||st[q.id])return;st[q.id]={p:oi,ok:oi===q.a};save();render();}
+  function go(d){const k=pos+d;if(k<0||k>=deck.length)return;pos=k;render();try{history.replaceState(null,"","#q="+(deck[pos].id+1));}catch(e){}}
+  function jump(v){v=parseInt(v,10);if(!(v>=1&&v<=QB.length))return false;let i=deck.findIndex(q=>q.id===v-1);if(i<0){q$(".qCat").value="all";q$(".qMode").value="all";build();i=deck.findIndex(q=>q.id===v-1);}pos=i;render();try{history.replaceState(null,"","#q="+v);}catch(e){}return true;}
+  q$(".qCat").onchange=q$(".qMode").onchange=()=>{build();render();};
+  q$(".qShuf").onclick=()=>{shuf=!shuf;q$(".qShuf").textContent="Shuffle: "+(shuf?"on":"off");build();render();};
+  q$(".qReset").onclick=()=>{if(!confirm("Reset all quiz answers for this bible?"))return;st={};save();for(const k in perm)delete perm[k];build();render();};
+  q$(".qjump").onsubmit=e=>{e.preventDefault();const inp=q$(".qjump input");if(jump(inp.value)){inp.value="";q$(".qcard").scrollIntoView({block:"nearest"});}};
+  let vis=false;new IntersectionObserver(es=>es.forEach(e=>vis=e.isIntersecting),{threshold:.2}).observe(sec);
+  document.addEventListener("keydown",e=>{if(!vis||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;const q=deck[pos];if(!q)return;const k=e.key.toUpperCase();
+    let idx="1234".indexOf(k);if(idx<0)idx="ABCD".indexOf(k);
+    if(k.length===1&&idx>=0){const oi=ord(q)[idx];if(oi!==undefined){pick(oi);e.preventDefault();}}
+    else if(e.key==="ArrowRight"||(e.key==="Enter"&&st[q.id])){go(1);e.preventDefault();}else if(e.key==="ArrowLeft"){go(-1);e.preventDefault();}});
+  build();const m=(location.hash+"&"+location.search).match(/(?:^|[#?&])(?:q|page)=(\d+)/i);if(m&&jump(m[1]))setTimeout(()=>sec.scrollIntoView(),60);else render();
+}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VPC & IPs Bible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky chapter rail (left on desktop, top strip on phones) + one long field guide of interactive chapters. */
+:root{
+  --bg:#f4f1ec; --paper:#fffdf9; --ink:#1b1d22; --muted:#61656e; --line:#ddd6cb; --accent:#e0531f; --accent-soft:#fbe6dc;
+  --teal:#11706a; --teal-soft:#dcf0ee; --bad:#c0392b; --bad-soft:#f8e0dc; --ok:#23784a; --ok-soft:#dff2e6; --code:#f0ece5; --hl:#ffe58f;
+  --display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body)}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1260px;margin:0 auto;gap:28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+nav.rail{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;padding-block:28px;display:flex;flex-direction:column;gap:2px;max-height:100vh;overflow:auto}
+nav.rail .brand{font:800 1.5rem/1 var(--display);margin-bottom:14px}
+nav.rail .brand span{color:var(--accent)}
+nav.rail a{font:500 .9rem var(--body);color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px;display:flex;gap:8px}
+nav.rail a b{font:600 .74rem var(--mono);color:var(--accent);min-width:20px;padding-top:2px}
+nav.rail a:hover,nav.rail a.cur{background:var(--paper);color:var(--ink)}
+main{padding-block:28px 80px;min-width:0}
+.hero{padding:6px 0 18px}
+.hero .eyebrow{font:600 .78rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.hero h1{font:800 clamp(2.4rem,6vw,4.2rem)/.95 var(--display);margin:8px 0 12px;letter-spacing:-.02em;text-wrap:balance}
+.hero p{max-width:62ch;color:var(--muted);font-size:1.08rem;margin:0}
+.hero .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tag{font:600 .76rem var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:5px 10px}
+section.ch{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px 28px;margin-top:22px;scroll-margin-top:16px}
+.ch .num{font:600 .78rem var(--mono);color:var(--accent);letter-spacing:.08em}
+.ch h2{font:800 1.9rem/1.1 var(--display);margin:4px 0 6px;letter-spacing:-.01em;text-wrap:balance}
+.ch .sub{color:var(--muted);margin:0 0 18px;max-width:66ch}
+h3{font:600 1.05rem var(--body);margin:20px 0 6px}
+p{max-width:70ch}
+code{font:.86em var(--mono);background:var(--code);padding:1px 5px;border-radius:4px}
+pre{font:13px/1.55 var(--mono);background:var(--code);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:8px 0}
+.btn{font:600 .88rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0}
+.new{display:inline-block;font:600 .7rem var(--mono);background:var(--teal);color:var(--paper);border-radius:6px;padding:2px 7px;vertical-align:2px}
+/* story */
+.story{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.panel .em{font-size:1.8rem;line-height:1}
+.panel b{display:block;margin:6px 0 2px}
+/* journey */
+.jgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.jsvg{border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
+.jsvg svg{display:block;width:100%;height:auto}
+.node rect{fill:var(--paper);stroke:var(--line);stroke-width:1.6;transition:stroke .3s,fill .3s}
+.node text{fill:var(--ink);font:600 12px var(--mono)}
+.node .s{font:400 10.5px var(--mono);fill:var(--muted)}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.zone{fill:none;stroke:var(--line);stroke-dasharray:5 4}
+.zl{font:600 11px var(--mono);fill:var(--muted)}
+.wire{stroke:var(--line);stroke-width:2;fill:none}
+#pkt{transition:transform .8s cubic-bezier(.5,0,.3,1)}
+#pkt circle{fill:var(--accent)}
+#pkt.bad circle{fill:var(--bad)}
+.hdr{font:13px/1.5 var(--mono);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.hdr .r{display:grid;grid-template-columns:88px 1fr;border-bottom:1px solid var(--line)}
+.hdr .r:last-child{border-bottom:0}
+.hdr .k{background:var(--code);padding:6px 10px;color:var(--muted)}
+.hdr .v{padding:6px 10px;transition:background .4s}
+.hdr .v.chg{background:var(--hl)}
+.ttab{width:100%;border-collapse:collapse;font:12.5px var(--mono);margin-top:10px}
+.ttab th,.ttab td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.ttab th{background:var(--code);color:var(--muted);font-weight:600}
+.jtext{margin-top:12px;min-height:110px}
+.jtext .stepn{font:600 .74rem var(--mono);color:var(--accent)}
+.jtext h4{margin:2px 0 4px;font:700 1.15rem var(--display)}
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;cursor:pointer;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flip.f .in{transform:rotateY(180deg)}
+.flip .fa,.flip .ba{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column}
+.flip .fa{background:var(--bg)}
+.flip .fa .big{font:800 2.1rem/1 var(--display);color:var(--accent);margin-top:auto}
+.flip .fa .lab{font:600 .82rem var(--body)}
+.flip .fa .hint{font:.7rem var(--mono);color:var(--muted)}
+.flip .ba{background:var(--ink);color:var(--paper);transform:rotateY(180deg);font-size:.86rem;line-height:1.45;overflow:auto}
+.flip .ba i{display:block;font-style:normal;color:var(--hl);font-weight:600;margin-top:6px}
+:root[data-theme="dark"] .flip .ba i{color:#ffd76a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .flip .ba i{color:#8a5a00}}
+/* sim */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim input[type=range]{width:100%;accent-color:var(--accent)}
+.gauge{height:26px;border-radius:99px;background:var(--code);overflow:hidden;border:1px solid var(--line);margin-top:8px}
+.gauge i{display:block;height:100%;background:var(--ok);transition:width .3s,background .3s}
+.gauge.over i{background:var(--bad)}
+.big2{font:800 2rem/1.1 var(--display)}
+.status{border-radius:12px;padding:12px 14px;margin-top:12px;font-weight:600}
+.status.ok{background:var(--ok-soft);color:var(--ok)}
+.status.bad{background:var(--bad-soft);color:var(--bad)}
+/* ha */
+.ha svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.az rect.box{fill:var(--paper);stroke:var(--line);stroke-width:1.6}
+.az.down rect.box{fill:var(--bad-soft);stroke:var(--bad)}
+.az text{font:600 12px var(--mono);fill:var(--ink)}
+.natb rect{fill:var(--accent);stroke:none}
+.natb text{fill:#fff;font:600 11px var(--mono)}
+.natb.dead rect{fill:var(--muted)}
+.ec{fill:var(--paper);stroke:var(--ink);stroke-width:1.2}
+.lk{stroke-width:2.4;fill:none;stroke-dasharray:6 5}
+.lk.good{stroke:var(--teal)}
+.lk.cross{stroke:var(--bad)}
+.lk.dead{stroke:var(--muted);opacity:.35}
+.lk.anim{animation:d 1s linear infinite}
+@keyframes d{to{stroke-dashoffset:-22}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.kpi .l{font:600 .72rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.kpi .v{font:800 1.35rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.inline-in{font:inherit;width:110px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+/* compare */
+.cmp{width:100%;border-collapse:collapse;font-size:.92rem}
+.cmp th,.cmp td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+.cmp th{font:600 .74rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.cmp td:first-child{font-weight:600;width:22%}
+.cmp tr.ex td:first-child::after{content:" ★";color:var(--accent)}
+.cmp.only tr:not(.ex){display:none}
+.tw{overflow-x:auto}
+/* lab */
+.lab ol{list-style:none;padding:0;margin:0;counter-reset:s}
+.lab li{counter-increment:s;border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 52px;margin-bottom:10px;position:relative;background:var(--bg)}
+.lab li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:600 .82rem/26px var(--mono);text-align:center}
+.lab li.done{opacity:.6}
+.lab li.done::before{content:"✓";background:var(--ok-soft);color:var(--ok)}
+.lab .cb{position:absolute;right:12px;top:10px}
+.copy{font:600 .72rem var(--mono);border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:6px;padding:3px 8px;cursor:pointer;float:right}
+/* traps */
+.traps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.trap{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg);text-align:left;font:inherit;color:inherit;cursor:pointer}
+.trap .t1{font:600 .72rem var(--mono);color:var(--bad);text-transform:uppercase;letter-spacing:.06em}
+.trap .q{font-weight:600;margin:4px 0}
+.trap .a{display:none;border-top:1px dashed var(--line);margin-top:8px;padding-top:8px;font-size:.92rem}
+.trap .a b{color:var(--ok)}
+.trap.open .a{display:block}
+.trap .tap{font:.72rem var(--mono);color:var(--muted)}
+.trap.open .tap{display:none}
+/* metrics */
+.mx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
+.sym{display:flex;flex-direction:column;gap:6px}
+.sym button{text-align:left}
+.mcard{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);min-height:180px}
+.mcard .mn{font:600 1.15rem var(--mono);color:var(--teal)}
+/* triggers */
+.trg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.trg details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.trg summary{cursor:pointer;font-weight:600}
+.trg details p{margin:6px 0 0;color:var(--teal);font-weight:600}
+/* quiz */
+.bar{height:8px;background:var(--code);border-radius:99px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+/* bank-style quiz */
+.qstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.qs{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.qs b{display:block;font:800 1.5rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.qs span{font:600 .7rem var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.qctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.qctl select,.qjump input{font:500 .9rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.qctl select{flex:1 1 220px;min-width:0}
+.qjump{display:flex;gap:6px}
+.qjump input{width:110px}
+.qcard{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--bg)}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.qtag{font:600 .76rem var(--body);background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:4px 10px}
+.qpos{font:600 .78rem var(--mono);color:var(--muted)}
+.qz .q{font:600 1.1rem var(--body);margin:12px 0 14px}
+.qz .opts{display:grid;gap:8px}
+.qz .opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--paper);font-weight:500}
+.qz .opt .L{flex:none;width:26px;height:26px;border-radius:7px;background:var(--code);font:600 .8rem/26px var(--mono);text-align:center}
+.qz .opt:disabled{opacity:1;cursor:default}
+.qz .opt.ok{background:var(--ok-soft);border-color:var(--ok)}
+.qz .opt.no{background:var(--bad-soft);border-color:var(--bad)}
+.qz .why{margin-top:12px;font-size:.95rem;border-radius:10px;padding:10px 12px}
+.qz .why.ok{background:var(--ok-soft)}.qz .why.no{background:var(--bad-soft)}
+.qnav{display:flex;justify-content:space-between;margin-top:16px}
+@media (max-width:600px){.qstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.src{font-size:.82rem;color:var(--muted)}
+.src a{color:var(--teal)}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:0}nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);flex-direction:row;overflow-x:auto;padding-block:10px;max-height:none;border-bottom:1px solid var(--line)}nav.rail .brand{display:none}nav.rail a{white-space:nowrap}.jgrid,.sim,.mx{grid-template-columns:minmax(0,1fr)}section.ch{padding:20px 16px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#pkt,.flip .in{transition:none}.lk.anim{animation:none}}
+
+nav.rail .home{font:600 .8rem var(--mono);color:var(--teal);margin-bottom:10px;padding:0 10px}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.pkt{transition:transform .8s cubic-bezier(.5,0,.3,1),opacity .3s}
+.pkt circle{fill:var(--accent)}.pkt.bad circle{fill:var(--bad)}
+.kv{margin-bottom:10px}
+.jd{line-height:1.55}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim label select,.sim label input.wide{display:block;margin-top:4px;width:100%;max-width:320px}
+.inline-sel{font:inherit;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.kpis.co{margin-top:0}
+.tree{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.tq{font:700 1.15rem var(--display);margin-bottom:10px}
+.crumbs{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;font-size:.88rem;color:var(--muted)}
+.leaf .big2{color:var(--teal);font-size:1.6rem}
+.deep details{border:1px solid var(--line);border-radius:12px;background:var(--bg);margin-bottom:8px}
+.deep summary{cursor:pointer;padding:12px 14px;font-weight:600;display:flex;justify-content:space-between;gap:10px}
+.deep .cnt{font:600 .72rem var(--mono);color:var(--muted);white-space:nowrap}
+.deep ul{margin:0;padding:0 18px 12px 34px}
+.deep li{margin:5px 0}
+.qz .sub{margin-bottom:14px}
+table.mini{border-collapse:collapse;font-size:.9rem;margin:8px 0}table.mini td,table.mini th{border:1px solid var(--line);padding:5px 9px;text-align:left}
+.kpis.co .v{font:700 1.05rem/1.35 var(--mono);overflow-wrap:anywhere}
+.kpi.w{grid-column:1/-1}.kpi.w .v{font-size:.92rem}
+</style>
+</head>
+<body>
+<div class="shell"><nav class="rail" id="rail" aria-label="Chapters"></nav><main id="main"></main></div>
+<script>window.D={
+code:"VB",short:"VPC & IPs",title:"VPC Basics & IP Addressing",
+tagline:"Regions, AZs, CIDR math, reserved IPs, IPv6, default VPC, secondary CIDRs, sharing",
+h1:"Your private network, down to the last address.",
+intro:"What a VPC is, how its address space gets carved into subnets, which five addresses AWS keeps in every subnet, and every number and rule the exam asks about. Click, slide and flip.",
+hooks:["VPC = Region · subnet = 1 AZ","/16 big … /28 small","minus five, always","last = start + size − 1"],
+chapters:[
+{type:"story",nav:"Why a VPC",title:"Why a VPC exists, in four panels",sub:"The problem first.",panels:[
+ ["🏙️","AWS is a shared city","Millions of customers run servers in the same data centers. You need a fenced-off piece that only you control."],
+ ["🧱","A VPC is your fence","A Virtual Private Cloud is your own isolated network inside one Region. Nothing gets in or out unless you add a door."],
+ ["🗂️","Subnets are rooms","You split the VPC's address range into subnets. Each subnet lives in exactly one Availability Zone (one data center group)."],
+ ["🏷️","Every server gets an address","Each instance gets a private IP from its subnet's range, the way each service in docker-compose gets an internal hostname."]],
+ callout:"<b>Web dev picture:</b> a VPC is like a private Docker network. Containers talk to each other inside it; nothing outside can reach them unless you publish a port (an Internet Gateway, later)."},
+{type:"stepper",nav:"Carve a VPC",title:"Carve a VPC, step by step",sub:"Watch the address space get cut into subnets, the reserved addresses appear, and an overlap get rejected.",
+ svg:{w:640,h:360,zones:[[10,60,620,295,""],[30,140,282,210,"AZ-a"],[328,140,282,210,"AZ-b"]],
+  nodes:[{id:"acct",x:20,y:8,w:140,h:42,t:"AWS account"},{id:"reg",x:470,y:8,w:150,h:42,t:"Region us-east-1"},
+   {id:"vpc",x:30,y:78,w:580,h:46,t:"VPC 10.0.0.0/16",s:"65,536 addresses · Regional"},
+   {id:"subA",x:46,y:166,w:250,h:50,t:"subnet 10.0.1.0/24",s:"256 − 5 = 251 usable"},
+   {id:"resA",x:46,y:226,w:250,h:50,t:"reserved: .0 .1 .2 .3 .255",s:"network·router·DNS·future·bcast"},
+   {id:"ec2",x:46,y:286,w:250,h:50,t:"EC2 → 10.0.1.4",s:"first usable address"},
+   {id:"subB",x:344,y:166,w:250,h:50,t:"subnet 10.0.2.0/24",s:"another AZ = HA"},
+   {id:"bad",x:344,y:226,w:250,h:50,t:"10.0.1.128/25  ✗",s:"overlaps 10.0.1.0/24"},
+   {id:"sec",x:344,y:286,w:250,h:50,t:"+ secondary 10.1.0.0/16",s:"VPC grows; primary stays"}],
+  wires:[["acct","reg"],["reg","vpc"],["vpc","subA"],["vpc","subB"],["subA","resA"],["resA","ec2"],["subB","bad"],["bad","sec"]]},
+ steps:[
+ {at:"acct",t:"Start with an account",d:"Everything you create belongs to your AWS account. Accounts are global; most resources inside them are not.",kv:[["Scope","Global"]]},
+ {at:"reg",t:"Pick a Region",d:"A Region is a geographic area (us-east-1 = N. Virginia) made of several <b>Availability Zones</b>: separate data center groups with their own power and networking.",kv:[["Scope","1 Region"],["Contains","3+ AZs"]]},
+ {at:"vpc",t:"Create the VPC with a CIDR",d:"You give the VPC one IPv4 range in CIDR notation. <code>10.0.0.0/16</code> means: the first 16 bits are fixed, the other 16 are yours: 2<sup>16</sup> = 65,536 addresses. Allowed sizes: <b>/16 (biggest) to /28 (smallest)</b>. The VPC spans <b>every AZ</b> in the Region.",kv:[["CIDR","10.0.0.0/16",1],["Size","65,536"],["Scope","Regional"]]},
+ {at:"subA",t:"Cut a subnet in AZ-a",d:"A subnet takes a slice of the VPC range and lives in <b>exactly one AZ</b>. A /24 has 2<sup>8</sup> = 256 addresses, minus the 5 AWS keeps = <b>251 usable</b>.",kv:[["CIDR","10.0.1.0/24",1],["Size","256"],["Usable","251"],["Scope","1 AZ"]]},
+ {at:"resA",t:"AWS keeps five addresses",d:"In every subnet: <b>.0</b> network address · <b>.1</b> VPC router · <b>.2</b> DNS · <b>.3</b> reserved for future use · <b>last (.255)</b> broadcast (AWS doesn't support broadcast, but still reserves it).",kv:[["Reserved",".0 .1 .2 .3 .255",1],["First usable",".4"]]},
+ {at:"ec2",t:"The first instance lands on .4",d:"Launch an EC2 in this subnet and it gets a private IP from the range, starting at <b>10.0.1.4</b>. That private IP stays with it through stop and start.",kv:[["EC2 private IP","10.0.1.4",1]]},
+ {at:"subB",t:"A second subnet in AZ-b",d:"For high availability you repeat the pattern in another AZ with a <b>non-overlapping</b> slice: 10.0.2.0/24. If AZ-a fails, AZ-b keeps running.",kv:[["CIDR","10.0.2.0/24",1],["Scope","1 AZ (b)"]]},
+ {at:"bad",bad:true,t:"An overlap is rejected",d:"Try 10.0.1.128/25 in AZ-b: it covers .128–.255, which is <b>inside</b> 10.0.1.0/24. AWS refuses. Subnets in one VPC can never overlap.",kv:[["Tried","10.0.1.128/25",1],["Result","✗ overlap"]]},
+ {at:"sec",t:"Out of space? Add a secondary CIDR",d:"You can't change the <b>primary</b> CIDR, but you can attach <b>secondary</b> IPv4 CIDRs (5 per VPC by default) that don't overlap. New subnets can then use them.",kv:[["Secondary","10.1.0.0/16",1],["Primary","unchanged"]]}]},
+{type:"numbers",nav:"The numbers",title:"The numbers wall",sub:"Guess, then tap to flip.",cards:[
+ ["/16 → /28","CIDR range","VPC & subnet sizes","Biggest block is /16 (65,536 addresses). Smallest is /28 (16 addresses).","Same limits for subnets."],
+ ["5","reserved","Reserved per subnet","First four (.0 .1 .2 .3) and the last address. Usable = 2<sup>(32−n)</sup> − 5.","IPv6 subnets reserve the same five positions."],
+ ["11","usable","Usable in a /28","16 − 5 = 11. The smallest subnet you can make.",""],
+ ["251","usable","Usable in a /24","256 − 5.","/20 → 4,091 · /16 → 65,531"],
+ [".2","DNS","Amazon DNS address","The VPC's DNS resolver sits at the VPC CIDR base + 2 (e.g. 10.0.0.2). Also reachable at 169.254.169.253.","Each subnet reserves its own .2 too."],
+ ["172.31.0.0/16","default VPC","Default VPC CIDR","Every Region comes with a default VPC using this range.","With one public /20 subnet per AZ."],
+ ["/20","per AZ","Default subnet size","4,096 addresses, 4,091 usable, public (auto-assign public IP on).",""],
+ ["5","per Region","VPCs per Region","Default quota; you can ask for more.",""],
+ ["5","CIDRs","IPv4 CIDRs per VPC","1 primary + secondaries, 5 total by default (adjustable).","Primary can't be changed or removed."],
+ ["200","subnets","Subnets per VPC","Default quota (adjustable).",""],
+ ["/56","IPv6 VPC","IPv6 block for a VPC","Amazon gives a VPC a /56. Each subnet gets a /64.","Usable per subnet: 2<sup>64</sup> − 5."],
+ ["3","RFC 1918","Private ranges","10.0.0.0/8 · 172.16.0.0/12 · 192.168.0.0/16. Use these for VPC CIDRs.","Public ranges are allowed but not recommended."],
+ ["1","AZ","Subnet scope","A subnet can never span AZs. An ENI is locked to its subnet's AZ too.",""],
+ ["1","Region","VPC scope","A VPC spans all AZs of one Region, never two Regions.","Connect Regions with peering or a Transit Gateway."]]},
+{type:"calc",nav:"Subnet calculator",title:"Subnet calculator",sub:"Type a network address and slide the prefix. Watch the size, usable count, reserved addresses and range update. Then split it.",
+ inputs:[{id:"ip",label:"Network address",type:"text",val:"10.0.1.0"},{id:"p",label:"Prefix length (/n)",min:16,max:28,val:24},{id:"k",label:"Split into how many equal subnets",min:1,max:16,val:1}],
+ fn:`const ip=String(v.ip).trim().split(".").map(Number);if(ip.length!==4||ip.some(x=>!(x>=0&&x<=255)||isNaN(x)))return{out:[["Address","invalid"]],status:["bad","Type an IPv4 address like 10.0.1.0"]};
+ const toN=a=>((a[0]<<24)>>>0)+(a[1]<<16)+(a[2]<<8)+a[3],toS=n=>[n>>>24,(n>>>16)&255,(n>>>8)&255,n&255].join(".");
+ const p=v.p,size=2**(32-p),base=toN(ip),aligned=base%size===0,net=base-base%size,last=net+size-1;
+ let k=v.k,bits=Math.ceil(Math.log2(k)),np=p+bits,parts="";
+ if(k>1){if(np>28)parts="too small: a /"+np+" is below the /28 minimum";else{const ss=2**(32-np);let a=[];for(let i=0;i<Math.min(2**bits,16);i++)a.push(toS(net+i*ss)+"/"+np);parts=a.join("<br>")+(2**bits>k?"<br><i>(power of 2: "+2**bits+" slices)</i>":"");}}
+ const o=[["Block",toS(net)+"/"+p],["Addresses",size.toLocaleString()],["Usable",(size-5).toLocaleString()],["Reserved",toS(net)+" · "+toS(net+1)+" · "+toS(net+2)+" · "+toS(net+3)+" · "+toS(last),1],["First usable",toS(net+4)],["Last usable",toS(last-1)]];
+ if(k>1)o.push(["Each slice = /"+np,parts,1]);
+ return{out:o,status:aligned?["ok","Valid block. Last address = start + size − 1 = "+toS(last)+"."]:["bad","Not a valid network address for /"+p+": it must be a multiple of "+size+" in that octet. Nearest block starts at "+toS(net)+"."]};`,
+ note:"Halving rule: every +1 on the slash halves the block. Splitting into 4 adds 2 bits (/16 → /18), into 16 adds 4 bits (/16 → /20)."},
+{type:"tree",nav:"Pick a CIDR",title:"Pick the right CIDR",sub:"Answer the questions; get a design answer with the reason.",root:{q:"Will this VPC ever connect to another VPC or to on-prem?",opts:[
+ ["Yes",{q:"Do you know the other networks' ranges?",opts:[["Yes",{a:"Pick a range that overlaps none of them",why:"Peering, Transit Gateway and VPN all need non-overlapping CIDRs. Overlap can't be fixed later except by a private NAT or rebuilding."}],["Not yet",{a:"Use IPAM to plan a non-overlapping range",why:"Amazon VPC IP Address Manager tracks and hands out ranges across accounts and Regions so they never collide."}]]}],
+ ["No",{q:"How many addresses could you need eventually?",opts:[["Lots (thousands)",{a:"Start with a /16 from RFC 1918",why:"65,536 addresses. You can't grow the primary CIDR later, only add secondaries, so start big."}],["Very few",{a:"A small block like /24 is fine, but /16 costs nothing extra",why:"Addresses are free; running out is painful. Most designs still use a /16."}]]}]]}},
+{type:"compare",nav:"Default vs custom",title:"Default VPC vs custom VPC",sub:"★ marks rows the exam loves.",cols:["Default VPC","Custom VPC"],rows:[
+ ["CIDR",1,"172.31.0.0/16, fixed","Any /16–/28 you choose"],
+ ["Subnets",1,"One <b>public /20</b> per AZ, created for you","None until you create them"],
+ ["Internet Gateway",1,"Attached, with 0.0.0.0/0 → igw in the main table","None until you add one"],
+ ["Auto-assign public IPv4",1,"On for its default subnets","Off by default"],
+ ["Default SG & NACL",0,"Yes (SG allows inbound from itself; NACL allows all)","Same defaults created with the VPC"],
+ ["Count",0,"One per Region","5 per Region by default (quota)"],
+ ["If deleted",0,"You can recreate a default VPC","Gone"],
+ ["Use for",1,"Quick tests","Production"]]},
+{type:"deep",nav:"Nano facts",title:"Nano facts",sub:"Every small rule, grouped. Open what you need.",groups:[
+ {h:"CIDR rules",items:["Allowed size for VPC and subnet: /16 to /28.","A subnet's CIDR must sit inside the VPC CIDR (primary or a secondary).","Subnets in one VPC can't overlap.","You can't change a subnet's CIDR after creation; delete and recreate.","You can't change or remove the VPC's primary CIDR.","Secondary CIDRs: up to 5 IPv4 CIDRs per VPC by default; they can't overlap existing ones or a peered VPC's routes; some ranges are restricted depending on the primary.","Use RFC 1918 ranges. You can use a public range, but then you can't reach the real owners of those public IPs.","Slicing: last address = start + size − 1; next block starts at last + 1."]},
+ {h:"Reserved addresses",items:[".0: network address.",".1: VPC router (the implicit router every subnet uses).",".2: Amazon DNS (for the VPC, it's the base of the primary CIDR + 2).",".3: reserved by AWS for future use.","Last: broadcast address. AWS doesn't support broadcast, but still reserves it.","Usable = 2<sup>(32−n)</sup> − 5. /28 = 11, /24 = 251, /20 = 4,091, /16 = 65,531."]},
+ {h:"IPv6",items:["Optional; you add it alongside IPv4 (dual-stack), or create IPv6-only subnets.","Amazon-provided IPv6: a /56 per VPC, a /64 per subnet. You can also bring your own (BYOIP) or allocate from IPAM.","IPv6 addresses from AWS are globally unique (public). Whether they're reachable depends on routes: IGW for two-way, Egress-only IGW for out-only.","Each subnet's IPv6 block also reserves its first four and last address.","No NAT is needed for IPv6 to reach the internet; NAT64 exists only to reach IPv4-only services."]},
+ {h:"Default VPC",items:["172.31.0.0/16 in every Region.","One public /20 default subnet per AZ, auto-assign public IPv4 on.","Has an IGW and a main route table with 0.0.0.0/0 → igw.","Can be deleted and recreated (from the console or CLI)."]},
+ {h:"Tenancy",items:["Default tenancy: instances run on shared hardware.","Dedicated tenancy: every instance in the VPC runs on single-tenant hardware (costs more).","You can change a VPC from dedicated to default, but not from default to dedicated."]},
+ {h:"Sharing & address management",items:["VPC sharing (through AWS RAM): the owner account shares <b>subnets</b> with other accounts in the same AWS Organization. Participants launch resources in them but can't change the subnets.","IPAM (VPC IP Address Manager): plans, allocates and tracks IP ranges across accounts and Regions; flags overlaps.","Prefix lists: a named set of CIDRs you reference in security groups and route tables. AWS-managed ones exist for S3, DynamoDB and CloudFront.","DHCP options set: domain name, DNS servers (default AmazonProvidedDNS), NTP servers. One per VPC; you can't edit one, you create a new set and associate it."]},
+ {h:"ENIs and IPs",items:["An ENI (elastic network interface) is a virtual network card. It lives in one subnet, so it's locked to one AZ.","The primary ENI can't be detached; secondary ENIs can move to another instance in the same AZ.","An instance's private IP stays through stop/start; it's released only on terminate.","Private IPs are always from the subnet's range."]}]},
+{type:"traps",nav:"Trap cards",title:"Trap cards",sub:"Decide true or false, then tap.",cards:[
+ ["Scope","A subnet can span two AZs for high availability.","<b>False.</b> One subnet = one AZ. HA means one subnet in each of two or more AZs."],
+ ["Scope","A VPC lives in a single AZ.","<b>False.</b> A VPC is Regional and spans all the Region's AZs."],
+ ["Sizes","A VPC can be as big as a /8.","<b>False.</b> The largest is /16."],
+ ["Reserved","AWS reserves 3 addresses per subnet: network, router and broadcast.","<b>False.</b> 5: .0, .1, .2 (DNS), .3 (future) and the last."],
+ ["Math","A /28 gives you 14 usable addresses, like on-prem.","<b>False.</b> 16 − 5 = 11 in AWS."],
+ ["Change","When a VPC runs out of space, you enlarge its primary CIDR.","<b>False.</b> The primary can't change. Add a secondary CIDR."],
+ ["Change","You can resize a subnet's CIDR in place.","<b>False.</b> Create a new subnet and move workloads."],
+ ["Default VPC","Default subnets are private.","<b>False.</b> They're public: route to the IGW and auto-assign public IP on."],
+ ["Tenancy","You can switch a VPC from default to dedicated tenancy.","<b>False.</b> Only dedicated → default."],
+ ["IPv6","An IPv6 subnet is a /56.","<b>False.</b> The VPC gets a /56; each subnet gets a /64."],
+ ["Overlap","10.0.200.0/24 doesn't overlap 10.0.0.0/16 because the third octet is different.","<b>False.</b> 10.0.0.0/16 covers 10.0.0.0–10.0.255.255, so it includes 10.0.200.x."]]},
+{type:"triggers",nav:"Exam triggers",title:"Exam triggers",sub:"When the question says this, think that.",items:[
+ ["“Smallest possible subnet”","/28 (11 usable)"],["“How many usable IPs in a /n”","2^(32−n) − 5"],["“VPC is running out of IP addresses”","Add a secondary CIDR block"],
+ ["“Will peer later / connect to on-prem”","Choose non-overlapping CIDRs now (IPAM helps)"],["“Highly available across AZs”","Subnets in at least two AZs"],["“Share subnets with other accounts in the Organization”","VPC sharing via AWS RAM"],
+ ["“Track IP ranges across many accounts”","Amazon VPC IPAM"],["“Instances must run on single-tenant hardware”","Dedicated tenancy (or Dedicated Hosts)"],["“Custom DNS servers or domain name for the VPC”","New DHCP options set"],["“Reuse a list of CIDRs in many SGs”","Customer-managed prefix list"]]}
+],
+quiz:[
+ {q:"How many usable IP addresses are in a /26 subnet in AWS?",o:["59","62","64","61"],a:0,e:"2^6 = 64, minus 5 reserved = 59."},
+ {q:"Which address in 10.0.3.0/24 is the Amazon DNS address for that subnet?",o:["10.0.3.2","10.0.3.1","10.0.3.3","10.0.3.255"],a:0,e:".1 is the router, .2 DNS, .3 future use."},
+ {q:"You need to split 10.0.0.0/16 into 8 equal subnets. What prefix?",o:["/19","/18","/24","/20"],a:0,e:"8 = 2^3, so add 3 bits: /16 → /19."},
+ {q:"What's the last address of 10.0.32.0/19?",o:["10.0.63.255","10.0.47.255","10.0.32.255","10.0.64.0"],a:0,e:"A /19 is 32 in the third octet: 32 + 32 − 1 = 63, so 10.0.63.255."},
+ {q:"Your VPC 10.0.0.0/16 is full. What do you do?",o:["Add a secondary IPv4 CIDR like 10.1.0.0/16","Change the primary to 10.0.0.0/8","Resize each subnet","Create a /15 subnet"],a:0,e:"The primary is fixed and /16 is the biggest. Secondaries extend the VPC."},
+ {q:"Which ranges are RFC 1918 private ranges?",o:["10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16","10.0.0.0/16, 172.31.0.0/16, 192.168.0.0/24","100.64.0.0/10 only","Any range below 127.0.0.0"],a:0,e:"172.31.0.0/16 (default VPC) sits inside 172.16.0.0/12."},
+ {q:"What does each default subnet in the default VPC look like?",o:["A public /20, one per AZ","A private /24, one per AZ","A public /16","One subnet for the whole Region"],a:0,e:"4,091 usable addresses each, auto-assign public IPv4 on."},
+ {q:"What size IPv6 block does each subnet get?",o:["/64","/56","/48","/128"],a:0,e:"The VPC gets a /56, which holds 256 subnets of /64."},
+ {q:"An ENI in AZ-a needs to move to an instance in AZ-b. Possible?",o:["No, an ENI is locked to its subnet's AZ","Yes, any AZ in the Region","Yes, if you detach it first","Only the primary ENI can move"],a:0,e:"Secondary ENIs can move between instances in the same AZ only."},
+ {q:"Accounts in your Organization must launch instances into central subnets they can't modify. Which feature?",o:["VPC sharing with AWS RAM","VPC peering","A Transit Gateway","Copying the VPC"],a:0,e:"The owner shares subnets; participants use them."},
+ {q:"Can you change a VPC from default tenancy to dedicated tenancy?",o:["No, only dedicated → default","Yes, anytime","Yes, if no instances are running","Only with a support ticket"],a:0,e:"The reverse direction is the only allowed change."},
+ {q:"You want custom DNS servers for a VPC. How?",o:["Create a new DHCP options set and associate it","Edit the existing DHCP options set","Change the .2 address","Add a route to the DNS server"],a:0,e:"DHCP options sets can't be edited, only replaced."},
+ {q:"Is 10.0.7.40/28 a valid subnet CIDR?",o:["No, a /28 must start on a multiple of 16 (e.g. .32 or .48)","Yes","Only in a /16 VPC","Only for IPv6"],a:0,e:"40 isn't a multiple of 16, so AWS rejects it."},
+ {q:"What happens to an EC2's private IPv4 address when you stop and start it?",o:["It stays the same","It changes","It becomes public","It's released to the subnet"],a:0,e:"The private IP is released only when the instance is terminated."}],
+sources:[["VPC CIDR blocks","https://docs.aws.amazon.com/vpc/latest/userguide/vpc-cidr-blocks.html"],["Subnet CIDR blocks (reserved IPs)","https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html"],["Default VPC","https://docs.aws.amazon.com/vpc/latest/userguide/default-vpc.html"],["VPC quotas","https://docs.aws.amazon.com/vpc/latest/userguide/amazon-vpc-limits.html"],["IPv6 support","https://docs.aws.amazon.com/vpc/latest/userguide/vpc-ip-addressing.html"],["VPC sharing","https://docs.aws.amazon.com/vpc/latest/userguide/vpc-sharing.html"]]
+};
+
+window.BANK=[{"n":1,"q":"What is the scope of a VPC?","o":["One Region, spanning all its AZs","One Availability Zone","Global","One subnet"],"a":0,"e":"A VPC is regional. Subnets are what tie it to individual AZs."},{"n":2,"q":"What is the scope of a subnet?","o":["Exactly one Availability Zone","Two AZs","All AZs in the Region","Global"],"a":0,"e":"Subnets never span AZs. For high availability, create subnets in at least two AZs."},{"n":3,"q":"What is the allowed size range for a VPC IPv4 CIDR block?","o":["/16 to /28","/8 to /32","/16 to /24","/12 to /30"],"a":0,"e":"Largest /16 (65,536 addresses), smallest /28 (16 addresses). Subnets follow the same limits."},{"n":4,"q":"How many IP addresses does AWS reserve in every subnet?","o":["5","2","3","10"],"a":0,"e":"The first four and the last address in each subnet CIDR."},{"n":5,"q":"In subnet 10.0.0.0/24, which addresses are reserved by AWS?","o":["10.0.0.0, .1, .2, .3 and .255","10.0.0.0 and .255 only","10.0.0.1 through .5","10.0.0.250 through .255"],"a":0,"e":".0 network, .1 VPC router, .2 DNS, .3 future use, .255 broadcast (reserved, broadcast isn't supported)."},{"n":6,"q":"In a subnet, which reserved address is used by the VPC router?","o":["Base + 1 (e.g. 10.0.0.1)","Base + 0","Base + 2","The last address"],"a":0,"e":"Base+1 is the router. Base+2 is the Amazon-provided DNS server."},{"n":7,"q":"How many usable IP addresses does a /28 subnet have?","o":["11","16","14","12"],"a":0,"e":"16 total minus 5 reserved = 11."},{"n":8,"q":"How many usable IP addresses does a /24 subnet have?","o":["251","256","254","250"],"a":0,"e":"256 total minus 5 reserved = 251."},{"n":9,"q":"What is the CIDR of the default VPC?","o":["172.31.0.0/16","10.0.0.0/16","192.168.0.0/16","172.16.0.0/12"],"a":0,"e":"Every Region's default VPC uses 172.31.0.0/16."},{"n":10,"q":"What do default subnets in the default VPC look like?","o":["One /20 public subnet per AZ, with auto-assigned public IPs","One /24 private subnet per AZ","A single /16 subnet across all AZs","No subnets until you create them"],"a":0,"e":"The default VPC also has an Internet Gateway attached and a route to it."},{"n":11,"q":"You accidentally deleted the default VPC. What can you do?","o":["Recreate a default VPC from the console or CLI","Nothing; open a support case","Restore it from a snapshot","Promote any custom VPC to default"],"a":0,"e":"You can create a new default VPC yourself."},{"n":12,"q":"A VPC is running out of IP addresses. What is the simplest fix?","o":["Add a secondary IPv4 CIDR block to the VPC","Change the primary CIDR","Delete the reserved addresses","Create a new Region"],"a":0,"e":"Secondary CIDRs can be added (5 per VPC by default, adjustable). New subnets are created in the new range."},{"n":13,"q":"Can you change a VPC's primary CIDR block after creation?","o":["No","Yes, anytime","Yes, if no instances exist","Only to a larger block"],"a":0,"e":"The primary CIDR is fixed. You can only add secondary CIDRs."},{"n":14,"q":"What sizes are IPv6 blocks in a VPC?","o":["/56 per VPC and /64 per subnet","/48 per VPC and /56 per subnet","/64 per VPC and /128 per subnet","/16 per VPC and /24 per subnet"],"a":0,"e":"Amazon-provided IPv6 CIDRs are /56 for the VPC; each subnet gets a /64."},{"n":15,"q":"Are AWS-assigned IPv6 addresses public or private?","o":["Globally unique and publicly routable","Private only","Private unless you attach an EIP","Link-local only"],"a":0,"e":"That's why IPv6 needs an Egress-only IGW (not NAT) to block inbound connections."},{"n":16,"q":"Which ranges are recommended for VPC IPv4 CIDRs?","o":["RFC 1918: 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16","Any public range","100.64.0.0/10 only","127.0.0.0/8"],"a":0,"e":"Use private RFC 1918 ranges. Plan them so they don't overlap with other VPCs or on-prem."},{"n":17,"q":"Why should VPC CIDRs not overlap with other VPCs or on-premises networks?","o":["Peering, Transit Gateway and VPN/DX routing need unique ranges","Overlap slows instances down","Overlap disables security groups","AWS charges for overlapping ranges"],"a":0,"e":"Overlap blocks VPC peering and breaks routing. PrivateLink is the exception that tolerates overlap."},{"n":18,"q":"Can you change a VPC's tenancy from 'dedicated' to 'default'?","o":["Yes, from dedicated to default only","No, tenancy is permanent","Yes, in both directions","Only by recreating the VPC"],"a":0,"e":"You can switch dedicated → default. Switching default → dedicated isn't supported."},{"n":19,"q":"How do multiple AWS accounts launch resources into the same subnets owned by a central networking account?","o":["VPC sharing with AWS Resource Access Manager (RAM)","VPC peering","Transit Gateway","Cross-account IAM roles only"],"a":0,"e":"VPC sharing shares subnets with accounts in the same AWS Organization."},{"n":20,"q":"In VPC sharing, can participant accounts modify the shared subnets, route tables or NACLs?","o":["No, only the owner can","Yes, everything","Only route tables","Only NACLs"],"a":0,"e":"Participants manage their own resources (instances, their own security groups) inside the shared subnets."},{"n":21,"q":"Which service helps plan, track and allocate IP address space across many accounts and VPCs?","o":["Amazon VPC IP Address Manager (IPAM)","AWS Config","Route 53","AWS Organizations"],"a":0,"e":"IPAM prevents overlapping CIDRs across the organization."},{"n":22,"q":"What is a customer-managed prefix list?","o":["A named set of CIDR blocks you can reference in security groups and route tables","A list of AWS service IP ranges","A DNS record set","A NACL template"],"a":0,"e":"Update the list once and every SG/route referencing it updates."},{"n":23,"q":"An Elastic Network Interface (ENI) can be moved to another instance in...","o":["The same AZ only","Any AZ in the Region","Any Region","Only the same subnet type"],"a":0,"e":"ENIs are AZ-bound. Moving an ENI (with its private IP and MAC) is a classic failover pattern."},{"n":24,"q":"What does a DHCP options set let you configure?","o":["Domain name, DNS servers, NTP servers for instances in the VPC","Route table entries","Security group rules","Subnet CIDRs"],"a":0,"e":"Use it to point instances at custom (e.g. on-prem) DNS servers."},{"n":25,"q":"What is the default number of VPCs per Region?","o":["5 (soft limit, can be raised)","1","50","Unlimited"],"a":0,"e":"A soft quota you can raise through Service Quotas."}];
+/* Bible engine: renders window.D (topic data) and window.BANK (bank questions for this topic). */
+(function(){
+const D=window.D,BANK=window.BANK||[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const main=$("main"),rail=$("rail");
+document.title=D.short+" Bible";
+rail.innerHTML=`<a class="home" href="index.html">← All bibles</a><div class="brand">${esc(D.short)} <span>Bible</span></div>`;
+let html=`<header class="hero"><div class="eyebrow">SAA-C03 field guide · ${esc(D.title)}</div><h1>${D.h1}</h1><p>${D.intro}</p>${D.hooks?`<div class="tags">${D.hooks.map(h=>`<span class="tag">${h}</span>`).join("")}</div>`:""}</header>`;
+const R={};let n=0;
+const chs=D.chapters.concat([{type:"quiz",title:"Boss quiz",sub:""}]);
+chs.forEach((c,i)=>{n++;const id="c"+n,num=String(n).padStart(2,"0");
+  rail.insertAdjacentHTML("beforeend",`<a href="#${id}"><b>${num}</b>${esc(c.nav||c.title)}</a>`);
+  html+=`<section class="ch t-${c.type}" id="${id}"><div class="num">CHAPTER ${num}</div><h2>${c.title}</h2>${c.sub?`<p class="sub">${c.sub}</p>`:""}<div class="cb" data-i="${i}"></div>${c.callout?`<div class="callout">${c.callout}</div>`:""}${c.after||""}</section>`;});
+main.innerHTML=html;
+const links=[...rail.querySelectorAll("a[href^='#']")];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle("cur",a.getAttribute("href")==="#"+e.target.id));}),{rootMargin:"-40% 0px -55% 0px"});
+document.querySelectorAll("section.ch").forEach(s=>io.observe(s));
+
+const T={
+story(c,el){el.innerHTML=`<div class="story">${c.panels.map(p=>`<div class="panel"><div class="em">${p[0]}</div><b>${p[1]}</b>${p[2]}</div>`).join("")}</div>${c.body||""}`;},
+html(c,el){el.innerHTML=c.body;},
+stepper(c,el){const S=c.svg,uid="st"+Math.random().toString(36).slice(2,7);
+  const ctr={};S.nodes.forEach(nd=>ctr[nd.id]=[nd.x+nd.w/2,nd.y+nd.h/2]);const dot={};S.nodes.forEach(nd=>dot[nd.id]=[nd.x+nd.w-14,nd.y+nd.h/2]);
+  let svg=`<svg viewBox="0 0 ${S.w} ${S.h}" role="img" aria-label="${esc(c.title)} diagram">`;
+  (S.zones||[]).forEach(z=>svg+=`<rect class="zone" x="${z[0]}" y="${z[1]}" width="${z[2]}" height="${z[3]}" rx="12"/><text class="zl" x="${z[0]+10}" y="${z[1]+18}">${esc(z[4])}</text>`);
+  (S.wires||[]).forEach(w=>{let d=w;if(Array.isArray(w)){const a=ctr[w[0]],b=ctr[w[1]];d=`M${a[0]},${a[1]} L${b[0]},${b[1]}`;}svg+=`<path class="wire" d="${d}"/>`;});
+  S.nodes.forEach(nd=>svg+=`<g class="node" data-id="${nd.id}"><rect x="${nd.x}" y="${nd.y}" width="${nd.w}" height="${nd.h}" rx="9"/><text x="${nd.x+10}" y="${nd.y+(nd.s?20:nd.h/2+4)}">${esc(nd.t)}</text>${nd.s?`<text class="s" x="${nd.x+10}" y="${nd.y+37}">${esc(nd.s)}</text>`:""}</g>`);
+  svg+=`<g class="pkt"><circle r="8" cx="0" cy="0"/></g></svg>`;
+  el.innerHTML=`<div class="jgrid"><div><div class="jsvg">${svg}</div><div class="row" style="margin-top:10px"><button class="btn sp" type="button">← Back</button><button class="btn pri sn" type="button">Next step →</button><button class="btn sr" type="button">Restart</button></div></div><div><div class="kv"></div><div class="jtext"><div class="stepn"></div><h4></h4><div class="jd"></div></div></div></div>`;
+  let k=0;const pk=el.querySelector(".pkt");
+  function go(i){k=Math.max(0,Math.min(c.steps.length-1,i));const s=c.steps[k];
+    if(s.at&&ctr[s.at]){pk.style.opacity=1;pk.style.transform=`translate(${dot[s.at][0]}px,${dot[s.at][1]}px)`;}else pk.style.opacity=0;
+    pk.classList.toggle("bad",!!s.bad);
+    el.querySelectorAll(".node").forEach(g=>g.classList.toggle("on",(s.on||[s.at]).includes(g.dataset.id)));
+    el.querySelector(".kv").innerHTML=s.kv?`<div class="hdr">${s.kv.map(r=>`<div class="r"><div class="k">${esc(r[0])}</div><div class="v${r[2]?" chg":""}">${r[1]}</div></div>`).join("")}</div>`:"";
+    el.querySelector(".stepn").textContent=`STEP ${k+1} OF ${c.steps.length}`;el.querySelector("h4").innerHTML=s.t;el.querySelector(".jd").innerHTML=s.d;
+    el.querySelector(".sp").disabled=k===0;el.querySelector(".sn").disabled=k===c.steps.length-1;}
+  el.querySelector(".sp").onclick=()=>go(k-1);el.querySelector(".sn").onclick=()=>go(k+1);el.querySelector(".sr").onclick=()=>go(0);go(0);},
+numbers(c,el){el.innerHTML=`<div class="nums">${c.cards.map(n=>`<button type="button" class="flip" aria-label="${esc(n[2])}: tap to flip"><div class="in"><div class="fa"><span class="lab">${n[2]}</span><span class="hint">tap to flip</span><span class="big">${n[0]}</span><span class="hint">${n[1]}</span></div><div class="ba">${n[3]}${n[4]?`<i>${n[4]}</i>`:""}</div></div></button>`).join("")}</div>`;
+  el.querySelectorAll(".flip").forEach(f=>f.onclick=()=>f.classList.toggle("f"));},
+calc(c,el){el.innerHTML=`<div class="sim"><div>${c.inputs.map(p=>{
+    if(p.type==="select")return `<label>${p.label}<select data-k="${p.id}" class="inline-sel">${p.opts.map(o=>`<option value="${esc(o[0])}"${o[0]==p.val?" selected":""}>${esc(o[1])}</option>`).join("")}</select></label>`;
+    if(p.type==="number"||p.type==="text")return `<label>${p.label}<input data-k="${p.id}" class="inline-in wide" type="${p.type}" value="${esc(p.val)}"${p.min!=null?` min="${p.min}"`:""}${p.max!=null?` max="${p.max}"`:""}></label>`;
+    return `<label>${p.label}: <span class="rv"></span><input data-k="${p.id}" type="range" min="${p.min}" max="${p.max}" step="${p.step||1}" value="${p.val}"></label>`;}).join("")}</div><div><div class="kpis co"></div><div class="gauge" hidden><i></i></div><div class="status"></div>${c.note?`<p class="src" style="margin-top:10px">${c.note}</p>`:""}</div></div>`;
+  const f=new Function("v",c.fn);
+  function run(){const v={};el.querySelectorAll("[data-k]").forEach(x=>{v[x.dataset.k]=x.type==="range"||x.type==="number"?+x.value:x.value;const rv=x.parentElement.querySelector(".rv");if(rv)rv.textContent=(+x.value).toLocaleString();});
+    let r;try{r=f(v);}catch(e){r={out:[["Error",esc(e.message)]]};}
+    el.querySelector(".co").innerHTML=(r.out||[]).map(o=>`<div class="kpi${o[2]?" w":""}"><div class="l">${o[0]}</div><div class="v">${o[1]}</div></div>`).join("");
+    const g=el.querySelector(".gauge");if(r.bar!=null){g.hidden=false;g.querySelector("i").style.width=Math.min(100,r.bar*100)+"%";g.classList.toggle("over",r.bar>1);}else g.hidden=true;
+    const st=el.querySelector(".status");if(r.status){st.hidden=false;st.className="status "+r.status[0];st.innerHTML=r.status[1];}else st.hidden=true;}
+  el.querySelectorAll("[data-k]").forEach(x=>x.addEventListener("input",run));run();},
+tree(c,el){let path=[];function node(){let nd=c.root;path.forEach(i=>nd=nd.opts[i][1]);return nd;}
+  function draw(){const nd=node();let crumbs="";let cur=c.root;path.forEach(i=>{crumbs+=`<span class="crumb">${cur.q} → <b>${cur.opts[i][0]}</b></span>`;cur=cur.opts[i][1];});
+    el.innerHTML=`<div class="tree">${crumbs?`<div class="crumbs">${crumbs}</div>`:""}${nd.a?`<div class="leaf"><div class="src">Answer</div><div class="big2">${nd.a}</div><p>${nd.why||""}</p></div>`:`<div class="tq">${nd.q}</div><div class="row">${nd.opts.map((o,i)=>`<button class="btn" type="button" data-i="${i}">${o[0]}</button>`).join("")}</div>`}<div class="row" style="margin-top:12px">${path.length?`<button class="btn" type="button" data-b="1">← Back</button><button class="btn" type="button" data-r="1">Start over</button>`:""}</div></div>`;
+    el.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{path.push(+b.dataset.i);draw();});
+    const bb=el.querySelector("[data-b]");if(bb)bb.onclick=()=>{path.pop();draw();};const rr=el.querySelector("[data-r]");if(rr)rr.onclick=()=>{path=[];draw();};}
+  draw();},
+compare(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn ox" type="button" aria-pressed="false">Show ★ rows only</button></div><div class="tw"><table class="cmp"><thead><tr><th>Feature</th>${c.cols.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${c.rows.map(r=>`<tr class="${r[1]?"ex":""}"><td>${r[0]}</td>${r.slice(2).map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const b=el.querySelector(".ox");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);el.querySelector(".cmp").classList.toggle("only",on);};},
+deep(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn oa" type="button">Open all</button><button class="btn ca" type="button">Close all</button></div><div class="deep">${c.groups.map(g=>`<details><summary>${g.h}<span class="cnt">${g.items.length} facts</span></summary><ul>${g.items.map(x=>`<li>${x}</li>`).join("")}</ul></details>`).join("")}</div>`;
+  el.querySelector(".oa").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=true);el.querySelector(".ca").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=false);},
+traps(c,el){el.innerHTML=`<div class="traps">${c.cards.map(t=>`<button type="button" class="trap"><span class="t1">${t[0]} · true or false?</span><div class="q">${t[1]}</div><span class="tap">tap to reveal</span><div class="a">${t[2]}</div></button>`).join("")}</div>`;
+  el.querySelectorAll(".trap").forEach(b=>b.onclick=()=>b.classList.toggle("open"));},
+triggers(c,el){el.innerHTML=`<div class="trg">${c.items.map(g=>`<details><summary>${g[0]}</summary><p>→ ${g[1]}</p></details>`).join("")}</div>`;},
+quiz(c,el){quiz(el);}
+};
+document.querySelectorAll(".cb").forEach(el=>{const c=chs[+el.dataset.i];T[c.type](c,el);});
+
+/* ---- quiz (question-bank pattern) ---- */
+function quiz(el){
+  const sec=el.closest("section");sec.classList.add("qz");
+  const QB=[];(D.quiz||[]).forEach(q=>QB.push(Object.assign({c:"X"},q)));BANK.forEach(q=>QB.push({c:"B",q:q.q,o:q.o,a:q.a,e:q.e,n:q.n}));
+  QB.forEach((q,i)=>q.id=i);
+  const QC={X:"Bible questions",B:"From your question bank"};
+  sec.querySelector(".sub")?.remove();
+  el.innerHTML=`<p class="sub">${QB.length} questions: ${(D.quiz||[]).length} new ones from this bible, plus all ${BANK.length} from your question bank's "${esc(D.title)}" topic (each shows its bank Q#). Same controls as your bank; progress saves in this browser.</p>
+  <div class="qstats"><div class="qs"><b class="qTotal">0</b><span>Questions</span></div><div class="qs"><b class="qDone">0</b><span>Answered</span></div><div class="qs"><b class="qPct">–</b><span>Accuracy</span></div><div class="qs"><b class="qMiss">0</b><span>Missed</span></div></div>
+  <div class="bar"><i class="qBar"></i></div>
+  <div class="qctl"><select class="qCat" aria-label="Source"><option value="all">All questions (${QB.length})</option><option value="X">Bible questions (${(D.quiz||[]).length})</option><option value="B">From your bank (${BANK.length})</option></select>
+  <select class="qMode" aria-label="Mode"><option value="all">All questions</option><option value="new">Unanswered only</option><option value="miss">Missed only</option></select>
+  <button class="btn qShuf" type="button">Shuffle: off</button><button class="btn qReset" type="button">Reset progress</button>
+  <form class="qjump"><input type="number" min="1" inputmode="numeric" placeholder="Go to Q#" aria-label="Go to question number"><button class="btn" type="submit">Go</button></form></div>
+  <div class="qcard"></div><p class="src">Keys (while the quiz is on screen): 1–4 or A–D to answer · ← → to move · Enter for next</p>
+  ${D.sources?`<p class="src" style="margin-top:22px">Sources: ${D.sources.map(s=>`<a href="${s[1]}">${esc(s[0])}</a>`).join(" · ")}. Checked ${D.checked||"Nov 2026"}.</p>`:""}`;
+  const q$=s=>el.querySelector(s);
+  const KEY="bible-"+D.code+"-v1";let st={};try{st=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+  const perm={};const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const ord=q=>perm[q.id]||(perm[q.id]=sh(q.o.map((_,i)=>i)));
+  let deck=[],pos=0,shuf=false;
+  function build(){const c=q$(".qCat").value,m=q$(".qMode").value;deck=QB.filter(q=>(c==="all"||q.c===c)&&(m==="all"||(m==="new"&&!st[q.id])||(m==="miss"&&st[q.id]&&!st[q.id].ok)));if(shuf)deck=sh(deck);pos=0;}
+  function stats(){const ans=QB.filter(q=>st[q.id]),ok=ans.filter(q=>st[q.id].ok).length;q$(".qTotal").textContent=QB.length;q$(".qDone").textContent=ans.length;q$(".qPct").textContent=ans.length?Math.round(ok/ans.length*100)+"%":"–";q$(".qMiss").textContent=ans.length-ok;q$(".qBar").style.width=(ans.length/QB.length*100)+"%";}
+  function render(){stats();const box=q$(".qcard");if(!deck.length){box.innerHTML="<p>No questions match this filter.</p>";return;}
+    const q=deck[pos],s=st[q.id],L="ABCD";
+    box.innerHTML=`<div class="qhead"><span class="qtag">${QC[q.c]}${q.n?` · bank Q${q.n}`:""}</span><span class="qpos">Q${q.id+1} · ${pos+1} / ${deck.length}</span></div><div class="q">${esc(q.q)}</div>
+    <div class="opts">${ord(q).map((oi,k)=>{let cl="";if(s){if(oi===q.a)cl=" ok";else if(oi===s.p)cl=" no";}return `<button type="button" class="btn opt${cl}" data-o="${oi}"${s?" disabled":""}><span class="L">${L[k]}</span><span>${esc(q.o[oi])}</span></button>`;}).join("")}</div>
+    ${s?`<div class="why ${s.ok?"ok":"no"}"><b>${s.ok?"✓ Correct.":"✗ Not quite."}</b> ${esc(q.e)}</div>`:""}
+    <div class="qnav"><button class="btn qp" type="button"${pos===0?" disabled":""}>← Prev</button><button class="btn pri qn" type="button"${pos===deck.length-1?" disabled":""}>Next →</button></div>`;
+    box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(+b.dataset.o));box.querySelector(".qp").onclick=()=>go(-1);box.querySelector(".qn").onclick=()=>go(1);}
+  function pick(oi){const q=deck[pos];if(!q||st[q.id])return;st[q.id]={p:oi,ok:oi===q.a};save();render();}
+  function go(d){const k=pos+d;if(k<0||k>=deck.length)return;pos=k;render();try{history.replaceState(null,"","#q="+(deck[pos].id+1));}catch(e){}}
+  function jump(v){v=parseInt(v,10);if(!(v>=1&&v<=QB.length))return false;let i=deck.findIndex(q=>q.id===v-1);if(i<0){q$(".qCat").value="all";q$(".qMode").value="all";build();i=deck.findIndex(q=>q.id===v-1);}pos=i;render();try{history.replaceState(null,"","#q="+v);}catch(e){}return true;}
+  q$(".qCat").onchange=q$(".qMode").onchange=()=>{build();render();};
+  q$(".qShuf").onclick=()=>{shuf=!shuf;q$(".qShuf").textContent="Shuffle: "+(shuf?"on":"off");build();render();};
+  q$(".qReset").onclick=()=>{if(!confirm("Reset all quiz answers for this bible?"))return;st={};save();for(const k in perm)delete perm[k];build();render();};
+  q$(".qjump").onsubmit=e=>{e.preventDefault();const inp=q$(".qjump input");if(jump(inp.value)){inp.value="";q$(".qcard").scrollIntoView({block:"nearest"});}};
+  let vis=false;new IntersectionObserver(es=>es.forEach(e=>vis=e.isIntersecting),{threshold:.2}).observe(sec);
+  document.addEventListener("keydown",e=>{if(!vis||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;const q=deck[pos];if(!q)return;const k=e.key.toUpperCase();
+    let idx="1234".indexOf(k);if(idx<0)idx="ABCD".indexOf(k);
+    if(k.length===1&&idx>=0){const oi=ord(q)[idx];if(oi!==undefined){pick(oi);e.preventDefault();}}
+    else if(e.key==="ArrowRight"||(e.key==="Enter"&&st[q.id])){go(1);e.preventDefault();}else if(e.key==="ArrowLeft"){go(-1);e.preventDefault();}});
+  build();const m=(location.hash+"&"+location.search).match(/(?:^|[#?&])(?:q|page)=(\d+)/i);if(m&&jump(m[1]))setTimeout(()=>sec.scrollIntoView(),60);else render();
+}
+})();
+</script>
+</body>
+</html>

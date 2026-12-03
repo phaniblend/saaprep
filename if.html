@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interface Endpoints Bible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky chapter rail (left on desktop, top strip on phones) + one long field guide of interactive chapters. */
+:root{
+  --bg:#f4f1ec; --paper:#fffdf9; --ink:#1b1d22; --muted:#61656e; --line:#ddd6cb; --accent:#e0531f; --accent-soft:#fbe6dc;
+  --teal:#11706a; --teal-soft:#dcf0ee; --bad:#c0392b; --bad-soft:#f8e0dc; --ok:#23784a; --ok-soft:#dff2e6; --code:#f0ece5; --hl:#ffe58f;
+  --display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body)}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1260px;margin:0 auto;gap:28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+nav.rail{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;padding-block:28px;display:flex;flex-direction:column;gap:2px;max-height:100vh;overflow:auto}
+nav.rail .brand{font:800 1.5rem/1 var(--display);margin-bottom:14px}
+nav.rail .brand span{color:var(--accent)}
+nav.rail a{font:500 .9rem var(--body);color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px;display:flex;gap:8px}
+nav.rail a b{font:600 .74rem var(--mono);color:var(--accent);min-width:20px;padding-top:2px}
+nav.rail a:hover,nav.rail a.cur{background:var(--paper);color:var(--ink)}
+main{padding-block:28px 80px;min-width:0}
+.hero{padding:6px 0 18px}
+.hero .eyebrow{font:600 .78rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.hero h1{font:800 clamp(2.4rem,6vw,4.2rem)/.95 var(--display);margin:8px 0 12px;letter-spacing:-.02em;text-wrap:balance}
+.hero p{max-width:62ch;color:var(--muted);font-size:1.08rem;margin:0}
+.hero .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tag{font:600 .76rem var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:5px 10px}
+section.ch{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px 28px;margin-top:22px;scroll-margin-top:16px}
+.ch .num{font:600 .78rem var(--mono);color:var(--accent);letter-spacing:.08em}
+.ch h2{font:800 1.9rem/1.1 var(--display);margin:4px 0 6px;letter-spacing:-.01em;text-wrap:balance}
+.ch .sub{color:var(--muted);margin:0 0 18px;max-width:66ch}
+h3{font:600 1.05rem var(--body);margin:20px 0 6px}
+p{max-width:70ch}
+code{font:.86em var(--mono);background:var(--code);padding:1px 5px;border-radius:4px}
+pre{font:13px/1.55 var(--mono);background:var(--code);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:8px 0}
+.btn{font:600 .88rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0}
+.new{display:inline-block;font:600 .7rem var(--mono);background:var(--teal);color:var(--paper);border-radius:6px;padding:2px 7px;vertical-align:2px}
+/* story */
+.story{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.panel .em{font-size:1.8rem;line-height:1}
+.panel b{display:block;margin:6px 0 2px}
+/* journey */
+.jgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.jsvg{border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
+.jsvg svg{display:block;width:100%;height:auto}
+.node rect{fill:var(--paper);stroke:var(--line);stroke-width:1.6;transition:stroke .3s,fill .3s}
+.node text{fill:var(--ink);font:600 12px var(--mono)}
+.node .s{font:400 10.5px var(--mono);fill:var(--muted)}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.zone{fill:none;stroke:var(--line);stroke-dasharray:5 4}
+.zl{font:600 11px var(--mono);fill:var(--muted)}
+.wire{stroke:var(--line);stroke-width:2;fill:none}
+#pkt{transition:transform .8s cubic-bezier(.5,0,.3,1)}
+#pkt circle{fill:var(--accent)}
+#pkt.bad circle{fill:var(--bad)}
+.hdr{font:13px/1.5 var(--mono);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.hdr .r{display:grid;grid-template-columns:88px 1fr;border-bottom:1px solid var(--line)}
+.hdr .r:last-child{border-bottom:0}
+.hdr .k{background:var(--code);padding:6px 10px;color:var(--muted)}
+.hdr .v{padding:6px 10px;transition:background .4s}
+.hdr .v.chg{background:var(--hl)}
+.ttab{width:100%;border-collapse:collapse;font:12.5px var(--mono);margin-top:10px}
+.ttab th,.ttab td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.ttab th{background:var(--code);color:var(--muted);font-weight:600}
+.jtext{margin-top:12px;min-height:110px}
+.jtext .stepn{font:600 .74rem var(--mono);color:var(--accent)}
+.jtext h4{margin:2px 0 4px;font:700 1.15rem var(--display)}
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;cursor:pointer;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flip.f .in{transform:rotateY(180deg)}
+.flip .fa,.flip .ba{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column}
+.flip .fa{background:var(--bg)}
+.flip .fa .big{font:800 2.1rem/1 var(--display);color:var(--accent);margin-top:auto}
+.flip .fa .lab{font:600 .82rem var(--body)}
+.flip .fa .hint{font:.7rem var(--mono);color:var(--muted)}
+.flip .ba{background:var(--ink);color:var(--paper);transform:rotateY(180deg);font-size:.86rem;line-height:1.45;overflow:auto}
+.flip .ba i{display:block;font-style:normal;color:var(--hl);font-weight:600;margin-top:6px}
+:root[data-theme="dark"] .flip .ba i{color:#ffd76a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .flip .ba i{color:#8a5a00}}
+/* sim */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim input[type=range]{width:100%;accent-color:var(--accent)}
+.gauge{height:26px;border-radius:99px;background:var(--code);overflow:hidden;border:1px solid var(--line);margin-top:8px}
+.gauge i{display:block;height:100%;background:var(--ok);transition:width .3s,background .3s}
+.gauge.over i{background:var(--bad)}
+.big2{font:800 2rem/1.1 var(--display)}
+.status{border-radius:12px;padding:12px 14px;margin-top:12px;font-weight:600}
+.status.ok{background:var(--ok-soft);color:var(--ok)}
+.status.bad{background:var(--bad-soft);color:var(--bad)}
+/* ha */
+.ha svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.az rect.box{fill:var(--paper);stroke:var(--line);stroke-width:1.6}
+.az.down rect.box{fill:var(--bad-soft);stroke:var(--bad)}
+.az text{font:600 12px var(--mono);fill:var(--ink)}
+.natb rect{fill:var(--accent);stroke:none}
+.natb text{fill:#fff;font:600 11px var(--mono)}
+.natb.dead rect{fill:var(--muted)}
+.ec{fill:var(--paper);stroke:var(--ink);stroke-width:1.2}
+.lk{stroke-width:2.4;fill:none;stroke-dasharray:6 5}
+.lk.good{stroke:var(--teal)}
+.lk.cross{stroke:var(--bad)}
+.lk.dead{stroke:var(--muted);opacity:.35}
+.lk.anim{animation:d 1s linear infinite}
+@keyframes d{to{stroke-dashoffset:-22}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.kpi .l{font:600 .72rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.kpi .v{font:800 1.35rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.inline-in{font:inherit;width:110px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+/* compare */
+.cmp{width:100%;border-collapse:collapse;font-size:.92rem}
+.cmp th,.cmp td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+.cmp th{font:600 .74rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.cmp td:first-child{font-weight:600;width:22%}
+.cmp tr.ex td:first-child::after{content:" ★";color:var(--accent)}
+.cmp.only tr:not(.ex){display:none}
+.tw{overflow-x:auto}
+/* lab */
+.lab ol{list-style:none;padding:0;margin:0;counter-reset:s}
+.lab li{counter-increment:s;border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 52px;margin-bottom:10px;position:relative;background:var(--bg)}
+.lab li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:600 .82rem/26px var(--mono);text-align:center}
+.lab li.done{opacity:.6}
+.lab li.done::before{content:"✓";background:var(--ok-soft);color:var(--ok)}
+.lab .cb{position:absolute;right:12px;top:10px}
+.copy{font:600 .72rem var(--mono);border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:6px;padding:3px 8px;cursor:pointer;float:right}
+/* traps */
+.traps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.trap{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg);text-align:left;font:inherit;color:inherit;cursor:pointer}
+.trap .t1{font:600 .72rem var(--mono);color:var(--bad);text-transform:uppercase;letter-spacing:.06em}
+.trap .q{font-weight:600;margin:4px 0}
+.trap .a{display:none;border-top:1px dashed var(--line);margin-top:8px;padding-top:8px;font-size:.92rem}
+.trap .a b{color:var(--ok)}
+.trap.open .a{display:block}
+.trap .tap{font:.72rem var(--mono);color:var(--muted)}
+.trap.open .tap{display:none}
+/* metrics */
+.mx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
+.sym{display:flex;flex-direction:column;gap:6px}
+.sym button{text-align:left}
+.mcard{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);min-height:180px}
+.mcard .mn{font:600 1.15rem var(--mono);color:var(--teal)}
+/* triggers */
+.trg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.trg details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.trg summary{cursor:pointer;font-weight:600}
+.trg details p{margin:6px 0 0;color:var(--teal);font-weight:600}
+/* quiz */
+.bar{height:8px;background:var(--code);border-radius:99px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+/* bank-style quiz */
+.qstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.qs{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.qs b{display:block;font:800 1.5rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.qs span{font:600 .7rem var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.qctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.qctl select,.qjump input{font:500 .9rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.qctl select{flex:1 1 220px;min-width:0}
+.qjump{display:flex;gap:6px}
+.qjump input{width:110px}
+.qcard{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--bg)}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.qtag{font:600 .76rem var(--body);background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:4px 10px}
+.qpos{font:600 .78rem var(--mono);color:var(--muted)}
+.qz .q{font:600 1.1rem var(--body);margin:12px 0 14px}
+.qz .opts{display:grid;gap:8px}
+.qz .opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--paper);font-weight:500}
+.qz .opt .L{flex:none;width:26px;height:26px;border-radius:7px;background:var(--code);font:600 .8rem/26px var(--mono);text-align:center}
+.qz .opt:disabled{opacity:1;cursor:default}
+.qz .opt.ok{background:var(--ok-soft);border-color:var(--ok)}
+.qz .opt.no{background:var(--bad-soft);border-color:var(--bad)}
+.qz .why{margin-top:12px;font-size:.95rem;border-radius:10px;padding:10px 12px}
+.qz .why.ok{background:var(--ok-soft)}.qz .why.no{background:var(--bad-soft)}
+.qnav{display:flex;justify-content:space-between;margin-top:16px}
+@media (max-width:600px){.qstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.src{font-size:.82rem;color:var(--muted)}
+.src a{color:var(--teal)}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:0}nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);flex-direction:row;overflow-x:auto;padding-block:10px;max-height:none;border-bottom:1px solid var(--line)}nav.rail .brand{display:none}nav.rail a{white-space:nowrap}.jgrid,.sim,.mx{grid-template-columns:minmax(0,1fr)}section.ch{padding:20px 16px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#pkt,.flip .in{transition:none}.lk.anim{animation:none}}
+
+nav.rail .home{font:600 .8rem var(--mono);color:var(--teal);margin-bottom:10px;padding:0 10px}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.pkt{transition:transform .8s cubic-bezier(.5,0,.3,1),opacity .3s}
+.pkt circle{fill:var(--accent)}.pkt.bad circle{fill:var(--bad)}
+.kv{margin-bottom:10px}
+.jd{line-height:1.55}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim label select,.sim label input.wide{display:block;margin-top:4px;width:100%;max-width:320px}
+.inline-sel{font:inherit;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.kpis.co{margin-top:0}
+.tree{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.tq{font:700 1.15rem var(--display);margin-bottom:10px}
+.crumbs{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;font-size:.88rem;color:var(--muted)}
+.leaf .big2{color:var(--teal);font-size:1.6rem}
+.deep details{border:1px solid var(--line);border-radius:12px;background:var(--bg);margin-bottom:8px}
+.deep summary{cursor:pointer;padding:12px 14px;font-weight:600;display:flex;justify-content:space-between;gap:10px}
+.deep .cnt{font:600 .72rem var(--mono);color:var(--muted);white-space:nowrap}
+.deep ul{margin:0;padding:0 18px 12px 34px}
+.deep li{margin:5px 0}
+.qz .sub{margin-bottom:14px}
+table.mini{border-collapse:collapse;font-size:.9rem;margin:8px 0}table.mini td,table.mini th{border:1px solid var(--line);padding:5px 9px;text-align:left}
+.kpis.co .v{font:700 1.05rem/1.35 var(--mono);overflow-wrap:anywhere}
+.kpi.w{grid-column:1/-1}.kpi.w .v{font-size:.92rem}
+</style>
+</head>
+<body>
+<div class="shell"><nav class="rail" id="rail" aria-label="Chapters"></nav><main id="main"></main></div>
+<script>window.D={
+code:"IF",short:"Interface Endpoints",title:"Interface Endpoints & PrivateLink",
+tagline:"ENI per AZ, SGs, private DNS, PrivateLink services via NLB, on-prem access, pricing",
+h1:"A private doorway to almost any service.",
+intro:"Interface Endpoints put a private IP for an AWS service (or someone's SaaS) inside your subnet. Here's how DNS, security groups, AZs, cost and PrivateLink fit together.",
+hooks:["an ENI with a private IP","SG on the ENI","private DNS = same URL","one per AZ"],
+chapters:[
+{type:"story",nav:"Why",title:"Why Interface Endpoints exist",sub:"Four panels.",panels:[
+ ["🔐","Private servers call AWS APIs","Your app fetches a secret from Secrets Manager or sends to SQS. Those are public endpoints on the internet."],
+ ["🚫","No internet allowed","Compliance says: no NAT, no internet path. Gateway Endpoints only cover S3 and DynamoDB."],
+ ["🔌","Plug the service into your subnet","An Interface Endpoint creates an ENI with a private IP in your subnet that leads to the service over AWS PrivateLink."],
+ ["🏷️","Same URL, private path","With private DNS on, <code>secretsmanager.us-east-1.amazonaws.com</code> resolves to that private IP. Your code doesn't change."]],
+ callout:"<b>Web dev picture:</b> like a reverse proxy you run inside your private network that forwards to an external API. Your app calls a local address; the proxy has the private tunnel."},
+{type:"stepper",nav:"Request journey",title:"A secret fetch, step by step",sub:"Watch DNS, the security group and the ENI do their jobs.",
+ svg:{w:640,h:330,zones:[[10,10,450,310,"VPC (DNS support + hostnames on)"],[30,60,410,150,"private subnet · AZ-a"]],
+  nodes:[{id:"ec2",x:50,y:90,w:170,h:50,t:"app EC2",s:"SG: app-sg"},{id:"dns",x:50,y:240,w:200,h:50,t:"Route 53 Resolver",s:"private DNS zone"},
+   {id:"sg",x:250,y:90,w:180,h:50,t:"endpoint SG",s:"in: 443 from app-sg"},{id:"eni",x:250,y:150,w:180,h:50,t:"vpce ENI",s:"10.0.1.50"},
+   {id:"pl",x:480,y:150,w:140,h:50,t:"PrivateLink"},{id:"svc",x:480,y:40,w:140,h:60,t:"Secrets Manager",s:"AWS service"}],
+  wires:[["ec2","dns"],["ec2","sg"],["sg","eni"],["eni","pl"],["pl","svc"]]},
+ steps:[
+ {at:"ec2",t:"The app calls Secrets Manager",d:"The SDK uses the normal hostname <code>secretsmanager.us-east-1.amazonaws.com</code>.",kv:[["host","secretsmanager.us-east-1…"]]},
+ {at:"dns",t:"Private DNS answers with a private IP",d:"Because the endpoint has <b>private DNS</b> on (and the VPC has DNS support and DNS hostnames on), the Resolver returns the endpoint ENI's IP, <b>10.0.1.50</b>, not the public IP.",kv:[["resolves to","10.0.1.50",1]]},
+ {at:"sg",t:"The endpoint's security group checks it",d:"The ENI has its own SG. It must allow <b>inbound 443</b> from the app (e.g. source = app-sg). No rule → the call times out.",kv:[["needs","in 443 from app-sg",1]]},
+ {at:"eni",t:"The ENI receives it",d:"The ENI lives in one subnet, one AZ. For HA you pick a subnet in each AZ, so there's one ENI per AZ.",kv:[["ENI","10.0.1.50 · AZ-a"]]},
+ {at:"pl",t:"PrivateLink carries it",d:"Traffic travels over the AWS network to the service. No IGW, no NAT, no public IP.",kv:[["internet?","never"]]},
+ {at:"svc",t:"The service checks permissions",d:"The endpoint policy (if set) and the IAM role must both allow <code>GetSecretValue</code>. Then the reply returns the same way.",kv:[["checks","endpoint policy + IAM"]]}]},
+{type:"numbers",nav:"The numbers",title:"The numbers wall",sub:"Tap to flip.",cards:[
+ ["1","per AZ","ENIs","One endpoint ENI in each subnet/AZ you choose. Pick 2+ AZs for HA.",""],
+ ["443","inbound","SG rule you need","The endpoint SG must allow HTTPS in from your clients.","Classic miss: no inbound rule → timeouts."],
+ ["$/AZ-hr","+ $/GB","Pricing","Billed per endpoint per AZ per hour, plus per GB processed.","Gateway Endpoints are free."],
+ ["10 → 100","Gbps","Bandwidth per ENI","Each endpoint ENI supports 10 Gbps sustained per AZ, bursting/scaling up to 100 Gbps.",""],
+ ["2","VPC settings","For private DNS","enableDnsSupport and enableDnsHostnames must both be on.",""],
+ ["1-way","direction","PrivateLink","Consumers start connections to the service, never the other way.","So overlapping CIDRs are fine."]]},
+{type:"calc",nav:"Cost check",title:"Endpoints vs NAT cost check",sub:"Compare sending AWS-API traffic through a NAT Gateway vs Interface Endpoints. Rates are adjustable because they vary by Region.",
+ inputs:[{id:"n",label:"Interface Endpoints (one per service)",min:1,max:20,val:4},{id:"az",label:"AZs per endpoint",min:1,max:3,val:2},{id:"gb",label:"GB per month to these services",min:0,max:5000,step:50,val:500},{id:"er",label:"Endpoint $/AZ-hour",type:"number",val:0.01},{id:"eg",label:"Endpoint $/GB",type:"number",val:0.01},{id:"ng",label:"NAT $/GB processed",type:"number",val:0.045}],
+ fn:`const ep=v.n*v.az*730*v.er+v.gb*v.eg,nat=v.gb*v.ng;return{out:[["Endpoints / month","$"+ep.toFixed(2)],["NAT processing / month","$"+nat.toFixed(2)],["Difference","$"+Math.abs(ep-nat).toFixed(2)]],status:ep<nat?["ok","Endpoints are cheaper here, and private."]:["bad","Endpoints cost more at this volume. Choose them for security/compliance, not cost; or consolidate endpoints in a shared VPC."]};`,
+ note:"Example rates only: check AWS PrivateLink and VPC pricing pages for your Region. NAT hourly charges are ignored here because the NAT usually stays for other traffic."},
+{type:"tree",nav:"Which endpoint?",title:"Which kind of private access?",sub:"Answer the questions.",root:{q:"What are you connecting to?",opts:[
+ ["S3 or DynamoDB from this VPC only",{a:"Gateway Endpoint",why:"Free. Use Interface only if on-prem or other VPCs need it."}],
+ ["Another AWS service (SQS, KMS, ECR…)",{a:"Interface Endpoint",why:"An ENI per AZ, SG, private DNS."}],
+ ["My own app, for other VPCs/accounts",{q:"Do consumers need access to the whole VPC or just one service?",opts:[["Just the service",{a:"PrivateLink endpoint service (NLB in front)",why:"Exposes one service, one-way, works with overlapping CIDRs, scales to thousands of consumers."}],["Whole networks, both ways",{a:"VPC peering or Transit Gateway",why:"Full routing between networks; CIDRs must not overlap."}]]}],
+ ["A third-party SaaS",{a:"Interface Endpoint to their PrivateLink service",why:"Many SaaS vendors publish endpoint services on AWS Marketplace."}],
+ ["Inline firewall appliances",{a:"Gateway Load Balancer endpoint",why:"A route target that sends traffic to a GWLB fleet of appliances."}]]}},
+{type:"compare",nav:"Endpoint vs peering",title:"PrivateLink vs VPC peering",sub:"★ marks exam favorites.",cols:["PrivateLink","VPC peering"],rows:[
+ ["Exposes",1,"One service (behind an NLB)","Entire VPC networks"],
+ ["Direction",1,"One-way: consumer → provider","Two-way"],
+ ["Overlapping CIDRs",1,"Fine","Not allowed"],
+ ["Scale",0,"Thousands of consumer VPCs","Many 1:1 connections (no transitive routing)"],
+ ["Cost",0,"Per endpoint AZ-hour + per GB","Data transfer only"],
+ ["Typical exam use",1,"SaaS / shared service to many accounts","Two VPCs that need full connectivity"]]},
+{type:"deep",nav:"Nano facts",title:"Nano facts",sub:"Grouped details.",groups:[
+ {h:"Anatomy",items:["An Interface Endpoint = one requester-managed ENI per subnet you choose (max one subnet per AZ).","Each ENI gets a private IP from that subnet.","You attach security groups to the endpoint (default: the VPC's default SG).","Endpoint policies are supported by many services; default is full access."]},
+ {h:"DNS",items:["Each endpoint gets endpoint-specific DNS names: vpce-xxx.secretsmanager.us-east-1.vpce.amazonaws.com (regional and per-AZ).","Private DNS: a hidden private hosted zone makes the normal service name resolve to the endpoint IPs, inside the VPC.","Requires VPC attributes enableDnsSupport and enableDnsHostnames.","On-prem clients don't use the VPC resolver by default: forward their DNS queries with a Route 53 Resolver inbound endpoint, or use the vpce DNS names."]},
+ {h:"Who can use it",items:["Instances in the VPC.","On-prem over VPN or Direct Connect, peered VPCs and TGW-attached VPCs: yes (unlike Gateway Endpoints), because it's just a private IP.","Shared centrally: one 'endpoints VPC' reached through a TGW, with Route 53 private hosted zones shared to spoke VPCs."]},
+ {h:"PrivateLink services (provider side)",items:["Put your service behind a Network Load Balancer (or GWLB) and create an endpoint service.","Consumers create Interface Endpoints to it; you can require acceptance and allow-list principals.","Traffic is one-way; the provider never sees the consumer's network.","Works across accounts; supports cross-Region access for some setups."]},
+ {h:"Costs & HA",items:["Charged per endpoint per AZ-hour plus per GB processed.","More AZs = more cost but higher availability.","Many endpoints × many VPCs adds up: centralize endpoints in a shared VPC."]}]},
+{type:"traps",nav:"Trap cards",title:"Trap cards",sub:"True or false?",cards:[
+ ["SG","An Interface Endpoint has no security group, like a Gateway Endpoint.","<b>False.</b> It's an ENI, so it has an SG. It must allow inbound 443 from clients."],
+ ["Scope","One Interface Endpoint ENI covers all AZs.","<b>False.</b> One ENI per subnet/AZ you select."],
+ ["Cost","Interface Endpoints are free like Gateway Endpoints.","<b>False.</b> Per AZ-hour + per GB."],
+ ["DNS","Private DNS works even if the VPC's DNS hostnames setting is off.","<b>False.</b> Both enableDnsSupport and enableDnsHostnames must be on."],
+ ["Hybrid","On-prem can't use Interface Endpoints.","<b>False.</b> They can over VPN/DX (that's a key difference from Gateway Endpoints)."],
+ ["PrivateLink","PrivateLink needs non-overlapping CIDRs.","<b>False.</b> Overlap is fine; it's one-way to a single service."],
+ ["Provider","To expose your service with PrivateLink, put it behind an ALB.","<b>False.</b> A Network Load Balancer (or GWLB)."]]},
+{type:"triggers",nav:"Exam triggers",title:"Exam triggers",sub:"Question says → you think.",items:[
+ ["“Private access to SQS/KMS/Secrets Manager, no internet”","Interface Endpoint"],["“Expose our service to hundreds of customer VPCs, CIDRs overlap”","PrivateLink endpoint service + NLB"],
+ ["“On-prem must reach S3 privately over DX”","S3 Interface Endpoint"],["“Endpoint calls time out”","Endpoint SG missing inbound 443"],
+ ["“Same SDK code, private path”","Private DNS on the endpoint"],["“Insert third-party firewalls transparently”","Gateway Load Balancer endpoints"],
+ ["“Lots of VPCs each with their own endpoints, costs high”","Centralize endpoints in a shared services VPC via TGW"]]}
+],
+quiz:[
+ {q:"What is an Interface Endpoint, physically, in your VPC?",o:["An ENI with a private IP in a subnet","A route table entry","An IGW","A NAT Gateway"],a:0,e:"That's why it takes a security group."},
+ {q:"The endpoint's SG has no inbound rule for 443. Can your EC2 reach Secrets Manager through it?",o:["No, the call is blocked","Yes, SGs don't apply to endpoints","Yes, outbound rules are enough","Only with private DNS off"],a:0,e:"The endpoint ENI's SG must allow inbound 443 from the clients."},
+ {q:"How many endpoint ENIs for an endpoint placed in 3 AZs?",o:["3","1","6","It depends on traffic"],a:0,e:"One per subnet/AZ selected."},
+ {q:"Which VPC settings does private DNS need?",o:["enableDnsSupport and enableDnsHostnames","Auto-assign public IP","DHCP options with custom DNS","A public hosted zone"],a:0,e:"Both must be on."},
+ {q:"You expose an internal API to 200 customer VPCs with overlapping CIDRs. Best option?",o:["PrivateLink endpoint service behind an NLB","VPC peering with each","A Transit Gateway","Public ALB"],a:0,e:"One-way, overlap is fine, scales."},
+ {q:"How are Interface Endpoints billed?",o:["Per AZ-hour plus per GB processed","Free","Per request","Per GB only"],a:0,e:"Gateway Endpoints are the free ones."},
+ {q:"Can on-prem servers over Direct Connect use an Interface Endpoint?",o:["Yes","No","Only for S3","Only through a NAT"],a:0,e:"Point their DNS at the endpoint (Resolver inbound endpoint or vpce names)."},
+ {q:"What load balancer fronts a PrivateLink endpoint service?",o:["Network Load Balancer (or GWLB)","Application Load Balancer","Classic Load Balancer","None needed"],a:0,e:"NLB for services; GWLB for appliances."},
+ {q:"Which direction does PrivateLink traffic flow?",o:["Consumer starts connections to the provider only","Both ways","Provider to consumer only","Depends on routes"],a:0,e:"That's why the provider can't reach into consumer networks."}],
+sources:[["Interface endpoints","https://docs.aws.amazon.com/vpc/latest/privatelink/create-interface-endpoint.html"],["PrivateLink concepts","https://docs.aws.amazon.com/vpc/latest/privatelink/concepts.html"],["Endpoint services","https://docs.aws.amazon.com/vpc/latest/privatelink/privatelink-share-your-services.html"],["PrivateLink quotas","https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-limits-endpoints.html"],["PrivateLink pricing","https://aws.amazon.com/privatelink/pricing/"]]
+};
+
+window.BANK=[{"n":97,"q":"What is an Interface Endpoint?","o":["An ENI with a private IP in your subnet, powered by AWS PrivateLink","A route table target with a prefix list","A managed NAT device","A VPN tunnel"],"a":0,"e":"One ENI per subnet/AZ you choose."},{"n":98,"q":"How are Interface Endpoints billed?","o":["Per hour per AZ plus per GB processed","Free","Per hour only","Per request"],"a":0,"e":"Unlike Gateway Endpoints."},{"n":99,"q":"Can you attach security groups to an Interface Endpoint?","o":["Yes","No","Only NACLs","Only for S3"],"a":0,"e":"It's an ENI, so it takes security groups."},{"n":100,"q":"Clients can't reach an Interface Endpoint. What SG rule is usually missing on the endpoint?","o":["Inbound HTTPS (443) from the clients' CIDR or SG","Outbound 443 to 0.0.0.0/0","Inbound 22","Inbound ICMP"],"a":0,"e":"AWS service APIs use HTTPS."},{"n":101,"q":"Which services use Interface Endpoints?","o":["Almost all AWS services (SQS, SNS, KMS, STS, Secrets Manager, ECR, SSM, etc.), plus S3","Only S3 and DynamoDB","Only EC2","Only third-party SaaS"],"a":0,"e":"S3 supports both types; DynamoDB supports both too."},{"n":102,"q":"Can an Interface Endpoint be reached from peered VPCs, Transit Gateway or on-prem?","o":["Yes","No","Only from peered VPCs","Only over the internet"],"a":0,"e":"It has private IPs, so it's routable from anywhere connected. Gateway Endpoints aren't."},{"n":103,"q":"On-prem servers must reach S3 privately over Direct Connect. What do you use?","o":["S3 Interface Endpoint (via a private VIF)","S3 Gateway Endpoint","NAT Gateway","IGW"],"a":0,"e":"Alternative: a DX public VIF to S3 public endpoints."},{"n":104,"q":"Which VPC attributes must be enabled for Interface Endpoint private DNS?","o":["enableDnsSupport and enableDnsHostnames","enableClassicLink","enableIpv6","enableNetworkAddressUsageMetrics"],"a":0,"e":"Private DNS makes the default service name resolve to the endpoint's private IPs."},{"n":105,"q":"With private DNS enabled on an SQS Interface Endpoint, do apps need code changes?","o":["No; the default service DNS name resolves to the endpoint","Yes, new URLs","Yes, a proxy","Yes, an SDK upgrade"],"a":0,"e":"Without private DNS you'd use the endpoint-specific DNS names."},{"n":106,"q":"How do you reach S3 through an S3 Interface Endpoint without private DNS?","o":["Use the endpoint-specific DNS name (bucket.vpce-xxxx.s3.region.vpce.amazonaws.com)","Use the normal S3 URL","Use the bucket ARN","Use the private IP only"],"a":0,"e":"Each S3 Interface Endpoint has its own regional and zonal DNS names."},{"n":107,"q":"A VPC has both an S3 Gateway Endpoint and an S3 Interface Endpoint. How do you keep in-VPC traffic on the free gateway while on-prem uses the interface?","o":["Enable private DNS 'only for inbound endpoints' on the interface endpoint","Delete the gateway endpoint","Use two VPCs","Disable DNS hostnames"],"a":0,"e":"In-VPC requests resolve to the gateway route; on-prem requests via Resolver use the interface endpoint."},{"n":108,"q":"How do you make an Interface Endpoint highly available?","o":["Create it in subnets in multiple AZs","Nothing; it's regional","Attach it to NAT","Use two policies"],"a":0,"e":"Each ENI lives in one AZ."},{"n":109,"q":"Do Interface Endpoints support endpoint policies?","o":["Yes, for most services","No","Only Gateway Endpoints do","Only for S3"],"a":0,"e":"Use them to restrict which resources/actions are reachable."},{"n":110,"q":"Private ECS/EC2 must pull from ECR with no NAT. What do you need?","o":["ecr.api + ecr.dkr Interface Endpoints and an S3 Gateway Endpoint","Only ecr.dkr","Only an S3 Gateway Endpoint","An IGW"],"a":0,"e":"Image layers live in S3. Add a CloudWatch Logs endpoint if tasks send logs."},{"n":111,"q":"Private EC2 with no internet must use Session Manager. Which endpoints?","o":["ssm, ssmmessages and ec2messages Interface Endpoints","S3 Gateway Endpoint only","ec2 only","sts only"],"a":0,"e":"Plus an instance profile with the SSM managed policy."},{"n":112,"q":"You want to expose your application to many VPCs/accounts without peering. What do you use?","o":["AWS PrivateLink: an endpoint service consumers connect to with Interface Endpoints","VPC peering mesh","IGW","Site-to-Site VPN"],"a":0,"e":"Classic SaaS / shared-service pattern."},{"n":113,"q":"Which load balancer fronts a PrivateLink endpoint service?","o":["Network Load Balancer","Application Load Balancer","Classic Load Balancer","None needed"],"a":0,"e":"NLB (or Gateway Load Balancer for appliance services)."},{"n":114,"q":"Does PrivateLink work with overlapping CIDRs between provider and consumer?","o":["Yes","No","Only via TGW","Only same account"],"a":0,"e":"Consumers just see an ENI with an IP from their own subnet."},{"n":115,"q":"In which direction can connections be initiated over PrivateLink?","o":["Only from consumer to provider","Both directions","Only provider to consumer","Neither; it's for DNS only"],"a":0,"e":"The provider can't open connections into the consumer VPC."},{"n":116,"q":"How does a PrivateLink provider control which accounts can connect?","o":["Allowed principals on the endpoint service, plus optional manual acceptance","Security groups on the NLB only","Bucket policy","NACL"],"a":0,"e":"With acceptance required, each connection request must be approved."},{"n":117,"q":"How does a provider give its endpoint service a friendly private DNS name?","o":["Configure a private DNS name and verify domain ownership with a TXT record","Create a public hosted zone CNAME","Use an Elastic IP","Nothing; names are automatic"],"a":0,"e":"Consumers then use the friendly name with private DNS enabled."},{"n":118,"q":"Many VPCs need the same Interface Endpoints. How do you reduce cost?","o":["Centralize endpoints in a shared-services VPC connected via TGW, with Route 53 private hosted zones associated to spoke VPCs","Create endpoints in every VPC","Use Gateway Endpoints for all services","Use NAT instead"],"a":0,"e":"Disable private DNS on the central endpoints and use PHZs to resolve service names."},{"n":119,"q":"Which endpoint type sends traffic to third-party inspection appliances behind a Gateway Load Balancer?","o":["Gateway Load Balancer endpoint","Gateway Endpoint","Interface Endpoint for S3","Egress-only IGW"],"a":0,"e":"GWLB endpoints are route-table targets that send traffic to the appliance fleet."},{"n":120,"q":"Which service provides application-layer service-to-service connectivity across VPCs and accounts, with auth policies, without managing peering or load balancers?","o":["Amazon VPC Lattice","Transit Gateway","Direct Connect","NAT Gateway"],"a":0,"e":"Lattice works at HTTP/gRPC level with IAM-based auth."},{"n":121,"q":"Is traffic through an Interface Endpoint sent over the public internet?","o":["No, it stays on the AWS network","Yes","Only for S3","Only cross-AZ"],"a":0,"e":"That's the point of PrivateLink."},{"n":122,"q":"Which endpoint type is cheaper for S3 access from EC2 inside the same VPC?","o":["Gateway Endpoint","Interface Endpoint","They cost the same","NAT Gateway"],"a":0,"e":"Interface only wins when on-prem/cross-VPC access is needed."}];
+/* Bible engine: renders window.D (topic data) and window.BANK (bank questions for this topic). */
+(function(){
+const D=window.D,BANK=window.BANK||[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const main=$("main"),rail=$("rail");
+document.title=D.short+" Bible";
+rail.innerHTML=`<a class="home" href="index.html">← All bibles</a><div class="brand">${esc(D.short)} <span>Bible</span></div>`;
+let html=`<header class="hero"><div class="eyebrow">SAA-C03 field guide · ${esc(D.title)}</div><h1>${D.h1}</h1><p>${D.intro}</p>${D.hooks?`<div class="tags">${D.hooks.map(h=>`<span class="tag">${h}</span>`).join("")}</div>`:""}</header>`;
+const R={};let n=0;
+const chs=D.chapters.concat([{type:"quiz",title:"Boss quiz",sub:""}]);
+chs.forEach((c,i)=>{n++;const id="c"+n,num=String(n).padStart(2,"0");
+  rail.insertAdjacentHTML("beforeend",`<a href="#${id}"><b>${num}</b>${esc(c.nav||c.title)}</a>`);
+  html+=`<section class="ch t-${c.type}" id="${id}"><div class="num">CHAPTER ${num}</div><h2>${c.title}</h2>${c.sub?`<p class="sub">${c.sub}</p>`:""}<div class="cb" data-i="${i}"></div>${c.callout?`<div class="callout">${c.callout}</div>`:""}${c.after||""}</section>`;});
+main.innerHTML=html;
+const links=[...rail.querySelectorAll("a[href^='#']")];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle("cur",a.getAttribute("href")==="#"+e.target.id));}),{rootMargin:"-40% 0px -55% 0px"});
+document.querySelectorAll("section.ch").forEach(s=>io.observe(s));
+
+const T={
+story(c,el){el.innerHTML=`<div class="story">${c.panels.map(p=>`<div class="panel"><div class="em">${p[0]}</div><b>${p[1]}</b>${p[2]}</div>`).join("")}</div>${c.body||""}`;},
+html(c,el){el.innerHTML=c.body;},
+stepper(c,el){const S=c.svg,uid="st"+Math.random().toString(36).slice(2,7);
+  const ctr={};S.nodes.forEach(nd=>ctr[nd.id]=[nd.x+nd.w/2,nd.y+nd.h/2]);const dot={};S.nodes.forEach(nd=>dot[nd.id]=[nd.x+nd.w-14,nd.y+nd.h/2]);
+  let svg=`<svg viewBox="0 0 ${S.w} ${S.h}" role="img" aria-label="${esc(c.title)} diagram">`;
+  (S.zones||[]).forEach(z=>svg+=`<rect class="zone" x="${z[0]}" y="${z[1]}" width="${z[2]}" height="${z[3]}" rx="12"/><text class="zl" x="${z[0]+10}" y="${z[1]+18}">${esc(z[4])}</text>`);
+  (S.wires||[]).forEach(w=>{let d=w;if(Array.isArray(w)){const a=ctr[w[0]],b=ctr[w[1]];d=`M${a[0]},${a[1]} L${b[0]},${b[1]}`;}svg+=`<path class="wire" d="${d}"/>`;});
+  S.nodes.forEach(nd=>svg+=`<g class="node" data-id="${nd.id}"><rect x="${nd.x}" y="${nd.y}" width="${nd.w}" height="${nd.h}" rx="9"/><text x="${nd.x+10}" y="${nd.y+(nd.s?20:nd.h/2+4)}">${esc(nd.t)}</text>${nd.s?`<text class="s" x="${nd.x+10}" y="${nd.y+37}">${esc(nd.s)}</text>`:""}</g>`);
+  svg+=`<g class="pkt"><circle r="8" cx="0" cy="0"/></g></svg>`;
+  el.innerHTML=`<div class="jgrid"><div><div class="jsvg">${svg}</div><div class="row" style="margin-top:10px"><button class="btn sp" type="button">← Back</button><button class="btn pri sn" type="button">Next step →</button><button class="btn sr" type="button">Restart</button></div></div><div><div class="kv"></div><div class="jtext"><div class="stepn"></div><h4></h4><div class="jd"></div></div></div></div>`;
+  let k=0;const pk=el.querySelector(".pkt");
+  function go(i){k=Math.max(0,Math.min(c.steps.length-1,i));const s=c.steps[k];
+    if(s.at&&ctr[s.at]){pk.style.opacity=1;pk.style.transform=`translate(${dot[s.at][0]}px,${dot[s.at][1]}px)`;}else pk.style.opacity=0;
+    pk.classList.toggle("bad",!!s.bad);
+    el.querySelectorAll(".node").forEach(g=>g.classList.toggle("on",(s.on||[s.at]).includes(g.dataset.id)));
+    el.querySelector(".kv").innerHTML=s.kv?`<div class="hdr">${s.kv.map(r=>`<div class="r"><div class="k">${esc(r[0])}</div><div class="v${r[2]?" chg":""}">${r[1]}</div></div>`).join("")}</div>`:"";
+    el.querySelector(".stepn").textContent=`STEP ${k+1} OF ${c.steps.length}`;el.querySelector("h4").innerHTML=s.t;el.querySelector(".jd").innerHTML=s.d;
+    el.querySelector(".sp").disabled=k===0;el.querySelector(".sn").disabled=k===c.steps.length-1;}
+  el.querySelector(".sp").onclick=()=>go(k-1);el.querySelector(".sn").onclick=()=>go(k+1);el.querySelector(".sr").onclick=()=>go(0);go(0);},
+numbers(c,el){el.innerHTML=`<div class="nums">${c.cards.map(n=>`<button type="button" class="flip" aria-label="${esc(n[2])}: tap to flip"><div class="in"><div class="fa"><span class="lab">${n[2]}</span><span class="hint">tap to flip</span><span class="big">${n[0]}</span><span class="hint">${n[1]}</span></div><div class="ba">${n[3]}${n[4]?`<i>${n[4]}</i>`:""}</div></div></button>`).join("")}</div>`;
+  el.querySelectorAll(".flip").forEach(f=>f.onclick=()=>f.classList.toggle("f"));},
+calc(c,el){el.innerHTML=`<div class="sim"><div>${c.inputs.map(p=>{
+    if(p.type==="select")return `<label>${p.label}<select data-k="${p.id}" class="inline-sel">${p.opts.map(o=>`<option value="${esc(o[0])}"${o[0]==p.val?" selected":""}>${esc(o[1])}</option>`).join("")}</select></label>`;
+    if(p.type==="number"||p.type==="text")return `<label>${p.label}<input data-k="${p.id}" class="inline-in wide" type="${p.type}" value="${esc(p.val)}"${p.min!=null?` min="${p.min}"`:""}${p.max!=null?` max="${p.max}"`:""}></label>`;
+    return `<label>${p.label}: <span class="rv"></span><input data-k="${p.id}" type="range" min="${p.min}" max="${p.max}" step="${p.step||1}" value="${p.val}"></label>`;}).join("")}</div><div><div class="kpis co"></div><div class="gauge" hidden><i></i></div><div class="status"></div>${c.note?`<p class="src" style="margin-top:10px">${c.note}</p>`:""}</div></div>`;
+  const f=new Function("v",c.fn);
+  function run(){const v={};el.querySelectorAll("[data-k]").forEach(x=>{v[x.dataset.k]=x.type==="range"||x.type==="number"?+x.value:x.value;const rv=x.parentElement.querySelector(".rv");if(rv)rv.textContent=(+x.value).toLocaleString();});
+    let r;try{r=f(v);}catch(e){r={out:[["Error",esc(e.message)]]};}
+    el.querySelector(".co").innerHTML=(r.out||[]).map(o=>`<div class="kpi${o[2]?" w":""}"><div class="l">${o[0]}</div><div class="v">${o[1]}</div></div>`).join("");
+    const g=el.querySelector(".gauge");if(r.bar!=null){g.hidden=false;g.querySelector("i").style.width=Math.min(100,r.bar*100)+"%";g.classList.toggle("over",r.bar>1);}else g.hidden=true;
+    const st=el.querySelector(".status");if(r.status){st.hidden=false;st.className="status "+r.status[0];st.innerHTML=r.status[1];}else st.hidden=true;}
+  el.querySelectorAll("[data-k]").forEach(x=>x.addEventListener("input",run));run();},
+tree(c,el){let path=[];function node(){let nd=c.root;path.forEach(i=>nd=nd.opts[i][1]);return nd;}
+  function draw(){const nd=node();let crumbs="";let cur=c.root;path.forEach(i=>{crumbs+=`<span class="crumb">${cur.q} → <b>${cur.opts[i][0]}</b></span>`;cur=cur.opts[i][1];});
+    el.innerHTML=`<div class="tree">${crumbs?`<div class="crumbs">${crumbs}</div>`:""}${nd.a?`<div class="leaf"><div class="src">Answer</div><div class="big2">${nd.a}</div><p>${nd.why||""}</p></div>`:`<div class="tq">${nd.q}</div><div class="row">${nd.opts.map((o,i)=>`<button class="btn" type="button" data-i="${i}">${o[0]}</button>`).join("")}</div>`}<div class="row" style="margin-top:12px">${path.length?`<button class="btn" type="button" data-b="1">← Back</button><button class="btn" type="button" data-r="1">Start over</button>`:""}</div></div>`;
+    el.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{path.push(+b.dataset.i);draw();});
+    const bb=el.querySelector("[data-b]");if(bb)bb.onclick=()=>{path.pop();draw();};const rr=el.querySelector("[data-r]");if(rr)rr.onclick=()=>{path=[];draw();};}
+  draw();},
+compare(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn ox" type="button" aria-pressed="false">Show ★ rows only</button></div><div class="tw"><table class="cmp"><thead><tr><th>Feature</th>${c.cols.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${c.rows.map(r=>`<tr class="${r[1]?"ex":""}"><td>${r[0]}</td>${r.slice(2).map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const b=el.querySelector(".ox");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);el.querySelector(".cmp").classList.toggle("only",on);};},
+deep(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn oa" type="button">Open all</button><button class="btn ca" type="button">Close all</button></div><div class="deep">${c.groups.map(g=>`<details><summary>${g.h}<span class="cnt">${g.items.length} facts</span></summary><ul>${g.items.map(x=>`<li>${x}</li>`).join("")}</ul></details>`).join("")}</div>`;
+  el.querySelector(".oa").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=true);el.querySelector(".ca").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=false);},
+traps(c,el){el.innerHTML=`<div class="traps">${c.cards.map(t=>`<button type="button" class="trap"><span class="t1">${t[0]} · true or false?</span><div class="q">${t[1]}</div><span class="tap">tap to reveal</span><div class="a">${t[2]}</div></button>`).join("")}</div>`;
+  el.querySelectorAll(".trap").forEach(b=>b.onclick=()=>b.classList.toggle("open"));},
+triggers(c,el){el.innerHTML=`<div class="trg">${c.items.map(g=>`<details><summary>${g[0]}</summary><p>→ ${g[1]}</p></details>`).join("")}</div>`;},
+quiz(c,el){quiz(el);}
+};
+document.querySelectorAll(".cb").forEach(el=>{const c=chs[+el.dataset.i];T[c.type](c,el);});
+
+/* ---- quiz (question-bank pattern) ---- */
+function quiz(el){
+  const sec=el.closest("section");sec.classList.add("qz");
+  const QB=[];(D.quiz||[]).forEach(q=>QB.push(Object.assign({c:"X"},q)));BANK.forEach(q=>QB.push({c:"B",q:q.q,o:q.o,a:q.a,e:q.e,n:q.n}));
+  QB.forEach((q,i)=>q.id=i);
+  const QC={X:"Bible questions",B:"From your question bank"};
+  sec.querySelector(".sub")?.remove();
+  el.innerHTML=`<p class="sub">${QB.length} questions: ${(D.quiz||[]).length} new ones from this bible, plus all ${BANK.length} from your question bank's "${esc(D.title)}" topic (each shows its bank Q#). Same controls as your bank; progress saves in this browser.</p>
+  <div class="qstats"><div class="qs"><b class="qTotal">0</b><span>Questions</span></div><div class="qs"><b class="qDone">0</b><span>Answered</span></div><div class="qs"><b class="qPct">–</b><span>Accuracy</span></div><div class="qs"><b class="qMiss">0</b><span>Missed</span></div></div>
+  <div class="bar"><i class="qBar"></i></div>
+  <div class="qctl"><select class="qCat" aria-label="Source"><option value="all">All questions (${QB.length})</option><option value="X">Bible questions (${(D.quiz||[]).length})</option><option value="B">From your bank (${BANK.length})</option></select>
+  <select class="qMode" aria-label="Mode"><option value="all">All questions</option><option value="new">Unanswered only</option><option value="miss">Missed only</option></select>
+  <button class="btn qShuf" type="button">Shuffle: off</button><button class="btn qReset" type="button">Reset progress</button>
+  <form class="qjump"><input type="number" min="1" inputmode="numeric" placeholder="Go to Q#" aria-label="Go to question number"><button class="btn" type="submit">Go</button></form></div>
+  <div class="qcard"></div><p class="src">Keys (while the quiz is on screen): 1–4 or A–D to answer · ← → to move · Enter for next</p>
+  ${D.sources?`<p class="src" style="margin-top:22px">Sources: ${D.sources.map(s=>`<a href="${s[1]}">${esc(s[0])}</a>`).join(" · ")}. Checked ${D.checked||"Nov 2026"}.</p>`:""}`;
+  const q$=s=>el.querySelector(s);
+  const KEY="bible-"+D.code+"-v1";let st={};try{st=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+  const perm={};const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const ord=q=>perm[q.id]||(perm[q.id]=sh(q.o.map((_,i)=>i)));
+  let deck=[],pos=0,shuf=false;
+  function build(){const c=q$(".qCat").value,m=q$(".qMode").value;deck=QB.filter(q=>(c==="all"||q.c===c)&&(m==="all"||(m==="new"&&!st[q.id])||(m==="miss"&&st[q.id]&&!st[q.id].ok)));if(shuf)deck=sh(deck);pos=0;}
+  function stats(){const ans=QB.filter(q=>st[q.id]),ok=ans.filter(q=>st[q.id].ok).length;q$(".qTotal").textContent=QB.length;q$(".qDone").textContent=ans.length;q$(".qPct").textContent=ans.length?Math.round(ok/ans.length*100)+"%":"–";q$(".qMiss").textContent=ans.length-ok;q$(".qBar").style.width=(ans.length/QB.length*100)+"%";}
+  function render(){stats();const box=q$(".qcard");if(!deck.length){box.innerHTML="<p>No questions match this filter.</p>";return;}
+    const q=deck[pos],s=st[q.id],L="ABCD";
+    box.innerHTML=`<div class="qhead"><span class="qtag">${QC[q.c]}${q.n?` · bank Q${q.n}`:""}</span><span class="qpos">Q${q.id+1} · ${pos+1} / ${deck.length}</span></div><div class="q">${esc(q.q)}</div>
+    <div class="opts">${ord(q).map((oi,k)=>{let cl="";if(s){if(oi===q.a)cl=" ok";else if(oi===s.p)cl=" no";}return `<button type="button" class="btn opt${cl}" data-o="${oi}"${s?" disabled":""}><span class="L">${L[k]}</span><span>${esc(q.o[oi])}</span></button>`;}).join("")}</div>
+    ${s?`<div class="why ${s.ok?"ok":"no"}"><b>${s.ok?"✓ Correct.":"✗ Not quite."}</b> ${esc(q.e)}</div>`:""}
+    <div class="qnav"><button class="btn qp" type="button"${pos===0?" disabled":""}>← Prev</button><button class="btn pri qn" type="button"${pos===deck.length-1?" disabled":""}>Next →</button></div>`;
+    box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(+b.dataset.o));box.querySelector(".qp").onclick=()=>go(-1);box.querySelector(".qn").onclick=()=>go(1);}
+  function pick(oi){const q=deck[pos];if(!q||st[q.id])return;st[q.id]={p:oi,ok:oi===q.a};save();render();}
+  function go(d){const k=pos+d;if(k<0||k>=deck.length)return;pos=k;render();try{history.replaceState(null,"","#q="+(deck[pos].id+1));}catch(e){}}
+  function jump(v){v=parseInt(v,10);if(!(v>=1&&v<=QB.length))return false;let i=deck.findIndex(q=>q.id===v-1);if(i<0){q$(".qCat").value="all";q$(".qMode").value="all";build();i=deck.findIndex(q=>q.id===v-1);}pos=i;render();try{history.replaceState(null,"","#q="+v);}catch(e){}return true;}
+  q$(".qCat").onchange=q$(".qMode").onchange=()=>{build();render();};
+  q$(".qShuf").onclick=()=>{shuf=!shuf;q$(".qShuf").textContent="Shuffle: "+(shuf?"on":"off");build();render();};
+  q$(".qReset").onclick=()=>{if(!confirm("Reset all quiz answers for this bible?"))return;st={};save();for(const k in perm)delete perm[k];build();render();};
+  q$(".qjump").onsubmit=e=>{e.preventDefault();const inp=q$(".qjump input");if(jump(inp.value)){inp.value="";q$(".qcard").scrollIntoView({block:"nearest"});}};
+  let vis=false;new IntersectionObserver(es=>es.forEach(e=>vis=e.isIntersecting),{threshold:.2}).observe(sec);
+  document.addEventListener("keydown",e=>{if(!vis||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;const q=deck[pos];if(!q)return;const k=e.key.toUpperCase();
+    let idx="1234".indexOf(k);if(idx<0)idx="ABCD".indexOf(k);
+    if(k.length===1&&idx>=0){const oi=ord(q)[idx];if(oi!==undefined){pick(oi);e.preventDefault();}}
+    else if(e.key==="ArrowRight"||(e.key==="Enter"&&st[q.id])){go(1);e.preventDefault();}else if(e.key==="ArrowLeft"){go(-1);e.preventDefault();}});
+  build();const m=(location.hash+"&"+location.search).match(/(?:^|[#?&])(?:q|page)=(\d+)/i);if(m&&jump(m[1]))setTimeout(()=>sec.scrollIntoView(),60);else render();
+}
+})();
+</script>
+</body>
+</html>

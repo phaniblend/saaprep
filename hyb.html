@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VPN & DX Bible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky chapter rail (left on desktop, top strip on phones) + one long field guide of interactive chapters. */
+:root{
+  --bg:#f4f1ec; --paper:#fffdf9; --ink:#1b1d22; --muted:#61656e; --line:#ddd6cb; --accent:#e0531f; --accent-soft:#fbe6dc;
+  --teal:#11706a; --teal-soft:#dcf0ee; --bad:#c0392b; --bad-soft:#f8e0dc; --ok:#23784a; --ok-soft:#dff2e6; --code:#f0ece5; --hl:#ffe58f;
+  --display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body)}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1260px;margin:0 auto;gap:28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+nav.rail{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;padding-block:28px;display:flex;flex-direction:column;gap:2px;max-height:100vh;overflow:auto}
+nav.rail .brand{font:800 1.5rem/1 var(--display);margin-bottom:14px}
+nav.rail .brand span{color:var(--accent)}
+nav.rail a{font:500 .9rem var(--body);color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px;display:flex;gap:8px}
+nav.rail a b{font:600 .74rem var(--mono);color:var(--accent);min-width:20px;padding-top:2px}
+nav.rail a:hover,nav.rail a.cur{background:var(--paper);color:var(--ink)}
+main{padding-block:28px 80px;min-width:0}
+.hero{padding:6px 0 18px}
+.hero .eyebrow{font:600 .78rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.hero h1{font:800 clamp(2.4rem,6vw,4.2rem)/.95 var(--display);margin:8px 0 12px;letter-spacing:-.02em;text-wrap:balance}
+.hero p{max-width:62ch;color:var(--muted);font-size:1.08rem;margin:0}
+.hero .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tag{font:600 .76rem var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:5px 10px}
+section.ch{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px 28px;margin-top:22px;scroll-margin-top:16px}
+.ch .num{font:600 .78rem var(--mono);color:var(--accent);letter-spacing:.08em}
+.ch h2{font:800 1.9rem/1.1 var(--display);margin:4px 0 6px;letter-spacing:-.01em;text-wrap:balance}
+.ch .sub{color:var(--muted);margin:0 0 18px;max-width:66ch}
+h3{font:600 1.05rem var(--body);margin:20px 0 6px}
+p{max-width:70ch}
+code{font:.86em var(--mono);background:var(--code);padding:1px 5px;border-radius:4px}
+pre{font:13px/1.55 var(--mono);background:var(--code);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:8px 0}
+.btn{font:600 .88rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0}
+.new{display:inline-block;font:600 .7rem var(--mono);background:var(--teal);color:var(--paper);border-radius:6px;padding:2px 7px;vertical-align:2px}
+/* story */
+.story{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.panel .em{font-size:1.8rem;line-height:1}
+.panel b{display:block;margin:6px 0 2px}
+/* journey */
+.jgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.jsvg{border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
+.jsvg svg{display:block;width:100%;height:auto}
+.node rect{fill:var(--paper);stroke:var(--line);stroke-width:1.6;transition:stroke .3s,fill .3s}
+.node text{fill:var(--ink);font:600 12px var(--mono)}
+.node .s{font:400 10.5px var(--mono);fill:var(--muted)}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.zone{fill:none;stroke:var(--line);stroke-dasharray:5 4}
+.zl{font:600 11px var(--mono);fill:var(--muted)}
+.wire{stroke:var(--line);stroke-width:2;fill:none}
+#pkt{transition:transform .8s cubic-bezier(.5,0,.3,1)}
+#pkt circle{fill:var(--accent)}
+#pkt.bad circle{fill:var(--bad)}
+.hdr{font:13px/1.5 var(--mono);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.hdr .r{display:grid;grid-template-columns:88px 1fr;border-bottom:1px solid var(--line)}
+.hdr .r:last-child{border-bottom:0}
+.hdr .k{background:var(--code);padding:6px 10px;color:var(--muted)}
+.hdr .v{padding:6px 10px;transition:background .4s}
+.hdr .v.chg{background:var(--hl)}
+.ttab{width:100%;border-collapse:collapse;font:12.5px var(--mono);margin-top:10px}
+.ttab th,.ttab td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.ttab th{background:var(--code);color:var(--muted);font-weight:600}
+.jtext{margin-top:12px;min-height:110px}
+.jtext .stepn{font:600 .74rem var(--mono);color:var(--accent)}
+.jtext h4{margin:2px 0 4px;font:700 1.15rem var(--display)}
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;cursor:pointer;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flip.f .in{transform:rotateY(180deg)}
+.flip .fa,.flip .ba{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column}
+.flip .fa{background:var(--bg)}
+.flip .fa .big{font:800 2.1rem/1 var(--display);color:var(--accent);margin-top:auto}
+.flip .fa .lab{font:600 .82rem var(--body)}
+.flip .fa .hint{font:.7rem var(--mono);color:var(--muted)}
+.flip .ba{background:var(--ink);color:var(--paper);transform:rotateY(180deg);font-size:.86rem;line-height:1.45;overflow:auto}
+.flip .ba i{display:block;font-style:normal;color:var(--hl);font-weight:600;margin-top:6px}
+:root[data-theme="dark"] .flip .ba i{color:#ffd76a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .flip .ba i{color:#8a5a00}}
+/* sim */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim input[type=range]{width:100%;accent-color:var(--accent)}
+.gauge{height:26px;border-radius:99px;background:var(--code);overflow:hidden;border:1px solid var(--line);margin-top:8px}
+.gauge i{display:block;height:100%;background:var(--ok);transition:width .3s,background .3s}
+.gauge.over i{background:var(--bad)}
+.big2{font:800 2rem/1.1 var(--display)}
+.status{border-radius:12px;padding:12px 14px;margin-top:12px;font-weight:600}
+.status.ok{background:var(--ok-soft);color:var(--ok)}
+.status.bad{background:var(--bad-soft);color:var(--bad)}
+/* ha */
+.ha svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.az rect.box{fill:var(--paper);stroke:var(--line);stroke-width:1.6}
+.az.down rect.box{fill:var(--bad-soft);stroke:var(--bad)}
+.az text{font:600 12px var(--mono);fill:var(--ink)}
+.natb rect{fill:var(--accent);stroke:none}
+.natb text{fill:#fff;font:600 11px var(--mono)}
+.natb.dead rect{fill:var(--muted)}
+.ec{fill:var(--paper);stroke:var(--ink);stroke-width:1.2}
+.lk{stroke-width:2.4;fill:none;stroke-dasharray:6 5}
+.lk.good{stroke:var(--teal)}
+.lk.cross{stroke:var(--bad)}
+.lk.dead{stroke:var(--muted);opacity:.35}
+.lk.anim{animation:d 1s linear infinite}
+@keyframes d{to{stroke-dashoffset:-22}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.kpi .l{font:600 .72rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.kpi .v{font:800 1.35rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.inline-in{font:inherit;width:110px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+/* compare */
+.cmp{width:100%;border-collapse:collapse;font-size:.92rem}
+.cmp th,.cmp td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+.cmp th{font:600 .74rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.cmp td:first-child{font-weight:600;width:22%}
+.cmp tr.ex td:first-child::after{content:" ★";color:var(--accent)}
+.cmp.only tr:not(.ex){display:none}
+.tw{overflow-x:auto}
+/* lab */
+.lab ol{list-style:none;padding:0;margin:0;counter-reset:s}
+.lab li{counter-increment:s;border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 52px;margin-bottom:10px;position:relative;background:var(--bg)}
+.lab li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:600 .82rem/26px var(--mono);text-align:center}
+.lab li.done{opacity:.6}
+.lab li.done::before{content:"✓";background:var(--ok-soft);color:var(--ok)}
+.lab .cb{position:absolute;right:12px;top:10px}
+.copy{font:600 .72rem var(--mono);border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:6px;padding:3px 8px;cursor:pointer;float:right}
+/* traps */
+.traps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.trap{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg);text-align:left;font:inherit;color:inherit;cursor:pointer}
+.trap .t1{font:600 .72rem var(--mono);color:var(--bad);text-transform:uppercase;letter-spacing:.06em}
+.trap .q{font-weight:600;margin:4px 0}
+.trap .a{display:none;border-top:1px dashed var(--line);margin-top:8px;padding-top:8px;font-size:.92rem}
+.trap .a b{color:var(--ok)}
+.trap.open .a{display:block}
+.trap .tap{font:.72rem var(--mono);color:var(--muted)}
+.trap.open .tap{display:none}
+/* metrics */
+.mx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
+.sym{display:flex;flex-direction:column;gap:6px}
+.sym button{text-align:left}
+.mcard{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);min-height:180px}
+.mcard .mn{font:600 1.15rem var(--mono);color:var(--teal)}
+/* triggers */
+.trg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.trg details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.trg summary{cursor:pointer;font-weight:600}
+.trg details p{margin:6px 0 0;color:var(--teal);font-weight:600}
+/* quiz */
+.bar{height:8px;background:var(--code);border-radius:99px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+/* bank-style quiz */
+.qstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.qs{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.qs b{display:block;font:800 1.5rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.qs span{font:600 .7rem var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.qctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.qctl select,.qjump input{font:500 .9rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.qctl select{flex:1 1 220px;min-width:0}
+.qjump{display:flex;gap:6px}
+.qjump input{width:110px}
+.qcard{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--bg)}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.qtag{font:600 .76rem var(--body);background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:4px 10px}
+.qpos{font:600 .78rem var(--mono);color:var(--muted)}
+.qz .q{font:600 1.1rem var(--body);margin:12px 0 14px}
+.qz .opts{display:grid;gap:8px}
+.qz .opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--paper);font-weight:500}
+.qz .opt .L{flex:none;width:26px;height:26px;border-radius:7px;background:var(--code);font:600 .8rem/26px var(--mono);text-align:center}
+.qz .opt:disabled{opacity:1;cursor:default}
+.qz .opt.ok{background:var(--ok-soft);border-color:var(--ok)}
+.qz .opt.no{background:var(--bad-soft);border-color:var(--bad)}
+.qz .why{margin-top:12px;font-size:.95rem;border-radius:10px;padding:10px 12px}
+.qz .why.ok{background:var(--ok-soft)}.qz .why.no{background:var(--bad-soft)}
+.qnav{display:flex;justify-content:space-between;margin-top:16px}
+@media (max-width:600px){.qstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.src{font-size:.82rem;color:var(--muted)}
+.src a{color:var(--teal)}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:0}nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);flex-direction:row;overflow-x:auto;padding-block:10px;max-height:none;border-bottom:1px solid var(--line)}nav.rail .brand{display:none}nav.rail a{white-space:nowrap}.jgrid,.sim,.mx{grid-template-columns:minmax(0,1fr)}section.ch{padding:20px 16px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#pkt,.flip .in{transition:none}.lk.anim{animation:none}}
+
+nav.rail .home{font:600 .8rem var(--mono);color:var(--teal);margin-bottom:10px;padding:0 10px}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.pkt{transition:transform .8s cubic-bezier(.5,0,.3,1),opacity .3s}
+.pkt circle{fill:var(--accent)}.pkt.bad circle{fill:var(--bad)}
+.kv{margin-bottom:10px}
+.jd{line-height:1.55}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim label select,.sim label input.wide{display:block;margin-top:4px;width:100%;max-width:320px}
+.inline-sel{font:inherit;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.kpis.co{margin-top:0}
+.tree{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.tq{font:700 1.15rem var(--display);margin-bottom:10px}
+.crumbs{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;font-size:.88rem;color:var(--muted)}
+.leaf .big2{color:var(--teal);font-size:1.6rem}
+.deep details{border:1px solid var(--line);border-radius:12px;background:var(--bg);margin-bottom:8px}
+.deep summary{cursor:pointer;padding:12px 14px;font-weight:600;display:flex;justify-content:space-between;gap:10px}
+.deep .cnt{font:600 .72rem var(--mono);color:var(--muted);white-space:nowrap}
+.deep ul{margin:0;padding:0 18px 12px 34px}
+.deep li{margin:5px 0}
+.qz .sub{margin-bottom:14px}
+table.mini{border-collapse:collapse;font-size:.9rem;margin:8px 0}table.mini td,table.mini th{border:1px solid var(--line);padding:5px 9px;text-align:left}
+.kpis.co .v{font:700 1.05rem/1.35 var(--mono);overflow-wrap:anywhere}
+.kpi.w{grid-column:1/-1}.kpi.w .v{font-size:.92rem}
+</style>
+</head>
+<body>
+<div class="shell"><nav class="rail" id="rail" aria-label="Chapters"></nav><main id="main"></main></div>
+<script>window.D={
+code:"HYB",short:"VPN & DX",title:"VPN & Direct Connect",
+tagline:"Site-to-Site VPN, Client VPN, Direct Connect, VIFs, DX Gateway, resiliency, encryption",
+h1:"Bridging your data center to AWS.",
+intro:"Site-to-Site VPN is fast to set up and encrypted over the internet. Direct Connect is a private fiber: consistent, high bandwidth, slow to provision. Here's every piece, number and design pattern.",
+hooks:["VPN = minutes, internet, encrypted","DX = weeks, private, not encrypted","2 tunnels per VPN","VPN as DX backup"],
+chapters:[
+{type:"story",nav:"Why",title:"Why hybrid connectivity?",sub:"Four panels.",panels:[
+ ["🏢","You still have a data center","Databases, Active Directory, mainframes stay on-prem for now. AWS apps need to reach them privately."],
+ ["🔒","Option 1: VPN","An IPsec tunnel over the internet. Up in minutes, encrypted, but internet speed and latency vary."],
+ ["🧵","Option 2: Direct Connect","A dedicated private connection from your network to AWS at a DX location. Consistent latency and big bandwidth, but it takes weeks to set up."],
+ ["🛟","Best: both","DX for daily traffic, VPN as the cheap backup if DX fails."]],
+ callout:"<b>Web dev picture:</b> VPN is like SSH tunneling to a remote DB over the internet. Direct Connect is like a private leased line straight into the provider's network."},
+{type:"stepper",nav:"Build the hybrid link",title:"Build a hybrid connection",sub:"From VPN to DX with VPN backup.",
+ svg:{w:640,h:320,zones:[[400,10,230,300,"AWS Region"],[10,10,170,300,"on-prem"]],
+  nodes:[{id:"cgw",x:25,y:130,w:140,h:56,t:"customer gw",s:"your router"},{id:"vpn",x:200,y:40,w:180,h:50,t:"VPN · 2 tunnels",s:"IPsec over internet"},
+   {id:"dx",x:200,y:230,w:180,h:50,t:"DX location",s:"cross-connect"},{id:"vgw",x:420,y:40,w:190,h:50,t:"VGW / TGW",s:"AWS side"},
+   {id:"dxgw",x:420,y:230,w:190,h:50,t:"DX Gateway",s:"global"},{id:"vpc",x:420,y:135,w:190,h:56,t:"VPCs",s:"10.0.0.0/16 …"}],
+  wires:[["cgw","vpn"],["vpn","vgw"],["vgw","vpc"],["cgw","dx"],["dx","dxgw"],["dxgw","vgw"]]},
+ steps:[
+ {at:"cgw",t:"Customer gateway",d:"In AWS you create a <b>customer gateway</b> resource describing your on-prem router (its public IP, BGP ASN).",kv:[["you provide","public IP, ASN"]]},
+ {at:"vgw",t:"AWS side: VGW or TGW",d:"Attach a <b>virtual private gateway</b> to one VPC, or use a <b>Transit Gateway</b> to share the VPN with many VPCs.",kv:[["one VPC","VGW"],["many VPCs","TGW"]]},
+ {at:"vpn",t:"The VPN connection: 2 tunnels",d:"Each Site-to-Site VPN connection has <b>two IPsec tunnels</b> to different AWS endpoints for redundancy. Each tunnel tops out around <b>1.25 Gbps</b>. Routing is static or dynamic (BGP).",kv:[["tunnels","2"],["per tunnel","≈1.25 Gbps",1]]},
+ {at:"vpc",t:"Routes",d:"Turn on <b>route propagation</b> so on-prem routes learned over BGP appear in the VPC route tables, or add static routes.",kv:[["route","192.168.0.0/16 → vgw"]]},
+ {at:"dx",t:"Order Direct Connect",d:"A <b>dedicated</b> connection (1, 10, 100, 400 Gbps port) from AWS, or a <b>hosted</b> one (50 Mbps to 25 Gbps) from a partner. Physical cross-connect at a DX location. Weeks to provision.",kv:[["speed","consistent",1],["setup","weeks"]]},
+ {at:"dxgw",t:"Virtual interfaces and the DX Gateway",d:"On the connection you create VIFs: <b>private VIF</b> to VPCs (via VGW or DX Gateway), <b>transit VIF</b> to Transit Gateways (via DX Gateway), <b>public VIF</b> to AWS public services like S3. A DX Gateway is global: reach VPCs in any Region.",kv:[["private VIF","VPCs"],["transit VIF","TGWs"],["public VIF","S3 etc."]]},
+ {at:"vpn",on:["vpn","dx"],t:"Keep the VPN as backup",d:"DX is preferred by BGP; if it fails, traffic fails over to the VPN. DX isn't encrypted by default: add <b>MACsec</b> (dedicated 10/100 Gbps) or run a <b>VPN over DX</b> (public VIF) for encryption.",kv:[["primary","DX"],["backup","VPN",1]]}]},
+{type:"numbers",nav:"The numbers",title:"The numbers wall",sub:"Tap to flip.",cards:[
+ ["2","tunnels","Per VPN connection","Two IPsec tunnels to two AWS endpoints, for redundancy.",""],
+ ["1.25","Gbps","Per VPN tunnel","Maximum throughput per tunnel. Scale with ECMP across tunnels on a TGW.",""],
+ ["1/10/100/400","Gbps","Dedicated DX ports","Ordered from AWS for a single customer.",""],
+ ["50 Mbps–25 Gbps","hosted","Hosted DX","Ordered through an AWS Direct Connect Partner; faster to get, smaller sizes.",""],
+ ["weeks","lead time","DX provisioning","Often a month or more for a new connection. VPN: minutes.","Need it this week? VPN."],
+ ["4","connections","Max resiliency","Separate connections on separate devices at 2+ DX locations.","High resiliency: 2 connections at 2 locations."],
+ ["3","VIF types","Virtual interfaces","Private (VPC), public (AWS public services), transit (TGW).",""],
+ ["Global","scope","DX Gateway","Connect a DX to VGWs/TGWs in any Region (not for VPC-to-VPC traffic).",""]]},
+{type:"calc",nav:"Transfer time",title:"How long will the transfer take?",sub:"The classic exam question: network or Snowball?",
+ inputs:[{id:"tb",label:"Data to move (TB)",min:1,max:1000,val:100},{id:"mbps",label:"Usable bandwidth (Mbps)",min:50,max:10000,step:50,val:1000},{id:"use",label:"Link utilization you can use (%)",min:10,max:100,val:80}],
+ fn:`const bits=v.tb*8e12,rate=v.mbps*1e6*v.use/100,days=bits/rate/86400;return{out:[["Transfer time",days<1?(days*24).toFixed(1)+" hours":days.toFixed(1)+" days"],["Per day","≈ "+(rate*86400/8e12).toFixed(2)+" TB"]],status:days>7?["bad","More than a week on the wire. Consider an AWS Snowball device for the bulk copy (ship it, AWS loads it into S3) and use the network for the ongoing changes."]:["ok","Feasible over the network (DataSync, S3 Transfer Acceleration, or DX)."]};`,
+ note:"Rule of thumb: 1 Gbps moves about 10 TB per day at full speed. Snowball device capacities vary by model; check the Snowball docs."},
+{type:"tree",nav:"Which link?",title:"Which hybrid connection?",sub:"Answer the questions.",root:{q:"How soon do you need it?",opts:[
+ ["This week",{a:"Site-to-Site VPN",why:"Minutes to set up, encrypted. Later add DX if needed."}],
+ ["Can wait weeks",{q:"Need consistent latency or more than a few Gbps?",opts:[["Yes",{q:"Must traffic be encrypted?",opts:[["Yes",{a:"Direct Connect + MACsec, or VPN over DX",why:"DX alone isn't encrypted."}],["No",{a:"Direct Connect",why:"Private, consistent, high bandwidth, lower data-out rates."}]]}],["No",{a:"Site-to-Site VPN",why:"Cheaper and simpler."}]]}],
+ ["It's for individual remote users, not a site",{a:"AWS Client VPN",why:"Managed OpenVPN-based remote access for laptops."}]]}},
+{type:"compare",nav:"VPN vs DX",title:"Site-to-Site VPN vs Direct Connect",sub:"★ marks exam favorites.",cols:["Site-to-Site VPN","Direct Connect"],rows:[
+ ["Path",1,"Over the public internet","Private dedicated connection"],
+ ["Encryption",1,"Yes (IPsec)","No by default (MACsec or VPN over DX)"],
+ ["Setup time",1,"Minutes","Weeks"],
+ ["Bandwidth",1,"≈1.25 Gbps per tunnel (ECMP to scale)","1–400 Gbps dedicated; 50 Mbps–25 Gbps hosted"],
+ ["Latency",1,"Variable","Consistent"],
+ ["Cost",0,"Per connection-hour + data out","Port-hour + lower data-out rates"],
+ ["Redundancy",0,"2 tunnels built in","Order 2+ connections / locations yourself"],
+ ["Typical role",0,"Quick start, backup","Primary for heavy, steady traffic"]]},
+{type:"deep",nav:"Nano facts",title:"Nano facts",sub:"Grouped details.",groups:[
+ {h:"Site-to-Site VPN",items:["Pieces: customer gateway (your side), VGW or TGW (AWS side), VPN connection (2 tunnels).","Static or dynamic (BGP) routing; BGP enables automatic failover.","Accelerated VPN: tunnels enter via AWS Global Accelerator edge locations (TGW only).","ECMP across several VPN connections on a TGW raises aggregate bandwidth.","VPN CloudHub: several branch sites connect to one VGW and can reach each other (hub-and-spoke).","A VGW attaches to one VPC."]},
+ {h:"Client VPN",items:["Managed, OpenVPN-based remote access for individual users.","Authenticate with Active Directory, SAML or certificates.","Clients get access to VPCs and, through them, to on-prem."]},
+ {h:"Direct Connect",items:["Dedicated connection: a physical port for you (1, 10, 100, 400 Gbps).","Hosted connection: through a partner, 50 Mbps–25 Gbps.","Private VIF → VPC (VGW) or DX Gateway; Public VIF → AWS public endpoints (S3, DynamoDB…) in all Regions; Transit VIF → TGW via DX Gateway.","DX Gateway: global; links a DX to VGWs/TGWs in many Regions. It doesn't route VPC ↔ VPC.","LAG: bundle up to 4 connections of the same speed at one location into one logical link.","Not encrypted by default; MACsec on dedicated 10/100/400 Gbps, or IPsec VPN over a public VIF.","Resiliency models: high (2 connections, 2 locations), maximum (4 connections, 2 locations). VPN as low-cost backup."]},
+ {h:"Bigger picture",items:["Lots of data, little time → Snowball family rather than the wire.","Ongoing sync of files → DataSync over DX/VPN/internet.","Route 53 Resolver endpoints for DNS between on-prem and AWS."]}]},
+{type:"traps",nav:"Trap cards",title:"Trap cards",sub:"True or false?",cards:[
+ ["Encryption","Direct Connect traffic is encrypted by default.","<b>False.</b> Add MACsec or a VPN over DX."],
+ ["Time","Set up Direct Connect by Friday for a Monday cutover.","<b>False.</b> Weeks. Use VPN now."],
+ ["Tunnels","One VPN connection = one tunnel.","<b>False.</b> Two tunnels."],
+ ["Speed","One VPN tunnel gives 10 Gbps.","<b>False.</b> About 1.25 Gbps. Use ECMP on a TGW to scale."],
+ ["DXGW","A Direct Connect Gateway lets VPC-A talk to VPC-B.","<b>False.</b> It connects on-prem to VPCs, not VPCs to each other."],
+ ["VIF","Use a private VIF to reach S3's public endpoints.","<b>False.</b> Public VIF (or a private VIF to an S3 Interface Endpoint)."],
+ ["HA","One DX connection is highly available.","<b>False.</b> Add a second connection/location or a VPN backup."]]},
+{type:"triggers",nav:"Exam triggers",title:"Exam triggers",sub:"Question says → you think.",items:[
+ ["“Quickly / temporary / encrypted over internet”","Site-to-Site VPN"],["“Consistent network performance, high bandwidth”","Direct Connect"],["“Cost-effective backup for DX”","Site-to-Site VPN"],
+ ["“DX traffic must be encrypted”","MACsec or VPN over DX"],["“One DX to VPCs in many Regions”","Direct Connect Gateway"],["“Remote employees need VPC access”","AWS Client VPN"],
+ ["“Branch offices talk to each other through AWS”","VPN CloudHub"],["“Petabytes in days”","Snowball family"]]}
+],
+quiz:[
+ {q:"You need on-prem connectivity by tomorrow, encrypted. What do you use?",o:["Site-to-Site VPN","Direct Connect","VPC peering","Snowball"],a:0,e:"DX takes weeks."},
+ {q:"How many tunnels does one Site-to-Site VPN connection have?",o:["2","1","4","Depends on bandwidth"],a:0,e:"For redundancy."},
+ {q:"Is Direct Connect encrypted by default?",o:["No","Yes","Only hosted","Only public VIFs"],a:0,e:"MACsec or VPN over DX."},
+ {q:"Which VIF reaches S3 public endpoints over DX?",o:["Public VIF","Private VIF","Transit VIF","Hosted VIF"],a:0,e:"Private VIFs reach VPC resources."},
+ {q:"One DX must reach VPCs in three Regions. What helps?",o:["Direct Connect Gateway","Three VGWs only","VPC peering","Client VPN"],a:0,e:"DX Gateway is global."},
+ {q:"Cheapest highly available backup for a single DX connection?",o:["Site-to-Site VPN","A second DX at the same location","Snowball","Client VPN"],a:0,e:"VPN backup is low cost."},
+ {q:"VPN throughput is maxed at about 1.25 Gbps per tunnel. How to scale?",o:["Multiple VPNs with ECMP on a Transit Gateway","Bigger customer gateway","Add an IGW","Switch to Client VPN"],a:0,e:"ECMP balances across tunnels."},
+ {q:"Remote employees need laptop access to a VPC. Use…",o:["AWS Client VPN","Site-to-Site VPN","Direct Connect","VPC sharing"],a:0,e:"Managed OpenVPN."}],
+sources:[["Site-to-Site VPN","https://docs.aws.amazon.com/vpn/latest/s2svpn/VPC_VPN.html"],["VPN quotas","https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-limits.html"],["Direct Connect","https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html"],["DX virtual interfaces","https://docs.aws.amazon.com/directconnect/latest/UserGuide/WorkingWithVirtualInterfaces.html"],["DX resiliency","https://docs.aws.amazon.com/directconnect/latest/UserGuide/resiliency_toolkit.html"],["Client VPN","https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/what-is.html"]]
+};
+
+window.BANK=[{"n":267,"q":"How does Site-to-Site VPN traffic travel?","o":["Over the internet in IPsec-encrypted tunnels","Over a private line","Over PrivateLink","Unencrypted"],"a":0,"e":"Quick, cheap, encrypted, but internet-dependent performance."},{"n":268,"q":"What are the AWS-side and on-prem-side components of Site-to-Site VPN?","o":["Virtual private gateway (or TGW) on AWS; customer gateway on-prem","IGW and NAT","Gateway Endpoint and router","DX location and VIF"],"a":0,"e":"The customer gateway resource represents your on-prem device."},{"n":269,"q":"How many tunnels does one Site-to-Site VPN connection have?","o":["Two","One","Four","One per AZ"],"a":0,"e":"Configure both for redundancy."},{"n":270,"q":"What is the max bandwidth per VPN tunnel?","o":["1.25 Gbps","10 Gbps","100 Gbps","500 Mbps"],"a":0,"e":"Use TGW + ECMP across tunnels for more."},{"n":271,"q":"Static vs dynamic routing for VPN?","o":["Dynamic uses BGP to exchange routes; static needs routes entered manually","Static is faster","Dynamic needs no customer gateway","They're the same"],"a":0,"e":"BGP enables automatic failover between tunnels."},{"n":272,"q":"How do you improve VPN performance for distant sites?","o":["Accelerated Site-to-Site VPN (via Global Accelerator, on a TGW)","Bigger instance","Two IGWs","NAT Gateway"],"a":0,"e":"Traffic enters the AWS network at the nearest edge."},{"n":273,"q":"Multiple branch offices must talk to each other through AWS over VPN. What is this pattern?","o":["AWS VPN CloudHub","Direct Connect Gateway","VPC peering","PrivateLink"],"a":0,"e":"Hub-and-spoke between sites over a VGW."},{"n":274,"q":"Remote employees need secure access from laptops to a VPC. What do you use?","o":["AWS Client VPN","Site-to-Site VPN","Direct Connect","Gateway Endpoint"],"a":0,"e":"Managed OpenVPN-based client service."},{"n":275,"q":"Which hybrid option can be set up fastest?","o":["Site-to-Site VPN","Direct Connect","DX Gateway","TGW peering"],"a":0,"e":"DX can take weeks."},{"n":276,"q":"What is AWS Direct Connect?","o":["A dedicated private network connection from on-prem to AWS","An encrypted internet VPN","A NAT service","A DNS service"],"a":0,"e":"Consistent bandwidth and latency, lower data-out costs."},{"n":277,"q":"Dedicated vs hosted Direct Connect?","o":["Dedicated: a physical port (1/10/100 Gbps+) for you; Hosted: capacity provisioned by a DX partner in smaller increments","Hosted is always faster","Dedicated is over the internet","They're identical"],"a":0,"e":"Hosted is good for sub-1 Gbps needs."},{"n":278,"q":"Is Direct Connect encrypted by default?","o":["No; add VPN over DX or MACsec","Yes","Yes, TLS","Only for S3"],"a":0,"e":"Private ≠ encrypted."},{"n":279,"q":"Which Direct Connect virtual interface reaches resources in a VPC?","o":["Private VIF","Public VIF","Transit VIF only to S3","No VIF needed"],"a":0,"e":"Private VIF → VGW or DX Gateway."},{"n":280,"q":"Which Direct Connect virtual interface reaches public AWS endpoints like S3 without the internet?","o":["Public VIF","Private VIF","Transit VIF","Hosted VIF"],"a":0,"e":"Reaches public IPs of AWS services over the DX link."},{"n":281,"q":"Which Direct Connect virtual interface connects to a Transit Gateway?","o":["Transit VIF (via a DX Gateway)","Private VIF directly","Public VIF","None"],"a":0,"e":"DX Gateway associates with the TGW."},{"n":282,"q":"One DX connection must reach VPCs in several Regions. What do you use?","o":["Direct Connect Gateway","Multiple VPNs","Peering","IGW"],"a":0,"e":"DX Gateway is a global resource."},{"n":283,"q":"How do you get maximum resiliency with Direct Connect?","o":["Separate connections terminating at separate DX locations (on separate devices)","One connection with two VIFs","One connection and a NAT","Two VIFs on one port"],"a":0,"e":"A single DX connection is a single point of failure."},{"n":284,"q":"What is a cost-effective backup for a Direct Connect connection?","o":["Site-to-Site VPN","A second Region","NAT Gateway","Gateway Endpoint"],"a":0,"e":"BGP prefers DX and fails over to VPN."},{"n":285,"q":"How do you bundle several DX connections into one logical link?","o":["Link Aggregation Group (LAG) using LACP","DX Gateway","Transit VIF","ECMP on VGW"],"a":0,"e":"All connections in a LAG must be the same speed at the same location."},{"n":286,"q":"You need an encrypted, high-bandwidth, consistent private connection from on-prem. What do you use?","o":["Site-to-Site VPN over Direct Connect (or DX with MACsec)","Plain DX","Internet VPN only","Client VPN"],"a":0,"e":"Combine DX's consistency with encryption."},{"n":287,"q":"What does the on-prem customer gateway device need for Site-to-Site VPN?","o":["An internet-routable IP address (the device can sit behind NAT with NAT-T)","A Direct Connect port","An Elastic IP from AWS","A Gateway Endpoint"],"a":0,"e":"The tunnel endpoints talk over the internet."},{"n":288,"q":"On-prem needs private access to S3 over DX without traversing the internet. Which are valid options?","o":["Private VIF + S3 Interface Endpoint, or public VIF to S3 public endpoints","Private VIF + S3 Gateway Endpoint","NAT Gateway","IGW"],"a":0,"e":"The Gateway Endpoint is never reachable from on-prem."}];
+/* Bible engine: renders window.D (topic data) and window.BANK (bank questions for this topic). */
+(function(){
+const D=window.D,BANK=window.BANK||[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const main=$("main"),rail=$("rail");
+document.title=D.short+" Bible";
+rail.innerHTML=`<a class="home" href="index.html">← All bibles</a><div class="brand">${esc(D.short)} <span>Bible</span></div>`;
+let html=`<header class="hero"><div class="eyebrow">SAA-C03 field guide · ${esc(D.title)}</div><h1>${D.h1}</h1><p>${D.intro}</p>${D.hooks?`<div class="tags">${D.hooks.map(h=>`<span class="tag">${h}</span>`).join("")}</div>`:""}</header>`;
+const R={};let n=0;
+const chs=D.chapters.concat([{type:"quiz",title:"Boss quiz",sub:""}]);
+chs.forEach((c,i)=>{n++;const id="c"+n,num=String(n).padStart(2,"0");
+  rail.insertAdjacentHTML("beforeend",`<a href="#${id}"><b>${num}</b>${esc(c.nav||c.title)}</a>`);
+  html+=`<section class="ch t-${c.type}" id="${id}"><div class="num">CHAPTER ${num}</div><h2>${c.title}</h2>${c.sub?`<p class="sub">${c.sub}</p>`:""}<div class="cb" data-i="${i}"></div>${c.callout?`<div class="callout">${c.callout}</div>`:""}${c.after||""}</section>`;});
+main.innerHTML=html;
+const links=[...rail.querySelectorAll("a[href^='#']")];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle("cur",a.getAttribute("href")==="#"+e.target.id));}),{rootMargin:"-40% 0px -55% 0px"});
+document.querySelectorAll("section.ch").forEach(s=>io.observe(s));
+
+const T={
+story(c,el){el.innerHTML=`<div class="story">${c.panels.map(p=>`<div class="panel"><div class="em">${p[0]}</div><b>${p[1]}</b>${p[2]}</div>`).join("")}</div>${c.body||""}`;},
+html(c,el){el.innerHTML=c.body;},
+stepper(c,el){const S=c.svg,uid="st"+Math.random().toString(36).slice(2,7);
+  const ctr={};S.nodes.forEach(nd=>ctr[nd.id]=[nd.x+nd.w/2,nd.y+nd.h/2]);const dot={};S.nodes.forEach(nd=>dot[nd.id]=[nd.x+nd.w-14,nd.y+nd.h/2]);
+  let svg=`<svg viewBox="0 0 ${S.w} ${S.h}" role="img" aria-label="${esc(c.title)} diagram">`;
+  (S.zones||[]).forEach(z=>svg+=`<rect class="zone" x="${z[0]}" y="${z[1]}" width="${z[2]}" height="${z[3]}" rx="12"/><text class="zl" x="${z[0]+10}" y="${z[1]+18}">${esc(z[4])}</text>`);
+  (S.wires||[]).forEach(w=>{let d=w;if(Array.isArray(w)){const a=ctr[w[0]],b=ctr[w[1]];d=`M${a[0]},${a[1]} L${b[0]},${b[1]}`;}svg+=`<path class="wire" d="${d}"/>`;});
+  S.nodes.forEach(nd=>svg+=`<g class="node" data-id="${nd.id}"><rect x="${nd.x}" y="${nd.y}" width="${nd.w}" height="${nd.h}" rx="9"/><text x="${nd.x+10}" y="${nd.y+(nd.s?20:nd.h/2+4)}">${esc(nd.t)}</text>${nd.s?`<text class="s" x="${nd.x+10}" y="${nd.y+37}">${esc(nd.s)}</text>`:""}</g>`);
+  svg+=`<g class="pkt"><circle r="8" cx="0" cy="0"/></g></svg>`;
+  el.innerHTML=`<div class="jgrid"><div><div class="jsvg">${svg}</div><div class="row" style="margin-top:10px"><button class="btn sp" type="button">← Back</button><button class="btn pri sn" type="button">Next step →</button><button class="btn sr" type="button">Restart</button></div></div><div><div class="kv"></div><div class="jtext"><div class="stepn"></div><h4></h4><div class="jd"></div></div></div></div>`;
+  let k=0;const pk=el.querySelector(".pkt");
+  function go(i){k=Math.max(0,Math.min(c.steps.length-1,i));const s=c.steps[k];
+    if(s.at&&ctr[s.at]){pk.style.opacity=1;pk.style.transform=`translate(${dot[s.at][0]}px,${dot[s.at][1]}px)`;}else pk.style.opacity=0;
+    pk.classList.toggle("bad",!!s.bad);
+    el.querySelectorAll(".node").forEach(g=>g.classList.toggle("on",(s.on||[s.at]).includes(g.dataset.id)));
+    el.querySelector(".kv").innerHTML=s.kv?`<div class="hdr">${s.kv.map(r=>`<div class="r"><div class="k">${esc(r[0])}</div><div class="v${r[2]?" chg":""}">${r[1]}</div></div>`).join("")}</div>`:"";
+    el.querySelector(".stepn").textContent=`STEP ${k+1} OF ${c.steps.length}`;el.querySelector("h4").innerHTML=s.t;el.querySelector(".jd").innerHTML=s.d;
+    el.querySelector(".sp").disabled=k===0;el.querySelector(".sn").disabled=k===c.steps.length-1;}
+  el.querySelector(".sp").onclick=()=>go(k-1);el.querySelector(".sn").onclick=()=>go(k+1);el.querySelector(".sr").onclick=()=>go(0);go(0);},
+numbers(c,el){el.innerHTML=`<div class="nums">${c.cards.map(n=>`<button type="button" class="flip" aria-label="${esc(n[2])}: tap to flip"><div class="in"><div class="fa"><span class="lab">${n[2]}</span><span class="hint">tap to flip</span><span class="big">${n[0]}</span><span class="hint">${n[1]}</span></div><div class="ba">${n[3]}${n[4]?`<i>${n[4]}</i>`:""}</div></div></button>`).join("")}</div>`;
+  el.querySelectorAll(".flip").forEach(f=>f.onclick=()=>f.classList.toggle("f"));},
+calc(c,el){el.innerHTML=`<div class="sim"><div>${c.inputs.map(p=>{
+    if(p.type==="select")return `<label>${p.label}<select data-k="${p.id}" class="inline-sel">${p.opts.map(o=>`<option value="${esc(o[0])}"${o[0]==p.val?" selected":""}>${esc(o[1])}</option>`).join("")}</select></label>`;
+    if(p.type==="number"||p.type==="text")return `<label>${p.label}<input data-k="${p.id}" class="inline-in wide" type="${p.type}" value="${esc(p.val)}"${p.min!=null?` min="${p.min}"`:""}${p.max!=null?` max="${p.max}"`:""}></label>`;
+    return `<label>${p.label}: <span class="rv"></span><input data-k="${p.id}" type="range" min="${p.min}" max="${p.max}" step="${p.step||1}" value="${p.val}"></label>`;}).join("")}</div><div><div class="kpis co"></div><div class="gauge" hidden><i></i></div><div class="status"></div>${c.note?`<p class="src" style="margin-top:10px">${c.note}</p>`:""}</div></div>`;
+  const f=new Function("v",c.fn);
+  function run(){const v={};el.querySelectorAll("[data-k]").forEach(x=>{v[x.dataset.k]=x.type==="range"||x.type==="number"?+x.value:x.value;const rv=x.parentElement.querySelector(".rv");if(rv)rv.textContent=(+x.value).toLocaleString();});
+    let r;try{r=f(v);}catch(e){r={out:[["Error",esc(e.message)]]};}
+    el.querySelector(".co").innerHTML=(r.out||[]).map(o=>`<div class="kpi${o[2]?" w":""}"><div class="l">${o[0]}</div><div class="v">${o[1]}</div></div>`).join("");
+    const g=el.querySelector(".gauge");if(r.bar!=null){g.hidden=false;g.querySelector("i").style.width=Math.min(100,r.bar*100)+"%";g.classList.toggle("over",r.bar>1);}else g.hidden=true;
+    const st=el.querySelector(".status");if(r.status){st.hidden=false;st.className="status "+r.status[0];st.innerHTML=r.status[1];}else st.hidden=true;}
+  el.querySelectorAll("[data-k]").forEach(x=>x.addEventListener("input",run));run();},
+tree(c,el){let path=[];function node(){let nd=c.root;path.forEach(i=>nd=nd.opts[i][1]);return nd;}
+  function draw(){const nd=node();let crumbs="";let cur=c.root;path.forEach(i=>{crumbs+=`<span class="crumb">${cur.q} → <b>${cur.opts[i][0]}</b></span>`;cur=cur.opts[i][1];});
+    el.innerHTML=`<div class="tree">${crumbs?`<div class="crumbs">${crumbs}</div>`:""}${nd.a?`<div class="leaf"><div class="src">Answer</div><div class="big2">${nd.a}</div><p>${nd.why||""}</p></div>`:`<div class="tq">${nd.q}</div><div class="row">${nd.opts.map((o,i)=>`<button class="btn" type="button" data-i="${i}">${o[0]}</button>`).join("")}</div>`}<div class="row" style="margin-top:12px">${path.length?`<button class="btn" type="button" data-b="1">← Back</button><button class="btn" type="button" data-r="1">Start over</button>`:""}</div></div>`;
+    el.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{path.push(+b.dataset.i);draw();});
+    const bb=el.querySelector("[data-b]");if(bb)bb.onclick=()=>{path.pop();draw();};const rr=el.querySelector("[data-r]");if(rr)rr.onclick=()=>{path=[];draw();};}
+  draw();},
+compare(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn ox" type="button" aria-pressed="false">Show ★ rows only</button></div><div class="tw"><table class="cmp"><thead><tr><th>Feature</th>${c.cols.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${c.rows.map(r=>`<tr class="${r[1]?"ex":""}"><td>${r[0]}</td>${r.slice(2).map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const b=el.querySelector(".ox");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);el.querySelector(".cmp").classList.toggle("only",on);};},
+deep(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn oa" type="button">Open all</button><button class="btn ca" type="button">Close all</button></div><div class="deep">${c.groups.map(g=>`<details><summary>${g.h}<span class="cnt">${g.items.length} facts</span></summary><ul>${g.items.map(x=>`<li>${x}</li>`).join("")}</ul></details>`).join("")}</div>`;
+  el.querySelector(".oa").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=true);el.querySelector(".ca").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=false);},
+traps(c,el){el.innerHTML=`<div class="traps">${c.cards.map(t=>`<button type="button" class="trap"><span class="t1">${t[0]} · true or false?</span><div class="q">${t[1]}</div><span class="tap">tap to reveal</span><div class="a">${t[2]}</div></button>`).join("")}</div>`;
+  el.querySelectorAll(".trap").forEach(b=>b.onclick=()=>b.classList.toggle("open"));},
+triggers(c,el){el.innerHTML=`<div class="trg">${c.items.map(g=>`<details><summary>${g[0]}</summary><p>→ ${g[1]}</p></details>`).join("")}</div>`;},
+quiz(c,el){quiz(el);}
+};
+document.querySelectorAll(".cb").forEach(el=>{const c=chs[+el.dataset.i];T[c.type](c,el);});
+
+/* ---- quiz (question-bank pattern) ---- */
+function quiz(el){
+  const sec=el.closest("section");sec.classList.add("qz");
+  const QB=[];(D.quiz||[]).forEach(q=>QB.push(Object.assign({c:"X"},q)));BANK.forEach(q=>QB.push({c:"B",q:q.q,o:q.o,a:q.a,e:q.e,n:q.n}));
+  QB.forEach((q,i)=>q.id=i);
+  const QC={X:"Bible questions",B:"From your question bank"};
+  sec.querySelector(".sub")?.remove();
+  el.innerHTML=`<p class="sub">${QB.length} questions: ${(D.quiz||[]).length} new ones from this bible, plus all ${BANK.length} from your question bank's "${esc(D.title)}" topic (each shows its bank Q#). Same controls as your bank; progress saves in this browser.</p>
+  <div class="qstats"><div class="qs"><b class="qTotal">0</b><span>Questions</span></div><div class="qs"><b class="qDone">0</b><span>Answered</span></div><div class="qs"><b class="qPct">–</b><span>Accuracy</span></div><div class="qs"><b class="qMiss">0</b><span>Missed</span></div></div>
+  <div class="bar"><i class="qBar"></i></div>
+  <div class="qctl"><select class="qCat" aria-label="Source"><option value="all">All questions (${QB.length})</option><option value="X">Bible questions (${(D.quiz||[]).length})</option><option value="B">From your bank (${BANK.length})</option></select>
+  <select class="qMode" aria-label="Mode"><option value="all">All questions</option><option value="new">Unanswered only</option><option value="miss">Missed only</option></select>
+  <button class="btn qShuf" type="button">Shuffle: off</button><button class="btn qReset" type="button">Reset progress</button>
+  <form class="qjump"><input type="number" min="1" inputmode="numeric" placeholder="Go to Q#" aria-label="Go to question number"><button class="btn" type="submit">Go</button></form></div>
+  <div class="qcard"></div><p class="src">Keys (while the quiz is on screen): 1–4 or A–D to answer · ← → to move · Enter for next</p>
+  ${D.sources?`<p class="src" style="margin-top:22px">Sources: ${D.sources.map(s=>`<a href="${s[1]}">${esc(s[0])}</a>`).join(" · ")}. Checked ${D.checked||"Nov 2026"}.</p>`:""}`;
+  const q$=s=>el.querySelector(s);
+  const KEY="bible-"+D.code+"-v1";let st={};try{st=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+  const perm={};const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const ord=q=>perm[q.id]||(perm[q.id]=sh(q.o.map((_,i)=>i)));
+  let deck=[],pos=0,shuf=false;
+  function build(){const c=q$(".qCat").value,m=q$(".qMode").value;deck=QB.filter(q=>(c==="all"||q.c===c)&&(m==="all"||(m==="new"&&!st[q.id])||(m==="miss"&&st[q.id]&&!st[q.id].ok)));if(shuf)deck=sh(deck);pos=0;}
+  function stats(){const ans=QB.filter(q=>st[q.id]),ok=ans.filter(q=>st[q.id].ok).length;q$(".qTotal").textContent=QB.length;q$(".qDone").textContent=ans.length;q$(".qPct").textContent=ans.length?Math.round(ok/ans.length*100)+"%":"–";q$(".qMiss").textContent=ans.length-ok;q$(".qBar").style.width=(ans.length/QB.length*100)+"%";}
+  function render(){stats();const box=q$(".qcard");if(!deck.length){box.innerHTML="<p>No questions match this filter.</p>";return;}
+    const q=deck[pos],s=st[q.id],L="ABCD";
+    box.innerHTML=`<div class="qhead"><span class="qtag">${QC[q.c]}${q.n?` · bank Q${q.n}`:""}</span><span class="qpos">Q${q.id+1} · ${pos+1} / ${deck.length}</span></div><div class="q">${esc(q.q)}</div>
+    <div class="opts">${ord(q).map((oi,k)=>{let cl="";if(s){if(oi===q.a)cl=" ok";else if(oi===s.p)cl=" no";}return `<button type="button" class="btn opt${cl}" data-o="${oi}"${s?" disabled":""}><span class="L">${L[k]}</span><span>${esc(q.o[oi])}</span></button>`;}).join("")}</div>
+    ${s?`<div class="why ${s.ok?"ok":"no"}"><b>${s.ok?"✓ Correct.":"✗ Not quite."}</b> ${esc(q.e)}</div>`:""}
+    <div class="qnav"><button class="btn qp" type="button"${pos===0?" disabled":""}>← Prev</button><button class="btn pri qn" type="button"${pos===deck.length-1?" disabled":""}>Next →</button></div>`;
+    box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(+b.dataset.o));box.querySelector(".qp").onclick=()=>go(-1);box.querySelector(".qn").onclick=()=>go(1);}
+  function pick(oi){const q=deck[pos];if(!q||st[q.id])return;st[q.id]={p:oi,ok:oi===q.a};save();render();}
+  function go(d){const k=pos+d;if(k<0||k>=deck.length)return;pos=k;render();try{history.replaceState(null,"","#q="+(deck[pos].id+1));}catch(e){}}
+  function jump(v){v=parseInt(v,10);if(!(v>=1&&v<=QB.length))return false;let i=deck.findIndex(q=>q.id===v-1);if(i<0){q$(".qCat").value="all";q$(".qMode").value="all";build();i=deck.findIndex(q=>q.id===v-1);}pos=i;render();try{history.replaceState(null,"","#q="+v);}catch(e){}return true;}
+  q$(".qCat").onchange=q$(".qMode").onchange=()=>{build();render();};
+  q$(".qShuf").onclick=()=>{shuf=!shuf;q$(".qShuf").textContent="Shuffle: "+(shuf?"on":"off");build();render();};
+  q$(".qReset").onclick=()=>{if(!confirm("Reset all quiz answers for this bible?"))return;st={};save();for(const k in perm)delete perm[k];build();render();};
+  q$(".qjump").onsubmit=e=>{e.preventDefault();const inp=q$(".qjump input");if(jump(inp.value)){inp.value="";q$(".qcard").scrollIntoView({block:"nearest"});}};
+  let vis=false;new IntersectionObserver(es=>es.forEach(e=>vis=e.isIntersecting),{threshold:.2}).observe(sec);
+  document.addEventListener("keydown",e=>{if(!vis||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;const q=deck[pos];if(!q)return;const k=e.key.toUpperCase();
+    let idx="1234".indexOf(k);if(idx<0)idx="ABCD".indexOf(k);
+    if(k.length===1&&idx>=0){const oi=ord(q)[idx];if(oi!==undefined){pick(oi);e.preventDefault();}}
+    else if(e.key==="ArrowRight"||(e.key==="Enter"&&st[q.id])){go(1);e.preventDefault();}else if(e.key==="ArrowLeft"){go(-1);e.preventDefault();}});
+  build();const m=(location.hash+"&"+location.search).match(/(?:^|[#?&])(?:q|page)=(\d+)/i);if(m&&jump(m[1]))setTimeout(()=>sec.scrollIntoView(),60);else render();
+}
+})();
+</script>
+</body>
+</html>
