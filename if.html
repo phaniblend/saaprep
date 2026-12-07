@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Interface Endpoints Bible</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
@@ -218,6 +219,7 @@ table.mini{border-collapse:collapse;font-size:.9rem;margin:8px 0}table.mini td,t
 .kpis.co .v{font:700 1.05rem/1.35 var(--mono);overflow-wrap:anywhere}
 .kpi.w{grid-column:1/-1}.kpi.w .v{font-size:.92rem}
 </style>
+<script src="explain/tutor.js"></script><script src="explain/if.js"></script>
 </head>
 <body>
 <div class="shell"><nav class="rail" id="rail" aria-label="Chapters"></nav><main id="main"></main></div>
@@ -404,7 +406,7 @@ function quiz(el){
     <div class="opts">${ord(q).map((oi,k)=>{let cl="";if(s){if(oi===q.a)cl=" ok";else if(oi===s.p)cl=" no";}return `<button type="button" class="btn opt${cl}" data-o="${oi}"${s?" disabled":""}><span class="L">${L[k]}</span><span>${esc(q.o[oi])}</span></button>`;}).join("")}</div>
     ${s?`<div class="why ${s.ok?"ok":"no"}"><b>${s.ok?"✓ Correct.":"✗ Not quite."}</b> ${esc(q.e)}</div>`:""}
     <div class="qnav"><button class="btn qp" type="button"${pos===0?" disabled":""}>← Prev</button><button class="btn pri qn" type="button"${pos===deck.length-1?" disabled":""}>Next →</button></div>`;
-    box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(+b.dataset.o));box.querySelector(".qp").onclick=()=>go(-1);box.querySelector(".qn").onclick=()=>go(1);}
+    box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(+b.dataset.o));window.Tutor&&Tutor.attach(box,q,s);box.querySelector(".qp").onclick=()=>go(-1);box.querySelector(".qn").onclick=()=>go(1);}
   function pick(oi){const q=deck[pos];if(!q||st[q.id])return;st[q.id]={p:oi,ok:oi===q.a};save();render();}
   function go(d){const k=pos+d;if(k<0||k>=deck.length)return;pos=k;render();try{history.replaceState(null,"","#q="+(deck[pos].id+1));}catch(e){}}
   function jump(v){v=parseInt(v,10);if(!(v>=1&&v<=QB.length))return false;let i=deck.findIndex(q=>q.id===v-1);if(i<0){q$(".qCat").value="all";q$(".qMode").value="all";build();i=deck.findIndex(q=>q.id===v-1);}pos=i;render();try{history.replaceState(null,"","#q="+v);}catch(e){}return true;}

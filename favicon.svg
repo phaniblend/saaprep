@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#1b1d22"/>
+  <!-- cloud -->
+  <path d="M22 22.5a6 6 0 0 1 11.3-2.8A5 5 0 0 1 42 23a4.2 4.2 0 0 1-.6 8.4H23.6a4.5 4.5 0 0 1-1.6-8.9z" fill="#e0531f"/>
+  <!-- open book -->
+  <path d="M32 37c-5-3.4-11-4.4-18-3.6v17.2c7-.8 13 .2 18 3.6z" fill="#fffdf9"/>
+  <path d="M32 37c5-3.4 11-4.4 18-3.6v17.2c-7-.8-13 .2-18 3.6z" fill="#e8e2d8"/>
+  <path d="M32 37v17.2" stroke="#1b1d22" stroke-width="1.6"/>
+</svg>
