@@ -18,7 +18,7 @@
   const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
   const open={}; // key -> current step index
   function steps(q,s){
-    const k=hash(q.q);let L=window.EXPLAIN[k];
+    const k=hash(q.q);let L=q.steps||window.EXPLAIN[k];
     if(!L)L=["Let's slow down and read what the question really asks: "+esc(q.q),q.e?esc(q.e):"Think about which option fits every word of the question."];
     L=L.slice();
     if(s){const ans=q.o[q.a];L.push(s.ok?`<b class="fin-ok">✓ The answer is “${esc(ans)}”.</b> You picked it. Nice.`:`<b class="fin-no">The answer is “${esc(ans)}”.</b> You picked “${esc(q.o[s.p])}”. Now you know why that one doesn't fit.`);}
@@ -47,7 +47,7 @@
     return top;
   }
   let backBtn=null;
-  function revisit(q,box){
+  function revisit(q,box,opt){opt=opt||{};
     const hit=best(q);if(!hit)return;
     const el=hit.el;
     let p=el.closest("details");if(p)p.open=true;if(el.tagName==="DETAILS")el.open=true;
@@ -56,15 +56,15 @@
     el.classList.remove("revisit-hl");void el.offsetWidth;el.classList.add("revisit-hl");setTimeout(()=>el.classList.remove("revisit-hl"),2600);
     const num=(hit.sec.querySelector(".num")||{}).textContent||"";const h=(hit.sec.querySelector("h2")||{}).textContent||"";
     if(!backBtn){backBtn=document.createElement("button");backBtn.type="button";backBtn.className="btn pri rv-back";document.body.appendChild(backBtn);}
-    const qn=(box.querySelector(".qpos")||{}).textContent||"";const label=(qn.match(/Q\d+/)||["the quiz"])[0];
+    const qn=(box.querySelector(".qpos")||{}).textContent||"";const label=opt.label||(qn.match(/Q\d+/)||["the quiz"])[0];if(opt.onLeave)opt.onLeave();
     backBtn.textContent="↩ Back to "+label;backBtn.title=(num+" · "+h).trim();backBtn.hidden=false;
-    backBtn.onclick=()=>{backBtn.hidden=true;box.scrollIntoView({behavior:"smooth",block:"center"});};
+    backBtn.onclick=()=>{backBtn.hidden=true;if(opt.onBack)opt.onBack();else box.scrollIntoView({behavior:"smooth",block:"center"});};
   }
-  window.Tutor={hash,best,attach(box,q,s){
+  window.Tutor={hash,best,toks,revisit,attach(box,q,s,opt){opt=opt||{};
     const nav=box.querySelector(".qnav");if(!nav)return;
     const k=hash(q.q);const wrap=document.createElement("div");wrap.className="tut";
-    wrap.innerHTML=`<div class="trow0"><button type="button" class="btn tutb">🧑‍🏫 Please explain</button><button type="button" class="btn rvb" title="Jump to the part of this bible that teaches this">📖 Revisit</button></div><div class="tutp" hidden aria-live="polite"></div>`;
-    wrap.querySelector(".rvb").onclick=()=>revisit(q,box);
+    wrap.innerHTML=`<div class="trow0"><button type="button" class="btn tutb">🧑‍🏫 Please explain</button><button type="button" class="btn rvb" title="Jump to the part of this bible that teaches this">📖 Revisit</button>${!opt.practice&&window.Practice?'<button type="button" class="btn prb" title="10–15 more questions on this same idea">🔁 More practice</button>':""}</div><div class="tutp" hidden aria-live="polite"></div>`;
+    wrap.querySelector(".rvb").onclick=()=>revisit(q,box,opt.revisit);const pb=wrap.querySelector(".prb");if(pb)pb.onclick=()=>window.Practice.open(q,box);
     nav.parentNode.insertBefore(wrap,nav);
     const p=wrap.querySelector(".tutp"),b=wrap.querySelector(".tutb");
     function draw(){const L=steps(q,s);let i=Math.min(open[k],L.length-1);open[k]=i;
