@@ -443,7 +443,7 @@ sudo service iptables save</pre></li>
       <select id="qCat" aria-label="Topic"></select>
       <select id="qMode" aria-label="Mode"><option value="all">All questions</option><option value="new">Unanswered only</option><option value="miss">Missed only</option></select>
       <button class="btn" id="qShuf" type="button">Shuffle: off</button>
-      <button class="btn" id="qReset" type="button">Reset progress</button>
+      <button class="btn" id="qReset" type="button">Reset NAT progress</button>
       <form class="qjump" id="qJumpF"><input id="qJump" type="number" min="1" inputmode="numeric" placeholder="Go to Q#" aria-label="Go to question number"><button class="btn" type="submit">Go</button></form>
     </div>
     <div class="qcard" id="qCard"></div>
@@ -702,7 +702,7 @@ function qjump(n){n=parseInt(n,10);if(!(n>=1&&n<=QB.length))return false;let i=q
   qpos=i;qrender();try{history.replaceState(null,"","#q="+n);}catch(e){}return true;}
 $("qCat").onchange=$("qMode").onchange=()=>{qbuild();qrender();};
 $("qShuf").onclick=()=>{qshuf=!qshuf;$("qShuf").textContent="Shuffle: "+(qshuf?"on":"off");qbuild();qrender();};
-$("qReset").onclick=()=>{if(!confirm("Reset all quiz answers?"))return;qst={};qsave();for(const k in qperm)delete qperm[k];qbuild();qrender();};
+$("qReset").onclick=()=>{if(!confirm("Reset all NAT quiz answers? Your other bibles keep their progress."))return;qst={};qsave();for(const k in qperm)delete qperm[k];qbuild();qrender();};
 $("qJumpF").onsubmit=e=>{e.preventDefault();if(qjump($("qJump").value)){$("qJump").value="";$("qCard").scrollIntoView({block:"nearest"});}};
 let qVis=false;new IntersectionObserver(es=>es.forEach(e=>qVis=e.isIntersecting),{threshold:.25}).observe($("c12"));
 document.addEventListener("keydown",e=>{if(!qVis||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
