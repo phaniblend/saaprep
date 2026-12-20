@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EBS Bible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky chapter rail (left on desktop, top strip on phones) + one long field guide of interactive chapters. */
+:root{
+  --bg:#f4f1ec; --paper:#fffdf9; --ink:#1b1d22; --muted:#61656e; --line:#ddd6cb; --accent:#e0531f; --accent-soft:#fbe6dc;
+  --teal:#11706a; --teal-soft:#dcf0ee; --bad:#c0392b; --bad-soft:#f8e0dc; --ok:#23784a; --ok-soft:#dff2e6; --code:#f0ece5; --hl:#ffe58f;
+  --display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body)}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1260px;margin:0 auto;gap:28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+nav.rail{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;padding-block:28px;display:flex;flex-direction:column;gap:2px;max-height:100vh;overflow:auto}
+nav.rail .brand{font:800 1.5rem/1 var(--display);margin-bottom:14px}
+nav.rail .brand span{color:var(--accent)}
+nav.rail a{font:500 .9rem var(--body);color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px;display:flex;gap:8px}
+nav.rail a b{font:600 .74rem var(--mono);color:var(--accent);min-width:20px;padding-top:2px}
+nav.rail a:hover,nav.rail a.cur{background:var(--paper);color:var(--ink)}
+main{padding-block:28px 80px;min-width:0}
+.hero{padding:6px 0 18px}
+.hero .eyebrow{font:600 .78rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.hero h1{font:800 clamp(2.4rem,6vw,4.2rem)/.95 var(--display);margin:8px 0 12px;letter-spacing:-.02em;text-wrap:balance}
+.hero p{max-width:62ch;color:var(--muted);font-size:1.08rem;margin:0}
+.hero .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tag{font:600 .76rem var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:5px 10px}
+section.ch{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px 28px;margin-top:22px;scroll-margin-top:16px}
+.ch .num{font:600 .78rem var(--mono);color:var(--accent);letter-spacing:.08em}
+.ch h2{font:800 1.9rem/1.1 var(--display);margin:4px 0 6px;letter-spacing:-.01em;text-wrap:balance}
+.ch .sub{color:var(--muted);margin:0 0 18px;max-width:66ch}
+h3{font:600 1.05rem var(--body);margin:20px 0 6px}
+p{max-width:70ch}
+code{font:.86em var(--mono);background:var(--code);padding:1px 5px;border-radius:4px}
+pre{font:13px/1.55 var(--mono);background:var(--code);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:8px 0}
+.btn{font:600 .88rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0}
+.new{display:inline-block;font:600 .7rem var(--mono);background:var(--teal);color:var(--paper);border-radius:6px;padding:2px 7px;vertical-align:2px}
+/* story */
+.story{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.panel .em{font-size:1.8rem;line-height:1}
+.panel b{display:block;margin:6px 0 2px}
+/* journey */
+.jgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.jsvg{border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
+.jsvg svg{display:block;width:100%;height:auto}
+.node rect{fill:var(--paper);stroke:var(--line);stroke-width:1.6;transition:stroke .3s,fill .3s}
+.node text{fill:var(--ink);font:600 12px var(--mono)}
+.node .s{font:400 10.5px var(--mono);fill:var(--muted)}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.zone{fill:none;stroke:var(--line);stroke-dasharray:5 4}
+.zl{font:600 11px var(--mono);fill:var(--muted)}
+.wire{stroke:var(--line);stroke-width:2;fill:none}
+#pkt{transition:transform .8s cubic-bezier(.5,0,.3,1)}
+#pkt circle{fill:var(--accent)}
+#pkt.bad circle{fill:var(--bad)}
+.hdr{font:13px/1.5 var(--mono);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.hdr .r{display:grid;grid-template-columns:88px 1fr;border-bottom:1px solid var(--line)}
+.hdr .r:last-child{border-bottom:0}
+.hdr .k{background:var(--code);padding:6px 10px;color:var(--muted)}
+.hdr .v{padding:6px 10px;transition:background .4s}
+.hdr .v.chg{background:var(--hl)}
+.ttab{width:100%;border-collapse:collapse;font:12.5px var(--mono);margin-top:10px}
+.ttab th,.ttab td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.ttab th{background:var(--code);color:var(--muted);font-weight:600}
+.jtext{margin-top:12px;min-height:110px}
+.jtext .stepn{font:600 .74rem var(--mono);color:var(--accent)}
+.jtext h4{margin:2px 0 4px;font:700 1.15rem var(--display)}
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;cursor:pointer;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flip.f .in{transform:rotateY(180deg)}
+.flip .fa,.flip .ba{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column}
+.flip .fa{background:var(--bg)}
+.flip .fa .big{font:800 2.1rem/1 var(--display);color:var(--accent);margin-top:auto}
+.flip .fa .lab{font:600 .82rem var(--body)}
+.flip .fa .hint{font:.7rem var(--mono);color:var(--muted)}
+.flip .ba{background:var(--ink);color:var(--paper);transform:rotateY(180deg);font-size:.86rem;line-height:1.45;overflow:auto}
+.flip .ba i{display:block;font-style:normal;color:var(--hl);font-weight:600;margin-top:6px}
+:root[data-theme="dark"] .flip .ba i{color:#ffd76a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .flip .ba i{color:#8a5a00}}
+/* sim */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim input[type=range]{width:100%;accent-color:var(--accent)}
+.gauge{height:26px;border-radius:99px;background:var(--code);overflow:hidden;border:1px solid var(--line);margin-top:8px}
+.gauge i{display:block;height:100%;background:var(--ok);transition:width .3s,background .3s}
+.gauge.over i{background:var(--bad)}
+.big2{font:800 2rem/1.1 var(--display)}
+.status{border-radius:12px;padding:12px 14px;margin-top:12px;font-weight:600}
+.status.ok{background:var(--ok-soft);color:var(--ok)}
+.status.bad{background:var(--bad-soft);color:var(--bad)}
+/* ha */
+.ha svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.az rect.box{fill:var(--paper);stroke:var(--line);stroke-width:1.6}
+.az.down rect.box{fill:var(--bad-soft);stroke:var(--bad)}
+.az text{font:600 12px var(--mono);fill:var(--ink)}
+.natb rect{fill:var(--accent);stroke:none}
+.natb text{fill:#fff;font:600 11px var(--mono)}
+.natb.dead rect{fill:var(--muted)}
+.ec{fill:var(--paper);stroke:var(--ink);stroke-width:1.2}
+.lk{stroke-width:2.4;fill:none;stroke-dasharray:6 5}
+.lk.good{stroke:var(--teal)}
+.lk.cross{stroke:var(--bad)}
+.lk.dead{stroke:var(--muted);opacity:.35}
+.lk.anim{animation:d 1s linear infinite}
+@keyframes d{to{stroke-dashoffset:-22}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.kpi .l{font:600 .72rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.kpi .v{font:800 1.35rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.inline-in{font:inherit;width:110px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+/* compare */
+.cmp{width:100%;border-collapse:collapse;font-size:.92rem}
+.cmp th,.cmp td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+.cmp th{font:600 .74rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.cmp td:first-child{font-weight:600;width:22%}
+.cmp tr.ex td:first-child::after{content:" ★";color:var(--accent)}
+.cmp.only tr:not(.ex){display:none}
+.tw{overflow-x:auto}
+/* lab */
+.lab ol{list-style:none;padding:0;margin:0;counter-reset:s}
+.lab li{counter-increment:s;border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 52px;margin-bottom:10px;position:relative;background:var(--bg)}
+.lab li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:600 .82rem/26px var(--mono);text-align:center}
+.lab li.done{opacity:.6}
+.lab li.done::before{content:"✓";background:var(--ok-soft);color:var(--ok)}
+.lab .cb{position:absolute;right:12px;top:10px}
+.copy{font:600 .72rem var(--mono);border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:6px;padding:3px 8px;cursor:pointer;float:right}
+/* traps */
+.traps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.trap{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg);text-align:left;font:inherit;color:inherit;cursor:pointer}
+.trap .t1{font:600 .72rem var(--mono);color:var(--bad);text-transform:uppercase;letter-spacing:.06em}
+.trap .q{font-weight:600;margin:4px 0}
+.trap .a{display:none;border-top:1px dashed var(--line);margin-top:8px;padding-top:8px;font-size:.92rem}
+.trap .a b{color:var(--ok)}
+.trap.open .a{display:block}
+.trap .tap{font:.72rem var(--mono);color:var(--muted)}
+.trap.open .tap{display:none}
+/* metrics */
+.mx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
+.sym{display:flex;flex-direction:column;gap:6px}
+.sym button{text-align:left}
+.mcard{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);min-height:180px}
+.mcard .mn{font:600 1.15rem var(--mono);color:var(--teal)}
+/* triggers */
+.trg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.trg details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.trg summary{cursor:pointer;font-weight:600}
+.trg details p{margin:6px 0 0;color:var(--teal);font-weight:600}
+/* quiz */
+.bar{height:8px;background:var(--code);border-radius:99px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+/* bank-style quiz */
+.qstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.qs{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.qs b{display:block;font:800 1.5rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.qs span{font:600 .7rem var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.qctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.qctl select,.qjump input{font:500 .9rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.qctl select{flex:1 1 220px;min-width:0}
+.qjump{display:flex;gap:6px}
+.qjump input{width:110px}
+.qcard{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--bg)}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.qtag{font:600 .76rem var(--body);background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:4px 10px}
+.qpos{font:600 .78rem var(--mono);color:var(--muted)}
+.qz .q{font:600 1.1rem var(--body);margin:12px 0 14px}
+.qz .opts{display:grid;gap:8px}
+.qz .opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--paper);font-weight:500}
+.qz .opt .L{flex:none;width:26px;height:26px;border-radius:7px;background:var(--code);font:600 .8rem/26px var(--mono);text-align:center}
+.qz .opt:disabled{opacity:1;cursor:default}
+.qz .opt.ok{background:var(--ok-soft);border-color:var(--ok)}
+.qz .opt.no{background:var(--bad-soft);border-color:var(--bad)}
+.qz .why{margin-top:12px;font-size:.95rem;border-radius:10px;padding:10px 12px}
+.qz .why.ok{background:var(--ok-soft)}.qz .why.no{background:var(--bad-soft)}
+.qnav{display:flex;justify-content:space-between;margin-top:16px}
+@media (max-width:600px){.qstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.src{font-size:.82rem;color:var(--muted)}
+.src a{color:var(--teal)}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:0}nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);flex-direction:row;overflow-x:auto;padding-block:10px;max-height:none;border-bottom:1px solid var(--line)}nav.rail .brand{display:none}nav.rail a{white-space:nowrap}.jgrid,.sim,.mx{grid-template-columns:minmax(0,1fr)}section.ch{padding:20px 16px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#pkt,.flip .in{transition:none}.lk.anim{animation:none}}
+
+nav.rail .home{font:600 .8rem var(--mono);color:var(--teal);margin-bottom:10px;padding:0 10px}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.pkt{transition:transform .8s cubic-bezier(.5,0,.3,1),opacity .3s}
+.pkt circle{fill:var(--accent)}.pkt.bad circle{fill:var(--bad)}
+.kv{margin-bottom:10px}
+.jd{line-height:1.55}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim label select,.sim label input.wide{display:block;margin-top:4px;width:100%;max-width:320px}
+.inline-sel{font:inherit;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.kpis.co{margin-top:0}
+.tree{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.tq{font:700 1.15rem var(--display);margin-bottom:10px}
+.crumbs{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;font-size:.88rem;color:var(--muted)}
+.leaf .big2{color:var(--teal);font-size:1.6rem}
+.deep details{border:1px solid var(--line);border-radius:12px;background:var(--bg);margin-bottom:8px}
+.deep summary{cursor:pointer;padding:12px 14px;font-weight:600;display:flex;justify-content:space-between;gap:10px}
+.deep .cnt{font:600 .72rem var(--mono);color:var(--muted);white-space:nowrap}
+.deep ul{margin:0;padding:0 18px 12px 34px}
+.deep li{margin:5px 0}
+.qz .sub{margin-bottom:14px}
+table.mini{border-collapse:collapse;font-size:.9rem;margin:8px 0}table.mini td,table.mini th{border:1px solid var(--line);padding:5px 9px;text-align:left}
+.kpis.co .v{font:700 1.05rem/1.35 var(--mono);overflow-wrap:anywhere}
+.kpi.w{grid-column:1/-1}.kpi.w .v{font-size:.92rem}
+/*MEM-CSS*/
+.memf{border:1px dashed var(--accent);border-radius:12px;background:var(--paper);padding:9px 13px;margin:8px 0;font-size:.93rem;line-height:1.5}
+.memf p{margin:0;max-width:none}.memf p+p{margin-top:4px}
+.memf .mk{font:600 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--teal);margin-right:4px}
+.memf .mk.mm{color:var(--accent)}
+li .memf{margin:6px 0 2px}
+.memgrp{margin-top:12px;display:grid;gap:2px}
+.t-mem h3{margin:22px 0 6px;font:700 1.1rem var(--display)}
+.t-mem.cov .memf p+p{filter:blur(6px);cursor:pointer;user-select:none}
+.t-mem.cov .memf.rev p+p{filter:none}
+</style>
+<style>
+/* Additions for the new bibles: lesson chapters, scope + mnemonic callouts, arrow diagrams, reworded retries. */
+.callout.scope{border-left-color:var(--teal);background:var(--teal-soft)}
+.callout.scope .sl{display:block;font:600 .72rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--teal);margin-bottom:2px}
+.mnem{border:1px dashed var(--accent);border-radius:12px;padding:10px 14px;margin:12px 0;background:var(--bg)}
+.mnem .ml{display:block;font:600 .72rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.lsvg{max-width:760px;margin:12px 0 14px}
+.lsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.lsteps li{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg);max-width:78ch}
+.lsteps .lt{display:block;font:600 .7rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.lsteps pre{margin:8px 0 2px;font-size:12px}
+.wire.a{stroke:var(--muted);stroke-width:1.5}
+.wire.a.bad{stroke:var(--bad);stroke-dasharray:5 4}
+.wire.a.ok{stroke:var(--teal)}
+.ahd{fill:var(--muted)}
+.wl{font:500 10px var(--mono);fill:var(--muted)}
+.node.k-acc rect{fill:var(--accent-soft);stroke:var(--accent)}
+.node.k-ok rect{fill:var(--ok-soft);stroke:var(--ok)}
+.node.k-bad rect{fill:var(--bad-soft);stroke:var(--bad)}
+.node.k-teal rect{fill:var(--teal-soft);stroke:var(--teal)}
+.node.on rect{stroke:var(--accent);stroke-width:3}
+.retry{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fixed{font:600 .8rem var(--mono);color:var(--ok)}
+.qtag.alt{background:var(--teal-soft);color:var(--teal)}
+</style>
+<script src="explain/tutor.js"></script><script src="explain/practice.js"></script><script src="explain/ebs.js"></script>
+</head>
+<body>
+<div class="shell"><nav class="rail" id="rail" aria-label="Chapters"></nav><main id="main"></main></div>
+<script id="bible-data">window.D={
+code:"EBS",short:"EBS",title:"EBS, Instance Store & AMIs",
+tagline:"EBS volumes, AZ scope, gp3/gp2/io2/io1/st1/sc1, DeleteOnTermination, Elastic Volumes, snapshots, FSR, archive, Recycle Bin, snapshot lock, DLM, encryption, Multi-Attach, instance store, AMIs, Image Builder, RAID",
+h1:"Where does your server keep its data, and what survives?",
+intro:"Every EC2 instance needs a disk. This bible builds the answer one tiny step at a time: network drives (EBS) and their six types, backups (snapshots), encryption, shared volumes, the super-fast but temporary local disk (instance store), and server templates (AMIs). Every chapter says where each thing lives.",
+hooks:["EBS volume = one AZ","snapshots + AMIs = Regional","instance store dies on stop","only io1/io2 Multi-Attach"],
+chapters:[
+{type:"story",nav:"Why EBS",title:"Why EBS exists, in four panels",sub:"The problem first.",panels:[
+ ["💽","A server needs a disk","An EC2 instance boots an operating system and writes files. Like your laptop, it needs a drive to hold them."],
+ ["🔌","Option 1: a network drive","<i>Amazon EBS</i> (Elastic Block Store) gives the instance a virtual hard drive that lives on AWS's network, the way your app reaches its database over a connection string."],
+ ["⚡","Option 2: the host's own disk","Some instance types also get an <i>instance store</i>: disks inside the physical host. Very fast, but wiped when the instance stops."],
+ ["📸","Backups and templates","EBS <i>snapshots</i> back up volumes. <i>AMIs</i> (Amazon Machine Images) package a whole server's disks so you can launch copies of it."]],
+ svg:{w:640,h:200,nodes:[{id:"ec2",x:230,y:10,w:180,h:50,t:"EC2 instance",s:"needs a disk",k:"acc"},{id:"ebs",x:20,y:120,w:170,h:50,t:"EBS volume",s:"network drive · 1 AZ",k:"teal"},{id:"is",x:235,y:120,w:170,h:50,t:"instance store",s:"host disk · temporary"},{id:"snap",x:450,y:120,w:170,h:50,t:"snapshot → AMI",s:"backups · Regional",k:"ok"}],
+  wires:[["ec2","ebs","network"],["ec2","is","physical"],["ec2","snap","copy of disks"]]},
+ scope:"An EBS volume lives in <b>one Availability Zone</b>. Snapshots and AMIs are <b>Regional</b>. An instance store lives on <b>one physical host</b>.",
+ mn:"<b>“Everybody's Bus, Instant Noodles, a Snapshot camera and Amy the photocopier”</b>: the four characters of this bible.",
+ callout:"<b>Web dev picture:</b> an EBS volume is like a Docker named volume on network storage: delete the container and the data stays. The instance store is like the container's own writable layer: fast, but gone when the container goes."},
+
+{type:"lesson",nav:"EBS volume",title:"What an EBS volume is",sub:"A virtual hard drive, reached over the network.",
+ steps:[
+ ["Context","An instance needs storage that keeps its data when the instance stops, like a database server that must not lose rows on restart."],
+ ["What","An <b>EBS volume</b> is <b>block storage</b>: the instance sees a raw disk (like <code>/dev/xvdf</code> or drive D:), formats it with a file system, then reads and writes blocks. It's a hard drive, not a file share and not object storage."],
+ ["Network-attached","The volume is not inside the server. The instance reaches it over AWS's network. So the data survives a stop, and you can detach the volume and attach it to another instance."],
+ ["Scope","A volume is created in <b>one AZ</b> and can attach only to instances in <b>that same AZ</b>. AWS copies its data across servers inside that AZ to survive a disk failure, but not across AZs."],
+ ["One instance","A volume normally attaches to <b>one instance at a time</b> (one exception: Multi-Attach, chapter 13). One instance can have many volumes."],
+ ["Billing","You pay for the <b>provisioned size</b> (GiB per month), used or not, plus extra performance on some types. A stopped instance's volumes are still billed."],
+ ["Moving it","To use the data in another AZ or another Region, take a <b>snapshot</b> (chapter 9) and create a new volume from it there."]],
+ svg:{w:640,h:230,zones:[[10,10,300,210,"AZ a"],[330,10,300,210,"AZ b"]],nodes:[{id:"i1",x:30,y:40,w:150,h:46,t:"instance 1",s:"running"},{id:"v1",x:30,y:150,w:150,h:46,t:"EBS volume",s:"created in AZ a",k:"teal"},{id:"i2",x:195,y:40,w:105,h:46,t:"instance 2",s:"same AZ"},{id:"i3",x:420,y:40,w:150,h:46,t:"instance 3",s:"in AZ b"},{id:"snap",x:420,y:150,w:150,h:46,t:"snapshot",s:"how to move it",k:"ok"}],
+  wires:[["v1","i1","attached"],["v1","i2","can move"],["v1","i3","✗ other AZ","bad"],["v1","snap","copy"]]},
+ scope:"An EBS volume is <b>AZ-scoped</b>: it lives in one AZ and attaches only to instances in that AZ.",
+ mn:"<b>“Everybody's Bus is stuck in one AZ”</b>: a city bus that can't leave its neighbourhood. To travel, you photograph it (snapshot) and build a new bus somewhere else.",
+ callout:"<b>Web dev picture:</b> it's like a database that only accepts connections from servers in its own private network. Other networks need a copy (a dump and restore)."},
+
+{type:"lesson",nav:"Root & delete",title:"Root volumes and DeleteOnTermination",sub:"Which disks die with the instance?",
+ steps:[
+ ["Context","An instance usually has one disk it boots from and maybe more for data. When you terminate the instance, what happens to each disk?"],
+ ["Root volume","The <b>root volume</b> holds the operating system; the instance boots from it. It is created from the image you launch (the AMI, chapter 15). Other volumes are <b>data volumes</b>."],
+ ["The setting","Each attached volume has a <b>DeleteOnTermination</b> flag. True: the volume is deleted when the instance is terminated. False: the volume stays (and keeps being billed)."],
+ ["Defaults","Root volume attached at launch: <b>deleted</b> on termination. Any volume attached <b>after</b> launch: <b>kept</b>. Data volume added at launch: kept in the console, deleted when launched with the CLI (the AMI's setting decides)."],
+ ["Exam rule","The classic answer: the <b>root volume is deleted by default</b>. To keep it, set DeleteOnTermination to <b>false</b> at launch, or later with the CLI on a running instance."],
+ ["Stop vs terminate","Stopping an instance keeps <b>every</b> EBS volume. DeleteOnTermination only matters when you terminate."]],
+ svg:{w:640,h:220,nodes:[{id:"inst",x:20,y:85,w:150,h:50,t:"EC2 instance",s:"terminated",k:"bad"},{id:"root",x:250,y:15,w:180,h:50,t:"root volume",s:"flag = true",k:"acc"},{id:"data",x:250,y:155,w:180,h:50,t:"data volume",s:"added after launch"},{id:"gone",x:480,y:15,w:140,h:50,t:"deleted",k:"bad"},{id:"kept",x:480,y:155,w:140,h:50,t:"kept",s:"still billed",k:"ok"}],
+  wires:[["inst","root"],["inst","data"],["root","gone","default","bad"],["data","kept","default","ok"]]},
+ scope:"DeleteOnTermination is a setting on <b>one volume's attachment to one instance</b> (in its block device mapping).",
+ mn:"<b>“The Delete-on-Terminator”</b>: a robot that crushes the root disk when the instance is terminated, unless you flip its switch to false."},
+
+{type:"lesson",nav:"gp3 & gp2",title:"General Purpose SSD: gp3 and gp2",sub:"The default choice for most disks.",
+ steps:[
+ ["Context","Disks are measured two ways. <b>IOPS</b>: input/output operations per second, how many small reads and writes per second (like requests per second on an API). <b>Throughput</b>: how many MiB per second move (like bandwidth)."],
+ ["What","<b>General Purpose SSD</b> volumes are the everyday type: boot volumes, web servers, dev and test, small databases. Two generations exist: <b>gp3</b> (current) and <b>gp2</b> (older)."],
+ ["gp3 baseline","Every gp3 volume gets <b>3,000 IOPS</b> and <b>125 MiB/s</b> included, whatever its size. You can pay for more IOPS and throughput <b>independently of size</b>."],
+ ["gp3 limits","🆕 Since September 2025: gp3 goes up to <b>64 TiB</b>, <b>80,000 IOPS</b> and <b>2,000 MiB/s</b>. Older study guides say 16 TiB, 16,000 IOPS and 1,000 MiB/s. Size: from 1 GiB."],
+ ["gp2 rules","gp2 performance is <b>tied to size</b>: <b>3 IOPS per GiB</b>, minimum 100, maximum <b>16,000</b>. Size: 1 GiB to 16 TiB. Throughput up to 250 MiB/s."],
+ ["gp2 burst","Small gp2 volumes (under 1 TiB) can <b>burst to 3,000 IOPS</b> by spending I/O credits, like a CPU credit bucket. When the credits run out, they drop back to the baseline (3 IOPS per GiB)."],
+ ["Why gp3","gp3 is about <b>20% cheaper per GiB</b> than gp2, has no credits to run out, and lets you buy speed without buying size. You can change gp2 to gp3 live (chapter 8)."]],
+ svg:{w:640,h:210,nodes:[{id:"gp3",x:20,y:20,w:270,h:50,t:"gp3",s:"3,000 IOPS + 125 MiB/s at any size",k:"ok"},{id:"gp3b",x:340,y:20,w:280,h:50,t:"buy more IOPS / MiB/s",s:"🆕 up to 80,000 IOPS · 2,000 MiB/s"},{id:"gp2",x:20,y:140,w:270,h:50,t:"gp2",s:"3 IOPS per GiB (100 to 16,000)",k:"acc"},{id:"gp2b",x:340,y:140,w:280,h:50,t:"burst to 3,000 IOPS",s:"under 1 TiB, while credits last",k:"teal"}],
+  wires:[["gp3","gp3b","independent of size","ok"],["gp2","gp2b","small volumes"]]},
+ scope:"Like every EBS volume, a gp3 or gp2 volume lives in <b>one AZ</b>. Both can be <b>boot volumes</b>.",
+ mn:"<b>“Grand Piano 3 vs Grand Piano 2”</b>: Grand Piano 3 always plays THREE THOUSAND notes a second at any size; old Grand Piano 2 plays THREE notes per key and can only sprint for a short while.",
+ callout:"<b>Web dev picture:</b> gp2 is like a hosting plan where you get more CPU only by buying more disk. gp3 sells CPU and disk separately."},
+
+{type:"lesson",nav:"io2 & io1",title:"Provisioned IOPS SSD: io2 and io1",sub:"For databases that need guaranteed, very high IOPS.",
+ steps:[
+ ["Context","A busy production database needs steady, very high IOPS and very low latency, more than gp3 gives. You want to <b>provision</b> (reserve and pay for) an exact IOPS number."],
+ ["What","<b>Provisioned IOPS SSD</b> volumes: <b>io2</b> (current, built on the <b>Block Express</b> architecture) and <b>io1</b> (older). You choose the IOPS; AWS delivers it 99.9% of the time."],
+ ["io2 limits","io2: <b>4 GiB to 64 TiB</b>, up to <b>256,000 IOPS</b> and <b>4,000 MiB/s</b>, at up to <b>1,000 IOPS per GiB</b>. Average latency under 1 millisecond."],
+ ["io2 durability","io2 is designed for <b>99.999%</b> durability. The other types are designed for 99.8–99.9%."],
+ ["io1 limits","io1: <b>4 GiB to 16 TiB</b>, up to <b>64,000 IOPS</b> and 1,000 MiB/s, at up to <b>50 IOPS per GiB</b>."],
+ ["Nitro","The top numbers need a <b>Nitro-based instance</b> (AWS's current hardware platform for instances). Other instances reach up to 32,000 IOPS."],
+ ["🆕 Block Express","Since April 30, 2025, <b>every</b> io2 volume runs on Block Express. Older guides list “io2 Block Express” as a separate type; today io2 and io2 Block Express mean the same thing."],
+ ["When","Pick io2 when gp3's 80,000 IOPS isn't enough, when you need sub-millisecond latency, or when you need <b>Multi-Attach</b> (chapter 13)."]],
+ svg:{w:640,h:210,nodes:[{id:"db",x:20,y:80,w:150,h:50,t:"busy database",s:"needs steady IOPS",k:"acc"},{id:"io2",x:240,y:20,w:380,h:50,t:"io2 (Block Express)",s:"256,000 IOPS · 64 TiB · 1,000 IOPS/GiB · 99.999%",k:"ok"},{id:"io1",x:240,y:140,w:380,h:50,t:"io1 (older)",s:"64,000 IOPS · 16 TiB · 50 IOPS/GiB"}],
+  wires:[["db","io2","best"],["db","io1"]]},
+ scope:"io2 and io1 volumes live in <b>one AZ</b>, like all EBS volumes. They can be <b>boot volumes</b>.",
+ mn:"<b>“I Owe Two hundred fifty-six thousand”</b>: the io2 bank owes you 256,000 IOPS; the io1 bank only owes 64,000."},
+
+{type:"lesson",nav:"st1 & sc1",title:"HDD volumes: st1 and sc1",sub:"Cheap spinning disks for big, sequential reads.",
+ steps:[
+ ["Context","Some data is read in long streams: log files, big data jobs, data warehouses. What matters is <b>throughput</b> (MiB/s), not lots of tiny random reads."],
+ ["What","<b>HDD</b> volumes are magnetic hard disks. They're cheap per GiB and good at large sequential reads, bad at small random ones."],
+ ["st1","<b>Throughput Optimized HDD</b>: up to <b>500 MiB/s</b> and 500 IOPS. For big data, log processing, data warehouses. Frequently read data."],
+ ["sc1","<b>Cold HDD</b>: up to <b>250 MiB/s</b> and 250 IOPS. The <b>lowest cost</b> EBS type, for infrequently read data."],
+ ["Size","Both: <b>125 GiB to 16 TiB</b>."],
+ ["Rule","st1 and sc1 <b>can't be boot volumes</b>. A root volume must be SSD (gp3, gp2, io2, io1). They also can't use Multi-Attach."]],
+ svg:{w:640,h:200,nodes:[{id:"st1",x:20,y:20,w:270,h:50,t:"st1 Throughput Optimized",s:"500 MiB/s · big data, logs",k:"teal"},{id:"sc1",x:20,y:130,w:270,h:50,t:"sc1 Cold HDD",s:"250 MiB/s · lowest cost",k:"teal"},{id:"boot",x:400,y:75,w:220,h:50,t:"boot volume?",s:"✗ never for HDD",k:"bad"}],
+  wires:[["st1","boot","no","bad"],["sc1","boot","no","bad"]]},
+ scope:"st1 and sc1 volumes live in <b>one AZ</b>, like all EBS volumes.",
+ mn:"<b>“Station Train and Scooter in the Cold”</b>: the STATION TRAIN (st1) carries big loads fast; the SCOOTER in the COLD (sc1) is cheap and slow. Neither can start the engine (no boot)."},
+
+{type:"compare",nav:"Volume types",title:"Six volume types, side by side",sub:"★ marks rows the exam loves.",cols:["gp3","gp2","io2","io1","st1","sc1"],rows:[
+ ["Disk",0,"SSD","SSD","SSD","SSD","HDD","HDD"],
+ ["Size",0,"1 GiB–64 TiB 🆕","1 GiB–16 TiB","4 GiB–64 TiB","4 GiB–16 TiB","125 GiB–16 TiB","125 GiB–16 TiB"],
+ ["Max IOPS",1,"80,000 🆕","16,000","256,000","64,000","500","250"],
+ ["Max throughput",1,"2,000 MiB/s 🆕","250 MiB/s","4,000 MiB/s","1,000 MiB/s","500 MiB/s","250 MiB/s"],
+ ["Performance model",1,"3,000 IOPS + 125 MiB/s base; buy more","3 IOPS/GiB; burst 3,000","You provision (1,000/GiB)","You provision (50/GiB)","Throughput","Throughput"],
+ ["Boot volume",1,"Yes","Yes","Yes","Yes","<b>No</b>","<b>No</b>"],
+ ["Multi-Attach",1,"No","No","<b>Yes</b>","<b>Yes</b>","No","No"],
+ ["Durability",0,"99.8–99.9%","99.8–99.9%","99.999%","99.8–99.9%","99.8–99.9%","99.8–99.9%"],
+ ["Typical use",0,"Most workloads, boot","Older default","Critical databases","Older databases","Big data, logs","Cold data, lowest cost"]]},
+
+{type:"lesson",nav:"Elastic Volumes",title:"Elastic Volumes: change a live disk",sub:"Grow it or speed it up without stopping the server.",
+ steps:[
+ ["Context","Your disk is nearly full, or too slow. In the old days you'd stop the server and swap the disk."],
+ ["What","<b>Elastic Volumes</b> lets you change a volume while it's attached and in use: <b>increase the size</b>, <b>change the type</b> (for example gp2 → gp3) and change <b>IOPS</b> and <b>throughput</b>. No detach, no restart."],
+ ["Grow only","You can <b>increase</b> the size but <b>never decrease</b> it. To shrink, create a smaller volume and copy the data over (for example with rsync)."],
+ ["After growing","The operating system doesn't know about the extra space yet. You <b>extend the partition and file system</b> inside the instance, like resizing a disk in a VM."],
+ ["States","A change goes <b>modifying → optimizing → completed</b>. New size is usable from the <i>optimizing</i> state, usually within seconds."],
+ ["🆕 How often","Since January 2026: you can start a new change as soon as the previous one completes, up to <b>4 changes per rolling 24 hours</b>. Older guides say “wait 6 hours between changes”."],
+ ["Limits","st1 and sc1 can't be root volumes, so a root volume can't be changed to them. Multi-Attach volumes can only switch between io1 and io2 types."]],
+ svg:{w:640,h:200,nodes:[{id:"v",x:20,y:75,w:160,h:50,t:"volume in use",s:"gp2 · 100 GiB",k:"acc"},{id:"m",x:240,y:75,w:160,h:50,t:"modify",s:"live, no restart",k:"teal"},{id:"n",x:460,y:20,w:160,h:50,t:"gp3 · 200 GiB",s:"bigger, faster",k:"ok"},{id:"fs",x:460,y:130,w:160,h:50,t:"extend the FS",s:"inside the OS"},{id:"no",x:240,y:155,w:160,h:40,t:"✗ shrink",k:"bad"}],
+  wires:[["v","m"],["m","n","type, size, IOPS","ok"],["n","fs","then"],["m","no","","bad"]]},
+ scope:"Elastic Volumes acts on <b>one volume</b>; the volume stays in its <b>same AZ</b> (a modify can't move it).",
+ mn:"<b>“Elastic band that only stretches”</b>: you can stretch the band (grow, change type) but it never shrinks back."},
+
+{type:"stepper",nav:"Snapshots",title:"EBS snapshots: backups that travel",sub:"Step through a snapshot's life: create, store, restore, copy.",
+ svg:{w:640,h:300,zones:[[10,10,300,130,"Region A, AZ a"],[330,10,300,130,"Region A, AZ b"]],nodes:[{id:"vol",x:30,y:50,w:120,h:50,t:"volume",s:"AZ a",k:"acc"},{id:"snap",x:180,y:185,w:200,h:50,t:"snapshot",s:"Regional · incremental",k:"ok"},{id:"s3",x:30,y:185,w:120,h:50,t:"S3 storage",s:"AWS-managed"},{id:"vol2",x:420,y:50,w:150,h:50,t:"new volume",s:"any AZ in Region"},{id:"copy",x:420,y:185,w:200,h:50,t:"copy in Region B",s:"or another account",k:"teal"},{id:"enc",x:420,y:250,w:200,h:44,t:"can encrypt on copy",s:"or change the key"}],
+  wires:[["vol","snap","create"],["snap","s3","stored in"],["snap","vol2","restore"],["snap","copy","copy"]]},
+ steps:[
+ {at:"vol",t:"A volume needs a backup",d:"AWS does <b>not</b> back up your volumes automatically. A <b>snapshot</b> is a point-in-time copy of one EBS volume, like <code>git commit</code> for a disk.",kv:[["Automatic?","no, you create them",1]]},
+ {at:"snap",t:"Snapshots are incremental",d:"The first snapshot copies every written block. Each later snapshot saves only the <b>blocks that changed</b> since the last one, like git storing only diffs. Deleting an old snapshot is safe: blocks still needed by later snapshots are kept.",kv:[["First","full",1],["Next","changed blocks only"]]},
+ {at:"s3",t:"Stored in S3, but not your S3",d:"Snapshots live in <b>Amazon S3</b> (AWS's object storage for files; full detail in the S3 bible), in AWS-managed storage. You <b>can't</b> see them in your S3 buckets; you manage them in the EC2 console or API.",kv:[["Storage","AWS-managed S3",1],["Visible in your buckets?","no"]]},
+ {at:"snap",t:"A snapshot is Regional",d:"Snapshot data is copied across <b>all AZs</b> of the Region. So a snapshot belongs to the <b>Region</b>, not to one AZ.",kv:[["Scope","Region",1]]},
+ {at:"vol2",on:["snap","vol2"],t:"Restore into any AZ",d:"Create a new volume from the snapshot in <b>any AZ</b> of that Region. This is how you <b>move a volume to another AZ</b>: snapshot, then create the volume in the target AZ.",kv:[["Move volume to AZ b","snapshot → new volume in AZ b",1]]},
+ {at:"copy",on:["snap","copy"],t:"Copy across Regions or accounts",d:"<b>Copy</b> the snapshot to another Region for disaster recovery or migration. To give it to another account, <b>share</b> it (modify its permissions); that account can then copy it. You can make a snapshot public too (unless it's encrypted).",kv:[["Other Region","copy snapshot",1],["Other account","share, then they copy"]]},
+ {at:"enc",t:"Change encryption on copy",d:"While copying, you can <b>encrypt</b> an unencrypted snapshot or switch it to a different key (more in chapter 12). 🆕 Since November 2024 you can also ask for a <b>completion duration</b> (time-based copy) so a copy finishes within a set time.",kv:[["During copy","encrypt or re-key",1]]},
+ {at:"vol",t:"Consistency",d:"You can snapshot a volume in use. For a clean copy, pause writes or stop the instance first. For several volumes on one instance (for example a RAID set), use <b>multi-volume snapshots</b>: one crash-consistent point in time for all of them.",kv:[["Many volumes","multi-volume snapshot",1]]}],
+ scope:"A snapshot is <b>Regional</b>: stored across all AZs of one Region. It can create a volume in <b>any AZ</b> of that Region. To use it in another Region, <b>copy</b> it there.",
+ mn:"<b>“Snapshot camera”</b>: a camera photographs Everybody's Bus; the photo is pinned up in every AZ of the city (Regional), and only the changed parts are re-shot each time (incremental)."},
+
+{type:"lesson",nav:"Restore & archive",title:"Fast Snapshot Restore and the archive tier",sub:"Restoring at full speed, and storing old snapshots cheaply.",
+ steps:[
+ ["Context","A volume created from a snapshot is usable at once, but its blocks are pulled from S3 the first time each one is read. That <b>first read is slow</b>, like a cold cache."],
+ ["Initialization","Without help, you'd read every block once (for example with <code>fio</code> or <code>dd</code>) to warm the volume. 🆕 Since May 2025 you can also set a <b>Provisioned Rate for Volume Initialization</b> so a new volume is fully loaded in a predictable time."],
+ ["FSR","<b>Fast Snapshot Restore (FSR)</b> makes volumes created from a snapshot <b>fully initialized at creation</b>: full performance from the first read. No warm-up."],
+ ["FSR rules","You enable FSR for <b>one snapshot in specific AZs</b> (each snapshot + AZ pair is one FSR). It's <b>billed per hour</b> while enabled. Up to 5 snapshots per Region by default."],
+ ["Archive tier","The <b>EBS Snapshots Archive</b> tier stores rarely used snapshots for up to <b>75% less</b>. Archiving turns the snapshot into a <b>full</b> (not incremental) copy."],
+ ["Archive rules","Minimum <b>90 days</b> in the archive (you pay for 90 even if you leave early). Restoring back to the standard tier takes <b>up to 72 hours</b>. You must restore before you can create a volume, copy or share it."],
+ ["When","FSR: volumes that must be fast immediately (for example, a fleet of new instances all created from one snapshot). Archive: monthly, yearly or end-of-project snapshots kept for compliance."]],
+ svg:{w:640,h:210,nodes:[{id:"snap",x:20,y:15,w:150,h:50,t:"snapshot",s:"standard tier",k:"ok"},{id:"slow",x:240,y:15,w:180,h:50,t:"new volume",s:"slow first reads",k:"bad"},{id:"fsr",x:240,y:145,w:180,h:50,t:"FSR enabled",s:"per snapshot + AZ",k:"teal"},{id:"fast",x:460,y:145,w:160,h:50,t:"new volume",s:"full speed at once",k:"ok"},{id:"arc",x:20,y:145,w:150,h:50,t:"archive tier",s:"75% less · 90 days",k:"acc"}],
+  wires:[["snap","slow","plain restore","bad"],["snap","fsr"],["fsr","fast","ok"],["snap","arc","archive"]]},
+ scope:"FSR is enabled <b>per snapshot, per AZ</b>. The archive tier is in the <b>same Region</b> as the snapshot.",
+ mn:"<b>“Fast Snap Race car”</b>: a race car is pre-parked in each AZ you pay for, engine already warm. The <b>Ark</b> (archive) floats the old photos for NINETY days and needs up to SEVENTY-TWO hours to come back to shore."},
+
+{type:"lesson",nav:"Protect & automate",title:"Recycle Bin, snapshot lock and Data Lifecycle Manager",sub:"Undelete, can't-delete, and backups on a schedule.",
+ steps:[
+ ["Context","Snapshots are your backups. Someone could delete them by mistake (or on purpose), and nobody wants to click “create snapshot” every night."],
+ ["Recycle Bin","<b>Recycle Bin</b> keeps <b>deleted</b> EBS snapshots, EBS-backed AMIs and (🆕 Nov 2025) EBS volumes for a period you choose, so you can restore them, like a soft-delete column in a database."],
+ ["Retention rules","You create <b>retention rules</b> per Region: tag-level (resources with a tag) or Region-level (everything of that type). Keep snapshots and AMIs <b>1 to 365 days</b>; volumes 1 to 7 days."],
+ ["Snapshot lock","🆕 <b>Snapshot lock</b> (Nov 2023) stops <b>anyone</b> deleting a snapshot for a set time (1 day to 100 years). <b>Governance mode</b>: users with permission can unlock it. <b>Compliance mode</b>: after an optional cooling-off period (1–72 hours), nobody can unlock it, not even root (WORM: write once, read many)."],
+ ["Block public access","🆕 <b>Block public access for snapshots</b> (Nov 2023) is a per-Region account setting that stops snapshots being made public."],
+ ["DLM","<b>Amazon Data Lifecycle Manager (DLM)</b> automates creating, keeping and deleting snapshots and EBS-backed AMIs on a schedule, chosen by <b>tags</b>, like a cron job for backups. It can also <b>copy</b> them to other Regions and accounts. It's free."],
+ ["AWS Backup","<b>AWS Backup</b> is the bigger, multi-service backup service (EBS, databases, file systems). For EBS-only snapshot schedules, the exam answer is usually DLM."]],
+ svg:{w:640,h:220,nodes:[{id:"dlm",x:20,y:15,w:180,h:50,t:"DLM policy",s:"by tag · on a schedule",k:"teal"},{id:"snap",x:240,y:15,w:160,h:50,t:"snapshots",s:"create · keep · delete",k:"ok"},{id:"dr",x:440,y:15,w:180,h:50,t:"other Region",s:"cross-Region copy"},{id:"del",x:240,y:150,w:160,h:50,t:"deleted",s:"by mistake",k:"bad"},{id:"rb",x:20,y:150,w:180,h:50,t:"Recycle Bin",s:"restore 1–365 days",k:"ok"},{id:"lock",x:440,y:150,w:180,h:50,t:"snapshot lock",s:"nobody can delete",k:"acc"}],
+  wires:[["dlm","snap","automates"],["snap","dr","copies"],["snap","del"],["del","rb","kept in"],["lock","snap","protects"]]},
+ scope:"Recycle Bin retention rules, DLM policies and block public access are all set <b>per Region</b>.",
+ mn:"<b>“Dale the Lifeguard”</b> (DLM) takes photos on a timer; the <b>Recycle Bin</b> catches thrown-away photos; the <b>lock</b> welds the photo album shut."},
+
+{type:"stepper",nav:"Encryption",title:"EBS encryption",sub:"What's encrypted, the default switch, and how to encrypt an old volume.",
+ svg:{w:640,h:300,nodes:[{id:"old",x:20,y:20,w:170,h:50,t:"unencrypted vol",s:"in use",k:"bad"},{id:"snap",x:235,y:20,w:170,h:50,t:"snapshot",s:"unencrypted"},{id:"copy",x:450,y:20,w:170,h:50,t:"encrypted copy",s:"choose a KMS key",k:"teal"},{id:"new",x:450,y:140,w:170,h:50,t:"new volume",s:"encrypted",k:"ok"},{id:"inst",x:235,y:140,w:170,h:50,t:"EC2 instance",s:"swap the volume"},{id:"kms",x:20,y:140,w:170,h:50,t:"AWS KMS",s:"holds the key",k:"acc"},{id:"def",x:150,y:240,w:340,h:50,t:"encryption by default",s:"one switch per Region",k:"ok"}],
+  wires:[["old","snap","1"],["snap","copy","2 copy + encrypt"],["copy","new","3"],["new","inst","4 attach"],["kms","copy","key"]]},
+ steps:[
+ {at:"kms",t:"Keys come from KMS",d:"EBS encryption uses <b>AWS KMS</b> (Key Management Service: AWS's managed service that stores encryption keys; full detail in the SEC bible). By default it uses the AWS managed key <code>aws/ebs</code>; you can pick your own <b>customer managed key</b> instead.",kv:[["Default key","aws/ebs",1],["Option","customer managed key"]]},
+ {at:"new",t:"What gets encrypted",d:"With an encrypted volume, everything is encrypted: data <b>at rest</b> on the volume, data <b>in transit</b> between the instance and the volume, every <b>snapshot</b> of it, and every <b>volume created</b> from those snapshots. It's handled by the host, with minimal effect on speed.",kv:[["At rest","yes",1],["In transit to instance","yes"],["Snapshots + restored volumes","yes"]]},
+ {at:"def",t:"Encryption by default",d:"<b>Encryption by default</b> is a setting <b>per Region</b> per account. Turn it on and every new volume (and snapshot copy) in that Region is encrypted. It's off unless you turn it on, and it doesn't touch existing volumes.",kv:[["Scope","per Region",1],["Existing volumes","unchanged"]]},
+ {at:"old",bad:true,t:"You can't flip an existing volume",d:"You <b>can't</b> encrypt an existing unencrypted volume in place, and you <b>can't</b> remove encryption from an encrypted one.",kv:[["Encrypt in place","no",1],["Decrypt","never"]]},
+ {at:"copy",on:["old","snap","copy"],t:"The recipe: snapshot, then encrypted copy",d:"1. Snapshot the unencrypted volume. 2. <b>Copy</b> the snapshot with encryption on (choose the KMS key). (Or create the new volume straight from the snapshot with encryption on.)",kv:[["Step 1","create snapshot",1],["Step 2","copy with encryption"]]},
+ {at:"new",on:["copy","new","inst"],t:"Create and swap",d:"3. Create a new volume from the encrypted snapshot (same or another AZ). 4. Stop the app, detach the old volume, attach the new one. For a root volume, build an AMI from the encrypted snapshot, or replace the root volume.",kv:[["Step 3","volume from encrypted snapshot",1],["Step 4","attach, retire the old one"]]},
+ {at:"copy",t:"Sharing encrypted snapshots",d:"Encrypted snapshots can't be made public. To share one with another account, it must use a <b>customer managed key</b>, and you must share that key too. Snapshots encrypted with the default <code>aws/ebs</code> key can't be shared.",kv:[["Share encrypted","customer managed key + share the key",1],["Public","no"]]}],
+ scope:"Encryption by default is a <b>per-Region</b> setting. KMS keys are <b>Regional</b>, so copying an encrypted snapshot to another Region re-encrypts it with a key in the target Region.",
+ mn:"<b>“Kiss Me key”</b> (KMS): you can't kiss a bus that's already driving (no in-place encryption); you photograph it, kiss the photo copy, and build a new kissed bus."},
+
+{type:"lesson",nav:"Multi-Attach",title:"Multi-Attach: one volume, many instances",sub:"Shared block storage for clustered apps.",
+ steps:[
+ ["Context","Some clustered applications (for example a clustered database) want several servers to read and write the <b>same disk</b> at once, for high availability."],
+ ["What","<b>EBS Multi-Attach</b> lets one Provisioned IOPS volume attach to <b>up to 16</b> instances at the same time. Each instance gets full read and write access."],
+ ["Only these types","Multi-Attach works only on <b>io1 and io2</b> (Provisioned IOPS SSD). Not gp3, gp2, st1 or sc1."],
+ ["Same AZ","All the instances must be in the <b>same AZ</b> as the volume, and they must be <b>Nitro-based</b>. Windows instances support io2 only."],
+ ["File system","Normal file systems like ext4 and XFS assume one writer and will corrupt the data. You must use a <b>cluster-aware file system</b> and an app that coordinates writes (I/O fencing)."],
+ ["Rules","A Multi-Attach volume <b>can't be a boot volume</b>. You can't turn Multi-Attach on or off while the volume is attached."],
+ ["Not a file share","Need many instances, in <b>many AZs</b>, sharing files? That's Amazon EFS (AWS's managed network file system; covered in the FS bible), not Multi-Attach."]],
+ svg:{w:640,h:220,zones:[[10,10,620,200,"one AZ"]],nodes:[{id:"v",x:230,y:140,w:180,h:50,t:"io2 volume",s:"Multi-Attach on",k:"acc"},{id:"a",x:30,y:30,w:150,h:46,t:"instance 1",s:"Nitro"},{id:"b",x:245,y:30,w:150,h:46,t:"instance 2",s:"Nitro"},{id:"c",x:460,y:30,w:150,h:46,t:"… up to 16",s:"same AZ"},{id:"fs",x:30,y:140,w:160,h:50,t:"cluster-aware FS",s:"not ext4 / XFS",k:"teal"}],
+  wires:[["v","a"],["v","b"],["v","c"]]},
+ scope:"A Multi-Attach volume and <b>all</b> its instances must be in <b>one AZ</b>.",
+ mn:"<b>“Multi-Attack of the I-Owe twins”</b>: SIXTEEN robots grab the same io1 or io2 disk in ONE room, and only work if they share a cluster rulebook."},
+
+{type:"lesson",nav:"Instance store",title:"Instance store: the fast, temporary disk",sub:"Physically inside the host. Gone when the instance stops.",
+ steps:[
+ ["Context","EBS travels over the network. For the very highest disk speed, nothing beats a disk <b>inside the physical server</b>."],
+ ["What","An <b>instance store</b> is block storage on disks <b>physically attached to the host</b> computer. Only some instance types have it (for example storage-optimized types); its size depends on the type and size."],
+ ["Why","No network hop, so <b>very high IOPS and very low latency</b>, far beyond EBS. It's <b>included</b> in the instance price."],
+ ["Survives","Data survives a <b>reboot</b> (the instance stays on the same host)."],
+ ["Lost","Data is <b>lost</b> when the instance is <b>stopped</b>, <b>hibernated</b> or <b>terminated</b>, when its type changes, or when the underlying disk fails. The blocks are wiped."],
+ ["Rules","You add instance store volumes <b>only at launch</b>. You can't detach one and attach it to another instance. It isn't included in EBS snapshots or an EBS-backed AMI."],
+ ["Use it for","Caches, buffers, scratch files, temporary data, and data that's <b>replicated</b> across a fleet (for example a distributed database that keeps copies on several nodes). Back up anything valuable to EBS or S3 yourself."]],
+ svg:{w:640,h:220,zones:[[10,10,330,200,"one physical host"]],nodes:[{id:"inst",x:30,y:40,w:150,h:46,t:"instance",s:"running"},{id:"is",x:30,y:140,w:150,h:50,t:"instance store",s:"physically attached",k:"acc"},{id:"reboot",x:400,y:20,w:220,h:46,t:"reboot",s:"data survives",k:"ok"},{id:"stop",x:400,y:90,w:220,h:46,t:"stop / hibernate",s:"data lost",k:"bad"},{id:"term",x:400,y:160,w:220,h:46,t:"terminate",s:"data lost",k:"bad"}],
+  wires:[["inst","is","local"],["is","reboot","","ok"],["is","stop","","bad"],["is","term","","bad"]]},
+ scope:"An instance store belongs to <b>one instance on one physical host</b>. It can't move to another instance or AZ.",
+ mn:"<b>“Instant Noodles”</b> (instance store): the learner's own picture, written under the exam fact below.",
+ callout:"<b>EBS vs instance store:</b> EBS = network-attached, survives stop, snapshots, detach and reattach, pay per GiB. Instance store = physically attached, fastest, wiped on stop/hibernate/terminate, fixed at launch, included in the price."},
+
+{type:"lesson",nav:"AMIs",title:"AMIs: templates for whole servers",sub:"Bake a server once, launch it many times.",
+ steps:[
+ ["Context","Setting up a server by hand (OS, patches, packages, your app) takes time and drifts between servers. You want a <b>template</b>, like a Docker image."],
+ ["What","An <b>AMI</b> (Amazon Machine Image) holds everything to launch an instance: <b>snapshots</b> of the root (and any data) volumes, the <b>launch permissions</b> (who may use it) and a <b>block device mapping</b> (which volumes to create)."],
+ ["Scope","An AMI is <b>Regional</b>: you can launch it only in its own Region, in any AZ there. To use it elsewhere, <b>copy</b> it to the other Region; the copy gets a <b>new AMI ID</b>."],
+ ["Sources","AWS-provided (Amazon Linux, Windows), <b>AWS Marketplace</b> (vendor images, some paid), community/public AMIs, and <b>your own</b> AMIs built from an instance you set up."],
+ ["Sharing","Share your AMI with <b>specific accounts</b>, an organization or OU, or make it public. 🆕 <b>Block public access for AMIs</b> is on by default for new accounts (Oct 2023). If the AMI's snapshots are encrypted, use a customer managed key and share the key too."],
+ ["Golden AMI","A <b>golden AMI</b> is your pre-built, hardened, patched image with your software already installed. Instances boot ready to work, much faster than installing everything in user data at every launch."],
+ ["Image Builder","<b>EC2 Image Builder</b> automates the pipeline: build the image, test it, and distribute it to Regions and accounts, on a schedule. Like a CI pipeline that publishes Docker images."],
+ ["Clean-up","Deregistering an AMI does <b>not</b> delete its snapshots; delete them yourself (or they keep costing money). 🆕 <b>Allowed AMIs</b> (Dec 2024) lets an account limit which AMIs may be used."]],
+ svg:{w:640,h:240,zones:[[10,10,400,220,"Region A"]],nodes:[{id:"inst",x:30,y:40,w:150,h:46,t:"set-up instance",s:"OS + app + patches"},{id:"ami",x:230,y:40,w:160,h:46,t:"AMI",s:"snapshots + perms",k:"acc"},{id:"l1",x:30,y:160,w:150,h:46,t:"new instance",s:"any AZ in Region",k:"ok"},{id:"l2",x:230,y:160,w:160,h:46,t:"new instance",s:"ready at boot",k:"ok"},{id:"copy",x:450,y:40,w:170,h:46,t:"AMI copy",s:"Region B · new ID",k:"teal"},{id:"acct",x:450,y:160,w:170,h:46,t:"other account",s:"shared AMI"}],
+  wires:[["inst","ami","create image"],["ami","l1","launch"],["ami","l2","launch"],["ami","copy","copy"],["ami","acct","share"]]},
+ scope:"An AMI is <b>Regional</b>. It launches in any AZ of its Region; copy it to use it in another Region.",
+ mn:"<b>“Amy the photocopier”</b> (AMI): Amy copies a whole server, but only inside her own city (Region); to work in another city she sends a copy of herself, with a new name tag (new AMI ID)."},
+
+{type:"lesson",nav:"RAID",title:"RAID with EBS",sub:"Combining volumes inside the operating system.",
+ steps:[
+ ["Context","One volume has a ceiling. To go faster or bigger, you can combine several volumes into one disk inside the operating system. That's <b>RAID</b> (redundant array of independent disks), done in software."],
+ ["RAID 0","<b>RAID 0 (striping)</b> spreads data across volumes. IOPS, throughput and size <b>add up</b>. But if one volume fails, the <b>whole array is lost</b>. Use it when speed matters most."],
+ ["RAID 1","<b>RAID 1 (mirroring)</b> writes the same data to two volumes. Older study guides recommend it for fault tolerance. Current AWS docs <b>don't recommend</b> it for EBS: it doubles the network writes and EBS already replicates each volume inside its AZ."],
+ ["RAID 5/6","<b>RAID 5 and 6</b> are <b>not recommended</b> on EBS: parity writes eat 20–30% of your IOPS."],
+ ["Snapshots","Back up a RAID set with <b>multi-volume snapshots</b>, so all the volumes are captured at the same moment."],
+ ["Today","With gp3 at 80,000 IOPS and io2 at 256,000, you rarely need RAID now. If it appears on the exam: <b>RAID 0 = performance</b>."]],
+ svg:{w:640,h:190,nodes:[{id:"a",x:20,y:20,w:140,h:46,t:"volume A",s:"40,000 IOPS"},{id:"b",x:20,y:120,w:140,h:46,t:"volume B",s:"40,000 IOPS"},{id:"r0",x:240,y:70,w:170,h:50,t:"RAID 0 array",s:"80,000 IOPS total",k:"ok"},{id:"risk",x:470,y:70,w:150,h:50,t:"lose one disk",s:"lose everything",k:"bad"}],
+  wires:[["a","r0","stripe"],["b","r0","stripe"],["r0","risk","risk","bad"]]},
+ scope:"RAID is built <b>inside one instance's OS</b>, so all its volumes must be attached to that instance, in its <b>one AZ</b>.",
+ mn:"<b>“RAID Zero = Zero safety, all speed”</b>: two runners tied together run twice as fast, but if one trips, both fall."},
+
+{type:"tree",nav:"Which storage?",title:"Pick the right block storage",sub:"Answer the questions; get the choice with the reason.",root:{q:"What does the data need?",opts:[
+ ["Keep it after the instance stops",{q:"What workload?",opts:[
+   ["Most apps, boot volumes, small or medium databases",{a:"gp3",why:"3,000 IOPS and 125 MiB/s included at any size, up to 80,000 IOPS; cheaper than gp2."}],
+   ["Critical database: more than 80,000 IOPS or sub-millisecond latency",{a:"io2",why:"Up to 256,000 IOPS, 99.999% durability, Multi-Attach capable."}],
+   ["Large sequential reads: big data, logs, warehouse",{a:"st1",why:"Throughput-optimized HDD, 500 MiB/s, cheap per GiB. Not bootable."}],
+   ["Rarely read, lowest possible cost",{a:"sc1",why:"Cold HDD, cheapest EBS type. Not bootable."}],
+   ["Several instances must write the same block device",{a:"io1/io2 with Multi-Attach",why:"Up to 16 Nitro instances in the same AZ, with a cluster-aware file system."}]]}],
+ ["Only temporary, and it must be as fast as possible",{a:"Instance store",why:"Physically attached, highest IOPS, included in the price. Lost on stop, hibernate or terminate."}],
+ ["The same server set-up launched many times",{a:"A golden AMI (built with EC2 Image Builder)",why:"Bake once; instances boot ready; copy to other Regions, share with accounts."}]]}},
+
+{type:"numbers",nav:"The numbers",title:"The numbers wall",sub:"Guess, then tap to flip.",cards:[
+ ["1 AZ","scope","Where an EBS volume lives","Attaches only to instances in the same AZ.","Snapshots and AMIs: Regional."],
+ ["3,000","IOPS","gp3 baseline IOPS","Included at every size, plus 125 MiB/s.","Buy more independently of size."],
+ ["80,000","IOPS","gp3 max IOPS","🆕 Sept 2025: also 2,000 MiB/s and 64 TiB.","Older guides: 16,000 IOPS, 1,000 MiB/s, 16 TiB."],
+ ["3","IOPS/GiB","gp2 baseline","Minimum 100, maximum 16,000 IOPS.","Under 1 TiB: burst to 3,000 IOPS with credits."],
+ ["256,000","IOPS","io2 max IOPS","Up to 4,000 MiB/s, 64 TiB, 1,000 IOPS per GiB.","Needs a Nitro-based instance."],
+ ["64,000","IOPS","io1 max IOPS","Up to 1,000 MiB/s, 16 TiB, 50 IOPS per GiB.",""],
+ ["99.999%","durable","io2 durability","Other EBS types: 99.8–99.9%.",""],
+ ["500","MiB/s","st1 max throughput","sc1: 250 MiB/s. Both 125 GiB–16 TiB.","Neither can boot."],
+ ["16","instances","Multi-Attach limit","io1/io2 only, same AZ, Nitro-based.","Cluster-aware file system needed."],
+ ["4","per 24 h","Elastic Volumes changes","🆕 Jan 2026: next change as soon as the last completes.","Older guides: wait 6 hours."],
+ ["75%","cheaper","Snapshot archive tier","Minimum 90 days; restore up to 72 hours.","Archived snapshots are full copies."],
+ ["365","days","Recycle Bin max (snapshots, AMIs)","1 to 365 days for snapshots and AMIs.","🆕 Volumes: 1 to 7 days."],
+ ["100","years","Snapshot lock max","1 day to 100 years.","Compliance cooling-off: 1–72 hours."],
+ ["5","snapshots","FSR snapshots per Region","Default quota. Billed per snapshot per AZ per hour.",""]]},
+
+{type:"deep",nav:"Nano facts",title:"Nano facts",sub:"Every small rule, grouped. Open what you need.",groups:[
+ {h:"Volumes",items:["EBS = block storage, network-attached, created in one AZ, attaches to instances in that AZ only.","Data is replicated inside its AZ only; to protect against an AZ failure, take snapshots.","A volume attaches to one instance at a time (except Multi-Attach); an instance can have many volumes.","You pay for provisioned GiB (and extra IOPS/throughput on gp3, io1, io2), even when the instance is stopped.","Stopping an instance keeps its EBS volumes; terminating deletes those with DeleteOnTermination = true (the root volume by default).","st1 and sc1 can't be boot volumes; previous-generation magnetic (standard) volumes still exist but are legacy.","🆕 (Oct 2025) Volume copy: an instant point-in-time copy of a volume in the same AZ.","🆕 (Nov 2026) Adaptive volumes gp3a and io2a bill only for the storage you use. Too new to be on the exam yet.","🆕 (Dec 2026) Multi-AZ volumes: gp3 or io2 volumes that copy every write to a standby AZ, with a failover you start yourself (about 10 seconds). Too new to be on the exam yet; the exam rule stays “an EBS volume is AZ-locked”."]},
+ {h:"Performance",items:["IOPS = operations per second; throughput = MiB per second.","gp3: 3,000 IOPS + 125 MiB/s baseline at any size; up to 500 IOPS per GiB; throughput up to 0.25 MiB/s per IOPS.","gp2: 3 IOPS per GiB (min 100, max 16,000 at 5,334 GiB); under 1 TiB it bursts to 3,000 IOPS using I/O credits (CloudWatch metric BurstBalance).","io2 and io1 need Nitro-based instances for their top IOPS; other instances reach 32,000.","EBS-optimized instances give EBS its own bandwidth, separate from other network traffic.","A volume created from a snapshot is slow on first read of each block until initialized (read every block, use FSR, or 🆕 Provisioned Rate for Volume Initialization)."]},
+ {h:"Snapshots",items:["Incremental: only changed blocks after the first one; deleting one keeps blocks later snapshots need.","Stored in AWS-managed S3; not visible in your buckets.","Regional: restore to any AZ in the Region; copy to another Region; share with accounts (then they copy).","Multi-volume snapshots give one crash-consistent point across all volumes of an instance.","FSR: per snapshot per AZ, billed hourly, up to 5 snapshots per Region by default; up to 16 TiB snapshots.","Archive tier: 75% cheaper, 90-day minimum, up to 72 h to restore, archived snapshot is a full copy, can't be shared or copied until restored.","Recycle Bin: retention rules per Region (tag-level or Region-level); snapshots and AMIs 1–365 days; volumes 1–7 days.","🆕 Snapshot lock (Nov 2023): governance or compliance mode; compliance = WORM, nobody can delete until the lock expires.","🆕 Block public access for snapshots (Nov 2023), per Region; 🆕 can be enforced across an organization with declarative policies (Dec 2024).","DLM automates snapshot and EBS-backed AMI creation, retention, deletion and cross-Region/cross-account copy, targeted by tags."]},
+ {h:"Encryption",items:["Uses KMS keys: default aws/ebs or a customer managed key.","Covers data at rest, data moving between instance and volume, snapshots and volumes restored from them.","Encryption by default: per Region, off until you turn it on; affects new volumes only.","No in-place encrypt or decrypt; encrypt via snapshot → encrypted copy (or new volume with encryption) → new volume.","A volume from an encrypted snapshot is always encrypted.","Encrypted snapshots can't be public; to share, use a customer managed key and share the key."]},
+ {h:"Instance store",items:["Physically attached to the host; very high IOPS; included in the price.","Survives reboot; lost on stop, hibernate, terminate, instance type change, or disk failure.","Added only at launch; can't be detached and moved; not in EBS snapshots or EBS-backed AMIs.","Instances whose root is an instance store (instance store-backed AMIs) can't be stopped, only rebooted or terminated."]},
+ {h:"AMIs",items:["An AMI = volume snapshots + launch permissions + block device mapping.","Regional; copy to another Region (new AMI ID); share with accounts, an organization or OU, or publicly.","EBS-backed AMIs are the norm; older instance store-backed AMIs are bundled in S3.","🆕 Block public access for AMIs is on by default for new accounts (Oct 2023).","🆕 Allowed AMIs (Dec 2024) limits which AMIs an account may discover and launch.","Deregistering an AMI does not delete its snapshots.","Golden AMI: pre-baked, hardened image → fast, consistent boot. EC2 Image Builder builds, tests and distributes AMIs on a schedule.","Recycle Bin can restore deleted EBS-backed AMIs; DLM can create and deprecate them."]}]},
+
+{type:"traps",nav:"Trap cards",title:"Trap cards",sub:"Decide true or false, then tap.",cards:[
+ ["Scope","You can attach an EBS volume in us-east-1a to an instance in us-east-1b.","<b>False.</b> A volume attaches only to instances in its own AZ. Snapshot it and create a new volume in 1b."],
+ ["Scope","An EBS snapshot belongs to one AZ.","<b>False.</b> Snapshots are Regional and can restore into any AZ of the Region."],
+ ["Instance store","Instance store data survives a stop and start.","<b>False.</b> It survives a reboot only. Stop, hibernate and terminate wipe it."],
+ ["Instance store","You can take an EBS snapshot of an instance store volume.","<b>False.</b> Snapshots are for EBS volumes. Copy instance store data to EBS or S3 yourself."],
+ ["Types","An st1 volume can be the root volume of an instance.","<b>False.</b> st1 and sc1 can't be boot volumes."],
+ ["Types","gp3 performance grows with volume size, like gp2.","<b>False.</b> gp3 gives 3,000 IOPS and 125 MiB/s at any size; you buy more separately."],
+ ["Multi-Attach","gp3 volumes support Multi-Attach.","<b>False.</b> Only io1 and io2 (Provisioned IOPS)."],
+ ["Multi-Attach","Multi-Attach can share one volume with instances in two AZs.","<b>False.</b> All instances must be in the volume's AZ."],
+ ["Elastic Volumes","You can shrink a volume with Elastic Volumes.","<b>False.</b> Size can only grow. To shrink, copy data to a new smaller volume."],
+ ["Encryption","You can turn on encryption for an existing unencrypted volume in place.","<b>False.</b> Snapshot it, copy the snapshot with encryption, create a new volume."],
+ ["Encryption","A volume restored from an encrypted snapshot is encrypted.","<b>True.</b> Encryption can never be removed from the chain."],
+ ["DeleteOnTermination","By default, the root EBS volume survives instance termination.","<b>False.</b> The root volume's DeleteOnTermination is true by default."],
+ ["AMIs","An AMI can launch instances in any Region.","<b>False.</b> AMIs are Regional. Copy the AMI to the other Region first."],
+ ["Snapshots","EBS snapshots appear as objects in your own S3 buckets.","<b>False.</b> They are in AWS-managed S3 storage that you can't browse."]]},
+
+{type:"triggers",nav:"Exam triggers",title:"Exam triggers",sub:"When the question says this, think that.",items:[
+ ["“Move an EBS volume to another AZ”","Snapshot → create a new volume from it in the target AZ"],
+ ["“Copy the data to another Region for disaster recovery”","Copy the EBS snapshot (or AMI) to the other Region; automate with DLM"],
+ ["“Most cost-effective SSD for general workloads”","gp3"],
+ ["“More than 80,000 IOPS / sub-millisecond latency / mission-critical database”","io2"],
+ ["“Big data, log processing, sequential throughput, cheap”","st1"],
+ ["“Infrequently accessed, lowest cost block storage”","sc1"],
+ ["“Highest IOPS, temporary data, cache, scratch”","Instance store"],
+ ["“Data must survive stop/start”","EBS, not instance store"],
+ ["“Several instances in one AZ share a block device”","io1/io2 Multi-Attach + cluster-aware file system"],
+ ["“Encrypt an existing unencrypted volume”","Snapshot → encrypted copy → new volume"],
+ ["“All new volumes must be encrypted”","Turn on EBS encryption by default (in each Region)"],
+ ["“Volumes from a snapshot must deliver full performance immediately”","Fast Snapshot Restore"],
+ ["“Recover accidentally deleted snapshots or AMIs”","Recycle Bin retention rule"],
+ ["“Keep snapshots for years at the lowest cost”","EBS Snapshots Archive tier"],
+ ["“Snapshots must not be deletable by anyone for N years”","Snapshot lock, compliance mode"],
+ ["“Faster boot with software pre-installed / standard hardened image”","Golden AMI, built with EC2 Image Builder"]]}
+],
+mem:[
+ {ch:"EBS volume",at:"An EBS volume is block storage",f:"EBS Volume Type of Storage (block storage; network-attached; survives stop; detach and reattach)",m:"EVERYBODY'S BUS (EBS) is a BLOCK of seats (block storage) towed on a NETWORK cable (network-attached); park it (stop) and the seats are still there (survives stop)."},
+ {ch:"EBS volume",at:"A volume is created in one AZ",f:"EBS Volume Scope (Locked to Single AZ)",m:"EVERYBODY'S BUS (EBS) is stuck in ONE AZ (AZ-locked) — take a SNAPSHOT (S3) to move regions."},
+ {ch:"EBS volume",at:"normally attaches to one instance",f:"EBS Attachment (one instance at a time; one instance can have many volumes; Multi-Attach is the exception)",m:"EVERYBODY'S BUS (EBS) tows ONE driver at a time (one instance), but one driver can tow MANY buses (many volumes) — only the MULTI-ATTACK twins break the rule (Multi-Attach)."},
+ {ch:"EBS volume",at:"You pay for the provisioned size",f:"EBS Billing (provisioned GiB per month, used or not; still billed while the instance is stopped)",m:"You pay for every SEAT on the BUS (provisioned GiB), empty or full (used or not), even when the bus is PARKED (instance stopped)."},
+ {ch:"Root & delete",at:"Root volume attached at launch",f:"DeleteOnTermination Defaults (root volume at launch = deleted; volumes attached after launch = kept)",m:"The DELETE-ON-TERMINATOR robot crushes the ROOT disk (root deleted by default) but ignores LATECOMERS (attached after launch = kept) — flip its switch to FALSE to save the root."},
+ {ch:"Root & delete",at:"Stopping an instance keeps",f:"Stop vs Terminate for EBS (stop keeps all EBS volumes; DeleteOnTermination only matters on terminate)",m:"A STOP sign only PARKS the bus (all volumes kept); only the TERMINATOR (terminate) reads the delete switch."},
+ {ch:"gp3 & gp2",at:"Every gp3 volume gets",f:"gp3 Baseline (3,000 IOPS + 125 MiB/s at any size; IOPS and throughput bought independently of size)",m:"GRAND PIANO 3 (gp3) plays THREE THOUSAND notes (3,000 IOPS) at ONE-TWENTY-FIVE beats (125 MiB/s) whatever its SIZE, and you can buy extra keys without a bigger piano (independent of size)."},
+ {ch:"gp3 & gp2",at:"Since September 2025",f:"🆕 gp3 Limits (Sept 2025: up to 64 TiB, 80,000 IOPS, 2,000 MiB/s; older guides: 16 TiB, 16,000, 1,000)",m:"In SEPTEMBER (Sept 2025) GRAND PIANO 3 (gp3) grew to SIXTY-FOUR TEA-bags (64 TiB), EIGHTY THOUSAND notes (80,000 IOPS) and TWO THOUSAND beats (2,000 MiB/s) — it used to stop at SIXTEEN (16 TiB / 16,000)."},
+ {ch:"gp3 & gp2",at:"gp2 performance is tied to size",f:"gp2 Performance (3 IOPS per GiB; min 100, max 16,000; 1 GiB–16 TiB)",m:"Old GRAND PIANO 2 (gp2) gets THREE notes per KEY (3 IOPS/GiB), never fewer than a HUNDRED (100 min) and never more than SIXTEEN THOUSAND (16,000 max)."},
+ {ch:"gp3 & gp2",at:"Small gp2 volumes (under 1 TiB)",f:"gp2 Burst (volumes under 1 TiB burst to 3,000 IOPS with I/O credits)",m:"A SMALL GRAND PIANO 2 (gp2 under 1 TiB) can SPRINT to THREE THOUSAND notes (3,000 IOPS burst) until its CREDIT card is empty (I/O credits)."},
+ {ch:"gp3 & gp2",at:"gp3 is about 20% cheaper",f:"gp3 vs gp2 Cost (gp3 about 20% cheaper per GiB; no burst credits)",m:"GRAND PIANO 3 (gp3) is TWENTY percent cheaper (20%) and never needs a CREDIT card (no burst credits)."},
+ {ch:"io2 & io1",at:"io2: 4 GiB to 64 TiB",f:"io2 Limits (4 GiB–64 TiB; 256,000 IOPS; 4,000 MiB/s; 1,000 IOPS per GiB; Nitro needed for top speed)",m:"The I-OWE-TWO bank (io2) owes you TWO-FIFTY-SIX THOUSAND coins (256,000 IOPS), FOUR THOUSAND per second (4,000 MiB/s), a THOUSAND per GiB (1,000:1), in vaults up to SIXTY-FOUR (64 TiB) — but only NITRO trucks can carry that much."},
+ {ch:"io2 & io1",at:"io2 is designed for",f:"io2 Durability (99.999%; other EBS types 99.8–99.9%)",m:"The I-OWE-TWO bank (io2) loses only ONE coin in a HUNDRED THOUSAND (99.999%), while other banks lose one or two in a THOUSAND (99.8–99.9%)."},
+ {ch:"io2 & io1",at:"io1: 4 GiB to 16 TiB",f:"io1 Limits (4 GiB–16 TiB; 64,000 IOPS; 1,000 MiB/s; 50 IOPS per GiB)",m:"The I-OWE-ONE bank (io1) owes only SIXTY-FOUR THOUSAND coins (64,000 IOPS), FIFTY per GiB (50:1), in vaults up to SIXTEEN (16 TiB)."},
+ {ch:"io2 & io1",at:"every io2 volume runs on Block Express",f:"🆕 io2 = Block Express (since Apr 30, 2025 all io2 volumes are Block Express)",m:"Since APRIL (Apr 2025) every I-OWE-TWO bank (io2) rides the BLOCK EXPRESS train (Block Express) — there's no slow branch left."},
+ {ch:"st1 & sc1",at:"Throughput Optimized HDD: up to",f:"st1 vs sc1 (st1 = 500 MiB/s, big data/logs; sc1 = 250 MiB/s, lowest cost, cold data; both 125 GiB–16 TiB)",m:"The STATION TRAIN (st1) hauls FIVE HUNDRED crates (500 MiB/s) of logs and big data; the SCOOTER in the COLD (sc1) carries TWO-FIFTY (250 MiB/s) at the CHEAPEST fare; both need at least ONE-TWENTY-FIVE seats (125 GiB)."},
+ {ch:"st1 & sc1",at:"st1 and sc1 can't be boot volumes",f:"Boot Volume Eligibility (SSD types gp3, gp2, io2, io1 can boot; HDD st1 and sc1 can't)",m:"Only the SHINY SSD cars (gp3, gp2, io2, io1) can START the engine (boot); the STATION TRAIN and the COLD SCOOTER (st1, sc1) must be towed (no boot)."},
+ {ch:"Volume types",at:"Multi-Attach",f:"Which Types Multi-Attach (only io1 and io2)",m:"Only the I-OWE twins (io1, io2) can do the MULTI-ATTACK (Multi-Attach); the pianos and trains can't."},
+ {ch:"Elastic Volumes",at:"lets you change a volume while it's attached",f:"Elastic Volumes (change size up, type, IOPS, throughput on a live volume; no detach or restart)",m:"An ELASTIC BAND (Elastic Volumes) stretches the BUS while it's DRIVING (live): longer (size), new model (type), faster (IOPS, throughput)."},
+ {ch:"Elastic Volumes",at:"You can increase the size but never decrease",f:"Elastic Volumes Size Rule (grow only, never shrink; then extend the file system in the OS)",m:"The ELASTIC BAND only STRETCHES (grow only), never SHRINKS; then you must UNFOLD the seats inside (extend the file system)."},
+ {ch:"Elastic Volumes",at:"you can start a new change",f:"🆕 Elastic Volumes Frequency (Jan 2026: up to 4 changes per rolling 24 h, next one as soon as the last completes; older guides: wait 6 h)",m:"Since JANUARY (Jan 2026) you may stretch the band FOUR times a DAY (4 per 24 h) — the old rule made you wait SIX hours (6 h)."},
+ {ch:"Snapshots",f:"Snapshot Basics (point-in-time copy of one volume; incremental: only changed blocks after the first; not automatic)",m:"The SNAPSHOT camera photographs the BUS (one volume), and after the FIRST full photo it re-shoots only the DENTS (changed blocks); nobody presses the button for you (not automatic)."},
+ {ch:"Snapshots",f:"Snapshot Storage & Scope (stored in AWS-managed S3, not visible in your buckets; Regional; restore into any AZ of the Region)",m:"The photos sit in a LOCKED S3 ATTIC (AWS-managed S3) you can't browse, pinned up in EVERY AZ of the city (Regional), so a new BUS can be built in ANY AZ (restore anywhere in the Region)."},
+ {ch:"Snapshots",f:"Snapshot Copy & Share (copy to another Region; share with accounts, who then copy; public only if unencrypted)",m:"MAIL the photo to another city (copy to Region) or LEND it to a friend (share with an account) — only UNSEALED photos go on the public wall (public if unencrypted)."},
+ {ch:"Restore & archive",at:"Fast Snapshot Restore (FSR) makes",f:"Fast Snapshot Restore (volumes fully initialized at creation; enabled per snapshot per AZ; billed hourly; 5 snapshots per Region by default)",m:"The FAST SNAP RACE car (FSR) waits WARM in each AZ you pay for (per snapshot per AZ, hourly), so the new bus drives at full speed from the first metre (fully initialized); only FIVE race cars per city (5 per Region)."},
+ {ch:"Restore & archive",at:"stores rarely used snapshots",f:"Snapshot Archive Tier (up to 75% cheaper; minimum 90 days; restore up to 72 h; archived copy is full, not incremental)",m:"The ARK (archive) floats old photos SEVENTY-FIVE percent cheaper (75%), for at least NINETY days (90 d), and takes up to SEVENTY-TWO hours (72 h) to sail back; each photo on the Ark is a FULL print (full snapshot)."},
+ {ch:"Protect & automate",at:"Keep snapshots and AMIs",f:"Recycle Bin (restore deleted snapshots and EBS-backed AMIs 1–365 days; 🆕 volumes 1–7 days; rules per Region, tag-level or Region-level)",m:"The RECYCLE BIN keeps thrown-away PHOTOS and AMY copies (snapshots, AMIs) for ONE to THREE-SIXTY-FIVE days (1–365) and, since NOVEMBER (Nov 2025), whole BUSES for up to SEVEN days (volumes 1–7)."},
+ {ch:"Protect & automate",at:"stops anyone deleting a snapshot",f:"🆕 Snapshot Lock (Nov 2023; 1 day–100 years; governance = permitted users can unlock; compliance = nobody can unlock after a 1–72 h cooling-off; WORM)",m:"Since NOVEMBER (Nov 2023) a WELDING LOCK seals the photo album for ONE day to a HUNDRED years: the GOVERNOR (governance) holds a spare key, but the COMPLIANCE judge throws the key away after a SEVENTY-TWO hour (72 h max) cooling-off."},
+ {ch:"Protect & automate",at:"automates creating, keeping and deleting",f:"Data Lifecycle Manager (automates snapshot and EBS-backed AMI create/retain/delete by tags; cross-Region and cross-account copy; free)",m:"DALE THE LIFEGUARD (DLM) snaps PHOTOS on a TIMER (scheduled snapshots and AMIs) of every bus wearing his TAG (tag-targeted), MAILS copies to other cities (cross-Region copy) and works for FREE."},
+ {ch:"Encryption",f:"EBS Encryption Coverage (KMS keys: default aws/ebs or customer managed; encrypts data at rest, in transit to the instance, snapshots, and volumes made from them)",m:"A KISS ME key (KMS) seals the BUS (at rest), the CABLE to the driver (in transit), every PHOTO (snapshots) and every bus built from those photos (restored volumes)."},
+ {ch:"Encryption",f:"Encryption by Default (per Region setting; off until turned on; new volumes only)",m:"The KISS ME switch is flipped ONE CITY at a time (per Region) and only kisses NEW buses (new volumes only)."},
+ {ch:"Encryption",f:"Encrypt an Unencrypted Volume (no in-place change: snapshot → copy with encryption → new volume → swap; can't ever decrypt)",m:"You can't KISS a moving bus (no in-place encryption): PHOTOGRAPH it (snapshot), KISS the photo COPY (encrypted copy), BUILD a new bus (new volume) and SWAP drivers — and a kiss can never be wiped off (no decrypt)."},
+ {ch:"Encryption",f:"Sharing Encrypted Snapshots (never public; needs a customer managed key shared with the other account; aws/ebs-encrypted snapshots can't be shared)",m:"A KISSED photo is never on the PUBLIC wall (no public); to LEND it, the friend also needs YOUR OWN key (customer managed key, shared) — AWS's default lipstick (aws/ebs) can't be lent."},
+ {ch:"Multi-Attach",at:"attach to up to 16 instances",f:"Multi-Attach (io1/io2 only; up to 16 Nitro instances; same AZ; cluster-aware file system; not a boot volume)",m:"SIXTEEN robots (16 instances) do the MULTI-ATTACK (Multi-Attach) on one I-OWE disk (io1/io2) in ONE room (same AZ), all NITRO-powered, sharing a CLUSTER rulebook (cluster-aware FS) — and nobody BOOTS from it (no boot volume)."},
+ {ch:"Instance store",at:"physically attached to the host",f:"EC2 Instance Store (Ephemeral — wiped on Stop/Terminate, survives Reboot)",m:"INSTANT NOODLES (Instance Store) survive a quick REBOOT (Reboot), but vanish if you STOP (Stop/Terminate) eating."},
+ {ch:"Instance store",at:"No network hop, so very high IOPS",f:"Instance Store Strengths (physically attached; highest IOPS and lowest latency; included in the instance price)",m:"INSTANT NOODLES (instance store) sit INSIDE the server box (physically attached), so they're the FASTEST (highest IOPS), and they come FREE with the box (included in the price)."},
+ {ch:"Instance store",at:"Data is lost when the instance",f:"Instance Store Data Loss (lost on stop, hibernate, terminate, type change, disk failure; survives reboot)",m:"INSTANT NOODLES (instance store) also vanish on a NAP (hibernate), a NEW BOX (type change) or a BROKEN box (disk failure) — only a quick REBOOT keeps them."},
+ {ch:"Instance store",at:"You add instance store volumes only at launch",f:"Instance Store Rules (added only at launch; can't detach or move; not in EBS snapshots or EBS-backed AMIs)",m:"INSTANT NOODLES (instance store) are packed only at LAUNCH (at launch), glued to ONE box (can't detach), and the SNAPSHOT camera can't see them (not in snapshots or AMIs)."},
+ {ch:"AMIs",at:"holds everything to launch an instance",f:"AMI Contents (volume snapshots + launch permissions + block device mapping)",m:"AMY the photocopier (AMI) carries a FOLDER of PHOTOS (snapshots), a GUEST LIST (launch permissions) and a SEATING PLAN (block device mapping)."},
+ {ch:"AMIs",at:"An AMI is Regional",f:"AMI Scope (Regional; launch in any AZ of its Region; copy to another Region gets a new AMI ID)",m:"AMY (AMI) works in ONE CITY (Regional), in any office (any AZ); to work in another city she sends a COPY with a NEW name tag (new AMI ID)."},
+ {ch:"AMIs",at:"Share your AMI with specific accounts",f:"AMI Sharing (specific accounts, organization/OU, or public; 🆕 block public access on by default for new accounts, Oct 2023; encrypted AMIs need a shared customer managed key)",m:"AMY (AMI) can be LENT to friends (accounts), the whole ORGAN house (organization/OU) or the PUBLIC — but since OCTOBER (Oct 2023) new accounts have a PUBLIC-BLOCK curtain drawn (block public access default), and kissed copies need YOUR key (customer managed key)."},
+ {ch:"AMIs",at:"is your pre-built, hardened, patched image",f:"Golden AMI & EC2 Image Builder (golden AMI = pre-baked hardened image for fast, consistent boot; Image Builder automates build, test, distribute on a schedule)",m:"A GOLDEN AMY (golden AMI) arrives fully dressed (pre-installed, hardened) so servers start FAST; the IMAGE BUILDER robot (EC2 Image Builder) dresses, TESTS and SHIPS new Amys to every city on a SCHEDULE."},
+ {ch:"AMIs",at:"Deregistering an AMI does not delete",f:"Deregistering an AMI (snapshots are kept and still billed; delete them separately)",m:"Firing AMY (deregister AMI) leaves her PHOTO folder on the desk (snapshots kept), still costing RENT (billed) until you bin it yourself."},
+ {ch:"RAID",at:"RAID 0 (striping) spreads data",f:"RAID on EBS (RAID 0 = striping, adds IOPS/throughput/size, lose one = lose all; RAID 1 not recommended now; RAID 5/6 not recommended, parity eats 20–30% IOPS)",m:"RAID ZERO (RAID 0) ties runners together: ZERO safety, all SPEED (performance adds up). RAID ONE (RAID 1) twins and RAID FIVE-SIX (RAID 5/6) parity accountants are SENT HOME (not recommended)."},
+ {ch:"Which storage?",f:"Volume Type Picker (gp3 = most workloads; io2 = >80,000 IOPS or sub-ms; st1 = big sequential; sc1 = cheapest cold; instance store = fastest temporary)",m:"GRAND PIANO 3 for EVERYDAY music (gp3), the I-OWE-TWO bank for the BIG database (io2), the STATION TRAIN for LOGS (st1), the COLD SCOOTER for the ATTIC (sc1), and INSTANT NOODLES for SCRATCH work (instance store)."}
+],
+quiz:[
+ {q:"What is the scope of an EBS volume?",o:["One Availability Zone","One Region","Global","One VPC subnet"],a:0,e:"A volume is created in one AZ and attaches only to instances in that AZ.",
+  r:{q:"A volume was created in us-east-1a. Which instances can it attach to?",o:["Instances in us-east-1a only","Any instance in us-east-1","Any instance in any Region","Instances in the same subnet only"],a:0,e:"EBS volumes are AZ-locked."}},
+ {q:"How do you move the data on an EBS volume to an instance in a different AZ of the same Region?",o:["Snapshot the volume and create a new volume from it in the target AZ","Detach it and attach it to the instance in the other AZ","Change the volume's AZ with Elastic Volumes","Enable Multi-Attach across both AZs"],a:0,e:"Snapshots are Regional, so they restore into any AZ.",
+  r:{q:"Which step lets you rebuild a volume from us-west-2a in us-west-2c?",o:["Create a volume in us-west-2c from a snapshot of it","Modify the volume's AZ setting","Attach the volume across AZs","Copy the volume to us-west-2c with Elastic Volumes"],a:0,e:"There's no direct AZ move; you go through a snapshot."}},
+ {q:"By default, how many instances can one EBS volume be attached to at a time?",o:["One (unless Multi-Attach is used)","Two","Sixteen for every volume type","Unlimited"],a:0,e:"Multi-Attach (io1/io2) is the only exception.",
+  r:{q:"Two gp3 volumes and one instance: which is possible?",o:["Attaching both volumes to the same instance","Attaching one gp3 volume to two instances at once","Attaching a gp3 volume to an instance in another AZ","Attaching gp3 volumes only one at a time per instance"],a:0,e:"An instance can have many volumes; a normal volume has one instance."}},
+ {q:"What happens to the root EBS volume by default when you terminate an instance?",o:["It is deleted","It is kept and detached","It is turned into a snapshot","It is moved to the Recycle Bin automatically"],a:0,e:"The root volume's DeleteOnTermination flag is true by default.",
+  r:{q:"You must keep an instance's root volume after it's terminated. What do you change?",o:["Set DeleteOnTermination to false for the root volume","Enable encryption by default","Turn on Multi-Attach","Stop the instance before terminating it"],a:0,e:"Stopping first doesn't help; the flag decides."}},
+ {q:"An EBS data volume was attached to a running instance after launch. What happens to it when the instance is terminated (default settings)?",o:["It is kept","It is deleted","It becomes an instance store volume","It is archived"],a:0,e:"Volumes attached after launch default to DeleteOnTermination = false.",
+  r:{q:"Which volume survives instance termination by default?",o:["A data volume attached after launch","The root volume attached at launch","An instance store volume","Every volume of the instance"],a:0,e:"Root at launch: deleted. Attached later: kept."}},
+ {q:"What baseline performance does every gp3 volume get, whatever its size?",o:["3,000 IOPS and 125 MiB/s","3 IOPS per GiB","100 IOPS and 128 MiB/s","16,000 IOPS and 250 MiB/s"],a:0,e:"gp3 performance doesn't depend on size; you can buy more.",
+  r:{q:"A 20 GiB gp3 volume and a 2 TiB gp3 volume, both with default settings. What's their baseline IOPS?",o:["3,000 each","60 and 6,000","100 and 6,000","3,000 and 16,000"],a:0,e:"gp3 gives 3,000 IOPS at any size."}},
+ {q:"How is gp2 baseline IOPS calculated?",o:["3 IOPS per GiB, minimum 100, maximum 16,000","A flat 3,000 IOPS at any size","1,000 IOPS per GiB","Whatever you provision"],a:0,e:"gp2 performance scales with size.",
+  r:{q:"What's the baseline IOPS of a 500 GiB gp2 volume?",o:["1,500","3,000","500","16,000"],a:0,e:"500 GiB × 3 IOPS per GiB = 1,500."}},
+ {q:"Which gp2 volumes can burst to 3,000 IOPS?",o:["Volumes smaller than 1 TiB, while they have I/O credits","Every gp2 volume, forever","Only volumes larger than 5 TiB","Only gp2 volumes with Multi-Attach"],a:0,e:"Bursting spends I/O credits; bigger volumes already have 3,000+ baseline.",
+  r:{q:"A 100 GiB gp2 volume runs fast in the morning, then slows to about 300 IOPS. Why?",o:["It used up its I/O burst credits and fell back to its 3 IOPS/GiB baseline","gp2 has a daily IOPS quota","The instance was rebooted","Snapshots are running"],a:0,e:"Baseline is 300 IOPS; bursts to 3,000 last while credits last."}},
+ {q:"🆕 What is the current maximum IOPS of a gp3 volume (since September 2025)?",o:["80,000","16,000","64,000","256,000"],a:0,e:"Also 2,000 MiB/s and 64 TiB. Older guides say 16,000.",
+  r:{q:"Which gp3 limits are current since September 2025?",o:["64 TiB, 80,000 IOPS, 2,000 MiB/s","16 TiB, 16,000 IOPS, 1,000 MiB/s","64 TiB, 256,000 IOPS, 4,000 MiB/s","16 TiB, 3,000 IOPS, 125 MiB/s"],a:0,e:"The 16 TiB / 16,000 / 1,000 numbers are the old limits."}},
+ {q:"What is the maximum IOPS of an io2 volume?",o:["256,000","64,000","80,000","16,000"],a:0,e:"io2 (Block Express): up to 256,000 IOPS and 4,000 MiB/s on Nitro instances.",
+  r:{q:"A database needs 150,000 IOPS on one volume. Which type can do it?",o:["io2","gp3","io1","st1"],a:0,e:"gp3 tops out at 80,000 and io1 at 64,000."}},
+ {q:"What is the maximum IOPS-to-size ratio for io1?",o:["50 IOPS per GiB","1,000 IOPS per GiB","3 IOPS per GiB","500 IOPS per GiB"],a:0,e:"io1: 50:1, up to 64,000 IOPS. io2: 1,000:1.",
+  r:{q:"What's the most IOPS you can provision on a 100 GiB io1 volume?",o:["5,000","100,000","300","50,000"],a:0,e:"100 GiB × 50 IOPS per GiB = 5,000."}},
+ {q:"Which EBS volume type is designed for 99.999% durability?",o:["io2","gp3","io1","st1"],a:0,e:"The other types are designed for 99.8–99.9%.",
+  r:{q:"A team wants the most durable EBS volume type for a critical database. What do they pick?",o:["io2","gp2","sc1","io1"],a:0,e:"io2 has five-nines durability."}},
+ {q:"Which volume types can't be used as boot (root) volumes?",o:["st1 and sc1","gp3 and gp2","io2 and io1","gp3 and io2"],a:0,e:"HDD types can't boot.",
+  r:{q:"You try to launch an instance with an sc1 root volume. What happens?",o:["It's not allowed: HDD types can't be boot volumes","It works but slowly","It works only with io2","It works only on Nitro instances"],a:0,e:"Root volumes must be SSD types."}},
+ {q:"Which volume type fits big data and log processing with large sequential reads at low cost?",o:["st1","sc1","io2","gp2"],a:0,e:"Throughput Optimized HDD: up to 500 MiB/s.",
+  r:{q:"What is st1 optimized for?",o:["Throughput for large, sequential, frequently read data","Lowest-latency random IOPS","Booting instances","Data that's almost never read"],a:0,e:"st1 = throughput; sc1 = cold and cheapest."}},
+ {q:"Which EBS volume type has the lowest cost per GiB?",o:["sc1","st1","gp3","io1"],a:0,e:"Cold HDD is for rarely read data at the lowest price.",
+  r:{q:"Archive-style data on a block volume is read a few times a year. Which EBS type keeps costs lowest?",o:["sc1","st1","gp3","io2"],a:0,e:"sc1 (Cold HDD)."}},
+ {q:"What can Elastic Volumes NOT do on an attached volume?",o:["Decrease its size","Increase its size","Change its type","Change its IOPS"],a:0,e:"Volumes can only grow. To shrink, copy data to a smaller new volume.",
+  r:{q:"A 1 TiB volume only holds 100 GiB. How do you get a smaller volume?",o:["Create a smaller volume and copy the data over","Modify the size down with Elastic Volumes","Take a snapshot and restore it at 100 GiB","Enable Fast Snapshot Restore"],a:0,e:"Elastic Volumes can't shrink, and a volume restored from a snapshot can't be smaller than the original."}},
+ {q:"🆕 How often can you modify the same EBS volume with Elastic Volumes today?",o:["Up to 4 times in a rolling 24 hours, each after the last completes","Once every 6 hours","Once per day","Unlimited, even in parallel"],a:0,e:"Since January 2026. Older guides say wait 6 hours.",
+  r:{q:"Which Elastic Volumes rule is outdated?",o:["You must wait 6 hours between modifications","Size can only increase","Modifications happen with the volume in use","A new change waits for the previous one to complete"],a:0,e:"The 6-hour wait was replaced in January 2026 by up to 4 changes per 24 hours."}},
+ {q:"What does an incremental EBS snapshot store?",o:["Only the blocks changed since the previous snapshot","A full copy every time","Only the file names","The instance's memory"],a:0,e:"The first snapshot is full; later ones store changes.",
+  r:{q:"You delete an older snapshot in a chain. What happens to later snapshots?",o:["They still work: blocks they need are kept","They become unusable","They turn into full snapshots and double in price","They are deleted too"],a:0,e:"EBS keeps any block a remaining snapshot needs."}},
+ {q:"Where are EBS snapshots stored?",o:["In AWS-managed S3 storage you can't browse","In an S3 bucket in your account","On the volume itself","On the instance store"],a:0,e:"You manage them through EC2, not S3.",
+  r:{q:"Can you list your EBS snapshots with the S3 console?",o:["No, they live in AWS-managed S3 storage and are managed through EC2","Yes, in a bucket named after the volume","Yes, in the aws-snapshots bucket","Only if the snapshot is public"],a:0,e:"Snapshots are stored in S3 but not in your buckets."}},
+ {q:"What is the scope of an EBS snapshot?",o:["Regional","One AZ","Global","One account and all Regions"],a:0,e:"It can restore into any AZ of its Region; copy it to use elsewhere.",
+  r:{q:"A snapshot was taken in eu-west-1. Where can you create a volume from it directly?",o:["In any AZ of eu-west-1","Only in the AZ of the original volume","In any Region","Only in the default VPC"],a:0,e:"Copy it to another Region first to use it there."}},
+ {q:"How do you get an EBS volume's data into another Region?",o:["Copy its snapshot to that Region and create a volume there","Attach the volume across Regions","Change the volume's Region with Elastic Volumes","Enable Multi-Attach"],a:0,e:"Snapshot copy works across Regions (and accounts).",
+  r:{q:"For disaster recovery, a team needs volume backups in a second Region. What do they do?",o:["Copy EBS snapshots to the second Region (for example with DLM)","Turn on encryption by default","Use Fast Snapshot Restore","Use an instance store"],a:0,e:"Cross-Region snapshot copy, automated by DLM."}},
+ {q:"What does Fast Snapshot Restore (FSR) do?",o:["Makes volumes created from a snapshot fully initialized, with full performance from the first read","Makes snapshots finish faster","Copies snapshots to another Region","Makes snapshots free"],a:0,e:"No first-read slowdown. Enabled per snapshot per AZ, billed hourly.",
+  r:{q:"Volumes restored from a snapshot are slow at first because blocks load on first read. Which feature removes this?",o:["Fast Snapshot Restore","Snapshot archive","Recycle Bin","Multi-Attach"],a:0,e:"FSR pre-initializes the volumes."}},
+ {q:"What's true about the EBS Snapshots Archive tier?",o:["Up to 75% cheaper, 90-day minimum, restore can take up to 72 hours","Free, with instant restore","Snapshots stay incremental and can be shared","It's only for AMIs"],a:0,e:"Archived snapshots are full copies and must be restored before use.",
+  r:{q:"A company keeps one snapshot per year for 7 years and rarely restores. What cuts cost most?",o:["Move them to the EBS Snapshots Archive tier","Enable Fast Snapshot Restore","Keep them on io2","Use the Recycle Bin"],a:0,e:"Archive is for long-term, rarely used snapshots."}},
+ {q:"Which feature lets you recover an EBS snapshot or AMI after someone deleted it?",o:["Recycle Bin","Fast Snapshot Restore","Elastic Volumes","EBS encryption"],a:0,e:"A retention rule keeps deleted items for 1–365 days.",
+  r:{q:"What retention period can a Recycle Bin rule set for snapshots?",o:["1 to 365 days","Exactly 30 days","1 to 7 days","Forever"],a:0,e:"Snapshots and AMIs: 1–365 days. Volumes: 1–7 days."}},
+ {q:"Which service automates creating, keeping and deleting EBS snapshots on a schedule, chosen by tags?",o:["Amazon Data Lifecycle Manager","EC2 Image Builder","Elastic Volumes","Recycle Bin"],a:0,e:"DLM is free and can also copy snapshots to other Regions and accounts.",
+  r:{q:"Nightly snapshots of every volume tagged Backup=true, keeping 14, should run with no scripts. What do you use?",o:["A Data Lifecycle Manager policy","Fast Snapshot Restore","A Recycle Bin rule","Encryption by default"],a:0,e:"DLM targets volumes by tag on a schedule."}},
+ {q:"Which keys does EBS encryption use?",o:["AWS KMS keys: the default aws/ebs key or a customer managed key","A password you type at boot","SSH keys","IAM access keys"],a:0,e:"KMS stores and manages the keys.",
+  r:{q:"If you don't pick a key, which key encrypts a new EBS volume?",o:["The AWS managed key aws/ebs (or the default key you set)","No key: the volume stays unencrypted","Your IAM user's access key","The instance's SSH key"],a:0,e:"aws/ebs is the default KMS key for EBS."}},
+ {q:"What is encrypted on an encrypted EBS volume?",o:["Data at rest, data moving to the instance, its snapshots and volumes made from them","Only data at rest on the volume","Only its snapshots","Only the root volume"],a:0,e:"Encryption covers the whole chain.",
+  r:{q:"A volume is encrypted. Is a volume created from its snapshot encrypted?",o:["Yes, always","No, unless you choose it","Only in the same AZ","Only if it's a root volume"],a:0,e:"Encryption can't be removed down the chain."}},
+ {q:"What is the scope of the EBS encryption-by-default setting?",o:["One Region in one account","The whole account in every Region","One AZ","One volume"],a:0,e:"Turn it on in each Region you use.",
+  r:{q:"Encryption by default is on in us-east-1. A new volume is created in eu-west-1 where it's off. Is it encrypted?",o:["No, the setting is per Region","Yes, the setting is global","Yes, if it's gp3","Only if it's a root volume"],a:0,e:"Each Region has its own switch."}},
+ {q:"How do you encrypt an existing unencrypted EBS volume?",o:["Snapshot it, copy the snapshot with encryption, create a new volume from the copy","Turn on encryption in the volume's settings","Turn on encryption by default; it encrypts existing volumes","Use Elastic Volumes to change it to an encrypted type"],a:0,e:"There's no in-place encryption.",
+  r:{q:"Encryption by default was just turned on. What happens to volumes that already exist unencrypted?",o:["Nothing; you must re-create them from encrypted snapshots","They are encrypted within 24 hours","They are encrypted on the next reboot","They are deleted"],a:0,e:"The setting only affects new volumes."}},
+ {q:"Which volume types support EBS Multi-Attach?",o:["io1 and io2","gp3 and gp2","st1 and sc1","Every type"],a:0,e:"Provisioned IOPS SSD only.",
+  r:{q:"A team wants to share one gp3 volume between two instances. What's true?",o:["gp3 can't use Multi-Attach; use io1 or io2","Enable Multi-Attach on gp3","Use st1 instead","Attach it to both instances in different AZs"],a:0,e:"Multi-Attach is io1/io2 only."}},
+ {q:"What are the Multi-Attach rules for instances?",o:["Up to 16 Nitro-based instances in the volume's AZ","Up to 16 instances in any AZ","Up to 2 instances in any Region","Unlimited instances in the Region"],a:0,e:"Same AZ, Nitro-based, max 16.",
+  r:{q:"An io2 volume in us-east-1a has Multi-Attach on. Which instance can't attach it?",o:["An instance in us-east-1b","A 2nd Nitro instance in us-east-1a","A 16th Nitro instance in us-east-1a","A Linux Nitro instance in us-east-1a"],a:0,e:"All instances must share the volume's AZ."}},
+ {q:"Why does a Multi-Attach volume need a cluster-aware file system?",o:["Normal file systems like ext4 and XFS expect one writer and would corrupt data","Multi-Attach volumes can't be formatted","AWS charges more without one","It's needed to boot"],a:0,e:"The app must coordinate writes (I/O fencing).",
+  r:{q:"Two instances share an io2 Multi-Attach volume formatted as plain XFS and both write. What's the risk?",o:["Data corruption, because XFS isn't cluster-aware","Nothing, EBS coordinates writes","The volume becomes read-only","IOPS doubles"],a:0,e:"Use a cluster-aware file system."}},
+ {q:"When is data on an instance store volume kept?",o:["After a reboot","After a stop and start","After hibernation","After termination"],a:0,e:"Stop, hibernate and terminate wipe it.",
+  r:{q:"An instance with an instance store is stopped and started again. What's on the instance store?",o:["Nothing: its data was wiped","The same data as before","The data from the last snapshot","The data from the AMI's root volume"],a:0,e:"Only a reboot keeps instance store data."}},
+ {q:"How is an instance store attached to its instance?",o:["Physically, on disks in the host computer","Over the network, like EBS","Through S3","Through Multi-Attach"],a:0,e:"That's why it's so fast, and why it can't move.",
+  r:{q:"Why does an instance store give higher IOPS and lower latency than EBS?",o:["Its disks are physically in the host, with no network hop","It uses io2 under the hood","It's cached in S3","It's replicated across AZs"],a:0,e:"Physically attached storage."}},
+ {q:"Which statement about instance store volumes is true?",o:["They can only be added at launch and can't be detached","They can be detached and attached to another instance","They can be snapshotted like EBS","They cost extra per GiB"],a:0,e:"They're fixed at launch, and included in the instance price.",
+  r:{q:"A running instance needs an instance store volume added. What's true?",o:["You can't: instance store is set only at launch","Attach one from the console","Use Elastic Volumes","Restore one from a snapshot"],a:0,e:"Instance store volumes are only added at launch."}},
+ {q:"What is the scope of an AMI?",o:["Regional","One AZ","Global","One VPC"],a:0,e:"Launch it in any AZ of its Region; copy it to another Region.",
+  r:{q:"An AMI in us-east-1 must launch instances in ap-south-1. What do you do?",o:["Copy the AMI to ap-south-1 (it gets a new AMI ID)","Launch directly; AMIs are Global","Share it with ap-south-1","Attach its snapshot across Regions"],a:0,e:"AMIs are Regional."}},
+ {q:"What does an AMI contain?",o:["Snapshots of its volumes, launch permissions and a block device mapping","Only the instance type","The instance's running memory","The VPC and subnet settings"],a:0,e:"Everything needed to create an instance's disks and decide who may launch it.",
+  r:{q:"You deregister an AMI. What happens to its EBS snapshots?",o:["They're kept (and billed) until you delete them","They're deleted with it","They move to the archive tier","They become public"],a:0,e:"Clean up snapshots yourself."}},
+ {q:"You want to share an AMI whose snapshots are encrypted with another account. What's needed?",o:["The snapshots must use a customer managed KMS key, shared with that account","Nothing; encrypted AMIs can't be shared at all","Make the AMI public","Use the aws/ebs key"],a:0,e:"AMIs encrypted with aws/ebs can't be shared.",
+  r:{q:"Why can't you share an AMI encrypted with the default aws/ebs key?",o:["The other account can't be given access to an AWS managed key","Encrypted AMIs are Global","AMIs can't be shared","aws/ebs keys expire"],a:0,e:"Re-encrypt with a customer managed key and share that key."}},
+ {q:"What is a golden AMI?",o:["A pre-built, patched image with your software installed, so instances boot ready","An AMI from AWS Marketplace","An AMI shared publicly","An AMI that never expires"],a:0,e:"Faster, consistent launches than installing at boot.",
+  r:{q:"Instances take 15 minutes to install software at boot via user data. What speeds up launches most?",o:["Bake a golden AMI with the software pre-installed","Use a bigger root volume","Turn on FSR for the AMI's ID","Use sc1"],a:0,e:"Pre-baking moves the work out of boot time."}},
+ {q:"Which service automates building, testing and distributing AMIs on a schedule?",o:["EC2 Image Builder","Data Lifecycle Manager","Recycle Bin","Elastic Volumes"],a:0,e:"Like a CI pipeline for server images.",
+  r:{q:"Security wants patched AMIs rebuilt monthly, tested and copied to three Regions automatically. What fits?",o:["An EC2 Image Builder pipeline","Fast Snapshot Restore","A Recycle Bin rule","Multi-Attach"],a:0,e:"Image Builder builds, tests and distributes."}},
+ {q:"Which RAID level gives more performance by striping EBS volumes?",o:["RAID 0","RAID 1","RAID 5","RAID 6"],a:0,e:"IOPS and throughput add up; losing one volume loses the array.",
+  r:{q:"Why are RAID 5 and RAID 6 not recommended on EBS?",o:["Parity writes use up 20–30% of the IOPS","They can't be used on Linux","They need instance store","They can't be snapshotted"],a:0,e:"RAID 0 is the recommended choice for performance."}},
+ {q:"A mission-critical database needs 200,000 IOPS with sub-millisecond latency on one volume. Which storage fits?",o:["io2","gp3","st1","An instance store"],a:0,e:"Only io2 reaches 256,000 IOPS on one EBS volume, and the data must persist.",
+  r:{q:"An Oracle database needs the most durable EBS volume with very high, consistent IOPS. What do you pick?",o:["io2","gp2","sc1","io1"],a:0,e:"io2: 99.999% durability, up to 256,000 IOPS."}},
+ {q:"An app needs a very fast scratch disk for temporary files it can rebuild at any time. What's most cost-effective?",o:["An instance store","io2 with maximum IOPS","gp2","sc1"],a:0,e:"Fastest, included in the price; losing the data on stop is acceptable.",
+  r:{q:"A distributed cache keeps copies on several nodes and needs the lowest disk latency. What storage fits?",o:["Instance store","EBS io1","EBS st1","EBS sc1 with Multi-Attach"],a:0,e:"Replicated, temporary data is the classic instance store use."}},
+ {q:"A clustered app on three instances in one AZ needs shared write access to one block device. What do you use?",o:["An io2 volume with Multi-Attach and a cluster-aware file system","A gp3 volume attached to all three","An st1 volume with Multi-Attach","Three instance stores"],a:0,e:"Multi-Attach: io1/io2, same AZ, up to 16 Nitro instances.",
+  r:{q:"Which design lets 10 Nitro instances in one AZ write to one EBS volume?",o:["io2 Multi-Attach with a cluster-aware file system","gp3 with Elastic Volumes","sc1 with RAID 0","Snapshots restored on each instance"],a:0,e:"Only io1/io2 Multi-Attach shares one volume."}},
+ {q:"Compliance says some snapshots must not be deletable by anyone, including admins, for 7 years. What do you use?",o:["Snapshot lock in compliance mode","A Recycle Bin rule","Snapshot lock in governance mode","An IAM Deny policy only"],a:0,e:"Compliance mode can't be unlocked after the cooling-off period.",
+  r:{q:"What's the difference between snapshot lock governance and compliance modes?",o:["Governance can be unlocked by permitted users; compliance can't be unlocked after cooling-off","Compliance is cheaper","Governance works only for AMIs","There is no difference"],a:0,e:"Compliance mode is WORM."}}
+],
+checked:"Dec 2026",
+sources:[["EBS volume types","https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html"],["General Purpose SSD (gp3, gp2)","https://docs.aws.amazon.com/ebs/latest/userguide/general-purpose.html"],["Provisioned IOPS SSD (io2, io1)","https://docs.aws.amazon.com/ebs/latest/userguide/provisioned-iops.html"],["gp3 limits increase (Sept 2025)","https://aws.amazon.com/about-aws/whats-new/2025/09/amazon-ebs-size-provisioned-performance-gp3-volumes"],["EBS document history","https://docs.aws.amazon.com/ebs/latest/userguide/doc-history.html"],["Elastic Volumes","https://docs.aws.amazon.com/ebs/latest/userguide/ebs-modify-volume.html"],["EBS snapshots","https://docs.aws.amazon.com/ebs/latest/userguide/ebs-snapshots.html"],["Fast snapshot restore","https://docs.aws.amazon.com/ebs/latest/userguide/ebs-fast-snapshot-restore.html"],["Snapshot archive","https://docs.aws.amazon.com/ebs/latest/userguide/snapshot-archive-considerations.html"],["Recycle Bin","https://docs.aws.amazon.com/ebs/latest/userguide/recycle-bin-concepts.html"],["Snapshot lock","https://docs.aws.amazon.com/ebs/latest/userguide/snapshot-lock-concepts.html"],["EBS encryption","https://docs.aws.amazon.com/ebs/latest/userguide/ebs-encryption.html"],["Multi-Attach","https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes-multi.html"],["Instance store data persistence","https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-store-lifetime.html"],["DeleteOnTermination defaults","https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/preserving-volumes-on-termination.html"],["RAID on EBS","https://docs.aws.amazon.com/ebs/latest/userguide/raid-config.html"],["Block public access for AMIs","https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/block-public-access-to-amis.html"],["Multi-AZ volumes","https://docs.aws.amazon.com/ebs/latest/userguide/ebs-multi-az-volumes.html"]]
+};
+window.BANK=[];</script>
+<script>
+/* Bible engine: renders window.D (topic data) and window.BANK (bank questions for this topic). */
+(function(){
+const D=window.D,BANK=window.BANK||[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const main=$("main"),rail=$("rail");
+document.title=D.short+" Bible";
+rail.innerHTML=`<a class="home" href="index.html">← All bibles</a><div class="brand">${esc(D.short)} <span>Bible</span></div>`;
+let html=`<header class="hero"><div class="eyebrow">SAA-C03 field guide · ${esc(D.title)}</div><h1>${D.h1}</h1><p>${D.intro}</p>${D.hooks?`<div class="tags">${D.hooks.map(h=>`<span class="tag">${h}</span>`).join("")}</div>`:""}</header>`;
+let n=0;
+const chs=D.chapters.concat(D.mem&&D.mem.length?[{type:"mem",nav:"Memory sheet",title:"Memory sheet: every fact + mnemonic",sub:"Every exam fact in this bible with its mnemonic, in the order taught. Cover the mnemonics to test yourself; tap one to peek."}]:[]).concat([{type:"quiz",title:"Boss quiz",sub:""}]);
+chs.forEach((c,i)=>{n++;const id="c"+n,num=String(n).padStart(2,"0");
+  rail.insertAdjacentHTML("beforeend",`<a href="#${id}"><b>${num}</b>${esc(c.nav||c.title)}</a>`);
+  html+=`<section class="ch t-${c.type}" id="${id}"><div class="num">CHAPTER ${num}</div><h2>${c.title}</h2>${c.sub?`<p class="sub">${c.sub}</p>`:""}<div class="cb" data-i="${i}"></div>${c.scope?`<div class="callout scope"><span class="sl">📍 Where it lives</span>${c.scope}</div>`:""}${c.mn?`<div class="mnem"><span class="ml">🎈 Memory picture</span>${c.mn}</div>`:""}${c.callout?`<div class="callout">${c.callout}</div>`:""}${c.after||""}</section>`;});
+main.innerHTML=html;
+const links=[...rail.querySelectorAll("a[href^='#']")];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle("cur",a.getAttribute("href")==="#"+e.target.id));}),{rootMargin:"-40% 0px -55% 0px"});
+document.querySelectorAll("section.ch").forEach(s=>io.observe(s));
+
+/* Line diagram from {w,h,zones,nodes,wires}. Wires: [fromId,toId,label?,kind?] drawn as arrows clipped to the boxes. Returns the open <svg> (caller closes it). */
+let SV=0;
+function drawSvg(S,label){const uid="ah"+(++SV)+Math.random().toString(36).slice(2,5),R={},ctr={},dot={};
+  S.nodes.forEach(nd=>{R[nd.id]=nd;ctr[nd.id]=[nd.x+nd.w/2,nd.y+nd.h/2];dot[nd.id]=[nd.x+nd.w-14,nd.y+nd.h/2];});
+  const edge=(nd,dx,dy)=>{const hw=nd.w/2+3,hh=nd.h/2+3,t=Math.min(dx?hw/Math.abs(dx):1e9,dy?hh/Math.abs(dy):1e9),c=ctr[nd.id];return [c[0]+dx*t,c[1]+dy*t];};
+  let svg=`<svg viewBox="0 0 ${S.w} ${S.h}" role="img" aria-label="${esc(label||"diagram")}"><defs><marker id="${uid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahd" d="M0,0 L10,5 L0,10 z"/></marker></defs>`;
+  (S.zones||[]).forEach(z=>svg+=`<rect class="zone" x="${z[0]}" y="${z[1]}" width="${z[2]}" height="${z[3]}" rx="12"/><text class="zl" x="${z[0]+10}" y="${z[1]+18}">${esc(z[4])}</text>`);
+  (S.wires||[]).forEach(w=>{if(typeof w==="string"){svg+=`<path class="wire" d="${w}"/>`;return;}
+    const a=R[w[0]],b=R[w[1]];if(!a||!b)return;const dx=ctr[b.id][0]-ctr[a.id][0],dy=ctr[b.id][1]-ctr[a.id][1],p=edge(a,dx,dy),q=edge(b,-dx,-dy);
+    svg+=`<path class="wire a ${w[3]||""}" d="M${p[0].toFixed(1)},${p[1].toFixed(1)} L${q[0].toFixed(1)},${q[1].toFixed(1)}" marker-end="url(#${uid})"/>`;
+    if(w[2]){const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,hz=Math.abs(dx)>=Math.abs(dy);svg+=`<text class="wl" x="${(hz?mx:mx+6).toFixed(0)}" y="${(hz?my-5:my+3).toFixed(0)}"${hz?' text-anchor="middle"':""}>${esc(w[2])}</text>`;}});
+  S.nodes.forEach(nd=>svg+=`<g class="node${nd.k?" k-"+nd.k:""}" data-id="${nd.id}"><rect x="${nd.x}" y="${nd.y}" width="${nd.w}" height="${nd.h}" rx="9"/><text x="${nd.x+10}" y="${nd.y+(nd.s?20:nd.h/2+4)}">${esc(nd.t)}</text>${nd.s?`<text class="s" x="${nd.x+10}" y="${nd.y+37}">${esc(nd.s)}</text>`:""}</g>`);
+  return {svg,ctr,dot};}
+
+const T={
+story(c,el){el.innerHTML=`<div class="story">${c.panels.map(p=>`<div class="panel"><div class="em">${p[0]}</div><b>${p[1]}</b>${p[2]}</div>`).join("")}</div>${c.svg?`<div class="jsvg lsvg">${drawSvg(c.svg,c.title).svg}</svg></div>`:""}${c.body||""}`;},
+html(c,el){el.innerHTML=c.body;},
+lesson(c,el){const sv=c.svgRaw||(c.svg?drawSvg(c.svg,c.title).svg+"</svg>":"");const li=s=>`<li><span class="lt">${s[0]}</span>${s[1]}</li>`;
+  el.innerHTML=`<ol class="lsteps">${li(c.steps[0])}</ol>${sv?`<div class="jsvg lsvg">${sv}</div>`:""}<ol class="lsteps">${c.steps.slice(1).map(li).join("")}</ol>${c.body||""}`;},
+stepper(c,el){const G=drawSvg(c.svg,c.title),ctr=G.ctr,dot=G.dot;
+  const svg=G.svg+`<g class="pkt"><circle r="8" cx="0" cy="0"/></g></svg>`;
+  el.innerHTML=`<div class="jgrid"><div><div class="jsvg">${svg}</div><div class="row" style="margin-top:10px"><button class="btn sp" type="button">← Back</button><button class="btn pri sn" type="button">Next step →</button><button class="btn sr" type="button">Restart</button></div></div><div><div class="kv"></div><div class="jtext"><div class="stepn"></div><h4></h4><div class="jd"></div></div></div></div>`;
+  let k=0;const pk=el.querySelector(".pkt");
+  function go(i){k=Math.max(0,Math.min(c.steps.length-1,i));const s=c.steps[k];
+    if(s.at&&ctr[s.at]){pk.style.opacity=1;pk.style.transform=`translate(${dot[s.at][0]}px,${dot[s.at][1]}px)`;}else pk.style.opacity=0;
+    pk.classList.toggle("bad",!!s.bad);
+    el.querySelectorAll(".node").forEach(g=>g.classList.toggle("on",(s.on||[s.at]).includes(g.dataset.id)));
+    el.querySelector(".kv").innerHTML=s.kv?`<div class="hdr">${s.kv.map(r=>`<div class="r"><div class="k">${esc(r[0])}</div><div class="v${r[2]?" chg":""}">${r[1]}</div></div>`).join("")}</div>`:"";
+    el.querySelector(".stepn").textContent=`STEP ${k+1} OF ${c.steps.length}`;el.querySelector("h4").innerHTML=s.t;el.querySelector(".jd").innerHTML=s.d;
+    el.querySelector(".sp").disabled=k===0;el.querySelector(".sn").disabled=k===c.steps.length-1;}
+  el.querySelector(".sp").onclick=()=>go(k-1);el.querySelector(".sn").onclick=()=>go(k+1);el.querySelector(".sr").onclick=()=>go(0);go(0);},
+numbers(c,el){el.innerHTML=`<div class="nums">${c.cards.map(n=>`<button type="button" class="flip" aria-label="${esc(n[2])}: tap to flip"><div class="in"><div class="fa"><span class="lab">${n[2]}</span><span class="hint">tap to flip</span><span class="big">${n[0]}</span><span class="hint">${n[1]}</span></div><div class="ba">${n[3]}${n[4]?`<i>${n[4]}</i>`:""}</div></div></button>`).join("")}</div>`;
+  el.querySelectorAll(".flip").forEach(f=>f.onclick=()=>f.classList.toggle("f"));},
+tree(c,el){let path=[];function node(){let nd=c.root;path.forEach(i=>nd=nd.opts[i][1]);return nd;}
+  function draw(){const nd=node();let crumbs="";let cur=c.root;path.forEach(i=>{crumbs+=`<span class="crumb">${cur.q} → <b>${cur.opts[i][0]}</b></span>`;cur=cur.opts[i][1];});
+    el.innerHTML=`<div class="tree">${crumbs?`<div class="crumbs">${crumbs}</div>`:""}${nd.a?`<div class="leaf"><div class="src">Answer</div><div class="big2">${nd.a}</div><p>${nd.why||""}</p></div>`:`<div class="tq">${nd.q}</div><div class="row">${nd.opts.map((o,i)=>`<button class="btn" type="button" data-i="${i}">${o[0]}</button>`).join("")}</div>`}<div class="row" style="margin-top:12px">${path.length?`<button class="btn" type="button" data-b="1">← Back</button><button class="btn" type="button" data-r="1">Start over</button>`:""}</div></div>`;
+    el.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{path.push(+b.dataset.i);draw();});
+    const bb=el.querySelector("[data-b]");if(bb)bb.onclick=()=>{path.pop();draw();};const rr=el.querySelector("[data-r]");if(rr)rr.onclick=()=>{path=[];draw();};}
+  draw();},
+compare(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn ox" type="button" aria-pressed="false">Show ★ rows only</button></div><div class="tw"><table class="cmp"><thead><tr><th>Feature</th>${c.cols.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${c.rows.map(r=>`<tr class="${r[1]?"ex":""}"><td>${r[0]}</td>${r.slice(2).map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const b=el.querySelector(".ox");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);el.querySelector(".cmp").classList.toggle("only",on);};},
+deep(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn oa" type="button">Open all</button><button class="btn ca" type="button">Close all</button></div><div class="deep">${c.groups.map(g=>`<details><summary>${g.h}<span class="cnt">${g.items.length} facts</span></summary><ul>${g.items.map(x=>`<li>${x}</li>`).join("")}</ul></details>`).join("")}</div>`;
+  el.querySelector(".oa").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=true);el.querySelector(".ca").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=false);},
+traps(c,el){el.innerHTML=`<div class="traps">${c.cards.map(t=>`<button type="button" class="trap"><span class="t1">${t[0]} · true or false?</span><div class="q">${t[1]}</div><span class="tap">tap to reveal</span><div class="a">${t[2]}</div></button>`).join("")}</div>`;
+  el.querySelectorAll(".trap").forEach(b=>b.onclick=()=>b.classList.toggle("open"));},
+triggers(c,el){el.innerHTML=`<div class="trg">${c.items.map(g=>`<details><summary>${g[0]}</summary><p>→ ${g[1]}</p></details>`).join("")}</div>`;},
+mem(c,el){const g={};D.mem.forEach(x=>(g[x.ch]=g[x.ch]||[]).push(x));
+  el.innerHTML=`<div class="row" style="margin-bottom:6px"><button class="btn mcov" type="button" aria-pressed="false">Cover the mnemonics (self-test)</button></div>`+Object.keys(g).map(k=>`<h3>${k}</h3>${g[k].map(memHTML).join("")}`).join("");
+  const sec=el.closest("section"),b=el.querySelector(".mcov");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);sec.classList.toggle("cov",on);};
+  el.querySelectorAll(".memf").forEach(m=>m.onclick=()=>{if(sec.classList.contains("cov"))m.classList.toggle("rev");});},
+quiz(c,el){quiz(el);}
+};
+/*MEM-ENGINE*/
+const memHTML=x=>`<div class="memf"><p><span class="mk">Knowledge fact to remember:</span> ${x.f}</p><p><span class="mk mm">Mnemonic:</span> ${x.m}</p></div>`;
+function placeMem(){if(!D.mem)return;const secs=[...document.querySelectorAll("section.ch")];
+  const norm=s=>String(s).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().toLowerCase();
+  const findSec=ch=>secs.find(s=>{const cb=s.querySelector(".cb");const c=cb&&chs[+cb.dataset.i];return c&&c.type!=="mem"&&(norm(c.nav||"")===norm(ch)||norm(c.title)===norm(ch));});
+  D.mem.forEach(x=>{const sec=findSec(x.ch);if(!sec)return;const cb=sec.querySelector(".cb");let el=null;
+    if(x.at){const t=norm(x.at);el=[...cb.querySelectorAll("li,.flip,.panel,.trap,tbody tr,.trg details")].find(e=>norm(e.textContent).includes(t));}
+    const h=memHTML(x);
+    if(el&&el.tagName==="LI"){el.insertAdjacentHTML("beforeend",h);return;}
+    const anchor=el?(el.closest(".nums,.story,.traps,.trg,.tw")||el):cb;
+    let box=anchor.nextElementSibling;
+    if(!box||!box.classList.contains("memgrp")){anchor.insertAdjacentHTML("afterend",'<div class="memgrp"></div>');box=anchor.nextElementSibling;}
+    box.insertAdjacentHTML("beforeend",h);});}
+document.querySelectorAll(".cb").forEach(el=>{const c=chs[+el.dataset.i];T[c.type](c,el);});
+placeMem();
+
+/* ---- quiz (question-bank pattern) + reworded retries ----
+   st[id] = {p, ok} for the first try; st[id].r = {p, ok} for the reworded retry (question field r).
+   Accuracy counts first tries; "Missed" counts misses not yet fixed by a correct reworded retry. */
+function quiz(el){
+  const sec=el.closest("section");sec.classList.add("qz");
+  const QB=[];(D.quiz||[]).forEach(q=>QB.push(Object.assign({c:"X"},q)));BANK.forEach(q=>QB.push({c:"B",q:q.q,o:q.o,a:q.a,e:q.e,n:q.n,r:q.r}));
+  QB.forEach((q,i)=>q.id=i);
+  const QC={X:"Bible questions",B:"From your question bank"};
+  const hasBank=BANK.length>0;
+  sec.querySelector(".sub")?.remove();
+  el.innerHTML=`<p class="sub">${hasBank?`${QB.length} questions: ${(D.quiz||[]).length} new ones from this bible, plus all ${BANK.length} from your question bank's "${esc(D.title)}" topic (each shows its bank Q#).`:`${QB.length} questions written for this bible, facts first, then scenarios.`} Miss one and you can retry it in new wording. Progress saves in this browser.</p>
+  <div class="qstats"><div class="qs"><b class="qTotal">0</b><span>Questions</span></div><div class="qs"><b class="qDone">0</b><span>Answered</span></div><div class="qs"><b class="qPct">–</b><span>First-try accuracy</span></div><div class="qs"><b class="qMiss">0</b><span>Missed, not fixed</span></div></div>
+  <div class="bar"><i class="qBar"></i></div>
+  <div class="qctl"><select class="qCat" aria-label="Source"${hasBank?"":" hidden"}><option value="all">All questions (${QB.length})</option><option value="X">Bible questions (${(D.quiz||[]).length})</option><option value="B">From your bank (${BANK.length})</option></select>
+  <select class="qMode" aria-label="Mode"><option value="all">All questions</option><option value="new">Unanswered only</option><option value="miss">Missed only (reworded)</option></select>
+  <button class="btn qShuf" type="button">Shuffle: off</button><button class="btn qReset" type="button">Reset ${D.code} progress</button>
+  <form class="qjump"><input type="number" min="1" inputmode="numeric" placeholder="Go to Q#" aria-label="Go to question number"><button class="btn" type="submit">Go</button></form></div>
+  <div class="qcard"></div><p class="src">Keys (while the quiz is on screen): 1–4 or A–D to answer · ← → to move · Enter for next</p>
+  ${D.sources?`<p class="src" style="margin-top:22px">Sources: ${D.sources.map(s=>`<a href="${s[1]}">${esc(s[0])}</a>`).join(" · ")}. Checked ${D.checked||"Nov 2026"}.</p>`:""}`;
+  const q$=s=>el.querySelector(s);
+  const KEY="bible-"+D.code+"-v1";let st={};try{st=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+  const perm={},alt={};const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const fixed=id=>!!(st[id]&&st[id].r&&st[id].r.ok);
+  const missed=id=>!!(st[id]&&!st[id].ok);
+  /* The card a question shows right now: the original, or its reworded twin. */
+  function view(q){const useAlt=q.r&&missed(q.id)&&(alt[q.id]||q$(".qMode").value==="miss");
+    if(!useAlt)return {alt:false,q,s:st[q.id],pk:q.id};
+    return {alt:true,q:{id:q.id,c:q.c,n:q.n,q:q.r.q,o:q.r.o,a:q.r.a,e:q.r.e||q.e},s:st[q.id].r,pk:"r"+q.id};}
+  const ord=V=>perm[V.pk]||(perm[V.pk]=sh(V.q.o.map((_,i)=>i)));
+  let deck=[],pos=0,shuf=false;
+  function build(){const c=q$(".qCat").value,m=q$(".qMode").value;deck=QB.filter(q=>(c==="all"||q.c===c)&&(m==="all"||(m==="new"&&!st[q.id])||(m==="miss"&&missed(q.id)&&!fixed(q.id))));if(shuf)deck=sh(deck);pos=0;}
+  function stats(){const ans=QB.filter(q=>st[q.id]),ok=ans.filter(q=>st[q.id].ok).length,unfixed=ans.filter(q=>!st[q.id].ok&&!fixed(q.id)).length;q$(".qTotal").textContent=QB.length;q$(".qDone").textContent=ans.length;q$(".qPct").textContent=ans.length?Math.round(ok/ans.length*100)+"%":"–";q$(".qMiss").textContent=unfixed;q$(".qBar").style.width=(ans.length/QB.length*100)+"%";}
+  function render(){stats();const box=q$(".qcard");if(!deck.length){box.innerHTML=`<p>${q$(".qMode").value==="miss"?"No unfixed misses. Nice work.":"No questions match this filter."}</p>`;return;}
+    const base=deck[pos],V=view(base),q=V.q,s=V.s,L="ABCD";
+    let retry="";
+    if(!V.alt&&s&&!s.ok&&base.r)retry=fixed(base.id)?`<span class="fixed">✓ Fixed on a reworded retry</span>`:`<button type="button" class="btn rtry">🔁 Retry in new wording</button>`;
+    if(V.alt&&s&&!s.ok)retry=`<button type="button" class="btn rtry2">🔁 Try the reworded one again</button><button type="button" class="btn rorig">See the original</button>`;
+    if(V.alt&&s&&s.ok)retry=`<span class="fixed">✓ Fixed: you got it in new wording</span><button type="button" class="btn rorig">See the original</button>`;
+    if(V.alt&&!s)retry=`<button type="button" class="btn rorig">See the original</button>`;
+    box.innerHTML=`<div class="qhead"><span class="qtag${V.alt?" alt":""}">${V.alt?"🔁 Reworded retry":QC[q.c]}${q.n?` · bank Q${q.n}`:""}</span><span class="qpos">Q${q.id+1} · ${pos+1} / ${deck.length}</span></div><div class="q">${esc(q.q)}</div>
+    <div class="opts">${ord(V).map((oi,k)=>{let cl="";if(s){if(oi===q.a)cl=" ok";else if(oi===s.p)cl=" no";}return `<button type="button" class="btn opt${cl}" data-o="${oi}"${s?" disabled":""}><span class="L">${L[k]}</span><span>${esc(q.o[oi])}</span></button>`;}).join("")}</div>
+    ${s?`<div class="why ${s.ok?"ok":"no"}"><b>${s.ok?"✓ Correct.":"✗ Not quite."}</b> ${esc(q.e)}</div>`:""}
+    ${retry?`<div class="retry">${retry}</div>`:""}
+    <div class="qnav"><button class="btn qp" type="button"${pos===0?" disabled":""}>← Prev</button><button class="btn pri qn" type="button"${pos===deck.length-1?" disabled":""}>Next →</button></div>`;
+    box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(+b.dataset.o));window.Tutor&&Tutor.attach(box,q,s);box.querySelector(".qp").onclick=()=>go(-1);box.querySelector(".qn").onclick=()=>go(1);
+    const r1=box.querySelector(".rtry");if(r1)r1.onclick=()=>{alt[base.id]=true;render();};
+    const r2=box.querySelector(".rtry2");if(r2)r2.onclick=()=>{delete st[base.id].r;delete perm["r"+base.id];save();render();};
+    const ro=box.querySelector(".rorig");if(ro)ro.onclick=()=>{alt[base.id]=false;if(q$(".qMode").value==="miss"){q$(".qMode").value="all";const id=base.id;build();pos=Math.max(0,deck.findIndex(x=>x.id===id));}render();};}
+  function pick(oi){const base=deck[pos];if(!base)return;const V=view(base);if(V.s)return;const rec={p:oi,ok:oi===V.q.a};
+    if(V.alt)st[base.id].r=rec;else st[base.id]=rec;save();render();}
+  function go(d){const k=pos+d;if(k<0||k>=deck.length)return;pos=k;render();try{history.replaceState(null,"","#q="+(deck[pos].id+1));}catch(e){}}
+  function jump(v){v=parseInt(v,10);if(!(v>=1&&v<=QB.length))return false;let i=deck.findIndex(q=>q.id===v-1);if(i<0){q$(".qCat").value="all";q$(".qMode").value="all";build();i=deck.findIndex(q=>q.id===v-1);}pos=i;render();try{history.replaceState(null,"","#q="+v);}catch(e){}return true;}
+  q$(".qCat").onchange=q$(".qMode").onchange=()=>{build();render();};
+  q$(".qShuf").onclick=()=>{shuf=!shuf;q$(".qShuf").textContent="Shuffle: "+(shuf?"on":"off");build();render();};
+  q$(".qReset").onclick=()=>{if(!confirm("Reset all "+D.code+" quiz answers? Your other bibles keep their progress."))return;st={};save();for(const k in perm)delete perm[k];for(const k in alt)delete alt[k];build();render();};
+  q$(".qjump").onsubmit=e=>{e.preventDefault();const inp=q$(".qjump input");if(jump(inp.value)){inp.value="";q$(".qcard").scrollIntoView({block:"nearest"});}};
+  let vis=false;new IntersectionObserver(es=>es.forEach(e=>vis=e.isIntersecting),{threshold:.2}).observe(sec);
+  document.addEventListener("keydown",e=>{if(!vis||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;const base=deck[pos];if(!base)return;const V=view(base);const k=e.key.toUpperCase();
+    let idx="1234".indexOf(k);if(idx<0)idx="ABCD".indexOf(k);
+    if(k.length===1&&idx>=0){const oi=ord(V)[idx];if(oi!==undefined){pick(oi);e.preventDefault();}}
+    else if(e.key==="ArrowRight"||(e.key==="Enter"&&V.s)){go(1);e.preventDefault();}else if(e.key==="ArrowLeft"){go(-1);e.preventDefault();}});
+  build();const m=(location.hash+"&"+location.search).match(/(?:^|[#?&])(?:q|page)=(\d+)/i);if(m&&jump(m[1]))setTimeout(()=>sec.scrollIntoView(),60);else render();
+}
+})();
+</script>
+</body>
+</html>
