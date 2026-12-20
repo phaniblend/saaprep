@@ -1,0 +1,929 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ELB &amp; ASG Bible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky chapter rail (left on desktop, top strip on phones) + one long field guide of interactive chapters. */
+:root{
+  --bg:#f4f1ec; --paper:#fffdf9; --ink:#1b1d22; --muted:#61656e; --line:#ddd6cb; --accent:#e0531f; --accent-soft:#fbe6dc;
+  --teal:#11706a; --teal-soft:#dcf0ee; --bad:#c0392b; --bad-soft:#f8e0dc; --ok:#23784a; --ok-soft:#dff2e6; --code:#f0ece5; --hl:#ffe58f;
+  --display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body)}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1260px;margin:0 auto;gap:28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+nav.rail{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;padding-block:28px;display:flex;flex-direction:column;gap:2px;max-height:100vh;overflow:auto}
+nav.rail .brand{font:800 1.5rem/1 var(--display);margin-bottom:14px}
+nav.rail .brand span{color:var(--accent)}
+nav.rail a{font:500 .9rem var(--body);color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px;display:flex;gap:8px}
+nav.rail a b{font:600 .74rem var(--mono);color:var(--accent);min-width:20px;padding-top:2px}
+nav.rail a:hover,nav.rail a.cur{background:var(--paper);color:var(--ink)}
+main{padding-block:28px 80px;min-width:0}
+.hero{padding:6px 0 18px}
+.hero .eyebrow{font:600 .78rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.hero h1{font:800 clamp(2.4rem,6vw,4.2rem)/.95 var(--display);margin:8px 0 12px;letter-spacing:-.02em;text-wrap:balance}
+.hero p{max-width:62ch;color:var(--muted);font-size:1.08rem;margin:0}
+.hero .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tag{font:600 .76rem var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:5px 10px}
+section.ch{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px 28px;margin-top:22px;scroll-margin-top:16px}
+.ch .num{font:600 .78rem var(--mono);color:var(--accent);letter-spacing:.08em}
+.ch h2{font:800 1.9rem/1.1 var(--display);margin:4px 0 6px;letter-spacing:-.01em;text-wrap:balance}
+.ch .sub{color:var(--muted);margin:0 0 18px;max-width:66ch}
+h3{font:600 1.05rem var(--body);margin:20px 0 6px}
+p{max-width:70ch}
+code{font:.86em var(--mono);background:var(--code);padding:1px 5px;border-radius:4px}
+pre{font:13px/1.55 var(--mono);background:var(--code);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:8px 0}
+.btn{font:600 .88rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0}
+.new{display:inline-block;font:600 .7rem var(--mono);background:var(--teal);color:var(--paper);border-radius:6px;padding:2px 7px;vertical-align:2px}
+/* story */
+.story{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.panel .em{font-size:1.8rem;line-height:1}
+.panel b{display:block;margin:6px 0 2px}
+/* journey */
+.jgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.jsvg{border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
+.jsvg svg{display:block;width:100%;height:auto}
+.node rect{fill:var(--paper);stroke:var(--line);stroke-width:1.6;transition:stroke .3s,fill .3s}
+.node text{fill:var(--ink);font:600 12px var(--mono)}
+.node .s{font:400 10.5px var(--mono);fill:var(--muted)}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.zone{fill:none;stroke:var(--line);stroke-dasharray:5 4}
+.zl{font:600 11px var(--mono);fill:var(--muted)}
+.wire{stroke:var(--line);stroke-width:2;fill:none}
+#pkt{transition:transform .8s cubic-bezier(.5,0,.3,1)}
+#pkt circle{fill:var(--accent)}
+#pkt.bad circle{fill:var(--bad)}
+.hdr{font:13px/1.5 var(--mono);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.hdr .r{display:grid;grid-template-columns:88px 1fr;border-bottom:1px solid var(--line)}
+.hdr .r:last-child{border-bottom:0}
+.hdr .k{background:var(--code);padding:6px 10px;color:var(--muted)}
+.hdr .v{padding:6px 10px;transition:background .4s}
+.hdr .v.chg{background:var(--hl)}
+.ttab{width:100%;border-collapse:collapse;font:12.5px var(--mono);margin-top:10px}
+.ttab th,.ttab td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.ttab th{background:var(--code);color:var(--muted);font-weight:600}
+.jtext{margin-top:12px;min-height:110px}
+.jtext .stepn{font:600 .74rem var(--mono);color:var(--accent)}
+.jtext h4{margin:2px 0 4px;font:700 1.15rem var(--display)}
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;cursor:pointer;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flip.f .in{transform:rotateY(180deg)}
+.flip .fa,.flip .ba{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column}
+.flip .fa{background:var(--bg)}
+.flip .fa .big{font:800 2.1rem/1 var(--display);color:var(--accent);margin-top:auto}
+.flip .fa .lab{font:600 .82rem var(--body)}
+.flip .fa .hint{font:.7rem var(--mono);color:var(--muted)}
+.flip .ba{background:var(--ink);color:var(--paper);transform:rotateY(180deg);font-size:.86rem;line-height:1.45;overflow:auto}
+.flip .ba i{display:block;font-style:normal;color:var(--hl);font-weight:600;margin-top:6px}
+:root[data-theme="dark"] .flip .ba i{color:#ffd76a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .flip .ba i{color:#8a5a00}}
+/* sim */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim input[type=range]{width:100%;accent-color:var(--accent)}
+.gauge{height:26px;border-radius:99px;background:var(--code);overflow:hidden;border:1px solid var(--line);margin-top:8px}
+.gauge i{display:block;height:100%;background:var(--ok);transition:width .3s,background .3s}
+.gauge.over i{background:var(--bad)}
+.big2{font:800 2rem/1.1 var(--display)}
+.status{border-radius:12px;padding:12px 14px;margin-top:12px;font-weight:600}
+.status.ok{background:var(--ok-soft);color:var(--ok)}
+.status.bad{background:var(--bad-soft);color:var(--bad)}
+/* ha */
+.ha svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.az rect.box{fill:var(--paper);stroke:var(--line);stroke-width:1.6}
+.az.down rect.box{fill:var(--bad-soft);stroke:var(--bad)}
+.az text{font:600 12px var(--mono);fill:var(--ink)}
+.natb rect{fill:var(--accent);stroke:none}
+.natb text{fill:#fff;font:600 11px var(--mono)}
+.natb.dead rect{fill:var(--muted)}
+.ec{fill:var(--paper);stroke:var(--ink);stroke-width:1.2}
+.lk{stroke-width:2.4;fill:none;stroke-dasharray:6 5}
+.lk.good{stroke:var(--teal)}
+.lk.cross{stroke:var(--bad)}
+.lk.dead{stroke:var(--muted);opacity:.35}
+.lk.anim{animation:d 1s linear infinite}
+@keyframes d{to{stroke-dashoffset:-22}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.kpi .l{font:600 .72rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.kpi .v{font:800 1.35rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.inline-in{font:inherit;width:110px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+/* compare */
+.cmp{width:100%;border-collapse:collapse;font-size:.92rem}
+.cmp th,.cmp td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+.cmp th{font:600 .74rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.cmp td:first-child{font-weight:600;width:22%}
+.cmp tr.ex td:first-child::after{content:" ★";color:var(--accent)}
+.cmp.only tr:not(.ex){display:none}
+.tw{overflow-x:auto}
+/* lab */
+.lab ol{list-style:none;padding:0;margin:0;counter-reset:s}
+.lab li{counter-increment:s;border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 52px;margin-bottom:10px;position:relative;background:var(--bg)}
+.lab li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:600 .82rem/26px var(--mono);text-align:center}
+.lab li.done{opacity:.6}
+.lab li.done::before{content:"✓";background:var(--ok-soft);color:var(--ok)}
+.lab .cb{position:absolute;right:12px;top:10px}
+.copy{font:600 .72rem var(--mono);border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:6px;padding:3px 8px;cursor:pointer;float:right}
+/* traps */
+.traps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.trap{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg);text-align:left;font:inherit;color:inherit;cursor:pointer}
+.trap .t1{font:600 .72rem var(--mono);color:var(--bad);text-transform:uppercase;letter-spacing:.06em}
+.trap .q{font-weight:600;margin:4px 0}
+.trap .a{display:none;border-top:1px dashed var(--line);margin-top:8px;padding-top:8px;font-size:.92rem}
+.trap .a b{color:var(--ok)}
+.trap.open .a{display:block}
+.trap .tap{font:.72rem var(--mono);color:var(--muted)}
+.trap.open .tap{display:none}
+/* metrics */
+.mx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
+.sym{display:flex;flex-direction:column;gap:6px}
+.sym button{text-align:left}
+.mcard{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);min-height:180px}
+.mcard .mn{font:600 1.15rem var(--mono);color:var(--teal)}
+/* triggers */
+.trg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.trg details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.trg summary{cursor:pointer;font-weight:600}
+.trg details p{margin:6px 0 0;color:var(--teal);font-weight:600}
+/* quiz */
+.bar{height:8px;background:var(--code);border-radius:99px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+/* bank-style quiz */
+.qstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.qs{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.qs b{display:block;font:800 1.5rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.qs span{font:600 .7rem var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.qctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.qctl select,.qjump input{font:500 .9rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.qctl select{flex:1 1 220px;min-width:0}
+.qjump{display:flex;gap:6px}
+.qjump input{width:110px}
+.qcard{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--bg)}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.qtag{font:600 .76rem var(--body);background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:4px 10px}
+.qpos{font:600 .78rem var(--mono);color:var(--muted)}
+.qz .q{font:600 1.1rem var(--body);margin:12px 0 14px}
+.qz .opts{display:grid;gap:8px}
+.qz .opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--paper);font-weight:500}
+.qz .opt .L{flex:none;width:26px;height:26px;border-radius:7px;background:var(--code);font:600 .8rem/26px var(--mono);text-align:center}
+.qz .opt:disabled{opacity:1;cursor:default}
+.qz .opt.ok{background:var(--ok-soft);border-color:var(--ok)}
+.qz .opt.no{background:var(--bad-soft);border-color:var(--bad)}
+.qz .why{margin-top:12px;font-size:.95rem;border-radius:10px;padding:10px 12px}
+.qz .why.ok{background:var(--ok-soft)}.qz .why.no{background:var(--bad-soft)}
+.qnav{display:flex;justify-content:space-between;margin-top:16px}
+@media (max-width:600px){.qstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.src{font-size:.82rem;color:var(--muted)}
+.src a{color:var(--teal)}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:0}nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);flex-direction:row;overflow-x:auto;padding-block:10px;max-height:none;border-bottom:1px solid var(--line)}nav.rail .brand{display:none}nav.rail a{white-space:nowrap}.jgrid,.sim,.mx{grid-template-columns:minmax(0,1fr)}section.ch{padding:20px 16px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#pkt,.flip .in{transition:none}.lk.anim{animation:none}}
+
+nav.rail .home{font:600 .8rem var(--mono);color:var(--teal);margin-bottom:10px;padding:0 10px}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.pkt{transition:transform .8s cubic-bezier(.5,0,.3,1),opacity .3s}
+.pkt circle{fill:var(--accent)}.pkt.bad circle{fill:var(--bad)}
+.kv{margin-bottom:10px}
+.jd{line-height:1.55}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim label select,.sim label input.wide{display:block;margin-top:4px;width:100%;max-width:320px}
+.inline-sel{font:inherit;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.kpis.co{margin-top:0}
+.tree{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.tq{font:700 1.15rem var(--display);margin-bottom:10px}
+.crumbs{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;font-size:.88rem;color:var(--muted)}
+.leaf .big2{color:var(--teal);font-size:1.6rem}
+.deep details{border:1px solid var(--line);border-radius:12px;background:var(--bg);margin-bottom:8px}
+.deep summary{cursor:pointer;padding:12px 14px;font-weight:600;display:flex;justify-content:space-between;gap:10px}
+.deep .cnt{font:600 .72rem var(--mono);color:var(--muted);white-space:nowrap}
+.deep ul{margin:0;padding:0 18px 12px 34px}
+.deep li{margin:5px 0}
+.qz .sub{margin-bottom:14px}
+table.mini{border-collapse:collapse;font-size:.9rem;margin:8px 0}table.mini td,table.mini th{border:1px solid var(--line);padding:5px 9px;text-align:left}
+.kpis.co .v{font:700 1.05rem/1.35 var(--mono);overflow-wrap:anywhere}
+.kpi.w{grid-column:1/-1}.kpi.w .v{font-size:.92rem}
+/*MEM-CSS*/
+.memf{border:1px dashed var(--accent);border-radius:12px;background:var(--paper);padding:9px 13px;margin:8px 0;font-size:.93rem;line-height:1.5}
+.memf p{margin:0;max-width:none}.memf p+p{margin-top:4px}
+.memf .mk{font:600 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--teal);margin-right:4px}
+.memf .mk.mm{color:var(--accent)}
+li .memf{margin:6px 0 2px}
+.memgrp{margin-top:12px;display:grid;gap:2px}
+.t-mem h3{margin:22px 0 6px;font:700 1.1rem var(--display)}
+.t-mem.cov .memf p+p{filter:blur(6px);cursor:pointer;user-select:none}
+.t-mem.cov .memf.rev p+p{filter:none}
+</style>
+<style>
+/* Additions for the new bibles: lesson chapters, scope + mnemonic callouts, arrow diagrams, reworded retries. */
+.callout.scope{border-left-color:var(--teal);background:var(--teal-soft)}
+.callout.scope .sl{display:block;font:600 .72rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--teal);margin-bottom:2px}
+.mnem{border:1px dashed var(--accent);border-radius:12px;padding:10px 14px;margin:12px 0;background:var(--bg)}
+.mnem .ml{display:block;font:600 .72rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.lsvg{max-width:760px;margin:12px 0 14px}
+.lsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.lsteps li{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg);max-width:78ch}
+.lsteps .lt{display:block;font:600 .7rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.lsteps pre{margin:8px 0 2px;font-size:12px}
+.wire.a{stroke:var(--muted);stroke-width:1.5}
+.wire.a.bad{stroke:var(--bad);stroke-dasharray:5 4}
+.wire.a.ok{stroke:var(--teal)}
+.ahd{fill:var(--muted)}
+.wl{font:500 10px var(--mono);fill:var(--muted)}
+.node.k-acc rect{fill:var(--accent-soft);stroke:var(--accent)}
+.node.k-ok rect{fill:var(--ok-soft);stroke:var(--ok)}
+.node.k-bad rect{fill:var(--bad-soft);stroke:var(--bad)}
+.node.k-teal rect{fill:var(--teal-soft);stroke:var(--teal)}
+.node.on rect{stroke:var(--accent);stroke-width:3}
+.retry{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fixed{font:600 .8rem var(--mono);color:var(--ok)}
+.qtag.alt{background:var(--teal-soft);color:var(--teal)}
+</style>
+<script src="explain/tutor.js"></script><script src="explain/practice.js"></script><script src="explain/elb.js"></script>
+</head>
+<body>
+<div class="shell"><nav class="rail" id="rail" aria-label="Chapters"></nav><main id="main"></main></div>
+<script id="bible-data">window.D={
+code:"ELB",short:"ELB & ASG",title:"Load Balancers & Auto Scaling",
+tagline:"ALB, NLB, GWLB, CLB, listeners and rules, target groups, health checks, stickiness, cross-zone, draining, TLS and SNI, client IP, Auto Scaling groups, scaling policies, warm pools, lifecycle hooks, termination, instance refresh",
+h1:"One address, many servers, and the right number of them",
+intro:"A load balancer gives your app one front door and spreads traffic over healthy servers. An Auto Scaling group decides how many servers exist and replaces sick ones. This bible builds both, one tiny step at a time, and says where every piece lives.",
+hooks:["ELB = Regional, a node per AZ","ALB 7 · NLB 4 · GWLB 3","ELB health checks replace sick apps","target tracking first"],
+chapters:[
+{type:"story",nav:"Why ELB",title:"Why load balancing exists, in four panels",sub:"The problem first.",panels:[
+ ["🖥️","One server, one point of failure","Your app runs on one EC2 instance. If it crashes or gets too busy, every user sees errors, like a site with a single Node process and no restart."],
+ ["📈","More servers, but which one?","You add instances. Now clients need <i>one</i> address that hides them all, the way an nginx upstream block hides a pool of app servers."],
+ ["⚖️","The load balancer","A <i>load balancer</i> gives clients one DNS name, spreads requests over the healthy servers and skips the broken ones."],
+ ["🤖","Auto Scaling sets the head count","An <i>Auto Scaling group</i> launches instances when load rises, terminates them when it falls, and replaces sick ones. Together they make the app elastic and self-healing."]],
+ svg:{w:640,h:200,zones:[[330,10,300,180,"Auto Scaling group"]],nodes:[{id:"users",x:10,y:75,w:130,h:50,t:"users",s:"browsers, apps"},{id:"elb",x:175,y:75,w:130,h:50,t:"load balancer",s:"one DNS name",k:"acc"},
+  {id:"i1",x:370,y:25,w:220,h:40,t:"EC2 instance A",k:"ok"},{id:"i2",x:370,y:80,w:220,h:40,t:"EC2 instance B",k:"ok"},{id:"i3",x:370,y:135,w:220,h:40,t:"✗ instance C (sick)",k:"bad"}],
+  wires:[["users","elb","HTTPS"],["elb","i1"],["elb","i2"],["elb","i3","skipped","bad"]]},
+ scope:"<b>Elastic Load Balancing (ELB)</b> is a <b>Regional</b> service: one load balancer spans the <b>AZs you enable</b> inside <b>one VPC</b>. An <b>Auto Scaling group</b> is also <b>Regional</b>: it spans the subnets (and so the AZs) you pick in one VPC.",
+ mn:"<b>“The ELBOW and the elevator”</b>: an ELBOW (ELB) nudges the crowd toward free desks, while an ELEVATOR (Auto Scaling) brings more workers up when the queue grows.",
+ callout:"<b>Web dev picture:</b> ELB = a managed nginx or HAProxy in front of your servers. Auto Scaling = a process manager (like pm2 or a Kubernetes ReplicaSet) that keeps the right number of copies running."},
+
+{type:"lesson",nav:"LB anatomy",title:"How a load balancer is built",sub:"DNS name, nodes, listeners, target groups, scheme.",
+ steps:[
+ ["Context","ELB is <b>managed</b>: AWS runs, patches and scales the load balancer for you. You never log in to it."],
+ ["DNS name","Each load balancer gets a DNS name such as <code>my-alb-123.us-east-1.elb.amazonaws.com</code>. Clients always use the name, never a fixed server."],
+ ["Nodes","When you enable an AZ, ELB puts a <b>load balancer node</b> in one subnet of that AZ. DNS answers with the node IPs, with a <b>60-second TTL</b>, so IPs can change quickly as ELB scales."],
+ ["Two AZs for ALB","An Application Load Balancer must have <b>at least 2 AZs</b> enabled. For the other types it's strongly recommended."],
+ ["Listener","A <b>listener</b> is a process that checks for connections on a <b>protocol and port</b>, for example HTTPS:443. Think <code>app.listen(443)</code>."],
+ ["Target group","A <b>target group</b> is a list of targets (where traffic goes) plus its health check settings. The path is: listener → rule → target group → target."],
+ ["Scheme","<b>Internet-facing</b>: nodes have public IPs and the DNS name resolves publicly; put it in public subnets. <b>Internal</b>: nodes have private IPs only, so only clients that can reach the VPC can use it."],
+ ["Targets stay private","Both schemes reach targets using <b>private IPs</b>. Your targets don't need public IPs and can live in private subnets. Let target security groups allow only the load balancer's security group (SG referencing)."]],
+ svg:{w:640,h:270,zones:[[215,15,205,245,"AZ a"],[425,15,205,245,"AZ b"]],nodes:[{id:"client",x:10,y:30,w:170,h:50,t:"client",s:"resolves DNS name"},{id:"dns",x:10,y:150,w:170,h:50,t:"DNS: 2 node IPs",s:"TTL 60 s",k:"teal"},
+  {id:"n1",x:230,y:40,w:175,h:50,t:"LB node",s:"listener HTTPS:443",k:"acc"},{id:"n2",x:440,y:40,w:175,h:50,t:"LB node",s:"listener HTTPS:443",k:"acc"},
+  {id:"t1",x:230,y:170,w:175,h:50,t:"target",s:"private subnet"},{id:"t2",x:440,y:170,w:175,h:50,t:"target",s:"private subnet"}],
+  wires:[["client","dns","lookup"],["client","n1","request"],["n1","t1","private IP"],["n2","t2"],["n1","t2","cross-zone"]]},
+ scope:"A load balancer is <b>Regional</b> and lives in <b>one VPC</b>. It has <b>one node per enabled AZ</b>, in <b>one subnet</b> you pick in that AZ. Internet-facing ones go in <b>public subnets</b>; their targets can sit in <b>private subnets</b>.",
+ mn:"<b>“An ELBOW with a KNUCKLE in every zone”</b>: one long arm stretched across the Region, with a knuckle (node) poking into one subnet of each AZ."},
+
+{type:"lesson",nav:"Four LB types",title:"ALB, NLB, GWLB and CLB",sub:"Same family, different floors of the network.",
+ steps:[
+ ["Context","Networks are described in layers (the OSI model). <b>Layer 3</b> = IP packets. <b>Layer 4</b> = TCP/UDP connections and ports. <b>Layer 7</b> = application requests such as HTTP. The higher the layer, the more the load balancer understands."],
+ ["ALB","<b>Application Load Balancer</b>: Layer 7. HTTP, HTTPS, HTTP/2, gRPC and WebSockets. It reads URLs, headers and cookies, so it can route by path or host. Targets: instances, IPs, Lambda functions."],
+ ["NLB","<b>Network Load Balancer</b>: Layer 4. TCP, UDP, TLS and TCP_UDP (🆕 plus QUIC since Nov 2025). Handles millions of requests per second with very low latency. Gives you <b>one static IP per AZ</b>."],
+ ["GWLB","<b>Gateway Load Balancer</b>: Layer 3. Takes <b>all IP packets on all ports</b> and hands them to a fleet of third-party virtual appliances (firewalls, intrusion detection) using <b>GENEVE on port 6081</b>."],
+ ["CLB","<b>Classic Load Balancer</b>: the previous generation (Layer 4 and 7: TCP, SSL, HTTP, HTTPS). No path or host routing, no target groups (instances register directly). AWS recommends migrating; on the exam it's almost never the answer."],
+ ["v2 family","ALB, NLB and GWLB are the current generation and all use <b>target groups</b>. You choose the type when you create the load balancer; you can't convert one type into another."]],
+ svg:{w:640,h:250,nodes:[{id:"f7",x:20,y:15,w:290,h:50,t:"floor 7 · ALB",s:"HTTP · HTTPS · gRPC · WebSocket",k:"acc"},{id:"f4",x:20,y:95,w:290,h:50,t:"floor 4 · NLB",s:"TCP · UDP · TLS · QUIC",k:"teal"},{id:"f3",x:20,y:175,w:290,h:50,t:"floor 3 · GWLB",s:"all IP packets · GENEVE 6081"},
+  {id:"r7",x:380,y:15,w:240,h:50,t:"reads URL, headers",s:"routes by path / host"},{id:"r4",x:380,y:95,w:240,h:50,t:"reads ports only",s:"static IP per AZ"},{id:"r3",x:380,y:175,w:240,h:50,t:"forwards raw packets",s:"to firewall appliances"}],
+  wires:[["f7","r7"],["f4","r4"],["f3","r3"]]},
+ scope:"All four types are <b>Regional</b> and live in <b>one VPC</b>. The type is fixed at creation.",
+ mn:"<b>“The 7-4-3 office tower”</b>: APPS work on floor 7, NERDS on floor 4, GATEKEEPERS guard floor 3, and a dusty CLASSIC CAR (CLB) sits in the basement garage."},
+
+{type:"lesson",nav:"ALB rules",title:"Listeners and rules on an ALB",sub:"Express-style routing, run by AWS.",
+ steps:[
+ ["Context","An ALB reads every HTTP request, so it can route like an Express router: <code>app.get('/api/*', …)</code> goes one way, <code>/images/*</code> another."],
+ ["Rules","Each listener has <b>rules</b>. A rule = a <b>priority</b> + <b>conditions</b> + <b>actions</b>. Rules run from the lowest priority number up. Every listener has a <b>default rule</b> with no conditions that runs last."],
+ ["Conditions","<b>host-header</b> (api.example.com), <b>path-pattern</b> (/images/*), <b>http-header</b> (User-Agent), <b>query-string</b> (?version=2), <b>http-request-method</b> (POST) and <b>source-ip</b> (a CIDR). Up to 5 condition values per rule."],
+ ["Actions","<b>forward</b> to target groups; <b>redirect</b> (for example HTTP to HTTPS); <b>fixed-response</b> (return a status and text with no server, like a 404 page); <b>authenticate</b> users with an OpenID Connect provider or Amazon Cognito (AWS's user sign-in service; SEC bible) before forwarding."],
+ ["Weighted forward","One forward action can split traffic over <b>up to 5 target groups</b> by weight, for example 90% blue and 10% green: a canary or blue/green deploy."],
+ ["🆕 Newer tricks","Since 2025 an ALB can <b>rewrite URLs and host headers</b> before routing (Oct 2025), <b>validate JWTs</b> for service-to-service calls (Nov 2025), and modify HTTP headers on responses."],
+ ["Limit","Default <b>100 rules per ALB</b>, not counting default rules (adjustable)."]],
+ svg:{w:640,h:270,nodes:[{id:"req",x:10,y:110,w:140,h:50,t:"request",s:"GET api.x.com/v1"},{id:"lis",x:190,y:110,w:150,h:50,t:"listener :443",s:"rules by priority",k:"acc"},
+  {id:"tg1",x:400,y:15,w:225,h:50,t:"1 host api.*",s:"→ target group api",k:"ok"},{id:"tg2",x:400,y:110,w:225,h:50,t:"2 path /img/*",s:"→ target group img"},{id:"tg3",x:400,y:205,w:225,h:50,t:"default rule",s:"→ target group web"}],
+  wires:[["req","lis"],["lis","tg1","match","ok"],["lis","tg2"],["lis","tg3","else"]]},
+ scope:"Rules belong to <b>one listener</b> of <b>one load balancer</b>. A target group can be attached to <b>only one load balancer</b>.",
+ mn:"<b>“APPS read the envelope”</b>: the ALB mail clerk reads the address (host), the street (path) and the stamps (headers), then drops each letter in the right bin."},
+
+{type:"lesson",nav:"Target groups",title:"Target groups and target types",sub:"Where traffic finally lands.",
+ steps:[
+ ["Context","A rule never points at servers directly. It points at a <b>target group</b>, like an <code>upstream</code> block in nginx."],
+ ["instance","Register EC2 instances <b>by instance ID</b>. Traffic goes to the instance's primary private IP. An Auto Scaling group registers its instances for you."],
+ ["ip","Register <b>private IP addresses</b>: in the VPC, in a peered VPC, or <b>on-premises</b> over AWS Direct Connect or a Site-to-Site VPN (private links to your data center; HYB bible). <b>Public IPs can't be targets.</b>"],
+ ["lambda","<b>ALB only.</b> The ALB turns the HTTP request into a JSON event for an AWS Lambda function (AWS's serverless functions; SLS bible). <b>One function per target group.</b>"],
+ ["alb","<b>NLB only.</b> Register an ALB as the target of an NLB: you get the NLB's static IPs (or PrivateLink) in front of the ALB's HTTP routing."],
+ ["Rules","The target type is fixed when you create the target group. One target can belong to many target groups. Default quota: <b>1,000 targets per target group</b>."]],
+ svg:{w:640,h:270,nodes:[{id:"alb",x:10,y:60,w:130,h:50,t:"ALB",s:"layer 7",k:"acc"},{id:"nlb",x:10,y:180,w:130,h:50,t:"NLB",s:"layer 4",k:"teal"},
+  {id:"tgI",x:200,y:15,w:180,h:44,t:"type: instance",s:"by instance ID"},{id:"tgP",x:200,y:80,w:180,h:44,t:"type: ip",s:"private IPs only"},{id:"tgL",x:200,y:145,w:180,h:44,t:"type: lambda",s:"ALB only · 1 function"},{id:"tgA",x:200,y:210,w:180,h:44,t:"type: alb",s:"NLB only"},
+  {id:"ec2",x:440,y:15,w:185,h:44,t:"EC2 instances"},{id:"ips",x:440,y:80,w:185,h:44,t:"VPC / peered / on-prem"},{id:"fn",x:440,y:145,w:185,h:44,t:"Lambda function"},{id:"alb2",x:440,y:210,w:185,h:44,t:"an ALB"}],
+  wires:[["alb","tgI"],["alb","tgP"],["alb","tgL"],["nlb","tgA"],["tgI","ec2"],["tgP","ips"],["tgL","fn"],["tgA","alb2"]]},
+ scope:"A target group is <b>Regional</b>, belongs to <b>one VPC</b> and is used by <b>one load balancer</b>. Health check settings live <b>on the target group</b>.",
+ mn:"<b>“TARGET GROUPIES”</b>: fans crowd around the stage; each fan club accepts one kind of fan (instance, ip, lambda or alb), chosen the day the club opens."},
+
+{type:"stepper",nav:"Health & draining",title:"A target's life: health checks and draining",sub:"Step through what the load balancer does with each target.",
+ svg:{w:640,h:300,nodes:[{id:"reg",x:20,y:15,w:170,h:50,t:"registered",s:"target added"},{id:"init",x:235,y:15,w:170,h:50,t:"initial",s:"first checks"},{id:"hl",x:450,y:15,w:170,h:50,t:"healthy",s:"gets traffic",k:"ok"},
+  {id:"fo",x:235,y:125,w:170,h:50,t:"fail open",s:"all unhealthy → all"},{id:"un",x:450,y:125,w:170,h:50,t:"unhealthy",s:"2 fails in a row",k:"bad"},
+  {id:"ss",x:20,y:235,w:170,h:50,t:"slow start",s:"30–900 s ramp",k:"teal"},{id:"uu",x:235,y:235,w:170,h:50,t:"unused",s:"removed"},{id:"dr",x:450,y:235,w:170,h:50,t:"draining",s:"300 s by default",k:"acc"}],
+  wires:[["reg","init"],["init","hl","passes"],["hl","un","fails"],["un","fo","if all"],["un","dr","deregister"],["dr","uu","delay ends"]]},
+ steps:[
+ {at:"reg",t:"Register a target",d:"You (or an Auto Scaling group) register a target in a target group. It doesn't get traffic yet.",kv:[["State","initial",1]]},
+ {at:"init",t:"Health checks start",d:"Every load balancer node sends a check to each target, like a monitor calling <code>GET /health</code>. On an ALB the defaults are: path <b>/</b>, interval <b>30 s</b> (5–300), timeout <b>5 s</b>, success code <b>200</b>.",kv:[["Interval","30 s",1],["Timeout","5 s"],["Success codes","200"]]},
+ {at:"hl",t:"Healthy: traffic flows",d:"After it passes, the target is <b>healthy</b> and gets requests. An unhealthy target needs <b>5</b> passes in a row (healthy threshold) to come back.",kv:[["Healthy threshold","5",1]]},
+ {at:"un",bad:true,t:"Unhealthy: traffic stops",d:"<b>2</b> failures in a row (unhealthy threshold) mark it unhealthy, and the load balancer stops sending it requests. The load balancer <b>doesn't terminate it</b>; only an Auto Scaling group replaces instances.",kv:[["Unhealthy threshold","2",1],["Terminates?","no, ELB only reroutes"]]},
+ {at:"fo",t:"Fail open",d:"If <b>every</b> target in a target group is unhealthy, the ALB sends traffic to <b>all</b> of them anyway. Some answer is better than none.",kv:[["All unhealthy","route to all",1]]},
+ {at:"dr",t:"Deregister: draining",d:"When a target is removed (scale-in, deploy), it enters <b>draining</b>. New requests go elsewhere; in-flight ones get time to finish. This wait is the <b>deregistration delay</b>: default <b>300 s</b>, range <b>0–3,600 s</b>. On a CLB the same idea is called <b>connection draining</b>.",kv:[["Default","300 s",1],["Range","0–3,600 s"],["CLB name","connection draining"]]},
+ {at:"uu",t:"Unused",d:"When the delay ends (or no requests remain), the target is <b>unused</b>, and an Auto Scaling group can terminate it.",kv:[["State","unused",1]]},
+ {at:"ss",t:"Optional: slow start",d:"A new target can get a gentle ramp of requests instead of its full share at once. ALB <b>slow start</b>: 30–900 s (round robin only). Like warming a cache before full load.",kv:[["Slow start","30–900 s",1]]}],
+ scope:"Health checks and the deregistration delay are settings of a <b>target group</b>. Each <b>load balancer node</b> (one per AZ) runs its own checks.",
+ mn:"<b>“Dr. ELBOW's 30-second checkup”</b>: the doctor knocks every THIRTY seconds; TWO no-answers and you're benched, FIVE good answers and you're back, and leaving patients get a FIVE-minute (300 s) goodbye."},
+
+{type:"lesson",nav:"NLB up close",title:"Network Load Balancer up close",sub:"Fast, fixed IPs, any TCP or UDP.",
+ steps:[
+ ["Context","Some traffic isn't HTTP: game servers (UDP), MQTT for IoT, databases, custom TCP. And some customers need <b>fixed IPs</b> for their firewall allow-lists."],
+ ["What","An NLB works at Layer 4. It forwards whole TCP or UDP <b>connections</b> without reading HTTP. Each connection sticks to one target (a flow hash). Very low latency and millions of requests per second."],
+ ["Static IPs","An NLB has <b>one static IP per enabled AZ</b> (one per subnet). An internet-facing NLB can use <b>one Elastic IP per AZ</b>, so the address is yours and never changes. An internal one can use a private IP you choose."],
+ ["Client IP","With <b>instance</b> targets (and with UDP), targets see the <b>real client IP</b>. With <b>ip</b> targets over TCP or TLS, that's off by default; use <b>proxy protocol v2</b> (chapter 12) or turn client IP preservation on."],
+ ["Security groups","🆕 Since Aug 2023 an NLB can have <b>security groups</b>, but only if you add them <b>when you create it</b>; an NLB created without them can't get them later. Older guides say NLBs have no security groups."],
+ ["TLS","A TLS listener can end TLS on the NLB (with SNI for many certificates), or a TCP listener can pass encrypted traffic straight to targets that hold the certificate."],
+ ["PrivateLink","Endpoint services sit behind an NLB (or GWLB), as the VPC bible taught. Put an ALB behind the NLB when you need PrivateLink or static IPs <b>and</b> HTTP routing."],
+ ["🆕 Recent","QUIC and TCP_QUIC listeners (Nov 2025), weighted target groups (Nov 2025), and listener rules that route IPv4 and IPv6 separately (Jul 2026)."]],
+ svg:{w:640,h:260,zones:[[240,10,390,240,"VPC"]],nodes:[{id:"client",x:10,y:100,w:180,h:50,t:"client / firewall",s:"allow-lists 2 IPs"},
+  {id:"e1",x:260,y:30,w:170,h:50,t:"node AZ a",s:"Elastic IP 1",k:"acc"},{id:"e2",x:260,y:170,w:170,h:50,t:"node AZ b",s:"Elastic IP 2",k:"acc"},
+  {id:"t1",x:455,y:30,w:160,h:50,t:"target",s:"sees client IP",k:"ok"},{id:"t2",x:455,y:170,w:160,h:50,t:"ALB target",s:"HTTP routing",k:"teal"}],
+  wires:[["client","e1","TCP / UDP"],["client","e2"],["e1","t1"],["e2","t2"]]},
+ scope:"An NLB is <b>Regional</b>, with <b>one static IP per enabled AZ</b> (per subnet); each can be an <b>Elastic IP</b> you own. Security groups, if any, are attached to the <b>load balancer</b> at creation.",
+ mn:"<b>“NERDS with landlines”</b>: the NERDS keep one fixed LANDLINE number in each zone (static IP / Elastic IP per AZ), so friends can whitelist them forever."},
+
+{type:"lesson",nav:"GWLB",title:"Gateway Load Balancer",sub:"Send every packet through a firewall fleet.",
+ steps:[
+ ["Context","A security team wants every packet entering a VPC to pass through a third-party firewall or intrusion detection appliance, running on many EC2 instances for scale."],
+ ["What","A <b>GWLB</b> is a Layer 3 gateway plus a load balancer. It listens for <b>all IP packets on all ports</b> and spreads them over a target group of <b>virtual appliances</b>."],
+ ["GENEVE","The GWLB wraps each original packet in a <b>GENEVE</b> header and sends it on <b>UDP port 6081</b>. The appliance sees the full original packet, inspects it, and sends it back. Like a proxy that tunnels the raw request unchanged."],
+ ["Transparent","It's a <b>bump in the wire</b>: source and destination addresses don't change. The same flow always goes to the same appliance (5-tuple stickiness by default; 3-tuple or 2-tuple optional)."],
+ ["GWLB endpoint","In each VPC that needs inspection you create a <b>Gateway Load Balancer endpoint</b> (a PrivateLink endpoint) and make it the <b>next hop in route tables</b>: for example an IGW ingress route table sends inbound traffic to the endpoint first."],
+ ["Flow","Internet → IGW → GWLB endpoint → GWLB → appliance → back to the endpoint → app subnet. Return traffic takes the same path."]],
+ svg:{w:640,h:300,zones:[[10,10,300,280,"consumer VPC"],[340,10,290,280,"provider VPC"]],nodes:[{id:"igw",x:30,y:30,w:260,h:44,t:"internet gateway",s:"ingress route → GWLBe"},
+  {id:"gwe",x:30,y:125,w:260,h:50,t:"GWLB endpoint",s:"next hop in route tables",k:"acc"},{id:"app",x:30,y:225,w:260,h:50,t:"app subnet",s:"web servers"},
+  {id:"gwlb",x:360,y:125,w:250,h:50,t:"Gateway LB",s:"layer 3 · all ports",k:"teal"},{id:"ap1",x:360,y:30,w:250,h:44,t:"firewall appliance 1",s:"GENEVE · port 6081"},{id:"ap2",x:360,y:225,w:250,h:50,t:"firewall appliance 2",s:"GENEVE · port 6081"}],
+  wires:[["igw","gwe","1"],["gwe","gwlb","2"],["gwlb","ap1","inspect"],["gwlb","ap2"],["gwe","app","3 clean"]]},
+ scope:"The GWLB and its appliances live in a <b>provider VPC</b>. A <b>GWLB endpoint</b> lives in a subnet of each <b>consumer VPC</b> and is a target in that VPC's <b>route tables</b>.",
+ mn:"<b>“GATEKEEPERS at GENEVA airport”</b>: every passenger goes through the GENEVA (GENEVE) security gate number SIXTY-EIGHTY-ONE (6081) and comes out with the same passport (addresses unchanged)."},
+
+{type:"lesson",nav:"Stickiness",title:"Sticky sessions",sub:"Keep one user on one server.",
+ steps:[
+ ["Context","Some apps keep session data in server memory, like an Express session without a shared store. If the next request lands on another server, the user's session is gone."],
+ ["What","<b>Sticky sessions</b> (session affinity) bind a client to one target. You turn them on per <b>target group</b>."],
+ ["Duration-based","The ALB creates its own cookie named <b>AWSALB</b> (plus <b>AWSALBCORS</b> for cross-origin requests). You set how long it sticks: <b>1 second to 7 days</b>."],
+ ["Application-based","Your app sets its own cookie (you tell the target group its name); the ALB adds an encrypted <b>AWSALBAPP</b> cookie. The names AWSALB, AWSALBAPP and AWSALBTG are reserved."],
+ ["NLB and CLB","An NLB sticks by <b>source IP</b> (no cookies). A CLB supports duration-based and application cookies too."],
+ ["Trade-off","Stickiness can load targets unevenly (many users behind one NAT share a source IP). Better design: keep sessions outside the servers, in a shared cache or database (later bibles). On an ALB, stickiness needs cross-zone load balancing on."]],
+ svg:{w:640,h:220,nodes:[{id:"br",x:10,y:80,w:170,h:50,t:"browser",s:"cookie AWSALB"},{id:"alb",x:230,y:80,w:150,h:50,t:"ALB",s:"reads cookie",k:"acc"},
+  {id:"tA",x:450,y:20,w:175,h:50,t:"target A",s:"holds the session",k:"ok"},{id:"tB",x:450,y:140,w:175,h:50,t:"target B",s:"not chosen"}],
+  wires:[["br","alb","request + cookie"],["alb","tA","same target","ok"],["alb","tB","skipped","bad"]]},
+ scope:"Stickiness is a setting of a <b>target group</b> (ALB, NLB). The cookie itself lives in the <b>client's browser</b>.",
+ mn:"<b>“STICKY NOTE on your forehead”</b>: the ALB slaps a STICKY NOTE named AWSALB on you that says “go back to desk A”, and it can stay ONE second to SEVEN days."},
+
+{type:"lesson",nav:"Cross-zone",title:"Cross-zone load balancing",sub:"Should a node send traffic to other AZs?",
+ steps:[
+ ["Context","Each AZ has its own load balancer node, and DNS splits clients evenly over the nodes. The question: may a node send traffic to targets in <b>other</b> AZs?"],
+ ["Example","AZ a has 2 targets, AZ b has 8. Each node gets 50% of clients. <b>Off</b>: each target in a gets 25%, each in b gets 6.25%. <b>On</b>: all 10 targets get 10% each."],
+ ["ALB","Always <b>on</b> at the load balancer level. 🆕 Since Nov 2022 you can turn it <b>off per target group</b>. <b>No charge</b> for inter-AZ data."],
+ ["NLB and GWLB","<b>Off</b> by default. You can turn it on, but then you <b>pay inter-AZ data transfer</b> charges."],
+ ["CLB","On by default when created in the <b>console</b>, off by default with the <b>API or CLI</b>. No inter-AZ charge."],
+ ["Why turn it off","To keep each AZ isolated (a bad AZ can't affect the others), for lower latency, or to avoid the NLB/GWLB data charges. Then keep enough targets in every AZ."]],
+ svg:{w:640,h:280,zones:[[10,90,300,180,"AZ a · 2 targets"],[330,90,300,180,"AZ b · 8 targets"]],nodes:[{id:"dns",x:220,y:15,w:200,h:50,t:"DNS 50% / 50%",s:"one IP per node",k:"teal"},
+  {id:"nA",x:60,y:110,w:200,h:50,t:"node a",s:"off: 25% each"},{id:"nB",x:380,y:110,w:200,h:50,t:"node b",s:"off: 6.25% each"},
+  {id:"tA",x:60,y:205,w:200,h:50,t:"2 targets",s:"on: 10% each",k:"ok"},{id:"tB",x:380,y:205,w:200,h:50,t:"8 targets",s:"on: 10% each",k:"ok"}],
+  wires:[["dns","nA"],["dns","nB"],["nA","tA"],["nB","tB"],["nA","tB","cross-zone","ok"]]},
+ scope:"Cross-zone is set on the <b>load balancer</b> and, for ALB and NLB, can be overridden per <b>target group</b>.",
+ mn:"<b>“A ZEBRA CROSSING between zones”</b>: APPS cross the zebra for FREE and always (ALB on, no charge); NERDS and GATEKEEPERS must switch it on and pay a TOLL (NLB/GWLB off, inter-AZ charge); the CLASSIC CAR crosses free."},
+
+{type:"stepper",nav:"TLS & SNI",title:"TLS termination, certificates and SNI",sub:"Follow one HTTPS request through the listener.",
+ svg:{w:640,h:290,nodes:[{id:"cl",x:10,y:20,w:180,h:50,t:"browser",s:"SNI: shop.example.com"},{id:"lis",x:240,y:20,w:180,h:50,t:"HTTPS listener",s:":443 · security policy",k:"acc"},{id:"certs",x:460,y:20,w:170,h:50,t:"certificates",s:"default + 25 via SNI",k:"teal"},
+  {id:"mtls",x:10,y:130,w:180,h:50,t:"mTLS 🆕",s:"client cert check"},{id:"dec",x:240,y:130,w:180,h:50,t:"TLS ends here",s:"decrypt, read HTTP",k:"ok"},{id:"acm",x:460,y:130,w:170,h:50,t:"ACM",s:"free public certs"},
+  {id:"tgt",x:240,y:235,w:180,h:50,t:"target",s:"HTTP or HTTPS"}],
+  wires:[["cl","lis","ClientHello"],["lis","certs","pick cert"],["acm","certs","issues"],["lis","dec"],["dec","tgt","forward"],["mtls","lis"]]},
+ steps:[
+ {at:"cl",t:"The browser says which site it wants",d:"During the TLS handshake the browser sends the hostname it wants. This is <b>SNI</b> (Server Name Indication), like the Host header, but before encryption starts.",kv:[["SNI","hostname in ClientHello",1]]},
+ {at:"lis",t:"An HTTPS (or TLS) listener",d:"An ALB HTTPS listener or an NLB TLS listener ends TLS. A <b>security policy</b> picks the allowed TLS versions and ciphers (TLS 1.3 policies exist).",kv:[["ALB","HTTPS listener",1],["NLB","TLS listener"]]},
+ {at:"acm",t:"Where certificates come from",d:"<b>AWS Certificate Manager (ACM)</b> issues free public TLS certificates and renews them automatically (more in the SEC bible). You can also import your own.",kv:[["ACM public certs","free, auto-renew",1]]},
+ {at:"certs",t:"SNI picks the right certificate",d:"A listener has one <b>default</b> certificate plus more in a certificate list. With SNI the load balancer picks the one that matches the hostname, so <b>one ALB can serve many HTTPS domains</b>. Up to <b>25</b> extra certificates per ALB (adjustable). <b>ALB and NLB support SNI; CLB doesn't</b> (one certificate per listener).",kv:[["Extra certs per ALB","25",1],["SNI","ALB, NLB · not CLB"]]},
+ {at:"dec",t:"TLS termination (offloading)",d:"The load balancer decrypts the traffic, so your servers don't spend CPU on TLS. The ALB can now read the HTTP request and apply rules.",kv:[["Benefit","offload TLS work",1]]},
+ {at:"tgt",t:"Back to the target",d:"The load balancer then sends plain HTTP inside the VPC, or <b>re-encrypts</b> with HTTPS to the target for end-to-end encryption. For TLS all the way to the target with no decrypting, use an NLB <b>TCP</b> listener (pass-through).",kv:[["Re-encrypt","HTTPS target group",1],["Pass-through","NLB TCP listener"]]},
+ {at:"mtls",t:"🆕 Mutual TLS",d:"Since Nov 2023 an ALB can do <b>mTLS</b>: it checks the <i>client's</i> certificate against a trust store, like machine-to-machine auth. NLB TLS listeners gained mTLS in Nov 2026.",kv:[["ALB mTLS","Nov 2023",1],["NLB mTLS","Nov 2026"]]}],
+ scope:"Certificates are attached to a <b>listener</b>. ACM certificates are <b>Regional</b>: a load balancer uses certificates from ACM in <b>its own Region</b>.",
+ mn:"<b>“SNEAKY name tags”</b>: one ALB bouncer wears a SNEAKY (SNI) stack of name tags and flips to whichever site the guest asks for, up to TWENTY-FIVE (25) extra tags; the CLASSIC CAR doorman wears just ONE."},
+
+{type:"lesson",nav:"Client IP",title:"Who was the real client?",sub:"X-Forwarded-For, client IP preservation and proxy protocol.",
+ steps:[
+ ["Context","A load balancer often opens a <b>new</b> connection to the target. Then the source IP your app sees is the load balancer node's private IP, so your logs show 10.0.x.x for everyone."],
+ ["X-Forwarded-For","For HTTP, ALB and CLB add <b>X-Forwarded-For</b> (the client IP), <b>X-Forwarded-Proto</b> (http or https) and <b>X-Forwarded-Port</b>. Your app reads them, like Express with <code>trust proxy</code> reading <code>req.ips</code>."],
+ ["NLB keeps the IP","An NLB can <b>preserve the client IP</b> in the packet itself: on by default for instance targets and for UDP; off by default for ip targets over TCP or TLS."],
+ ["Proxy protocol","When the IP isn't preserved, <b>proxy protocol</b> puts a small header with the client's address in front of the TCP data. <b>NLB uses version 2</b> (binary); <b>CLB uses version 1</b> (text, on TCP listeners). The app must parse it, or even health checks can fail."],
+ ["NLB in front of ALB","With an ALB as the NLB's target, the NLB keeps the client IP and the ALB adds it to X-Forwarded-For."]],
+ svg:{w:640,h:240,nodes:[{id:"cl",x:10,y:20,w:190,h:50,t:"client",s:"IP 203.0.113.7"},{id:"alb",x:230,y:20,w:190,h:50,t:"ALB",s:"adds X-Forwarded-For",k:"acc"},{id:"app",x:450,y:20,w:175,h:50,t:"app",s:"reads the header",k:"ok"},
+  {id:"ncl",x:10,y:160,w:190,h:50,t:"client",s:"TCP connection"},{id:"nlb",x:230,y:160,w:190,h:50,t:"NLB",s:"proxy protocol v2",k:"teal"},{id:"app2",x:450,y:160,w:175,h:50,t:"app",s:"parses PP header",k:"ok"}],
+  wires:[["cl","alb"],["alb","app","XFF"],["ncl","nlb"],["nlb","app2","client IP"]]},
+ scope:"X-Forwarded-For is an <b>HTTP header on each request</b> (Layer 7 only). Client IP preservation and proxy protocol v2 are <b>target group</b> settings on an NLB.",
+ mn:"<b>“The X-FORWARDED FOX and the PROXY PARROT”</b>: the FOX (X-Forwarded-For) writes the sender's address on the HTTP envelope; the PARROT (proxy protocol) shouts it at the start of a TCP call, in version TWO for NERDS and version ONE for the CLASSIC CAR."},
+
+{type:"lesson",nav:"ASG basics",title:"Auto Scaling groups",sub:"How many servers, built from which recipe, in which AZs.",
+ steps:[
+ ["Context","The load balancer spreads load, but something must decide how many servers exist, like a replica count in Kubernetes or pm2."],
+ ["What","An <b>Auto Scaling group (ASG)</b> is a set of EC2 instances managed as one unit. The ASG itself is free; you pay for the instances."],
+ ["Launch template","The recipe for new instances: AMI, instance type, key pair, security groups, user data, IAM instance profile. It has <b>versions</b>, like git tags."],
+ ["🆕 Launch configurations","The older recipe, launch configurations, is legacy: no new instance types since Jan 2023, and <b>accounts created on or after Oct 1, 2024 can't create them at all</b>. Older guides still show them; use launch templates."],
+ ["Capacity","<b>Minimum</b>, <b>desired</b> and <b>maximum</b>. The ASG keeps the running count equal to desired. Scaling policies move desired, but never below min or above max."],
+ ["AZ balance","Pick subnets in several AZs. The ASG launches in the AZ with the fewest instances to stay balanced. When it rebalances, it launches new instances <b>before</b> terminating old ones, and may go over max by <b>10% or 1 instance</b>, whichever is greater."],
+ ["Load balancer link","Attach target groups to the ASG. It registers new instances and deregisters leaving ones for you."],
+ ["Mixed instances","One ASG can mix instance types and On-Demand with Spot. <b>Capacity Rebalancing</b> launches a replacement when a Spot Instance is at high risk of interruption."]],
+ svg:{w:640,h:290,zones:[[200,90,210,190,"AZ a"],[420,90,210,190,"AZ b"]],nodes:[{id:"lt",x:10,y:20,w:170,h:50,t:"launch template",s:"AMI · type · SG · v3",k:"teal"},{id:"cap",x:10,y:130,w:170,h:50,t:"min 2 · max 6",s:"desired 4",k:"acc"},
+  {id:"asg",x:300,y:20,w:230,h:50,t:"Auto Scaling group",s:"Regional · many AZs"},
+  {id:"a1",x:220,y:115,w:170,h:44,t:"instance"},{id:"a2",x:220,y:205,w:170,h:44,t:"instance"},{id:"b1",x:440,y:115,w:170,h:44,t:"instance"},{id:"b2",x:440,y:205,w:170,h:44,t:"instance"}],
+  wires:[["lt","asg","recipe"],["cap","asg","limits"],["asg","a1"],["asg","b1"]]},
+ scope:"An ASG is <b>Regional</b>: it spans <b>one or more AZs</b> through the <b>subnets</b> you pick in <b>one VPC</b>. It can't span Regions. A launch template is <b>Regional</b> too.",
+ mn:"<b>“ASGARD's guards”</b>: ASGARD (Auto Scaling group) keeps between MIN and MAX guards on the wall, always the DESIRED number, cloned from one LAUNCH-PAD TEMPLATE."},
+
+{type:"lesson",nav:"ASG health",title:"Health checks for Auto Scaling",sub:"How the group knows an instance is sick.",
+ steps:[
+ ["Context","An ASG replaces sick instances, but it must first learn that they are sick."],
+ ["EC2 checks","<b>EC2 health checks</b> are the default and always on: EC2 status checks plus instance state (a stopped or terminated instance is unhealthy). They can't see if <i>your app</i> crashed."],
+ ["ELB checks","Turn on <b>ELB health checks</b> and the ASG also uses the target group's health checks. If <code>/health</code> keeps failing, the ASG replaces the instance. This is the classic exam fix."],
+ ["Other sources","<b>VPC Lattice</b>, <b>Amazon EBS</b> (impaired volumes) and <b>custom</b> health checks (your script calls <code>set-instance-health</code>)."],
+ ["Grace period","The <b>health check grace period</b> is how long the ASG waits after an instance goes InService before it acts on failed health checks, so booting apps aren't killed. Default <b>300 s</b> in the console, <b>0 s</b> with the CLI or SDK."],
+ ["Replace","An unhealthy instance is <b>terminated and replaced</b> right away (no cooldown wait). Remember: a load balancer only stops sending traffic; the ASG does the replacing."]],
+ svg:{w:640,h:250,nodes:[{id:"ec2",x:10,y:20,w:200,h:50,t:"EC2 status checks",s:"default · always on"},{id:"elb",x:10,y:100,w:200,h:50,t:"ELB health check",s:"turn on: app-level",k:"acc"},{id:"oth",x:10,y:180,w:200,h:50,t:"EBS · Lattice · custom",s:"optional"},
+  {id:"asg",x:250,y:100,w:170,h:50,t:"Auto Scaling group",s:"grace period first"},{id:"rep",x:460,y:100,w:170,h:50,t:"replace",s:"terminate + launch",k:"bad"}],
+  wires:[["ec2","asg"],["elb","asg","unhealthy"],["oth","asg"],["asg","rep"]]},
+ scope:"The health check <b>type</b> and <b>grace period</b> are settings of the <b>Auto Scaling group</b>; the ELB health check itself (path, interval) is defined on the <b>target group</b>.",
+ mn:"<b>“ASGARD's doctor needs the ELBOW's X-ray”</b>: the EC2 nurse only checks for a pulse; to spot a broken app, ASGARD must also read Dr. ELBOW's report (ELB health check), after a FIVE-minute (300 s) grace nap."},
+
+{type:"lesson",nav:"Scaling policies",title:"Scaling policies",sub:"Five ways to change desired capacity.",
+ steps:[
+ ["Context","Policies use <b>Amazon CloudWatch</b> (AWS's metrics and alarms service; MON bible): a metric such as CPU, and an <b>alarm</b> that fires when the metric crosses a threshold."],
+ ["Target tracking","Pick a metric and a target value, like a <b>thermostat</b>: “keep average CPU at 50%.” The ASG creates and manages the alarms. Predefined metrics: <b>ASGAverageCPUUtilization</b>, <b>ASGAverageNetworkIn/Out</b>, <b>ALBRequestCountPerTarget</b>. AWS's recommended first choice."],
+ ["Step scaling","You create the alarm and set <b>steps</b> by how far it's breached: CPU 60–70% add 1 instance, above 70% add 3. It can keep reacting while a scaling activity is in progress."],
+ ["Simple scaling","One alarm, one change, then it <b>waits for the cooldown</b> before reacting again. Legacy; AWS recommends target tracking or step instead."],
+ ["Scheduled","Set min, max or desired at a date or on a cron schedule: “weekdays at 08:00, min = 10.” For load you can predict by the clock."],
+ ["Predictive","Machine learning on history finds daily and weekly patterns. Needs <b>24 hours</b> of data (uses up to 14 days), forecasts the next <b>48 hours</b> hour by hour, updates every 6 hours. Start in <b>forecast only</b> mode. It only <b>scales out</b>; pair it with a dynamic policy to scale in."],
+ ["Queues","For workers reading from Amazon SQS (AWS's message queue; DEC bible), scale on a custom metric: <b>backlog per instance</b> (messages ÷ instances), with target tracking."],
+ ["🆕 Faster","Since Nov 2024 target tracking can use <b>high-resolution</b> (sub-minute, down to 10 s) metrics, for example ASGAverageCPUUtilizationHighResolution."]],
+ svg:{w:640,h:300,nodes:[{id:"cw",x:10,y:125,w:170,h:50,t:"CloudWatch",s:"metrics + alarms",k:"teal"},
+  {id:"tt",x:230,y:10,w:190,h:44,t:"target tracking",s:"keep CPU at 50%",k:"ok"},{id:"st",x:230,y:65,w:190,h:44,t:"step scaling",s:"bigger breach, more"},{id:"si",x:230,y:120,w:190,h:44,t:"simple scaling",s:"one step + cooldown"},{id:"sc",x:230,y:175,w:190,h:44,t:"scheduled",s:"cron / one time"},{id:"pr",x:230,y:230,w:190,h:44,t:"predictive",s:"forecast 48 h ahead",k:"acc"},
+  {id:"asg",x:470,y:125,w:160,h:50,t:"desired",s:"min ≤ desired ≤ max"}],
+  wires:[["cw","tt"],["cw","st"],["cw","si"],["tt","asg"],["st","asg"],["si","asg"],["sc","asg"],["pr","asg"]]},
+ scope:"Scaling policies and scheduled actions belong to <b>one Auto Scaling group</b>. CloudWatch metrics and alarms are <b>Regional</b>.",
+ mn:"<b>“THERMOSTAT, STAIRCASE, SIMPLE SIMON, CALENDAR, PSYCHIC”</b>: five ways ASGARD hires guards: a THERMOSTAT (target tracking), a STAIRCASE (step), SIMPLE SIMON who naps after each move (simple + cooldown), a CALENDAR (scheduled) and a PSYCHIC (predictive)."},
+
+{type:"lesson",nav:"Warm-up & pools",title:"Cooldowns, warm-up and warm pools",sub:"New instances need time. Plan for it.",
+ steps:[
+ ["Context","A new instance takes minutes to boot and start the app. If scaling counts it too early, the group overreacts and launches too many."],
+ ["Cooldown","After a scaling activity from a <b>simple</b> policy, the group waits a <b>cooldown</b> before simple policies act again. Default <b>300 s</b>. Target tracking and step policies don't use cooldowns."],
+ ["Instance warm-up","The <b>warm-up</b> is the time a new instance is <b>not counted</b> in the group's metrics. Set a <b>default instance warmup</b> on the group; target tracking, step scaling and instance refresh all use it."],
+ ["Warm pool","A <b>warm pool</b> is a set of pre-initialized instances beside the ASG, waiting. On scale-out the ASG takes one from the pool instead of booting from scratch, like keeping pre-built Docker containers ready."],
+ ["Pool states","<b>Stopped</b> (cheapest: you pay only for EBS volumes and Elastic IPs), <b>Hibernated</b> (RAM saved to the EBS root volume) or <b>Running</b> (discouraged: full price)."],
+ ["Pool size","Default size = <b>max capacity − desired capacity</b>. An <b>instance reuse policy</b> can send instances back to the pool on scale-in instead of terminating them."],
+ ["🆕 Mixed instances","Since Nov 2025 warm pools work with <b>mixed instances groups</b> (On-Demand only, no weights). Older guides say they don't."]],
+ svg:{w:640,h:260,nodes:[{id:"cool",x:260,y:10,w:170,h:50,t:"cooldown 300 s",s:"simple policies only"},{id:"pool",x:10,y:100,w:200,h:50,t:"warm pool",s:"Stopped · Hibernated",k:"teal"},
+  {id:"asg",x:260,y:100,w:170,h:50,t:"ASG in service",s:"counts to desired",k:"ok"},{id:"cold",x:470,y:100,w:160,h:50,t:"cold start",s:"boot from AMI"},{id:"warm",x:260,y:200,w:170,h:50,t:"warm-up",s:"not in metrics yet"}],
+  wires:[["pool","asg","fast"],["cold","asg","slow"],["asg","warm"],["asg","cool"]]},
+ scope:"Cooldown, default instance warmup and the warm pool all belong to <b>one Auto Scaling group</b>. Warm pool instances sit in the group's AZs but <b>aren't InService</b>.",
+ mn:"<b>“The guards' HOT TUB”</b>: ASGARD keeps spare guards napping in a WARM POOL hot tub (Stopped or Hibernated), ready in seconds, while SIMPLE SIMON's COOL-DOWN fan spins for FIVE minutes (300 s)."},
+
+{type:"stepper",nav:"Lifecycle hooks",title:"Lifecycle hooks",sub:"Pause an instance on its way in or out, run your script, then continue.",
+ svg:{w:640,h:300,nodes:[{id:"pe",x:10,y:20,w:190,h:44,t:"Pending"},{id:"pw",x:225,y:20,w:190,h:44,t:"Pending:Wait",k:"acc"},{id:"pp",x:440,y:20,w:190,h:44,t:"Pending:Proceed"},
+  {id:"act",x:225,y:128,w:190,h:44,t:"your script / Lambda",k:"teal"},{id:"ins",x:440,y:128,w:190,h:44,t:"InService",k:"ok"},
+  {id:"td",x:10,y:236,w:190,h:44,t:"Terminated",k:"bad"},{id:"tw",x:225,y:236,w:190,h:44,t:"Terminating:Wait",k:"acc"},{id:"te",x:440,y:236,w:190,h:44,t:"Terminating"}],
+  wires:[["pe","pw","launch hook"],["pw","pp","CONTINUE"],["pp","ins"],["ins","te","scale in"],["te","tw","hook"],["tw","td"],["act","pw","complete"],["act","tw"]]},
+ steps:[
+ {at:"pe",t:"A launch starts",d:"Scale-out (or a replacement) launches an instance. It enters <b>Pending</b>.",kv:[["State","Pending",1]]},
+ {at:"pw",t:"The launch hook pauses it",d:"With a launch <b>lifecycle hook</b>, the instance waits in <b>Pending:Wait</b> before it gets traffic. Your code installs software, pulls config or warms a cache, like a <code>postinstall</code> script that must finish first.",kv:[["State","Pending:Wait",1]]},
+ {at:"act",t:"Who runs the custom action",d:"The hook sends an event to <b>Amazon EventBridge</b> (AWS's event bus), or to an SNS topic or SQS queue (DEC bible). 🆕 Since Jul 2025 it can invoke a <b>Lambda function</b> directly. User data on the instance can also do the work.",kv:[["Targets","EventBridge, SNS, SQS, 🆕 Lambda",1]]},
+ {at:"pp",t:"CONTINUE or ABANDON",d:"Your code calls <code>complete-lifecycle-action</code>. <b>CONTINUE</b>: the instance goes InService (and is registered with the load balancer). <b>ABANDON</b>: it's terminated and replaced.",kv:[["CONTINUE","goes InService",1],["ABANDON","terminated"]]},
+ {at:"pw",t:"How long can it wait?",d:"Default heartbeat timeout <b>1 hour</b>. Extend it with <code>record-lifecycle-action-heartbeat</code>. The global maximum is <b>48 hours</b> or <b>100 × the heartbeat timeout</b>, whichever is smaller.",kv:[["Default timeout","1 h",1],["Max wait","48 h or 100 × heartbeat"]]},
+ {at:"tw",t:"The terminate hook",d:"On scale-in the instance waits in <b>Terminating:Wait</b>. Copy its logs, finish a job, or deregister it from a service registry before it dies.",kv:[["State","Terminating:Wait",1]]},
+ {at:"td",t:"Then it's gone",d:"For a terminating instance, both CONTINUE and ABANDON end in termination (ABANDON skips any other hooks). 🆕 Since Nov 2025 an <b>instance lifecycle policy</b> can keep an instance for inspection if its terminate hook fails.",kv:[["Either result","terminated",1]]}],
+ scope:"Lifecycle hooks are attached to <b>one Auto Scaling group</b> and fire for each instance entering or leaving it (also warm pool moves and instance refresh).",
+ mn:"<b>“CAPTAIN HOOK on a LIFE-CYCLE”</b>: Captain HOOK stops every guard at the gate for up to ONE hour (default), never more than FORTY-EIGHT (48 h), and shouts CONTINUE or ABANDON."},
+
+{type:"lesson",nav:"Termination & refresh",title:"Who gets terminated, and rolling out a new AMI",sub:"Termination policies, scale-in protection and instance refresh.",
+ steps:[
+ ["Context","On scale-in, the ASG must pick a victim. And when you bake a new AMI, you need a safe way to replace every instance."],
+ ["AZ balance first","The ASG first picks the <b>AZ with the most instances</b> (and at least one unprotected instance). Balance across AZs always beats every termination policy."],
+ ["Default policy","Then, inside that AZ: (in mixed groups) align with the <b>allocation strategy</b> → instances with an <b>outdated configuration</b> (a launch configuration, then a different launch template, then the oldest template version) → the one <b>closest to the next billing hour</b> → <b>random</b>."],
+ ["Other policies","OldestInstance, NewestInstance, OldestLaunchTemplate, OldestLaunchConfiguration, ClosestToNextInstanceHour, AllocationStrategy, or a <b>custom Lambda</b> function that chooses."],
+ ["Scale-in protection","Mark instances (or all new instances) as <b>protected from scale-in</b>. They are skipped on scale-in, but they are still replaced if unhealthy and can still be terminated by hand."],
+ ["Instance refresh","A <b>rolling replacement</b> of instances to apply a new launch template version or AMI. <b>Minimum healthy percentage</b> default <b>90%</b> (maximum healthy default 100%). Set both to 100% to launch before terminating."],
+ ["Refresh extras","<b>Checkpoints</b> (pause after a percentage), <b>skip matching</b> (leave already-updated instances), <b>auto rollback</b> on failure or on a CloudWatch alarm, and bake time. 🆕 Nov 2025: a ReplaceRootVolume strategy swaps just the root volume."]],
+ svg:{w:640,h:300,nodes:[{id:"s1",x:20,y:10,w:360,h:40,t:"1 AZ with the most instances",k:"acc"},{id:"s2",x:20,y:62,w:360,h:40,t:"2 (mixed) allocation strategy"},{id:"s3",x:20,y:114,w:360,h:40,t:"3 outdated launch config/template"},{id:"s4",x:20,y:166,w:360,h:40,t:"4 closest to next billing hour"},{id:"s5",x:20,y:218,w:360,h:40,t:"5 random"},
+  {id:"prot",x:420,y:10,w:200,h:50,t:"scale-in protection",s:"never picked here",k:"ok"},{id:"kill",x:420,y:218,w:200,h:40,t:"terminate",k:"bad"}],
+  wires:[["s1","s2"],["s2","s3"],["s3","s4"],["s4","s5"],["s5","kill"],["prot","s1","excluded"]]},
+ scope:"The termination policy, scale-in protection and instance refresh are settings and actions of <b>one Auto Scaling group</b>.",
+ mn:"<b>“The TERMINATOR checks the busiest zone first”</b>: the TERMINATOR walks into the most crowded AZ, picks the guard with the OLDEST uniform, then the one whose shift bill is due, then flips a coin; PROTECTED guards wear a force-field. The F5 key (instance refresh) swaps them NINETY percent (90%) at a time."},
+
+{type:"compare",nav:"LB side by side",title:"The four load balancers, side by side",sub:"★ marks rows the exam loves.",cols:["ALB","NLB","GWLB","CLB"],rows:[
+ ["OSI layer",1,"7","4","3","4 and 7 (legacy)"],
+ ["Protocols",1,"HTTP, HTTPS, gRPC, WebSocket","TCP, UDP, TLS, 🆕 QUIC","All IP packets (GENEVE 6081)","TCP, SSL, HTTP, HTTPS"],
+ ["Path, host, header routing",1,"Yes","No","No","No"],
+ ["Static IP / Elastic IP",1,"No (use the DNS name)","Yes, one per AZ","No","No"],
+ ["Target types",1,"instance, ip, lambda","instance, ip, alb","instance, ip","Instances (no target groups)"],
+ ["Security groups",0,"Yes","Optional, only at creation 🆕","No","Yes"],
+ ["Cross-zone default",1,"Always on (target group can turn off)","Off","Off","On in console, off via API/CLI"],
+ ["Inter-AZ charge if cross-zone on",1,"No","Yes","Yes","No"],
+ ["SNI (many certificates)",1,"Yes","Yes","Not applicable","No"],
+ ["Stickiness",0,"Cookies (AWSALB or app cookie)","Source IP","Flow (5-tuple)","Cookies"],
+ ["Client IP at the target",1,"X-Forwarded-For header","Preserved, or proxy protocol v2","Preserved (transparent)","X-Forwarded-For, or proxy protocol v1"],
+ ["Typical use",0,"Web apps, microservices, Lambda","Games, IoT, fixed IPs, PrivateLink","Firewall and IDS/IPS fleets","Old setups only"]]},
+
+{type:"tree",nav:"Which one?",title:"Pick the right load balancer or scaling tool",sub:"Answer the questions; get the tool with the reason.",root:{q:"What do you need?",opts:[
+ ["Spread HTTP or HTTPS traffic",{q:"Anything special?",opts:[["Route by path, host or header",{a:"ALB with listener rules",why:"Only the ALB reads HTTP and can route /api and /images to different target groups."}],["Also need fixed IPs or PrivateLink",{a:"NLB with an ALB as its target",why:"The NLB gives static or Elastic IPs per AZ (and PrivateLink); the ALB behind it keeps the HTTP routing."}],["Serverless backend",{a:"ALB with a lambda target group",why:"Only the ALB can invoke a Lambda function, one function per target group."}]]}],
+ ["TCP or UDP, extreme speed or fixed IPs",{a:"NLB",why:"Layer 4, millions of requests per second, very low latency, one static IP (or Elastic IP) per AZ."}],
+ ["Inspect all traffic with third-party appliances",{a:"GWLB + GWLB endpoints",why:"Layer 3, all ports, GENEVE 6081 to the appliance fleet; endpoints are next hops in route tables."}],
+ ["Change the number of EC2 instances",{q:"What does the load look like?",opts:[["Keep a metric near a value",{a:"Target tracking policy",why:"Thermostat style; AWS creates the alarms. The default choice."}],["Known time of day or date",{a:"Scheduled action",why:"Set min, max or desired by date or cron before the load arrives."}],["A repeating daily or weekly pattern",{a:"Predictive scaling (plus a dynamic policy)",why:"Forecasts 48 h ahead and scales out early; it never scales in by itself."}],["Instances boot very slowly",{a:"Warm pool",why:"Pre-initialized Stopped or Hibernated instances join in seconds."}]]}],
+ ["Run code before an instance serves or dies",{a:"Lifecycle hook",why:"Pending:Wait or Terminating:Wait for up to 1 h by default (48 h max)."}]]}},
+
+{type:"numbers",nav:"The numbers",title:"The numbers wall",sub:"Guess, then tap to flip.",cards:[
+ ["Regional","scope","Where ELB and ASG live","Both span the AZs you pick in one VPC of one Region.","One LB node per enabled AZ (one subnet each)."],
+ ["2","AZs","ALB minimum AZs","An ALB needs at least two AZs enabled.",""],
+ ["60","seconds","LB DNS record TTL","So node IPs can change quickly as ELB scales.",""],
+ ["300","seconds","Deregistration delay default","Range 0–3,600 s. CLB calls it connection draining.",""],
+ ["30","seconds","ALB health check interval","Range 5–300 s. Timeout 5 s.","Healthy threshold 5, unhealthy threshold 2."],
+ ["7","days","Max sticky duration","Duration-based stickiness: 1 second to 7 days.","Cookie AWSALB (app-based: AWSALBAPP)."],
+ ["6081","UDP port","GENEVE port","GWLB talks to appliances with GENEVE on port 6081.",""],
+ ["100","rules","Rules per ALB","Default, not counting default rules; adjustable.","5 condition values per rule."],
+ ["25","certs","Extra certificates per ALB","Served by SNI, plus the default certificate; adjustable.",""],
+ ["1","function","Lambda per target group","A lambda target group holds one function.","One load balancer per target group."],
+ ["5","target groups","Weighted forward action","One forward action can split traffic over up to 5 target groups.",""],
+ ["1,000","targets","Targets per target group","Instances or IPs; adjustable.",""],
+ ["300","seconds","ASG default cooldown","Used by simple scaling policies only.",""],
+ ["300 / 0","seconds","Health check grace period","300 s by default in the console, 0 s with the CLI or SDK.",""],
+ ["1 h","default","Lifecycle hook timeout","Max wait: 48 h or 100 × heartbeat, whichever is smaller.",""],
+ ["24 h → 48 h","predictive","Predictive scaling","Needs 24 h of history (uses up to 14 days), forecasts 48 h, updates every 6 h.","Scales out only."],
+ ["90%","min healthy","Instance refresh default","Maximum healthy default 100%. Both 100% = launch before terminate.",""],
+ ["10% or 1","over max","AZ rebalancing margin","An ASG may exceed max by 10% or 1 instance (whichever is greater) while rebalancing.",""]]},
+
+{type:"deep",nav:"Nano facts",title:"Nano facts",sub:"Every small rule, grouped. Open what you need.",groups:[
+ {h:"All load balancers",items:["ELB is Regional; one node per enabled AZ, placed in one subnet you choose.","Clients use the DNS name; DNS returns node IPs with a 60 s TTL. Only the NLB has fixed IPs.","Internet-facing: public node IPs, public subnets. Internal: private node IPs only. Targets are reached by private IP in both cases.","A load balancer never terminates instances; an Auto Scaling group does.","Use Route 53 (AWS's DNS service; EDGE bible) alias records to point your domain at a load balancer.","Zonal shift (Amazon Application Recovery Controller) moves traffic away from one impaired AZ.","🆕 (Nov 2024) Capacity unit reservation: set a minimum capacity on an ALB or NLB before a known traffic spike."]},
+ {h:"ALB",items:["Layer 7: HTTP, HTTPS, HTTP/2, gRPC, WebSockets. Needs at least 2 AZs.","Rule conditions: host-header, path-pattern, http-header, query-string, http-request-method, source-ip.","Actions: forward (weighted, up to 5 target groups), redirect, fixed-response, authenticate (OIDC or Cognito).","Target types: instance, ip, lambda. One Lambda function per target group.","Routing algorithms: round robin (default), least outstanding requests, weighted random (with Automatic Target Weights anomaly mitigation, 🆕 Nov 2023).","Adds X-Forwarded-For, X-Forwarded-Proto and X-Forwarded-Port headers.","Integrates with AWS WAF (a web application firewall; SEC bible) and sits behind CloudFront (AWS's CDN; EDGE bible).","🆕 2025: URL and host-header rewrite (Oct), JWT validation (Nov). mTLS since Nov 2023."]},
+ {h:"NLB",items:["Layer 4: TCP, UDP, TLS, TCP_UDP, 🆕 QUIC and TCP_QUIC (Nov 2025).","One static IP per AZ; an Elastic IP per AZ if internet-facing.","Target types: instance, ip, alb (an ALB as target). No lambda.","Client IP preserved by default for instance targets and UDP; off by default for ip targets with TCP/TLS. Proxy protocol v2 for the rest.","Stickiness by source IP. Cross-zone off by default; inter-AZ data is charged when on.","🆕 (Aug 2023) Security groups, only if added at creation.","Endpoint services (PrivateLink) sit behind an NLB."]},
+ {h:"GWLB",items:["Layer 3; listens for all IP packets on all ports.","Sends traffic to appliances with GENEVE on UDP port 6081.","GWLB endpoints in consumer VPCs are next hops in route tables (including IGW ingress route tables).","Flow stickiness: 5-tuple by default, 3-tuple or 2-tuple optional.","Cross-zone off by default; charged when on."]},
+ {h:"CLB",items:["Previous generation: TCP, SSL, HTTP, HTTPS.","Instances register directly (no target groups); no path or host routing; no SNI.","Connection draining (default 300 s) = deregistration delay.","Proxy protocol version 1 on TCP listeners.","Cross-zone: on by default in the console, off via API or CLI."]},
+ {h:"Auto Scaling groups",items:["Regional; spans AZs through subnets in one VPC.","Launch templates are versioned; 🆕 accounts created on or after Oct 1, 2024 can't create launch configurations.","Min ≤ desired ≤ max. Policies change desired.","Health checks: EC2 (default), ELB, VPC Lattice, EBS, custom. Grace period 300 s (console) / 0 s (CLI).","Default cooldown 300 s, simple policies only; use a default instance warmup for the rest.","Standby state: take an instance out of service to troubleshoot without terminating it.","Capacity Rebalancing replaces Spot Instances that get a rebalance recommendation.","Maximum instance lifetime: replace instances older than a set age."]},
+ {h:"Scaling and lifecycle",items:["Target tracking: AWS manages the alarms; scales out fast and in slowly. Multiple target tracking policies: scale out if any says so, scale in only if all agree.","Step and simple scaling: you create the CloudWatch alarm.","Predictive: 24 h of data minimum, up to 14 days used, 48 h forecast, refresh every 6 h, forecast-only mode first, scales out only.","Warm pool states: Stopped, Hibernated, Running. Default size = max − desired. 🆕 Nov 2025: mixed instances groups supported.","Lifecycle hooks: Pending:Wait and Terminating:Wait; default 1 h; max 48 h or 100 × heartbeat. Results: CONTINUE or ABANDON.","Instance refresh: min healthy 90% default; checkpoints; skip matching; auto rollback; max 14 days."]}]},
+
+{type:"traps",nav:"Trap cards",title:"Trap cards",sub:"Decide true or false, then tap.",cards:[
+ ["Scope","A load balancer lives in one AZ.","<b>False.</b> It's Regional, with one node in each AZ you enable."],
+ ["Targets","Targets behind an internet-facing ALB need public IPs.","<b>False.</b> The load balancer reaches targets by private IP; targets can sit in private subnets."],
+ ["NLB","An ALB gives you a static IP address you can allow-list.","<b>False.</b> Only the NLB has static IPs (one per AZ, Elastic IP optional). Put an NLB in front of the ALB if you need both."],
+ ["Targets","An NLB can send traffic straight to a Lambda function.","<b>False.</b> Lambda targets are ALB only."],
+ ["Health","When a target fails ALB health checks, the ALB terminates it.","<b>False.</b> The ALB only stops routing to it. An Auto Scaling group with ELB health checks replaces it."],
+ ["ASG","By default an Auto Scaling group replaces an instance whose app returns HTTP 500.","<b>False.</b> The default is EC2 health checks only. Turn on ELB health checks."],
+ ["Cross-zone","Turning on cross-zone load balancing on an NLB is free.","<b>False.</b> NLB and GWLB charge for inter-AZ data when it's on. ALB cross-zone has no inter-AZ charge."],
+ ["Cross-zone","You can turn off cross-zone load balancing on an ALB.","<b>True.</b> Not at the load balancer level, but since Nov 2022 per target group."],
+ ["SNI","A Classic Load Balancer can serve many HTTPS domains with SNI.","<b>False.</b> CLB has one certificate per listener. Use an ALB or NLB."],
+ ["GWLB","GWLB talks to its appliances with VXLAN on port 4789.","<b>False.</b> It uses GENEVE on port 6081."],
+ ["Predictive","Predictive scaling removes instances when the forecast drops.","<b>False.</b> It only scales out; add a dynamic policy to scale in."],
+ ["Cooldown","Target tracking policies wait for the 300 s default cooldown.","<b>False.</b> Cooldowns apply to simple scaling; target tracking and step use instance warm-up."],
+ ["Termination","Scale-in protection stops an unhealthy instance from being replaced.","<b>False.</b> It only protects from scale-in; health replacement still happens."],
+ ["NLB","Security groups can be added to any existing NLB.","<b>False.</b> Only if the NLB was created with at least one security group."]]},
+
+{type:"triggers",nav:"Exam triggers",title:"Exam triggers",sub:"When the question says this, think that.",items:[
+ ["“Route /api and /images to different services”","ALB path-based routing"],
+ ["“Several domains on one load balancer with HTTPS”","ALB host-based rules + SNI with multiple certificates"],
+ ["“Static IP / Elastic IP / allow-list the load balancer”","NLB (put an ALB behind it for HTTP routing)"],
+ ["“UDP, gaming, millions of requests per second, ultra-low latency”","NLB"],
+ ["“Third-party firewall / IDS appliances inspect all traffic”","GWLB + GWLB endpoints (GENEVE 6081)"],
+ ["“Users lose their session when switching servers”","Sticky sessions (or move sessions to a shared store)"],
+ ["“The app needs the client's real IP”","X-Forwarded-For (ALB) / proxy protocol v2 or client IP preservation (NLB)"],
+ ["“In-flight requests fail during scale-in or deploys”","Deregistration delay (connection draining)"],
+ ["“Instances pass EC2 checks but the app is down and isn't replaced”","Turn on ELB health checks for the ASG"],
+ ["“Keep average CPU at 50%”","Target tracking scaling policy"],
+ ["“Traffic jumps every Monday at 9 am”","Scheduled action (or predictive scaling)"],
+ ["“Instances take 10 minutes to boot; scale-out is too slow”","Warm pool (and predictive scaling)"],
+ ["“Run a script / copy logs before an instance launches or terminates”","Lifecycle hook"],
+ ["“Roll out a new AMI to the whole group safely”","Instance refresh (min healthy %, checkpoints, auto rollback)"]]}
+],
+mem:[
+ {ch:"Why ELB",f:"ELB and ASG Scope (both Regional; span the AZs you enable in one VPC)",m:"The ELBOW (ELB) and the ELEVATOR (Auto Scaling) each serve ONE city (Regional) and stop on every enabled floor-zone (AZs) of ONE building (VPC)."},
+ {ch:"LB anatomy",at:"puts a load balancer node in one subnet",f:"Load Balancer Nodes (one node per enabled AZ, in one subnet you choose)",m:"The ELBOW grows one KNUCKLE (node) per AZ, and each knuckle rests on ONE SUBMARINE deck (subnet)."},
+ {ch:"LB anatomy",at:"with a 60-second TTL",f:"LB DNS Name (clients use the DNS name; node IPs with a 60 s TTL; ALB, CLB and GWLB have no fixed IP)",m:"The ELBOW's phonebook entry lasts SIXTY seconds (60 s TTL), so always call the NAME (DNS name), never a remembered number."},
+ {ch:"LB anatomy",at:"must have at least 2 AZs",f:"ALB Minimum AZs (at least 2)",m:"APPS always stand on TWO legs (2 AZs minimum)."},
+ {ch:"LB anatomy",at:"nodes have public IPs",f:"Internet-facing vs Internal (internet-facing: public node IPs, public subnets; internal: private IPs only; both reach targets by private IP)",m:"The FRONT-DOOR ELBOW (internet-facing) shows a PUBLIC face, the BACK-OFFICE ELBOW (internal) whispers PRIVATELY, and both talk to the workers in private (targets by private IP)."},
+ {ch:"Four LB types",at:"Application Load Balancer: Layer 7",f:"ALB vs. NLB vs. GWLB Layers (ALB = L7 HTTP; NLB = L4 TCP/UDP; GWLB = L3 IP/GENEVE)",m:"APPS (ALB) speak HTTP on floor SEVEN (Layer 7), NERDS (NLB) scream TCP on floor FOUR (Layer 4), and GATEKEEPERS (GWLB) inspect raw IP packets on floor THREE (Layer 3 / GENEVE)."},
+ {ch:"Four LB types",at:"the previous generation",f:"CLB (legacy; TCP, SSL, HTTP, HTTPS; no path/host routing; no target groups)",m:"The CLASSIC CAR (CLB) still runs on old roads (TCP, SSL, HTTP, HTTPS) but has no GPS (no path or host routing) and no passenger list (no target groups)."},
+ {ch:"ALB rules",at:"Up to 5 condition values per rule",f:"ALB Rule Conditions (host-header, path-pattern, http-header, query-string, http-request-method, source-ip; 5 condition values per rule)",m:"The APPS mail clerk checks the HOUSE (host), the PATH, the HAT (header), the QUESTION (query string), the METHOD and the SOURCE, with at most FIVE stickers (5 condition values) per rule."},
+ {ch:"ALB rules",at:"forward to target groups",f:"ALB Rule Actions (forward, redirect, fixed-response, authenticate OIDC/Cognito)",m:"The clerk can FORWARD the letter, REDIRECT it (HTTP to HTTPS), STAMP a fixed reply without a server (fixed-response), or demand an ID card first (authenticate)."},
+ {ch:"ALB rules",at:"up to 5 target groups",f:"Weighted Target Groups (one forward action, up to 5 target groups, by weight; canary / blue-green)",m:"FIVE buckets (5 target groups) on a scale (weights): pour NINETY into blue and TEN into green (canary)."},
+ {ch:"ALB rules",at:"Default 100 rules per ALB",f:"Rules per ALB (100 by default, excluding default rules)",m:"The APPS clerk's rule book has ONE HUNDRED pages (100 rules), plus the blank last page (default rule) for free."},
+ {ch:"Target groups",at:"Public IPs can't be targets",f:"IP Target Type (private IPs in the VPC, peered VPCs or on-premises; never public IPs)",m:"TARGET GROUPIES of the IP club must show a PRIVATE pass (private IPs: VPC, peered VPC, on-prem); PUBLIC tickets are refused."},
+ {ch:"Target groups",at:"One function per target group",f:"Lambda Targets (ALB only; one function per target group)",m:"Only the APPS (ALB) can call the LAMB (Lambda), and each fan club (target group) gets just ONE lamb."},
+ {ch:"Target groups",at:"Register an ALB as the target of an NLB",f:"ALB as an NLB Target (NLB static IPs or PrivateLink in front of ALB routing)",m:"The NERDS carry the APPS on their backs: NERDS give the fixed LANDLINE (static IP), APPS do the clever routing (ALB as NLB target)."},
+ {ch:"Target groups",at:"1,000 targets per target group",f:"Target Group Quotas (1,000 targets per target group; 1 load balancer per target group)",m:"A fan club holds a THOUSAND fans (1,000 targets) but follows only ONE band (1 load balancer per target group)."},
+ {ch:"Health & draining",f:"ALB Health Check Defaults (interval 30 s; timeout 5 s; healthy threshold 5; unhealthy threshold 2; success code 200)",m:"Dr. ELBOW knocks every THIRTY seconds (30 s), waits FIVE seconds (5 s timeout), needs FIVE good answers to discharge you (healthy 5) and only TWO silences to bench you (unhealthy 2), and smiles at code TWO-HUNDRED (200)."},
+ {ch:"Health & draining",f:"ELB Doesn't Terminate (unhealthy targets only stop getting traffic; an ASG replaces them; all unhealthy = fail open)",m:"Dr. ELBOW only BENCHES sick players (stops traffic); the ASGARD coach (ASG) swaps them out; if the WHOLE team is sick, the doctor lets everyone play (fail open)."},
+ {ch:"Health & draining",f:"Deregistration Delay (default 300 s; 0–3,600 s; CLB calls it connection draining)",m:"Leaving players get a FIVE-minute (300 s) goodbye lap, never longer than an HOUR (3,600 s); the CLASSIC CAR calls it DRAINING the tank (connection draining)."},
+ {ch:"Health & draining",f:"Slow Start (ALB; 30–900 s ramp for new targets)",m:"A rookie gets a SLOW START: from THIRTY seconds to NINE HUNDRED (30–900 s) of gentle passes before full play."},
+ {ch:"NLB up close",at:"one static IP per enabled AZ",f:"NLB Static IPs (one static IP per AZ; one Elastic IP per AZ if internet-facing)",m:"NERDS keep ONE LANDLINE per zone (static IP per AZ) and can bring their OWN number (Elastic IP)."},
+ {ch:"NLB up close",at:"targets see the real client IP",f:"NLB Client IP (preserved for instance targets and UDP; off by default for ip targets over TCP/TLS)",m:"NERDS pass your real FACE (client IP) to INSTANCE friends and on UDP calls, but cover it for IP friends on TCP unless asked."},
+ {ch:"NLB up close",at:"an NLB can have security groups",f:"🆕 NLB Security Groups (since Aug 2023; only if added at creation)",m:"Since AUGUST (Aug 2023) NERDS may wear SECURITY GUARD badges, but only if pinned on at BIRTH (at creation)."},
+ {ch:"GWLB",at:"sends it on UDP port 6081",f:"GWLB GENEVE (GENEVE encapsulation on UDP port 6081; appliances see the original packet)",m:"GATEKEEPERS at GENEVA airport (GENEVE) use gate SIXTY-EIGHTY-ONE (port 6081), and your suitcase arrives unopened (original packet kept)."},
+ {ch:"GWLB",at:"next hop in route tables",f:"GWLB Endpoint (in each consumer VPC; next hop in route tables, incl. IGW ingress route table)",m:"The GATEKEEPERS' DOORMAN (GWLB endpoint) is written into every ROAD MAP (route table) as the NEXT HOP, even at the main IGLOO gate (IGW ingress route)."},
+ {ch:"Stickiness",at:"1 second to 7 days",f:"ALB Duration-based Stickiness (cookie AWSALB; 1 second to 7 days)",m:"The ALB slaps a STICKY NOTE named AWSALB on your forehead that lasts from ONE second to SEVEN days."},
+ {ch:"Stickiness",at:"Your app sets its own cookie",f:"Application-based Stickiness (your app's cookie + AWSALBAPP; names AWSALB, AWSALBAPP, AWSALBTG reserved)",m:"Your APP writes its own STICKY NOTE, and the ALB staples an APP-STAMP (AWSALBAPP) beside it; the names AWSALB, AWSALBAPP and AWSALBTG are reserved."},
+ {ch:"Stickiness",at:"An NLB sticks by",f:"NLB Stickiness (by source IP; no cookies)",m:"NERDS don't read STICKY NOTES; they remember your HOME ADDRESS (source IP)."},
+ {ch:"Cross-zone",at:"Always on at the load balancer level",f:"Cross-zone Defaults (ALB always on, per-TG off allowed, no charge; NLB and GWLB off, charged when on; CLB console on, API off, no charge)",m:"APPS cross the ZEBRA CROSSING always and FREE (ALB on, no charge, may close per target group); NERDS and GATEKEEPERS must switch it on and pay a TOLL (NLB/GWLB off, charged); the CLASSIC CAR crosses free when the CONSOLE drives, but not when the API drives."},
+ {ch:"TLS & SNI",f:"SNI (one listener, many certificates by hostname; ALB and NLB yes, CLB no; 25 extra certificates per ALB)",m:"The SNEAKY (SNI) bouncer flips through TWENTY-FIVE (25) extra name tags to match each guest's site; APPS and NERDS can do it, the CLASSIC CAR doorman has only ONE tag."},
+ {ch:"TLS & SNI",f:"TLS Termination (LB decrypts and offloads; re-encrypt to HTTPS targets, or NLB TCP pass-through for end-to-end)",m:"The ELBOW CRACKS the safe (TLS termination) so servers don't sweat; for a sealed safe all the way, the NERDS just CARRY it unopened (TCP pass-through)."},
+ {ch:"TLS & SNI",f:"ACM Certificates (free public certs, auto-renew; Regional: use ACM in the load balancer's Region)",m:"ACME (ACM) prints FREE badges that RENEW themselves, but each print shop serves only its own TOWN (Regional)."},
+ {ch:"TLS & SNI",f:"🆕 Mutual TLS (ALB since Nov 2023; NLB since Nov 2026; client certificates checked against a trust store)",m:"Since NOVEMBER (Nov 2023) the APPS bouncer checks the GUEST's badge too (mTLS), and the NERDS joined in a later NOVEMBER (Nov 2026)."},
+ {ch:"Client IP",at:"X-Forwarded-For (the client IP)",f:"X-Forwarded Headers (ALB and CLB add X-Forwarded-For, -Proto, -Port; HTTP only)",m:"The X-FORWARDED FOX writes the sender's address (For), the transport (Proto) and the door number (Port) on every HTTP envelope."},
+ {ch:"Client IP",at:"NLB uses version 2",f:"Proxy Protocol (header with client IP before TCP data; NLB = v2 binary; CLB = v1 text)",m:"The PROXY PARROT squawks the caller's address before the TCP chat: TWO squawks for NERDS (v2), ONE for the CLASSIC CAR (v1)."},
+ {ch:"ASG basics",at:"accounts created on or after Oct 1, 2024",f:"🆕 Launch Configurations Retired (no new instance types since Jan 2023; accounts created on/after Oct 1, 2024 can't create them; use launch templates)",m:"The old LAUNCH CONFETTI (launch configurations) stopped getting new colours in JANUARY 2023 and newborn accounts since OCTOBER 2024 can't throw it at all: use the versioned LAUNCH-PAD TEMPLATE."},
+ {ch:"ASG basics",at:"The ASG keeps the running count",f:"ASG Capacity (min ≤ desired ≤ max; ASG keeps running = desired)",m:"ASGARD keeps the DESIRED number of guards on the wall, never fewer than MIN, never more than MAX."},
+ {ch:"ASG basics",at:"may go over max by",f:"AZ Rebalancing (launch before terminate; may exceed max by 10% or 1 instance, whichever is greater)",m:"When ASGARD rebalances its towers, it hires the new guard FIRST, letting the wall bulge by TEN percent or ONE guard (whichever is bigger)."},
+ {ch:"ASG basics",at:"Pick subnets in several AZs",f:"ASG Scope (Regional; spans AZs through subnets in one VPC; can't span Regions)",m:"ASGARD's wall runs through many ZONES (AZs) of ONE kingdom (Region), stone by stone through SUBMARINE decks (subnets)."},
+ {ch:"ASG health",at:"Turn on ELB health checks",f:"ASG Health Check Types (EC2 default, always on; ELB optional for app health; also VPC Lattice, EBS, custom)",m:"ASGARD's NURSE checks only a pulse (EC2 default); to see a broken app, read Dr. ELBOW's X-ray (ELB health check); extra doctors: LATTICE, EBS and CUSTOM."},
+ {ch:"ASG health",at:"Default 300 s in the console",f:"Health Check Grace Period (300 s console default; 0 s with CLI/SDK)",m:"A new guard gets a FIVE-minute nap (300 s) when hired in the CONSOLE, but ZERO naps (0 s) when hired by the CLI robot."},
+ {ch:"Scaling policies",at:"like a thermostat",f:"Target Tracking (metric + target value; AWS manages alarms; ASGAverageCPUUtilization, ASGAverageNetworkIn/Out, ALBRequestCountPerTarget)",m:"ASGARD's THERMOSTAT (target tracking) holds the hall at FIFTY degrees (50% CPU) and wires its own alarm bells (managed alarms)."},
+ {ch:"Scaling policies",at:"You create the alarm and set",f:"Step vs Simple Scaling (step: steps by breach size, reacts during activity; simple: one step then waits for cooldown)",m:"The STAIRCASE (step) climbs more steps the hotter it gets, while SIMPLE SIMON takes one step and NAPS (cooldown)."},
+ {ch:"Scaling policies",at:"Machine learning on history",f:"Predictive Scaling (needs 24 h of data; uses up to 14 days; forecasts 48 h; updates every 6 h; forecast-only first; scales out only)",m:"The PSYCHIC (predictive) reads TWENTY-FOUR hours of palm lines (24 h minimum), up to FOURTEEN days old, predicts FORTY-EIGHT hours ahead, rechecks every SIX hours, and only ever HIRES (scales out)."},
+ {ch:"Scaling policies",at:"Set min, max or desired at a date",f:"Scheduled Scaling (set min/max/desired at a time or cron; predictable clock-based load)",m:"The CALENDAR (scheduled action) rings at 8 a.m. every weekday and sets the guard count before the crowd arrives."},
+ {ch:"Scaling policies",at:"backlog per instance",f:"SQS Worker Scaling (target tracking on backlog per instance = messages ÷ instances)",m:"Count the SQUIRRELS' (SQS) nuts PER guard (backlog per instance) and let the THERMOSTAT keep that number steady."},
+ {ch:"Scaling policies",at:"high-resolution",f:"🆕 High-resolution Target Tracking (Nov 2024; sub-minute metrics down to 10 s)",m:"Since NOVEMBER 2024 the THERMOSTAT reads the hall every TEN seconds (high-resolution metrics)."},
+ {ch:"Warm-up & pools",at:"Default 300 s. Target tracking",f:"Cooldown (default 300 s; simple scaling only; target tracking and step use instance warm-up)",m:"SIMPLE SIMON's COOL-DOWN fan spins FIVE minutes (300 s); the THERMOSTAT and STAIRCASE ignore it and use WARM-UP instead."},
+ {ch:"Warm-up & pools",at:"Stopped (cheapest",f:"Warm Pool States (Stopped = pay EBS + Elastic IPs only; Hibernated = RAM saved to EBS; Running = discouraged; default size = max − desired)",m:"Spare guards nap in the WARM POOL hot tub: ASLEEP (Stopped, pay only for towels: EBS + EIPs), DREAMING (Hibernated, memories saved to EBS) or AWAKE (Running, full pay); the tub holds MAX minus DESIRED guards."},
+ {ch:"Warm-up & pools",at:"warm pools work with",f:"🆕 Warm Pools + Mixed Instances (Nov 2025; On-Demand only, no weights)",m:"Since NOVEMBER 2025 MIXED guards can share the hot tub, as long as they're ON-DEMAND guards with no weights."},
+ {ch:"Lifecycle hooks",f:"Lifecycle Hooks (Pending:Wait and Terminating:Wait; default 1 h; max 48 h or 100 × heartbeat; CONTINUE or ABANDON)",m:"CAPTAIN HOOK on a LIFE-CYCLE stops guards at the gate IN (Pending:Wait) and OUT (Terminating:Wait) for ONE hour (1 h default), stretched up to FORTY-EIGHT (48 h) or a HUNDRED heartbeats, then shouts CONTINUE or ABANDON."},
+ {ch:"Lifecycle hooks",f:"Lifecycle Hook Targets (EventBridge, SNS, SQS; 🆕 Lambda directly since Jul 2025)",m:"CAPTAIN HOOK sends word by EVENT BRIDGE, SNEEZE (SNS) or SQUIRREL (SQS), and since JULY 2025 he can poke the LAMB (Lambda) directly."},
+ {ch:"Termination & refresh",at:"AZ with the most instances",f:"Default Termination Policy (AZ with most instances → allocation strategy (mixed) → outdated launch config/template → closest to next billing hour → random)",m:"The TERMINATOR walks into the most CROWDED zone, follows the SHOPPING STRATEGY (allocation), picks the OLDEST uniform (outdated config), then the one whose BILL is due next hour, and finally flips a COIN."},
+ {ch:"Termination & refresh",at:"protected from scale-in",f:"Scale-in Protection (skipped on scale-in; still replaced if unhealthy; manual terminate still works)",m:"PROTECTED guards wear a FORCE-FIELD against layoffs (scale-in), but not against the doctor (health replacement) or the king's direct order (manual terminate)."},
+ {ch:"Termination & refresh",at:"Minimum healthy percentage",f:"Instance Refresh (rolling replace; min healthy 90% default, max healthy 100%; checkpoints, skip matching, auto rollback)",m:"Pressing F5 (instance refresh) swaps guards while NINETY percent (90%) stay on the wall, with CHECKPOINT pauses, SKIPPING guards already in new uniforms, and an UNDO button (auto rollback)."}
+],
+quiz:[
+ {q:"What is the scope of an Elastic Load Balancing load balancer?",o:["Regional: it spans the AZs you enable in one VPC","One Availability Zone","Global, across all Regions","One subnet only"],a:0,e:"A load balancer is Regional, with one node in each AZ you enable.",
+  r:{q:"You enable three AZs for a load balancer. How many Regions can it serve traffic in?",o:["One, its own Region","Three, one per AZ","All Regions","Two, its own and the nearest"],a:0,e:"A load balancer never spans Regions; it spans AZs of one Region."}},
+ {q:"Where does ELB place the load balancer nodes?",o:["One node per enabled AZ, in a subnet you choose in that AZ","All nodes in the first subnet you choose","One node per target","One node per Region, outside your VPC"],a:0,e:"Enabling an AZ creates a node in the subnet you picked for that AZ.",
+  r:{q:"You enable AZ a and AZ b for a load balancer, choosing one subnet in each. What does ELB create?",o:["A load balancer node in each of those subnets","A node only in AZ a","A node in every subnet of the VPC","No nodes; it runs outside the VPC"],a:0,e:"One node per enabled AZ, in the chosen subnet."}},
+ {q:"What is the minimum number of AZs an Application Load Balancer needs?",o:["2","1","3","6"],a:0,e:"An ALB must have at least two AZs enabled.",
+  r:{q:"You try to create an ALB with a subnet in only one AZ. What happens?",o:["It's not allowed: an ALB needs at least 2 AZs","It works, with reduced performance","It works only as an internal ALB","AWS adds a second AZ automatically"],a:0,e:"Two AZs minimum for an ALB."}},
+ {q:"How do the nodes of an internal load balancer differ from those of an internet-facing one?",o:["Internal nodes have only private IPs","Internal nodes have public IPs but no DNS name","Internal nodes can't use target groups","Internal nodes live outside the VPC"],a:0,e:"Internet-facing nodes get public IPs; internal ones private IPs only.",
+  r:{q:"An internet-facing ALB sends requests to its EC2 targets. Which addresses does it use to reach them?",o:["The targets' private IPs","The targets' public IPs","The targets' Elastic IPs only","The client's IP"],a:0,e:"Both schemes reach targets by private IP, so targets can stay in private subnets."}},
+ {q:"At which OSI layer does an Application Load Balancer work?",o:["Layer 7","Layer 4","Layer 3","Layer 2"],a:0,e:"ALB reads HTTP requests: Layer 7.",
+  r:{q:"Which load balancer type can read URL paths and HTTP headers?",o:["Application Load Balancer","Network Load Balancer","Gateway Load Balancer","None of the ELB types"],a:0,e:"Only the Layer 7 ALB reads HTTP content."}},
+ {q:"Which load balancer type supports UDP traffic?",o:["Network Load Balancer","Application Load Balancer","Classic Load Balancer","None of them"],a:0,e:"NLB works at Layer 4 with TCP, UDP, TLS and TCP_UDP.",
+  r:{q:"A voice app sends its media over UDP. Which load balancer can carry it?",o:["NLB","ALB","CLB","An ALB with a UDP listener"],a:0,e:"ALB and CLB have no UDP listeners; NLB does."}},
+ {q:"Which protocol and port does a Gateway Load Balancer use to exchange traffic with its appliances?",o:["GENEVE on UDP port 6081","VXLAN on UDP port 4789","GRE on port 47","HTTPS on port 443"],a:0,e:"GWLB wraps packets in GENEVE on port 6081.",
+  r:{q:"A firewall vendor's appliance must accept traffic from a GWLB. Which port must it listen on?",o:["6081","4789","443","8080"],a:0,e:"GENEVE uses UDP port 6081."}},
+ {q:"Which feature does a Classic Load Balancer lack?",o:["Routing by URL path or host name","HTTPS listeners","Health checks","Cross-zone load balancing"],a:0,e:"CLB has no listener rules; path and host routing need an ALB.",
+  r:{q:"Why is the Classic Load Balancer almost never the right exam answer?",o:["It's the legacy generation, without path/host routing, target groups or SNI","It works only in one AZ","It can't do health checks","It only supports UDP"],a:0,e:"CLB is legacy; ALB or NLB replace it."}},
+ {q:"Which ALB rule condition sends api.example.com and shop.example.com to different target groups?",o:["host-header","path-pattern","source-ip","http-request-method"],a:0,e:"Host-based routing uses the host-header condition.",
+  r:{q:"Requests for /images/* must go to one target group and everything else to another. Which ALB condition do you use?",o:["path-pattern","host-header","query-string","source-ip"],a:0,e:"Path-based routing uses path-pattern."}},
+ {q:"Which ALB action sends every HTTP request to the HTTPS version of the URL?",o:["redirect","fixed-response","forward","authenticate"],a:0,e:"A redirect action on the HTTP:80 listener returns a 301 to HTTPS.",
+  r:{q:"Which ALB action can return a 404 page with no server behind it?",o:["fixed-response","redirect","forward","authenticate-oidc"],a:0,e:"fixed-response returns a status code and body from the ALB itself."}},
+ {q:"How can one ALB forward action send 10% of traffic to a new version of an app?",o:["Forward to weighted target groups (up to 5 per action)","Create a second ALB","Use sticky sessions","Use a fixed-response action"],a:0,e:"Weighted target groups split traffic for canary and blue/green.",
+  r:{q:"What's the maximum number of target groups in one weighted forward action on an ALB?",o:["5","2","10","100"],a:0,e:"Up to 5 target groups per forward action."}},
+ {q:"Which load balancer can use a Lambda function as a target?",o:["Only the ALB","Only the NLB","ALB and NLB","Every ELB type"],a:0,e:"The lambda target type exists on ALBs only.",
+  r:{q:"How many Lambda functions can one lambda target group hold?",o:["1","5","10","1,000"],a:0,e:"One function per target group."}},
+ {q:"Which target type lets an NLB send traffic to an Application Load Balancer?",o:["alb","instance","lambda","gateway"],a:0,e:"NLB target groups support the alb target type.",
+  r:{q:"Why put an ALB behind an NLB?",o:["To get the NLB's static IPs or PrivateLink plus the ALB's HTTP routing","To make the ALB cheaper","Because ALBs can't face the internet","To use Lambda targets on the NLB"],a:0,e:"NLB gives fixed IPs and PrivateLink; the ALB keeps Layer 7 routing."}},
+ {q:"Which addresses can you register in an ip target group?",o:["Private IPs in the VPC, peered VPCs or on-premises networks","Any public IP on the internet","Only Elastic IPs","Only IPv6 addresses"],a:0,e:"Public IPs can't be targets.",
+  r:{q:"Servers in your data center, reached over a Site-to-Site VPN, must sit behind an ALB. What do you register?",o:["Their private IPs in an ip target group","Their instance IDs","Their public IPs","A lambda target"],a:0,e:"ip targets can be on-premises private addresses."}},
+ {q:"With default ALB health check settings, how many consecutive failures mark a target unhealthy?",o:["2","5","3","10"],a:0,e:"Unhealthy threshold 2; healthy threshold 5; interval 30 s.",
+  r:{q:"What is the default interval between ALB health checks for instance targets?",o:["30 seconds","5 seconds","60 seconds","300 seconds"],a:0,e:"30 s by default (range 5–300)."}},
+ {q:"What does an ALB do when every target in a target group is unhealthy?",o:["Fails open: it routes to all targets anyway","Returns 503 for every request forever","Terminates all targets","Moves traffic to another Region"],a:0,e:"Some answer beats none, so it fails open.",
+  r:{q:"A target fails ALB health checks. Does the ALB terminate the instance?",o:["No, it only stops routing to it","Yes, immediately","Yes, after 300 seconds","Only if it's a Spot Instance"],a:0,e:"Load balancers reroute; Auto Scaling groups replace."}},
+ {q:"What is the default deregistration delay for a target group?",o:["300 seconds","30 seconds","60 seconds","3,600 seconds"],a:0,e:"300 s by default; range 0–3,600 s.",
+  r:{q:"On a Classic Load Balancer, what is the deregistration delay called?",o:["Connection draining","Slow start","Cooldown","Warm-up"],a:0,e:"Same idea: let in-flight requests finish before removal."}},
+ {q:"Which load balancer gives you one static IP address per AZ, optionally an Elastic IP?",o:["Network Load Balancer","Application Load Balancer","Gateway Load Balancer","Classic Load Balancer"],a:0,e:"Only the NLB has static IPs.",
+  r:{q:"How many Elastic IPs can you attach to an internet-facing NLB?",o:["One per enabled AZ","One in total","Up to 25","None"],a:0,e:"One per AZ (per subnet)."}},
+ {q:"What is true about security groups on an NLB today?",o:["You can add them only when you create the NLB","NLBs can never have security groups","You can add them to any existing NLB","They're required on every NLB"],a:0,e:"Since Aug 2023, NLBs support security groups, but only if associated at creation.",
+  r:{q:"An NLB was created last year without security groups. Can you attach one now?",o:["No, an NLB created without security groups can't get them later","Yes, from the console","Yes, but only via the CLI","Yes, after recreating its listeners"],a:0,e:"Security groups must be added at creation."}},
+ {q:"How does traffic in a consumer VPC reach a Gateway Load Balancer?",o:["Through a GWLB endpoint set as the next hop in route tables","Through the GWLB's public DNS name","Through VPC peering only","Through an ALB listener rule"],a:0,e:"GWLB endpoints are route table targets.",
+  r:{q:"Inbound internet traffic must be inspected before it reaches web servers. Where do you put the GWLB endpoint?",o:["As the next hop in the IGW ingress route table","In the web servers' security group","As a target of the ALB","In the NACL"],a:0,e:"The ingress route table sends traffic to the endpoint first."}},
+ {q:"Which cookie does an ALB create for duration-based stickiness?",o:["AWSALB","JSESSIONID","AWSELB","SESSIONID"],a:0,e:"AWSALB (plus AWSALBCORS); app-based uses AWSALBAPP.",
+  r:{q:"What range can an ALB's duration-based stickiness be set to?",o:["1 second to 7 days","1 minute to 1 hour","1 hour to 30 days","Exactly 24 hours"],a:0,e:"1 s to 7 days."}},
+ {q:"How does a Network Load Balancer keep a client on the same target?",o:["Stickiness by source IP","An AWSALB cookie","An application cookie","It can't"],a:0,e:"NLB doesn't read HTTP, so it can't use cookies.",
+  r:{q:"Many users sit behind one corporate NAT and all land on the same NLB target. Why?",o:["NLB stickiness is by source IP, and they share one","They share an AWSALB cookie","Cross-zone is off","The deregistration delay is too long"],a:0,e:"Source-IP stickiness groups everyone behind one IP."}},
+ {q:"What is the cross-zone default for a Network Load Balancer, and its cost when turned on?",o:["Off by default; inter-AZ data is charged when on","On by default; free","Always on; free","Off by default; free when on"],a:0,e:"NLB and GWLB: off, charged. ALB: on, free.",
+  r:{q:"Which load balancer type has cross-zone load balancing always on at the load balancer level, with no inter-AZ charge?",o:["ALB","NLB","GWLB","None"],a:0,e:"ALB; since Nov 2022 you can turn it off per target group."}},
+ {q:"AZ a has 2 targets, AZ b has 8, and cross-zone is off. What share does each target in AZ a get?",o:["25%","10%","50%","6.25%"],a:0,e:"Node a gets 50% of clients and splits it over 2 targets.",
+  r:{q:"Same setup (2 targets in AZ a, 8 in AZ b), but cross-zone is on. What share does each target get?",o:["10%","25%","6.25%","50%"],a:0,e:"Each node spreads over all 10 targets."}},
+ {q:"What lets one ALB serve HTTPS for many domain names, each with its own certificate?",o:["SNI (Server Name Indication)","X-Forwarded-For","Proxy protocol","Sticky sessions"],a:0,e:"SNI picks the certificate that matches the requested hostname.",
+  r:{q:"Which load balancer type can't use SNI to serve several certificates on one listener?",o:["Classic Load Balancer","Application Load Balancer","Network Load Balancer","None; all support SNI"],a:0,e:"CLB has one certificate per listener."}},
+ {q:"Which header tells your app the client's IP address behind an ALB?",o:["X-Forwarded-For","X-Forwarded-Proto","Host","X-Amzn-Trace-Id"],a:0,e:"X-Forwarded-Proto tells http or https; X-Forwarded-Port the port.",
+  r:{q:"Behind an ALB, your app must know whether the client used HTTP or HTTPS. Which header tells it?",o:["X-Forwarded-Proto","X-Forwarded-For","X-Forwarded-Port","Upgrade"],a:0,e:"Proto = protocol."}},
+ {q:"Which proxy protocol version does a Network Load Balancer use?",o:["Version 2","Version 1","Version 3","It doesn't support proxy protocol"],a:0,e:"NLB: v2 (binary). CLB: v1 (text).",
+  r:{q:"An NLB forwards TCP to ip targets and the app needs the client IP. Client IP preservation is off. What do you enable?",o:["Proxy protocol v2 on the target group","X-Forwarded-For","Sticky sessions","Cross-zone load balancing"],a:0,e:"Proxy protocol v2 adds the client address in front of the TCP data."}},
+ {q:"What should new Auto Scaling groups use to describe the instances they launch?",o:["A launch template","A launch configuration","An AMI only","A user data script"],a:0,e:"Launch configurations are legacy; new accounts (since Oct 1, 2024) can't create them.",
+  r:{q:"An account created in 2025 tries to create a launch configuration. What happens?",o:["It fails: accounts created on or after Oct 1, 2024 can't create them","It works from the CLI only","It works for old instance types","It works but shows a warning"],a:0,e:"Use launch templates."}},
+ {q:"An ASG has min 2, desired 4, max 6. A target tracking policy wants 9 instances. How many run?",o:["6","9","4","2"],a:0,e:"Desired can't go above max.",
+  r:{q:"What does an Auto Scaling group do with the desired capacity?",o:["Keeps the number of running instances equal to it, between min and max","Treats it as a maximum only","Ignores it when policies exist","Uses it only at creation"],a:0,e:"The ASG always works toward desired."}},
+ {q:"Instances pass EC2 status checks but the app returns errors, and the ASG never replaces them. What fixes this?",o:["Turn on ELB health checks for the Auto Scaling group","Increase the cooldown","Turn on sticky sessions","Add a scheduled action"],a:0,e:"By default the ASG only uses EC2 checks.",
+  r:{q:"Which health check type does an Auto Scaling group use by default?",o:["EC2 status checks","ELB health checks","EBS health checks","Custom health checks"],a:0,e:"EC2 checks are default and always on; ELB checks are opt-in."}},
+ {q:"What is the default health check grace period when you create an Auto Scaling group in the console?",o:["300 seconds","0 seconds","60 seconds","3,600 seconds"],a:0,e:"300 s in the console; 0 s with the CLI or SDK.",
+  r:{q:"Why does an Auto Scaling group have a health check grace period?",o:["So new instances aren't replaced while they're still booting","To delay scale-in","To keep instances in a warm pool","To slow down health check intervals"],a:0,e:"It waits after InService before acting on failed checks."}},
+ {q:"Which scaling policy keeps a metric near a value, like a thermostat?",o:["Target tracking","Step scaling","Simple scaling","Scheduled scaling"],a:0,e:"You set metric + target; AWS manages the alarms.",
+  r:{q:"Which is a predefined target tracking metric for an Auto Scaling group?",o:["ALBRequestCountPerTarget","ASGAverageMemoryUtilization","ASGTotalDiskReadBytes","ALBActiveConnectionCount"],a:0,e:"Also ASGAverageCPUUtilization and ASGAverageNetworkIn/Out."}},
+ {q:"How much history does predictive scaling need before it can forecast?",o:["24 hours","1 hour","7 days","30 days"],a:0,e:"It forecasts 48 h ahead and works best with 2 weeks of data.",
+  r:{q:"The forecast says load will drop tonight. What does a predictive scaling policy do?",o:["Nothing: it only scales out; a dynamic policy must scale in","It scales in to match","It terminates the warm pool","It sets min to 0"],a:0,e:"Predictive scaling never removes capacity."}},
+ {q:"Which scaling policies wait for the cooldown period?",o:["Simple scaling policies","Target tracking policies","Step scaling policies","Scheduled actions"],a:0,e:"Default cooldown 300 s, for simple policies only.",
+  r:{q:"What is the default cooldown of an Auto Scaling group?",o:["300 seconds","60 seconds","0 seconds","900 seconds"],a:0,e:"300 s (5 minutes)."}},
+ {q:"In which warm pool state do you pay only for EBS volumes and Elastic IPs?",o:["Stopped","Running","Pending","InService"],a:0,e:"Hibernated also avoids instance cost; Running is full price.",
+  r:{q:"What is the default size of a warm pool?",o:["Maximum capacity minus desired capacity","Equal to desired capacity","Always 1 instance","Twice the maximum capacity"],a:0,e:"max − desired, unless you set a custom value."}},
+ {q:"What is the default heartbeat timeout of a lifecycle hook?",o:["1 hour","5 minutes","48 hours","300 seconds"],a:0,e:"Max wait: 48 h or 100 × heartbeat, whichever is smaller.",
+  r:{q:"A launch hook's script needs more time. How does it keep the instance waiting?",o:["Call record-lifecycle-action-heartbeat","Increase the cooldown","Set the grace period to 0","Add a scheduled action"],a:0,e:"Each heartbeat restarts the timeout, up to the global max."}},
+ {q:"During scale-in, what does the default termination policy look at first?",o:["Which AZ has the most instances","Which instance is newest","Which instance has the lowest CPU","Which instance is closest to the billing hour"],a:0,e:"AZ balance first, then outdated configuration, then billing hour, then random.",
+  r:{q:"After choosing the AZ, which instances does the default policy prefer to terminate?",o:["Ones using an outdated launch template or configuration","The newest ones","Ones protected from scale-in","Ones with the most connections"],a:0,e:"Old configurations go first."}},
+ {q:"If no instance maintenance policy is set, what is the default minimum healthy percentage for an instance refresh?",o:["90%","100%","50%","0%"],a:0,e:"Maximum healthy defaults to 100%.",
+  r:{q:"You want an instance refresh to launch each new instance before terminating an old one. What do you set?",o:["Minimum and maximum healthy percentage both to 100%","Minimum healthy to 0%","A cooldown of 0","Scale-in protection on all instances"],a:0,e:"100/100 forces launch-before-terminate."}},
+ {q:"A company runs /orders, /users and /search as separate services behind one domain. Which setup is simplest?",o:["One ALB with path-based rules to three target groups","Three NLBs","One CLB per service","A GWLB with three appliances"],a:0,e:"Path routing is an ALB feature.",
+  r:{q:"Two microservices share example.com: /cart and /pay. What routes them with the fewest load balancers?",o:["One ALB with path-pattern rules","Two NLBs with Elastic IPs","A CLB with two listeners","Two GWLBs"],a:0,e:"One ALB, one rule per path."}},
+ {q:"A partner can only allow-list fixed IP addresses, and your app needs HTTP path routing. What do you deploy?",o:["An NLB with Elastic IPs, forwarding to an ALB target","An ALB with Elastic IPs","A CLB with Elastic IPs","A GWLB with static IPs"],a:0,e:"ALBs have no static IPs; NLB in front gives them.",
+  r:{q:"Why can't you give the partner the IP addresses of your ALB nodes?",o:["ALB node IPs change; only the DNS name is stable","ALBs have no IPs at all","ALB IPs are IPv6 only","ALB IPs are secret"],a:0,e:"Use an NLB for fixed IPs."}},
+ {q:"A multiplayer game sends millions of UDP packets per second and needs the lowest latency. Which load balancer fits?",o:["Network Load Balancer","Application Load Balancer","Classic Load Balancer","Gateway Load Balancer"],a:0,e:"NLB: Layer 4, UDP, extreme performance.",
+  r:{q:"An IoT fleet connects over raw TCP (not HTTP) at very high volume. Which load balancer do you choose?",o:["NLB","ALB","CLB","An ALB with a Lambda target"],a:0,e:"Non-HTTP, high scale = NLB."}},
+ {q:"Security requires all traffic into several VPCs to pass through a fleet of third-party firewall appliances. What do you use?",o:["A Gateway Load Balancer with GWLB endpoints in each VPC","An ALB with WAF only","A NAT gateway","Security groups only"],a:0,e:"GWLB is built for appliance fleets.",
+  r:{q:"Which load balancer keeps packets unchanged (bump in the wire) while sending them to inspection appliances?",o:["GWLB","NLB","ALB","CLB"],a:0,e:"GWLB is transparent at Layer 3."}},
+ {q:"Traffic spikes every weekday at 09:00 and the app takes 8 minutes to start. What prevents slow responses at 09:00?",o:["A scheduled action that raises capacity before 09:00","A simple scaling policy on CPU","A longer deregistration delay","Sticky sessions"],a:0,e:"Known times = scheduled scaling (predictive also works).",
+  r:{q:"Load follows the same daily curve every week, and you don't want to maintain schedules by hand. What do you use?",o:["Predictive scaling with a target tracking policy","A simple scaling policy","Manual scaling","A longer cooldown"],a:0,e:"Predictive learns the pattern and scales out early; target tracking scales in."}},
+ {q:"Before an instance is terminated by scale-in, its log files must be copied to storage. What do you use?",o:["A termination lifecycle hook","A longer cooldown","Scale-in protection","A warm pool"],a:0,e:"Terminating:Wait gives time to run the copy.",
+  r:{q:"New instances must install software and pass a smoke test before they get traffic. What do you use?",o:["A launch lifecycle hook","A shorter grace period","Sticky sessions","A scheduled action"],a:0,e:"Pending:Wait holds the instance until your code says CONTINUE."}}
+],
+checked:"Dec 2026",
+sources:[["How ELB works (nodes, cross-zone, scheme)","https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html"],["ALB quotas","https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-limits.html"],["ALB health checks","https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html"],["ALB target group attributes (stickiness, cross-zone, draining)","https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html"],["ALB document history","https://docs.aws.amazon.com/elasticloadbalancing/latest/application/doc-history.html"],["NLB target groups","https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-target-groups.html"],["NLB target group attributes","https://docs.aws.amazon.com/elasticloadbalancing/latest/network/edit-target-group-attributes.html"],["NLB security groups","https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-security-groups.html"],["NLB document history","https://docs.aws.amazon.com/elasticloadbalancing/latest/network/doc-history.html"],["What is a Gateway Load Balancer?","https://docs.aws.amazon.com/elasticloadbalancing/latest/gateway/introduction.html"],["CLB cross-zone","https://docs.aws.amazon.com/elasticloadbalancing/latest/classic/enable-disable-crosszone-lb.html"],["Launch configurations (retirement)","https://docs.aws.amazon.com/autoscaling/ec2/userguide/launch-configurations.html"],["ASG health check grace period","https://docs.aws.amazon.com/autoscaling/ec2/userguide/health-check-grace-period.html"],["Termination policies","https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-termination-policies.html"],["Scaling cooldowns","https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-scaling-cooldowns.html"],["Target tracking","https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html"],["Predictive scaling","https://docs.aws.amazon.com/autoscaling/ec2/userguide/predictive-scaling-policy-overview.html"],["Warm pools","https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-warm-pools.html"],["Lifecycle hooks","https://docs.aws.amazon.com/autoscaling/ec2/userguide/lifecycle-hooks.html"],["Instance refresh defaults","https://docs.aws.amazon.com/autoscaling/ec2/userguide/understand-instance-refresh-default-values.html"],["AZ rebalancing","https://docs.aws.amazon.com/autoscaling/ec2/userguide/auto-scaling-benefits.html"]]
+};
+window.BANK=[];</script>
+<script>
+/* Bible engine: renders window.D (topic data) and window.BANK (bank questions for this topic). */
+(function(){
+const D=window.D,BANK=window.BANK||[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const main=$("main"),rail=$("rail");
+document.title=D.short+" Bible";
+rail.innerHTML=`<a class="home" href="index.html">← All bibles</a><div class="brand">${esc(D.short)} <span>Bible</span></div>`;
+let html=`<header class="hero"><div class="eyebrow">SAA-C03 field guide · ${esc(D.title)}</div><h1>${D.h1}</h1><p>${D.intro}</p>${D.hooks?`<div class="tags">${D.hooks.map(h=>`<span class="tag">${h}</span>`).join("")}</div>`:""}</header>`;
+let n=0;
+const chs=D.chapters.concat(D.mem&&D.mem.length?[{type:"mem",nav:"Memory sheet",title:"Memory sheet: every fact + mnemonic",sub:"Every exam fact in this bible with its mnemonic, in the order taught. Cover the mnemonics to test yourself; tap one to peek."}]:[]).concat([{type:"quiz",title:"Boss quiz",sub:""}]);
+chs.forEach((c,i)=>{n++;const id="c"+n,num=String(n).padStart(2,"0");
+  rail.insertAdjacentHTML("beforeend",`<a href="#${id}"><b>${num}</b>${esc(c.nav||c.title)}</a>`);
+  html+=`<section class="ch t-${c.type}" id="${id}"><div class="num">CHAPTER ${num}</div><h2>${c.title}</h2>${c.sub?`<p class="sub">${c.sub}</p>`:""}<div class="cb" data-i="${i}"></div>${c.scope?`<div class="callout scope"><span class="sl">📍 Where it lives</span>${c.scope}</div>`:""}${c.mn?`<div class="mnem"><span class="ml">🎈 Memory picture</span>${c.mn}</div>`:""}${c.callout?`<div class="callout">${c.callout}</div>`:""}${c.after||""}</section>`;});
+main.innerHTML=html;
+const links=[...rail.querySelectorAll("a[href^='#']")];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle("cur",a.getAttribute("href")==="#"+e.target.id));}),{rootMargin:"-40% 0px -55% 0px"});
+document.querySelectorAll("section.ch").forEach(s=>io.observe(s));
+
+/* Line diagram from {w,h,zones,nodes,wires}. Wires: [fromId,toId,label?,kind?] drawn as arrows clipped to the boxes. Returns the open <svg> (caller closes it). */
+let SV=0;
+function drawSvg(S,label){const uid="ah"+(++SV)+Math.random().toString(36).slice(2,5),R={},ctr={},dot={};
+  S.nodes.forEach(nd=>{R[nd.id]=nd;ctr[nd.id]=[nd.x+nd.w/2,nd.y+nd.h/2];dot[nd.id]=[nd.x+nd.w-14,nd.y+nd.h/2];});
+  const edge=(nd,dx,dy)=>{const hw=nd.w/2+3,hh=nd.h/2+3,t=Math.min(dx?hw/Math.abs(dx):1e9,dy?hh/Math.abs(dy):1e9),c=ctr[nd.id];return [c[0]+dx*t,c[1]+dy*t];};
+  let svg=`<svg viewBox="0 0 ${S.w} ${S.h}" role="img" aria-label="${esc(label||"diagram")}"><defs><marker id="${uid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahd" d="M0,0 L10,5 L0,10 z"/></marker></defs>`;
+  (S.zones||[]).forEach(z=>svg+=`<rect class="zone" x="${z[0]}" y="${z[1]}" width="${z[2]}" height="${z[3]}" rx="12"/><text class="zl" x="${z[0]+10}" y="${z[1]+18}">${esc(z[4])}</text>`);
+  (S.wires||[]).forEach(w=>{if(typeof w==="string"){svg+=`<path class="wire" d="${w}"/>`;return;}
+    const a=R[w[0]],b=R[w[1]];if(!a||!b)return;const dx=ctr[b.id][0]-ctr[a.id][0],dy=ctr[b.id][1]-ctr[a.id][1],p=edge(a,dx,dy),q=edge(b,-dx,-dy);
+    svg+=`<path class="wire a ${w[3]||""}" d="M${p[0].toFixed(1)},${p[1].toFixed(1)} L${q[0].toFixed(1)},${q[1].toFixed(1)}" marker-end="url(#${uid})"/>`;
+    if(w[2]){const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,hz=Math.abs(dx)>=Math.abs(dy);svg+=`<text class="wl" x="${(hz?mx:mx+6).toFixed(0)}" y="${(hz?my-5:my+3).toFixed(0)}"${hz?' text-anchor="middle"':""}>${esc(w[2])}</text>`;}});
+  S.nodes.forEach(nd=>svg+=`<g class="node${nd.k?" k-"+nd.k:""}" data-id="${nd.id}"><rect x="${nd.x}" y="${nd.y}" width="${nd.w}" height="${nd.h}" rx="9"/><text x="${nd.x+10}" y="${nd.y+(nd.s?20:nd.h/2+4)}">${esc(nd.t)}</text>${nd.s?`<text class="s" x="${nd.x+10}" y="${nd.y+37}">${esc(nd.s)}</text>`:""}</g>`);
+  return {svg,ctr,dot};}
+
+const T={
+story(c,el){el.innerHTML=`<div class="story">${c.panels.map(p=>`<div class="panel"><div class="em">${p[0]}</div><b>${p[1]}</b>${p[2]}</div>`).join("")}</div>${c.svg?`<div class="jsvg lsvg">${drawSvg(c.svg,c.title).svg}</svg></div>`:""}${c.body||""}`;},
+html(c,el){el.innerHTML=c.body;},
+lesson(c,el){const sv=c.svgRaw||(c.svg?drawSvg(c.svg,c.title).svg+"</svg>":"");const li=s=>`<li><span class="lt">${s[0]}</span>${s[1]}</li>`;
+  el.innerHTML=`<ol class="lsteps">${li(c.steps[0])}</ol>${sv?`<div class="jsvg lsvg">${sv}</div>`:""}<ol class="lsteps">${c.steps.slice(1).map(li).join("")}</ol>${c.body||""}`;},
+stepper(c,el){const G=drawSvg(c.svg,c.title),ctr=G.ctr,dot=G.dot;
+  const svg=G.svg+`<g class="pkt"><circle r="8" cx="0" cy="0"/></g></svg>`;
+  el.innerHTML=`<div class="jgrid"><div><div class="jsvg">${svg}</div><div class="row" style="margin-top:10px"><button class="btn sp" type="button">← Back</button><button class="btn pri sn" type="button">Next step →</button><button class="btn sr" type="button">Restart</button></div></div><div><div class="kv"></div><div class="jtext"><div class="stepn"></div><h4></h4><div class="jd"></div></div></div></div>`;
+  let k=0;const pk=el.querySelector(".pkt");
+  function go(i){k=Math.max(0,Math.min(c.steps.length-1,i));const s=c.steps[k];
+    if(s.at&&ctr[s.at]){pk.style.opacity=1;pk.style.transform=`translate(${dot[s.at][0]}px,${dot[s.at][1]}px)`;}else pk.style.opacity=0;
+    pk.classList.toggle("bad",!!s.bad);
+    el.querySelectorAll(".node").forEach(g=>g.classList.toggle("on",(s.on||[s.at]).includes(g.dataset.id)));
+    el.querySelector(".kv").innerHTML=s.kv?`<div class="hdr">${s.kv.map(r=>`<div class="r"><div class="k">${esc(r[0])}</div><div class="v${r[2]?" chg":""}">${r[1]}</div></div>`).join("")}</div>`:"";
+    el.querySelector(".stepn").textContent=`STEP ${k+1} OF ${c.steps.length}`;el.querySelector("h4").innerHTML=s.t;el.querySelector(".jd").innerHTML=s.d;
+    el.querySelector(".sp").disabled=k===0;el.querySelector(".sn").disabled=k===c.steps.length-1;}
+  el.querySelector(".sp").onclick=()=>go(k-1);el.querySelector(".sn").onclick=()=>go(k+1);el.querySelector(".sr").onclick=()=>go(0);go(0);},
+numbers(c,el){el.innerHTML=`<div class="nums">${c.cards.map(n=>`<button type="button" class="flip" aria-label="${esc(n[2])}: tap to flip"><div class="in"><div class="fa"><span class="lab">${n[2]}</span><span class="hint">tap to flip</span><span class="big">${n[0]}</span><span class="hint">${n[1]}</span></div><div class="ba">${n[3]}${n[4]?`<i>${n[4]}</i>`:""}</div></div></button>`).join("")}</div>`;
+  el.querySelectorAll(".flip").forEach(f=>f.onclick=()=>f.classList.toggle("f"));},
+tree(c,el){let path=[];function node(){let nd=c.root;path.forEach(i=>nd=nd.opts[i][1]);return nd;}
+  function draw(){const nd=node();let crumbs="";let cur=c.root;path.forEach(i=>{crumbs+=`<span class="crumb">${cur.q} → <b>${cur.opts[i][0]}</b></span>`;cur=cur.opts[i][1];});
+    el.innerHTML=`<div class="tree">${crumbs?`<div class="crumbs">${crumbs}</div>`:""}${nd.a?`<div class="leaf"><div class="src">Answer</div><div class="big2">${nd.a}</div><p>${nd.why||""}</p></div>`:`<div class="tq">${nd.q}</div><div class="row">${nd.opts.map((o,i)=>`<button class="btn" type="button" data-i="${i}">${o[0]}</button>`).join("")}</div>`}<div class="row" style="margin-top:12px">${path.length?`<button class="btn" type="button" data-b="1">← Back</button><button class="btn" type="button" data-r="1">Start over</button>`:""}</div></div>`;
+    el.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{path.push(+b.dataset.i);draw();});
+    const bb=el.querySelector("[data-b]");if(bb)bb.onclick=()=>{path.pop();draw();};const rr=el.querySelector("[data-r]");if(rr)rr.onclick=()=>{path=[];draw();};}
+  draw();},
+compare(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn ox" type="button" aria-pressed="false">Show ★ rows only</button></div><div class="tw"><table class="cmp"><thead><tr><th>Feature</th>${c.cols.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${c.rows.map(r=>`<tr class="${r[1]?"ex":""}"><td>${r[0]}</td>${r.slice(2).map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const b=el.querySelector(".ox");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);el.querySelector(".cmp").classList.toggle("only",on);};},
+deep(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn oa" type="button">Open all</button><button class="btn ca" type="button">Close all</button></div><div class="deep">${c.groups.map(g=>`<details><summary>${g.h}<span class="cnt">${g.items.length} facts</span></summary><ul>${g.items.map(x=>`<li>${x}</li>`).join("")}</ul></details>`).join("")}</div>`;
+  el.querySelector(".oa").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=true);el.querySelector(".ca").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=false);},
+traps(c,el){el.innerHTML=`<div class="traps">${c.cards.map(t=>`<button type="button" class="trap"><span class="t1">${t[0]} · true or false?</span><div class="q">${t[1]}</div><span class="tap">tap to reveal</span><div class="a">${t[2]}</div></button>`).join("")}</div>`;
+  el.querySelectorAll(".trap").forEach(b=>b.onclick=()=>b.classList.toggle("open"));},
+triggers(c,el){el.innerHTML=`<div class="trg">${c.items.map(g=>`<details><summary>${g[0]}</summary><p>→ ${g[1]}</p></details>`).join("")}</div>`;},
+mem(c,el){const g={};D.mem.forEach(x=>(g[x.ch]=g[x.ch]||[]).push(x));
+  el.innerHTML=`<div class="row" style="margin-bottom:6px"><button class="btn mcov" type="button" aria-pressed="false">Cover the mnemonics (self-test)</button></div>`+Object.keys(g).map(k=>`<h3>${k}</h3>${g[k].map(memHTML).join("")}`).join("");
+  const sec=el.closest("section"),b=el.querySelector(".mcov");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);sec.classList.toggle("cov",on);};
+  el.querySelectorAll(".memf").forEach(m=>m.onclick=()=>{if(sec.classList.contains("cov"))m.classList.toggle("rev");});},
+quiz(c,el){quiz(el);}
+};
+/*MEM-ENGINE*/
+const memHTML=x=>`<div class="memf"><p><span class="mk">Knowledge fact to remember:</span> ${x.f}</p><p><span class="mk mm">Mnemonic:</span> ${x.m}</p></div>`;
+function placeMem(){if(!D.mem)return;const secs=[...document.querySelectorAll("section.ch")];
+  const norm=s=>String(s).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().toLowerCase();
+  const findSec=ch=>secs.find(s=>{const cb=s.querySelector(".cb");const c=cb&&chs[+cb.dataset.i];return c&&c.type!=="mem"&&(norm(c.nav||"")===norm(ch)||norm(c.title)===norm(ch));});
+  D.mem.forEach(x=>{const sec=findSec(x.ch);if(!sec)return;const cb=sec.querySelector(".cb");let el=null;
+    if(x.at){const t=norm(x.at);el=[...cb.querySelectorAll("li,.flip,.panel,.trap,tbody tr,.trg details")].find(e=>norm(e.textContent).includes(t));}
+    const h=memHTML(x);
+    if(el&&el.tagName==="LI"){el.insertAdjacentHTML("beforeend",h);return;}
+    const anchor=el?(el.closest(".nums,.story,.traps,.trg,.tw")||el):cb;
+    let box=anchor.nextElementSibling;
+    if(!box||!box.classList.contains("memgrp")){anchor.insertAdjacentHTML("afterend",'<div class="memgrp"></div>');box=anchor.nextElementSibling;}
+    box.insertAdjacentHTML("beforeend",h);});}
+document.querySelectorAll(".cb").forEach(el=>{const c=chs[+el.dataset.i];T[c.type](c,el);});
+placeMem();
+
+/* ---- quiz (question-bank pattern) + reworded retries ----
+   st[id] = {p, ok} for the first try; st[id].r = {p, ok} for the reworded retry (question field r).
+   Accuracy counts first tries; "Missed" counts misses not yet fixed by a correct reworded retry. */
+function quiz(el){
+  const sec=el.closest("section");sec.classList.add("qz");
+  const QB=[];(D.quiz||[]).forEach(q=>QB.push(Object.assign({c:"X"},q)));BANK.forEach(q=>QB.push({c:"B",q:q.q,o:q.o,a:q.a,e:q.e,n:q.n,r:q.r}));
+  QB.forEach((q,i)=>q.id=i);
+  const QC={X:"Bible questions",B:"From your question bank"};
+  const hasBank=BANK.length>0;
+  sec.querySelector(".sub")?.remove();
+  el.innerHTML=`<p class="sub">${hasBank?`${QB.length} questions: ${(D.quiz||[]).length} new ones from this bible, plus all ${BANK.length} from your question bank's "${esc(D.title)}" topic (each shows its bank Q#).`:`${QB.length} questions written for this bible, facts first, then scenarios.`} Miss one and you can retry it in new wording. Progress saves in this browser.</p>
+  <div class="qstats"><div class="qs"><b class="qTotal">0</b><span>Questions</span></div><div class="qs"><b class="qDone">0</b><span>Answered</span></div><div class="qs"><b class="qPct">–</b><span>First-try accuracy</span></div><div class="qs"><b class="qMiss">0</b><span>Missed, not fixed</span></div></div>
+  <div class="bar"><i class="qBar"></i></div>
+  <div class="qctl"><select class="qCat" aria-label="Source"${hasBank?"":" hidden"}><option value="all">All questions (${QB.length})</option><option value="X">Bible questions (${(D.quiz||[]).length})</option><option value="B">From your bank (${BANK.length})</option></select>
+  <select class="qMode" aria-label="Mode"><option value="all">All questions</option><option value="new">Unanswered only</option><option value="miss">Missed only (reworded)</option></select>
+  <button class="btn qShuf" type="button">Shuffle: off</button><button class="btn qReset" type="button">Reset ${D.code} progress</button>
+  <form class="qjump"><input type="number" min="1" inputmode="numeric" placeholder="Go to Q#" aria-label="Go to question number"><button class="btn" type="submit">Go</button></form></div>
+  <div class="qcard"></div><p class="src">Keys (while the quiz is on screen): 1–4 or A–D to answer · ← → to move · Enter for next</p>
+  ${D.sources?`<p class="src" style="margin-top:22px">Sources: ${D.sources.map(s=>`<a href="${s[1]}">${esc(s[0])}</a>`).join(" · ")}. Checked ${D.checked||"Nov 2026"}.</p>`:""}`;
+  const q$=s=>el.querySelector(s);
+  const KEY="bible-"+D.code+"-v1";let st={};try{st=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+  const perm={},alt={};const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const fixed=id=>!!(st[id]&&st[id].r&&st[id].r.ok);
+  const missed=id=>!!(st[id]&&!st[id].ok);
+  /* The card a question shows right now: the original, or its reworded twin. */
+  function view(q){const useAlt=q.r&&missed(q.id)&&(alt[q.id]||q$(".qMode").value==="miss");
+    if(!useAlt)return {alt:false,q,s:st[q.id],pk:q.id};
+    return {alt:true,q:{id:q.id,c:q.c,n:q.n,q:q.r.q,o:q.r.o,a:q.r.a,e:q.r.e||q.e},s:st[q.id].r,pk:"r"+q.id};}
+  const ord=V=>perm[V.pk]||(perm[V.pk]=sh(V.q.o.map((_,i)=>i)));
+  let deck=[],pos=0,shuf=false;
+  function build(){const c=q$(".qCat").value,m=q$(".qMode").value;deck=QB.filter(q=>(c==="all"||q.c===c)&&(m==="all"||(m==="new"&&!st[q.id])||(m==="miss"&&missed(q.id)&&!fixed(q.id))));if(shuf)deck=sh(deck);pos=0;}
+  function stats(){const ans=QB.filter(q=>st[q.id]),ok=ans.filter(q=>st[q.id].ok).length,unfixed=ans.filter(q=>!st[q.id].ok&&!fixed(q.id)).length;q$(".qTotal").textContent=QB.length;q$(".qDone").textContent=ans.length;q$(".qPct").textContent=ans.length?Math.round(ok/ans.length*100)+"%":"–";q$(".qMiss").textContent=unfixed;q$(".qBar").style.width=(ans.length/QB.length*100)+"%";}
+  function render(){stats();const box=q$(".qcard");if(!deck.length){box.innerHTML=`<p>${q$(".qMode").value==="miss"?"No unfixed misses. Nice work.":"No questions match this filter."}</p>`;return;}
+    const base=deck[pos],V=view(base),q=V.q,s=V.s,L="ABCD";
+    let retry="";
+    if(!V.alt&&s&&!s.ok&&base.r)retry=fixed(base.id)?`<span class="fixed">✓ Fixed on a reworded retry</span>`:`<button type="button" class="btn rtry">🔁 Retry in new wording</button>`;
+    if(V.alt&&s&&!s.ok)retry=`<button type="button" class="btn rtry2">🔁 Try the reworded one again</button><button type="button" class="btn rorig">See the original</button>`;
+    if(V.alt&&s&&s.ok)retry=`<span class="fixed">✓ Fixed: you got it in new wording</span><button type="button" class="btn rorig">See the original</button>`;
+    if(V.alt&&!s)retry=`<button type="button" class="btn rorig">See the original</button>`;
+    box.innerHTML=`<div class="qhead"><span class="qtag${V.alt?" alt":""}">${V.alt?"🔁 Reworded retry":QC[q.c]}${q.n?` · bank Q${q.n}`:""}</span><span class="qpos">Q${q.id+1} · ${pos+1} / ${deck.length}</span></div><div class="q">${esc(q.q)}</div>
+    <div class="opts">${ord(V).map((oi,k)=>{let cl="";if(s){if(oi===q.a)cl=" ok";else if(oi===s.p)cl=" no";}return `<button type="button" class="btn opt${cl}" data-o="${oi}"${s?" disabled":""}><span class="L">${L[k]}</span><span>${esc(q.o[oi])}</span></button>`;}).join("")}</div>
+    ${s?`<div class="why ${s.ok?"ok":"no"}"><b>${s.ok?"✓ Correct.":"✗ Not quite."}</b> ${esc(q.e)}</div>`:""}
+    ${retry?`<div class="retry">${retry}</div>`:""}
+    <div class="qnav"><button class="btn qp" type="button"${pos===0?" disabled":""}>← Prev</button><button class="btn pri qn" type="button"${pos===deck.length-1?" disabled":""}>Next →</button></div>`;
+    box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(+b.dataset.o));window.Tutor&&Tutor.attach(box,q,s);box.querySelector(".qp").onclick=()=>go(-1);box.querySelector(".qn").onclick=()=>go(1);
+    const r1=box.querySelector(".rtry");if(r1)r1.onclick=()=>{alt[base.id]=true;render();};
+    const r2=box.querySelector(".rtry2");if(r2)r2.onclick=()=>{delete st[base.id].r;delete perm["r"+base.id];save();render();};
+    const ro=box.querySelector(".rorig");if(ro)ro.onclick=()=>{alt[base.id]=false;if(q$(".qMode").value==="miss"){q$(".qMode").value="all";const id=base.id;build();pos=Math.max(0,deck.findIndex(x=>x.id===id));}render();};}
+  function pick(oi){const base=deck[pos];if(!base)return;const V=view(base);if(V.s)return;const rec={p:oi,ok:oi===V.q.a};
+    if(V.alt)st[base.id].r=rec;else st[base.id]=rec;save();render();}
+  function go(d){const k=pos+d;if(k<0||k>=deck.length)return;pos=k;render();try{history.replaceState(null,"","#q="+(deck[pos].id+1));}catch(e){}}
+  function jump(v){v=parseInt(v,10);if(!(v>=1&&v<=QB.length))return false;let i=deck.findIndex(q=>q.id===v-1);if(i<0){q$(".qCat").value="all";q$(".qMode").value="all";build();i=deck.findIndex(q=>q.id===v-1);}pos=i;render();try{history.replaceState(null,"","#q="+v);}catch(e){}return true;}
+  q$(".qCat").onchange=q$(".qMode").onchange=()=>{build();render();};
+  q$(".qShuf").onclick=()=>{shuf=!shuf;q$(".qShuf").textContent="Shuffle: "+(shuf?"on":"off");build();render();};
+  q$(".qReset").onclick=()=>{if(!confirm("Reset all "+D.code+" quiz answers? Your other bibles keep their progress."))return;st={};save();for(const k in perm)delete perm[k];for(const k in alt)delete alt[k];build();render();};
+  q$(".qjump").onsubmit=e=>{e.preventDefault();const inp=q$(".qjump input");if(jump(inp.value)){inp.value="";q$(".qcard").scrollIntoView({block:"nearest"});}};
+  let vis=false;new IntersectionObserver(es=>es.forEach(e=>vis=e.isIntersecting),{threshold:.2}).observe(sec);
+  document.addEventListener("keydown",e=>{if(!vis||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;const base=deck[pos];if(!base)return;const V=view(base);const k=e.key.toUpperCase();
+    let idx="1234".indexOf(k);if(idx<0)idx="ABCD".indexOf(k);
+    if(k.length===1&&idx>=0){const oi=ord(V)[idx];if(oi!==undefined){pick(oi);e.preventDefault();}}
+    else if(e.key==="ArrowRight"||(e.key==="Enter"&&V.s)){go(1);e.preventDefault();}else if(e.key==="ArrowLeft"){go(-1);e.preventDefault();}});
+  build();const m=(location.hash+"&"+location.search).match(/(?:^|[#?&])(?:q|page)=(\d+)/i);if(m&&jump(m[1]))setTimeout(()=>sec.scrollIntoView(),60);else render();
+}
+})();
+</script>
+</body>
+</html>
