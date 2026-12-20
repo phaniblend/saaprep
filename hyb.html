@@ -218,6 +218,16 @@ nav.rail .home{font:600 .8rem var(--mono);color:var(--teal);margin-bottom:10px;p
 table.mini{border-collapse:collapse;font-size:.9rem;margin:8px 0}table.mini td,table.mini th{border:1px solid var(--line);padding:5px 9px;text-align:left}
 .kpis.co .v{font:700 1.05rem/1.35 var(--mono);overflow-wrap:anywhere}
 .kpi.w{grid-column:1/-1}.kpi.w .v{font-size:.92rem}
+/*MEM-CSS*/
+.memf{border:1px dashed var(--accent);border-radius:12px;background:var(--paper);padding:9px 13px;margin:8px 0;font-size:.93rem;line-height:1.5}
+.memf p{margin:0;max-width:none}.memf p+p{margin-top:4px}
+.memf .mk{font:600 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--teal);margin-right:4px}
+.memf .mk.mm{color:var(--accent)}
+li .memf{margin:6px 0 2px}
+.memgrp{margin-top:12px;display:grid;gap:2px}
+.t-mem h3{margin:22px 0 6px;font:700 1.1rem var(--display)}
+.t-mem.cov .memf p+p{filter:blur(6px);cursor:pointer;user-select:none}
+.t-mem.cov .memf.rev p+p{filter:none}
 </style>
 <script src="explain/tutor.js"></script><script src="explain/practice.js"></script><script src="explain/hyb.js"></script>
 </head>
@@ -245,11 +255,11 @@ chapters:[
  steps:[
  {at:"cgw",t:"Customer gateway",d:"In AWS you create a <b>customer gateway</b> resource describing your on-prem router (its public IP, BGP ASN).",kv:[["you provide","public IP, ASN"]]},
  {at:"vgw",t:"AWS side: VGW or TGW",d:"Attach a <b>virtual private gateway</b> to one VPC, or use a <b>Transit Gateway</b> to share the VPN with many VPCs.",kv:[["one VPC","VGW"],["many VPCs","TGW"]]},
- {at:"vpn",t:"The VPN connection: 2 tunnels",d:"Each Site-to-Site VPN connection has <b>two IPsec tunnels</b> to different AWS endpoints for redundancy. Each tunnel tops out around <b>1.25 Gbps</b>. Routing is static or dynamic (BGP).",kv:[["tunnels","2"],["per tunnel","≈1.25 Gbps",1]]},
+ {at:"vpn",t:"The VPN connection: 2 tunnels",d:"Each Site-to-Site VPN connection has <b>two IPsec tunnels</b> to different AWS endpoints for redundancy. A standard tunnel tops out around <b>1.25 Gbps</b>. 🆕 Since Nov 2025, <b>large bandwidth tunnels</b> reach <b>5 Gbps</b>, but only on a Transit Gateway (or Cloud WAN), not a virtual private gateway. Routing is static or dynamic (BGP).",kv:[["tunnels","2"],["per tunnel","≈1.25 Gbps standard · 5 Gbps large (TGW only)",1]]},
  {at:"vpc",t:"Routes",d:"Turn on <b>route propagation</b> so on-prem routes learned over BGP appear in the VPC route tables, or add static routes.",kv:[["route","192.168.0.0/16 → vgw"]]},
  {at:"dx",t:"Order Direct Connect",d:"A <b>dedicated</b> connection (1, 10, 100, 400 Gbps port) from AWS, or a <b>hosted</b> one (50 Mbps to 25 Gbps) from a partner. Physical cross-connect at a DX location. Weeks to provision.",kv:[["speed","consistent",1],["setup","weeks"]]},
  {at:"dxgw",t:"Virtual interfaces and the DX Gateway",d:"On the connection you create VIFs: <b>private VIF</b> to VPCs (via VGW or DX Gateway), <b>transit VIF</b> to Transit Gateways (via DX Gateway), <b>public VIF</b> to AWS public services like S3. A DX Gateway is global: reach VPCs in any Region.",kv:[["private VIF","VPCs"],["transit VIF","TGWs"],["public VIF","S3 etc."]]},
- {at:"vpn",on:["vpn","dx"],t:"Keep the VPN as backup",d:"DX is preferred by BGP; if it fails, traffic fails over to the VPN. DX isn't encrypted by default: add <b>MACsec</b> (dedicated 10/100 Gbps) or run a <b>VPN over DX</b> (public VIF) for encryption.",kv:[["primary","DX"],["backup","VPN",1]]}]},
+ {at:"vpn",on:["vpn","dx"],t:"Keep the VPN as backup",d:"DX is preferred by BGP; if it fails, traffic fails over to the VPN. DX isn't encrypted by default: add <b>MACsec</b> (dedicated 10/100/400 Gbps) or run a <b>VPN over DX</b> (public VIF) for encryption.",kv:[["primary","DX"],["backup","VPN",1]]}]},
 {type:"numbers",nav:"The numbers",title:"The numbers wall",sub:"Tap to flip.",cards:[
  ["2","tunnels","Per VPN connection","Two IPsec tunnels to two AWS endpoints, for redundancy.",""],
  ["1.25","Gbps","Per VPN tunnel","Maximum throughput per tunnel. Scale with ECMP across tunnels on a TGW.",""],
@@ -271,7 +281,7 @@ chapters:[
  ["Path",1,"Over the public internet","Private dedicated connection"],
  ["Encryption",1,"Yes (IPsec)","No by default (MACsec or VPN over DX)"],
  ["Setup time",1,"Minutes","Weeks"],
- ["Bandwidth",1,"≈1.25 Gbps per tunnel (ECMP to scale)","1–400 Gbps dedicated; 50 Mbps–25 Gbps hosted"],
+ ["Bandwidth",1,"≈1.25 Gbps per standard tunnel; 🆕 5 Gbps large tunnel on a TGW (ECMP to scale)","1–400 Gbps dedicated; 50 Mbps–25 Gbps hosted"],
  ["Latency",1,"Variable","Consistent"],
  ["Cost",0,"Per connection-hour + data out","Port-hour + lower data-out rates"],
  ["Redundancy",0,"2 tunnels built in","Order 2+ connections / locations yourself"],
@@ -285,7 +295,7 @@ chapters:[
  ["Encryption","Direct Connect traffic is encrypted by default.","<b>False.</b> Add MACsec or a VPN over DX."],
  ["Time","Set up Direct Connect by Friday for a Monday cutover.","<b>False.</b> Weeks. Use VPN now."],
  ["Tunnels","One VPN connection = one tunnel.","<b>False.</b> Two tunnels."],
- ["Speed","One VPN tunnel gives 10 Gbps.","<b>False.</b> About 1.25 Gbps. Use ECMP on a TGW to scale."],
+ ["Speed","One VPN tunnel gives 10 Gbps.","<b>False.</b> About 1.25 Gbps for a standard tunnel (🆕 5 Gbps for a large tunnel on a TGW). Use ECMP on a TGW to scale."],
  ["DXGW","A Direct Connect Gateway lets VPC-A talk to VPC-B.","<b>False.</b> It connects on-prem to VPCs, not VPCs to each other."],
  ["VIF","Use a private VIF to reach S3's public endpoints.","<b>False.</b> Public VIF (or a private VIF to an S3 Interface Endpoint)."],
  ["HA","One DX connection is highly available.","<b>False.</b> Add a second connection/location or a VPN backup."]]},
@@ -294,6 +304,32 @@ chapters:[
  ["“DX traffic must be encrypted”","MACsec or VPN over DX"],["“One DX to VPCs in many Regions”","Direct Connect Gateway"],["“Remote employees need VPC access”","AWS Client VPN"],
  ["“Branch offices talk to each other through AWS”","VPN CloudHub"],["“Petabytes in days”","Snowball family"]]}
 ],
+mem:[
+ {ch:"Build the hybrid link",f:"Customer Gateway (CGW — On-Premises Physical/Software Router)",m:"CUSTOMERS (CGW) stay HOME (On-prem device) — AWS never touches their router."},
+ {ch:"Build the hybrid link",f:"Customer Gateway resource details (you give AWS the device’s internet-routable public IP + BGP ASN; the device may sit behind NAT using NAT-T)",m:"CUSTOMERS hand AWS their PUBLIC phone number (internet-routable public IP) and their ASTRONAUT badge (BGP ASN); hiding behind a NATTY curtain is fine (behind NAT with NAT-T)."},
+ {ch:"Build the hybrid link",f:"AWS side of a VPN: VGW vs TGW (VGW = one VPC; Transit Gateway = share the VPN with many VPCs)",m:"A VIP GUARD (VGW) guards ONE door (one VPC), while a TRAIN GATE (Transit Gateway) lets the same visitors ride to MANY stations (many VPCs)."},
+ {ch:"Build the hybrid link",f:"VPN Route Propagation (turn on so on-prem routes learned over BGP appear in VPC route tables automatically; otherwise add static routes)",m:"A PROPELLER plane (Route propagation) drops the BAGPIPER’s (BGP) route maps into every ROUTE TABLE automatically; without it you hand-paint STATIC signs (static routes)."},
+ {ch:"The numbers",at:"Two IPsec tunnels to two AWS endpoints",f:"VPN Tunnels per Connection (2 IPsec tunnels to 2 different AWS endpoints, for redundancy)",m:"TWO TUNA (2 tunnels) swim to TWO different docks (2 AWS endpoints), so if one gets hooked the other still arrives (redundancy)."},
+ {ch:"The numbers",at:"Maximum throughput per tunnel",f:"VPN Tunnel Bandwidth (≈1.25 Gbps per standard tunnel; 🆕 5 Gbps per large bandwidth tunnel, Transit Gateway only; scale with ECMP across multiple VPN tunnels/connections on a Transit Gateway)",m:"Each TUNA (tunnel) can carry only ONE-AND-A-QUARTER surfboards (1.25 Gbps), so a whole school of ECHO-MAPS (ECMP) swims to the TRAIN GATE (Transit Gateway) to carry more (aggregate bandwidth). 🆕 A LARGE tuna (large bandwidth tunnel) carries FIVE surfboards (5 Gbps), but only at the TRAIN GATE (Transit Gateway only)."},
+ {ch:"The numbers",at:"Ordered from AWS for a single customer",f:"Dedicated Direct Connect Ports (1, 10, 100, 400 Gbps; a physical port ordered from AWS for a single customer)",m:"A DEDICATED knight (Dedicated DX) owns ONE (1 Gbps), TEN (10 Gbps), a HUNDRED (100 Gbps) and FOUR HUNDRED (400 Gbps) horses, all in his own stable (physical port, single customer)."},
+ {ch:"The numbers",at:"Ordered through an AWS Direct Connect Partner",f:"Hosted Direct Connect (50 Mbps–25 Gbps; ordered through an AWS Direct Connect Partner; good for sub-1 Gbps needs)",m:"A HOSTESS (Hosted DX) from a PARTNER agency (DX Partner) rents you anything from FIFTY mice (50 Mbps) to TWENTY-FIVE gorillas (25 Gbps) — perfect when you need less than ONE giant (sub-1 Gbps)."},
+ {ch:"The numbers",at:"Often a month or more for a new connection",f:"Provisioning Time (Direct Connect = weeks, often a month+; Site-to-Site VPN = minutes; need it this week → VPN)",m:"The DECKS (Direct Connect) take WEEKS to build (weeks, often a MONTH+), but a VIPER (VPN) slithers in within MINUTES (minutes) — need it THIS WEEK? Call the VIPER (VPN)."},
+ {ch:"The numbers",at:"Separate connections on separate devices at 2+ DX locations",f:"DX Resiliency Models (High = 2 connections at 2 locations; Maximum = 4 connections on separate devices at 2 locations; one DX connection = single point of failure)",m:"A HIGH-jumper (High resiliency) uses TWO poles (2 connections) in TWO stadiums (2 locations); a MAXIMUM-security prison (Maximum resiliency) has FOUR gates (4 connections) on separate walls (separate devices) in TWO towns (2 locations) — ONE gate alone is a jailbreak (single point of failure)."},
+ {ch:"The numbers",at:"Private (VPC), public (AWS public services), transit (TGW)",f:"DX Virtual Interfaces (3 VIF types: Private VIF → VPC via VGW or DX Gateway; Public VIF → AWS public endpoints like S3/DynamoDB in all Regions; Transit VIF → Transit Gateway via DX Gateway)",m:"THREE WIVES (3 VIF types): the PRIVATE wife (Private VIF) stays in the VPC villa (VPC via VGW/DXGW), the PUBLIC wife (Public VIF) visits the S3 mall and DINOSAUR museum in every city (AWS public endpoints, all Regions), and the TRAVELLING wife (Transit VIF) only rides the TRAIN GATE (Transit Gateway) through DIXIE’s airport (via DX Gateway)."},
+ {ch:"The numbers",at:"Connect a DX to VGWs/TGWs in any Region",f:"Direct Connect Gateway (DXGW — Global, connects 1 DX to multi-Region VPCs)",m:"DIXIE (DXGW) is a GLOBAL jet (Global resource) linking ONE private runway (Direct Connect) to VPCs in ANY Region (Multi-region)."},
+ {ch:"Transfer time",f:"Transfer Time Rule of Thumb (1 Gbps ≈ 10 TB per day at full speed; more than ~1 week on the wire → Snowball device)",m:"ONE GIANT (1 Gbps) hauls TEN TUBS (10 TB) a DAY (per day); if hauling takes more than ONE WEEK (> 7 days), call the SNOWBALL truck (Snowball)."},
+ {ch:"VPN vs DX",at:"Over the public internet",f:"VPN vs DX Path, Performance & Cost (VPN = public internet, variable latency, per connection-hour + data out; DX = private dedicated line, consistent latency, port-hour + lower data-out rates)",m:"The VIPER (VPN) crawls the bumpy PUBLIC road (public internet) so arrival time wobbles (variable latency) and pays by the HOUR (connection-hour); the DECKS (DX) are a PRIVATE boardwalk (private line) — same time every trip (consistent latency) with a PORT ticket (port-hour) and a cheaper EXIT toll (lower data-out rates)."},
+ {ch:"VPN vs DX",at:"No by default (MACsec or VPN over DX)",f:"Direct Connect Encryption (NOT encrypted by default — private ≠ encrypted; add MACsec on dedicated 10/100/400 Gbps, or IPsec VPN over DX via a public VIF)",m:"The DECKS (DX) are PRIVATE but NAKED (not encrypted by default) — throw on a MAC raincoat (MACsec) in size TEN, HUNDRED or FOUR HUNDRED (dedicated 10/100/400 Gbps), or wrap a VIPER around the deck (VPN over DX) using the PUBLIC wife’s gate (public VIF)."},
+ {ch:"Nano facts",at:"Static or dynamic (BGP) routing",f:"VPN Routing: Static vs Dynamic (Static = routes entered manually; Dynamic = BGP exchanges routes and enables automatic failover between tunnels)",m:"STATIC statues (Static) need every road sign hand-painted (manual routes), while BAGPIPERS (BGP, Dynamic) shout the routes to each other and march to the other tunnel when one goes quiet (automatic failover)."},
+ {ch:"Nano facts",at:"Accelerated VPN: tunnels enter via AWS Global Accelerator",f:"Accelerated Site-to-Site VPN (tunnels enter at AWS Global Accelerator edge locations; Transit Gateway only; for distant sites)",m:"An ACCELERATING racecar (Accelerated VPN) from a FAR-AWAY town (distant sites) jumps onto the GLOBAL highway at the nearest EDGE ramp (Global Accelerator edge locations) — TRAIN GATE tickets only (Transit Gateway only)."},
+ {ch:"Nano facts",at:"VPN CloudHub: several branch sites",f:"AWS VPN CloudHub (hub-and-spoke: several branch sites connect to one VGW and can reach each other)",m:"CLOUD-HUB (CloudHub) is a bicycle WHEEL: many branch SPOKES (branch sites) meet at ONE VIP GUARD hub (one VGW) and wave to each other (branches reach each other)."},
+ {ch:"Nano facts",at:"A VGW attaches to one VPC.",f:"Virtual Private Gateway (VGW — the VPN/Direct Connect target on the VPC side; 1 VGW per VPC; up to 10 Site-to-Site VPN connections per VGW by default)",m:"A VIP GUARD (VGW) stands at the VPC door for VPN & Direct Connect (VPC-side VPN/DX), holding TEN (10) passes (10 VPN connections per VGW)."},
+ {ch:"Nano facts",at:"Managed, OpenVPN-based remote access for individual users.",f:"AWS Client VPN (managed OpenVPN-based remote access for individual users/laptops; authenticate with Active Directory, SAML or certificates)",m:"A lone CLIENT with a laptop (Client VPN, individual users) opens a PEN (OpenVPN) and signs in with an AD stamp (Active Directory), a SAMURAI seal (SAML) or a CERTIFICATE (certificates) — no branch office needed."},
+ {ch:"Nano facts",at:"LAG: bundle up to 4 connections",f:"Link Aggregation Group (LAG — bundles up to 4 DX connections of the same speed at one location into one logical link, using LACP)",m:"A LAGGING (LAG) caterpillar ties up to FOUR legs (up to 4 connections) of the SAME length (same speed) at ONE spot (one location) into one big leg (one logical link) with a LACE (LACP)."},
+ {ch:"Nano facts",at:"links a DX to VGWs/TGWs in many Regions",f:"DX Gateway is NOT for VPC-to-VPC (it connects on-prem to VPCs/TGWs in many Regions; it does not route VPC ↔ VPC)",m:"DIXIE’s jet (DX Gateway) flies only between HOME and the VPC towns (on-prem ↔ VPCs) — it never runs shuttles from one VPC town to another (no VPC ↔ VPC)."},
+ {ch:"Nano facts",at:"Lots of data, little time",f:"Bulk vs Ongoing Transfer (lots of data, little time → Snowball family; ongoing file sync → DataSync over DX/VPN/internet)",m:"A SNOWBALL (Snowball family) rolls the whole mountain in one go (lots of data, little time), while a DATA-SINK (DataSync) drips the daily changes (ongoing sync) through any pipe (DX/VPN/internet)."},
+ {ch:"Trap cards",at:"Use a private VIF to reach S3",f:"On-prem → S3 over Direct Connect (Public VIF to S3 public endpoints, or Private VIF + S3 Interface Endpoint; an S3 Gateway Endpoint is never reachable from on-prem)",m:"To reach the S3 mall from home, ride with the PUBLIC wife (Public VIF), or let the PRIVATE wife slip through the INTERFACE side door (Private VIF + Interface Endpoint) — the FREE GATE (Gateway Endpoint) only opens from inside the VPC, never for visitors from home (not reachable from on-prem)."},
+ {ch:"Exam triggers",at:"Cost-effective backup for DX",f:"DX + VPN Backup (BGP prefers DX; if DX fails, traffic fails over to Site-to-Site VPN — the low-cost backup)",m:"The DECKS (DX) are the main bridge and a VIPER (VPN) rope-swing is the CHEAP spare (low-cost backup); the BAGPIPER (BGP) always marches over the deck first and points to the rope only when the deck collapses (failover)."}],
 quiz:[
  {q:"You need on-prem connectivity by tomorrow, encrypted. What do you use?",o:["Site-to-Site VPN","Direct Connect","VPC peering","Snowball"],a:0,e:"DX takes weeks."},
  {q:"How many tunnels does one Site-to-Site VPN connection have?",o:["2","1","4","Depends on bandwidth"],a:0,e:"For redundancy."},
@@ -317,7 +353,7 @@ document.title=D.short+" Bible";
 rail.innerHTML=`<a class="home" href="index.html">← All bibles</a><div class="brand">${esc(D.short)} <span>Bible</span></div>`;
 let html=`<header class="hero"><div class="eyebrow">SAA-C03 field guide · ${esc(D.title)}</div><h1>${D.h1}</h1><p>${D.intro}</p>${D.hooks?`<div class="tags">${D.hooks.map(h=>`<span class="tag">${h}</span>`).join("")}</div>`:""}</header>`;
 const R={};let n=0;
-const chs=D.chapters.concat([{type:"quiz",title:"Boss quiz",sub:""}]);
+const chs=D.chapters.concat(D.mem&&D.mem.length?[{type:"mem",nav:"Memory sheet",title:"Memory sheet: every fact + mnemonic",sub:"Every exam fact in this bible with its mnemonic, in the order taught. Cover the mnemonics to test yourself; tap one to peek."}]:[]).concat([{type:"quiz",title:"Boss quiz",sub:""}]);
 chs.forEach((c,i)=>{n++;const id="c"+n,num=String(n).padStart(2,"0");
   rail.insertAdjacentHTML("beforeend",`<a href="#${id}"><b>${num}</b>${esc(c.nav||c.title)}</a>`);
   html+=`<section class="ch t-${c.type}" id="${id}"><div class="num">CHAPTER ${num}</div><h2>${c.title}</h2>${c.sub?`<p class="sub">${c.sub}</p>`:""}<div class="cb" data-i="${i}"></div>${c.callout?`<div class="callout">${c.callout}</div>`:""}${c.after||""}</section>`;});
@@ -372,9 +408,27 @@ deep(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button cla
 traps(c,el){el.innerHTML=`<div class="traps">${c.cards.map(t=>`<button type="button" class="trap"><span class="t1">${t[0]} · true or false?</span><div class="q">${t[1]}</div><span class="tap">tap to reveal</span><div class="a">${t[2]}</div></button>`).join("")}</div>`;
   el.querySelectorAll(".trap").forEach(b=>b.onclick=()=>b.classList.toggle("open"));},
 triggers(c,el){el.innerHTML=`<div class="trg">${c.items.map(g=>`<details><summary>${g[0]}</summary><p>→ ${g[1]}</p></details>`).join("")}</div>`;},
+mem(c,el){const g={};D.mem.forEach(x=>(g[x.ch]=g[x.ch]||[]).push(x));
+  el.innerHTML=`<div class="row" style="margin-bottom:6px"><button class="btn mcov" type="button" aria-pressed="false">Cover the mnemonics (self-test)</button></div>`+Object.keys(g).map(k=>`<h3>${k}</h3>${g[k].map(memHTML).join("")}`).join("");
+  const sec=el.closest("section"),b=el.querySelector(".mcov");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);sec.classList.toggle("cov",on);};
+  el.querySelectorAll(".memf").forEach(m=>m.onclick=()=>{if(sec.classList.contains("cov"))m.classList.toggle("rev");});},
 quiz(c,el){quiz(el);}
 };
+/*MEM-ENGINE*/
+const memHTML=x=>`<div class="memf"><p><span class="mk">Knowledge fact to remember:</span> ${x.f}</p><p><span class="mk mm">Mnemonic:</span> ${x.m}</p></div>`;
+function placeMem(){if(!D.mem)return;const secs=[...document.querySelectorAll("section.ch")];
+  const norm=s=>String(s).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().toLowerCase();
+  const findSec=ch=>secs.find(s=>{const cb=s.querySelector(".cb");const c=cb&&chs[+cb.dataset.i];return c&&c.type!=="mem"&&(norm(c.nav||"")===norm(ch)||norm(c.title)===norm(ch));});
+  D.mem.forEach(x=>{const sec=findSec(x.ch);if(!sec)return;const cb=sec.querySelector(".cb");let el=null;
+    if(x.at){const t=norm(x.at);el=[...cb.querySelectorAll("li,.flip,.panel,.trap,tbody tr,.trg details")].find(e=>norm(e.textContent).includes(t));}
+    const h=memHTML(x);
+    if(el&&el.tagName==="LI"){el.insertAdjacentHTML("beforeend",h);return;}
+    const anchor=el?(el.closest(".nums,.story,.traps,.trg,.tw")||el):cb;
+    let box=anchor.nextElementSibling;
+    if(!box||!box.classList.contains("memgrp")){anchor.insertAdjacentHTML("afterend",'<div class="memgrp"></div>');box=anchor.nextElementSibling;}
+    box.insertAdjacentHTML("beforeend",h);});}
 document.querySelectorAll(".cb").forEach(el=>{const c=chs[+el.dataset.i];T[c.type](c,el);});
+placeMem();
 
 /* ---- quiz (question-bank pattern) ---- */
 function quiz(el){

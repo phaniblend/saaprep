@@ -218,6 +218,16 @@ nav.rail .home{font:600 .8rem var(--mono);color:var(--teal);margin-bottom:10px;p
 table.mini{border-collapse:collapse;font-size:.9rem;margin:8px 0}table.mini td,table.mini th{border:1px solid var(--line);padding:5px 9px;text-align:left}
 .kpis.co .v{font:700 1.05rem/1.35 var(--mono);overflow-wrap:anywhere}
 .kpi.w{grid-column:1/-1}.kpi.w .v{font-size:.92rem}
+/*MEM-CSS*/
+.memf{border:1px dashed var(--accent);border-radius:12px;background:var(--paper);padding:9px 13px;margin:8px 0;font-size:.93rem;line-height:1.5}
+.memf p{margin:0;max-width:none}.memf p+p{margin-top:4px}
+.memf .mk{font:600 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--teal);margin-right:4px}
+.memf .mk.mm{color:var(--accent)}
+li .memf{margin:6px 0 2px}
+.memgrp{margin-top:12px;display:grid;gap:2px}
+.t-mem h3{margin:22px 0 6px;font:700 1.1rem var(--display)}
+.t-mem.cov .memf p+p{filter:blur(6px);cursor:pointer;user-select:none}
+.t-mem.cov .memf.rev p+p{filter:none}
 </style>
 <script src="explain/tutor.js"></script><script src="explain/practice.js"></script><script src="explain/igw.js"></script>
 </head>
@@ -297,6 +307,25 @@ chapters:[
  ["“Make a subnet public”","Route 0.0.0.0/0 → igw in its route table"],["“Keep our own IP range in AWS”","BYOIP"],["“Reduce public IPv4 costs”","Release idle EIPs, use a load balancer, NAT, or IPv6"],
  ["“Inspect all inbound traffic before it reaches the subnet”","Gateway route table on the IGW → appliance"],["“IPv6 outbound only”","Egress-only IGW"]]}
 ],
+mem:[
+ {ch:"Why an IGW",at:"For IPv4, the IGW does a 1:1 swap",f:"IGW Address Translation (IPv4 = 1:1 NAT private IP ↔ public IP; the instance's NIC only ever shows its private IP; IPv6 = no translation, just routing)",m:"The MASKED IGUANA (IGW) swaps ONE mask for ONE face (1:1 NAT, IPv4), so in its own mirror the instance only ever sees its PRIVATE face (only private IP on the NIC), while SIX-legged guests (IPv6) walk through unmasked (no translation, just routing)."},
+ {ch:"The numbers",at:"Horizontally scaled, redundant and highly available by AWS",f:"IGW Attachment & HA (Attached to the VPC, not a subnet; subnets use it via route tables; horizontally scaled, redundant, highly available, no bandwidth limit, not a single point of failure: never deploy one per AZ)",m:"The IGUANA (IGW) sits on the VIPER’s head (attached to the VPC), not on any SUBMARINE (not a subnet), which reach it by ROAD signs (route tables); it grows extra heads by itself (horizontally scaled, redundant, HA), wears NO speed leash (no bandwidth limit), and needs ZERO twins per harbor (no SPOF, never one per AZ)."},
+ {ch:"The numbers",at:"1) route 0.0.0.0/0 (or ::/0) → igw",f:"3 Requirements to Reach the Internet (1. route 0.0.0.0/0 or ::/0 → igw; 2. public IPv4 / EIP or IPv6 address; 3. SG and NACL allow it)",m:"THREE keys open the front door (3 requirements): a ROAD sign to the iguana (route 0.0.0.0/0 or ::/0 → igw), a PUBLIC name badge (public IPv4/EIP or IPv6), and a nod from both the SECURITY GUARD and the KNUCKLEHEAD (SG and NACL allow)."},
+ {ch:"The numbers",at:"Default 5 EIPs per Region per account",f:"Elastic IP Quota (5 per Region per account by default, adjustable)",m:"An ELASTIC-band juggler (Elastic IP) may hold only FIVE bands (5 EIPs) in each KINGDOM (per Region, per account) unless the ringmaster raises the limit (adjustable)."},
+ {ch:"The numbers",at:"Every public IPv4 address is billed per hour, whether attached",f:"Public IPv4 Pricing ($0.005 per hour per public IPv4, ≈ $3.65/month, since Feb 2024; auto-assigned IPs and EIPs alike, attached or idle; IPv6 is free)",m:"Every PUBLIC PONY (public IPv4) charges HALF A CENT every hour ($0.005/hr), about THREE DOLLARS SIXTY-FIVE a month ($3.65/month), whether it's RIDDEN or SLEEPING (attached or idle), a rule since VALENTINE’S month of TWENTY-TWENTY-FOUR (Feb 2024), while SIX-legged bugs (IPv6) ride FREE (IPv6 free)."},
+ {ch:"The numbers",at:"For bring-your-own-IP, the most specific IPv4 prefix",f:"BYOIP (Bring your own public IPv4 (most specific /24) or IPv6 range; prove ownership with a ROA at your regional internet registry, e.g. ARIN; AWS advertises it and you allocate EIPs from it)",m:"BRING YOUR OWN IGLOO (BYOIP) must have at least TWENTY-FOUR rooms (/24 most specific IPv4); you prove it's yours with a ROYAL ORIGIN AUTOGRAPH (ROA) from the registry office ARIN (regional internet registry), then AWS shouts its address to the world (advertises it) and you cut ELASTIC bands from it (allocate EIPs)."},
+ {ch:"The numbers",at:"An EIP belongs to your account in one Region",f:"Elastic IP Scope (Regional, owned by your account: move to any instance/ENI in any AZ or VPC of that Region; never across Regions; the ENI is the AZ-locked thing)",m:"The ELASTIC band (Elastic IP) stretches to every harbor and every VIPER (any AZ, any VPC) in ONE KINGDOM (Regional, your account) but SNAPS if pulled into another kingdom (never across Regions) — it's ANNIE (ENI) who is stuck in one harbor (AZ-locked)."},
+ {ch:"Public IP vs EIP",at:"No: released on stop, new one on start",f:"Auto-assigned Public IP vs Elastic IP on Stop/Start (Auto-assigned = released on stop, new one on start; EIP = stays; associating an EIP releases the auto-assigned IP for good)",m:"The AUTO-STICKER (auto-assigned public IPv4) falls off when the car STOPS and a NEW one appears on START (changes on stop/start), while the ELASTIC band stays tied on (EIP survives); snap an ELASTIC band on and the old sticker is binned forever (associating EIP releases the auto-assigned IP)."},
+ {ch:"Public IP vs EIP",at:"Yes, remap in seconds",f:"Elastic IP Failover (Remap the EIP from the failed instance to a standby, in seconds, even in another AZ; manual or scripted)",m:"When the lead actor faints, the stagehand RE-SNAPS the ELASTIC band onto the understudy (remap EIP to standby = failover) in SECONDS, even across the hall (another AZ)."},
+ {ch:"Nano facts",at:"One IGW per VPC; one VPC per IGW.",f:"Internet Gateway (IGW — 1 per VPC, Region-resilient, IPv4 & IPv6 2-way)",m:"ONE (1 per VPC) IGUANA (IGW) guards the whole REGION (Region-resilient), letting BOTH twins (IPv4 & IPv6) walk IN and OUT (2-way internet)."},
+ {ch:"Nano facts",at:"The IGW has no security group",f:"IGW Security & Detach (IGW has no security group: filtering = instance SGs + subnet NACLs; before detaching an IGW, disassociate the public IPs/EIPs that rely on it)",m:"The IGUANA wears no SECURITY GUARD uniform (IGW has no SG; filtering = instance SGs + subnet NACLs), and before you UNHOOK it (detach) you collect back every PUBLIC badge (disassociate public IPs/EIPs)."},
+ {ch:"Nano facts",at:"A gateway route table can be edge-associated",f:"Ingress Routing (Gateway route table edge-associated to the IGW sends inbound traffic through an inspection appliance first)",m:"Hang a GATEWAY ROAD MAP on the iguana’s EDGE (gateway route table, edge-associated to the IGW) and every incoming visitor is detoured through an X-RAY booth first (inspection appliance)."},
+ {ch:"Nano facts",at:"A subnet is public only because its route table",f:"Public Subnet Definition (Public only because its route table has 0.0.0.0/0 or ::/0 → igw; without it the subnet is private, even if an instance has a public IP)",m:"A STREET becomes PUBLIC only when its ROAD sign points to the IGUANA (0.0.0.0/0 or ::/0 → igw); a CELEBRITY with a PUBLIC badge on a dead-end street (public IP in a private subnet) still can't reach anyone."},
+ {ch:"Nano facts",at:"Auto-assign public IPv4 is a",f:"Auto-assign Public IPv4 Setting (A subnet setting, not VPC or route table; ON in default subnets, OFF in new custom subnets; can be overridden at launch)",m:"The AUTO-STICKER robot (auto-assign public IPv4) lives inside the SUBMARINE (subnet setting, not VPC or route table), is switched ON in DEFAULT subs and OFF in CUSTOM subs, and the captain can override it at LAUNCH (per launch)."},
+ {ch:"Nano facts",at:"You can set a reverse DNS (PTR) record for an EIP",f:"Elastic IP Extras (Associate with an instance or ENI; reverse DNS (PTR) record possible, e.g. for mail servers; a released EIP can sometimes be recovered if no other account took it)",m:"Tie the ELASTIC band to a machine or to ANNIE (instance or ENI), hang a POSTMAN’S TAG on it so MAIL servers trust you (PTR / reverse DNS), and if you drop it you can sometimes FISH it back if no stranger grabbed it (recover released EIP)."},
+ {ch:"Trap cards",at:"Out-only gateways are NAT (IPv4) and EIGW (IPv6)",f:"IGW vs Out-only Gateways (IGW = two-way, ::/0 → igw for full IPv6; outbound-only: NAT Gateway for IPv4 (0.0.0.0/0 → nat), Egress-only IGW for IPv6 only (::/0 → eigw, stateful: replies return, inbound starts blocked))",m:"The IGUANA door swings BOTH ways (two-way, ::/0 → igw), but the GNAT (NAT Gateway) is a FOUR-legged one-way turnstile (IPv4 outbound only, 0.0.0.0/0 → nat) and the EGGS (Egress-only IGW) roll only OUTWARD for SIX-legged bugs (IPv6 only, ::/0 → eigw), REMEMBERING who left so replies get back in (stateful)."},
+ {ch:"Exam triggers",at:"Release idle EIPs, use a load balancer, NAT, or IPv6",f:"Reduce Public IPv4 Cost (Release idle EIPs, put servers behind a load balancer, use private subnets + NAT, or use IPv6; IPAM Public IP Insights shows every public IPv4 you pay for)",m:"To stop the PONY bills (public IPv4 cost): set the SLEEPING ponies free (release idle EIPs), let one LOBBY BOUNCER greet everyone (load balancer), send staff out through a GNAT tunnel (private subnets + NAT), or switch to free SIX-legged bugs (IPv6); an I-PAD MAP’s INSIGHT camera (IPAM Public IP Insights) counts every pony you pay for."}
+],
 quiz:[
  {q:"How many Internet Gateways can one VPC have attached?",o:["1","1 per AZ","5","Unlimited"],a:0,e:"And it's already highly available."},
  {q:"What makes a subnet public?",o:["A route 0.0.0.0/0 → igw in its route table","Auto-assign public IPv4 turned on","An Elastic IP in it","A security group allowing 0.0.0.0/0"],a:0,e:"The route is the definition; the other things are needed per instance."},
@@ -323,7 +352,7 @@ document.title=D.short+" Bible";
 rail.innerHTML=`<a class="home" href="index.html">← All bibles</a><div class="brand">${esc(D.short)} <span>Bible</span></div>`;
 let html=`<header class="hero"><div class="eyebrow">SAA-C03 field guide · ${esc(D.title)}</div><h1>${D.h1}</h1><p>${D.intro}</p>${D.hooks?`<div class="tags">${D.hooks.map(h=>`<span class="tag">${h}</span>`).join("")}</div>`:""}</header>`;
 const R={};let n=0;
-const chs=D.chapters.concat([{type:"quiz",title:"Boss quiz",sub:""}]);
+const chs=D.chapters.concat(D.mem&&D.mem.length?[{type:"mem",nav:"Memory sheet",title:"Memory sheet: every fact + mnemonic",sub:"Every exam fact in this bible with its mnemonic, in the order taught. Cover the mnemonics to test yourself; tap one to peek."}]:[]).concat([{type:"quiz",title:"Boss quiz",sub:""}]);
 chs.forEach((c,i)=>{n++;const id="c"+n,num=String(n).padStart(2,"0");
   rail.insertAdjacentHTML("beforeend",`<a href="#${id}"><b>${num}</b>${esc(c.nav||c.title)}</a>`);
   html+=`<section class="ch t-${c.type}" id="${id}"><div class="num">CHAPTER ${num}</div><h2>${c.title}</h2>${c.sub?`<p class="sub">${c.sub}</p>`:""}<div class="cb" data-i="${i}"></div>${c.callout?`<div class="callout">${c.callout}</div>`:""}${c.after||""}</section>`;});
@@ -378,9 +407,27 @@ deep(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button cla
 traps(c,el){el.innerHTML=`<div class="traps">${c.cards.map(t=>`<button type="button" class="trap"><span class="t1">${t[0]} · true or false?</span><div class="q">${t[1]}</div><span class="tap">tap to reveal</span><div class="a">${t[2]}</div></button>`).join("")}</div>`;
   el.querySelectorAll(".trap").forEach(b=>b.onclick=()=>b.classList.toggle("open"));},
 triggers(c,el){el.innerHTML=`<div class="trg">${c.items.map(g=>`<details><summary>${g[0]}</summary><p>→ ${g[1]}</p></details>`).join("")}</div>`;},
+mem(c,el){const g={};D.mem.forEach(x=>(g[x.ch]=g[x.ch]||[]).push(x));
+  el.innerHTML=`<div class="row" style="margin-bottom:6px"><button class="btn mcov" type="button" aria-pressed="false">Cover the mnemonics (self-test)</button></div>`+Object.keys(g).map(k=>`<h3>${k}</h3>${g[k].map(memHTML).join("")}`).join("");
+  const sec=el.closest("section"),b=el.querySelector(".mcov");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);sec.classList.toggle("cov",on);};
+  el.querySelectorAll(".memf").forEach(m=>m.onclick=()=>{if(sec.classList.contains("cov"))m.classList.toggle("rev");});},
 quiz(c,el){quiz(el);}
 };
+/*MEM-ENGINE*/
+const memHTML=x=>`<div class="memf"><p><span class="mk">Knowledge fact to remember:</span> ${x.f}</p><p><span class="mk mm">Mnemonic:</span> ${x.m}</p></div>`;
+function placeMem(){if(!D.mem)return;const secs=[...document.querySelectorAll("section.ch")];
+  const norm=s=>String(s).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().toLowerCase();
+  const findSec=ch=>secs.find(s=>{const cb=s.querySelector(".cb");const c=cb&&chs[+cb.dataset.i];return c&&c.type!=="mem"&&(norm(c.nav||"")===norm(ch)||norm(c.title)===norm(ch));});
+  D.mem.forEach(x=>{const sec=findSec(x.ch);if(!sec)return;const cb=sec.querySelector(".cb");let el=null;
+    if(x.at){const t=norm(x.at);el=[...cb.querySelectorAll("li,.flip,.panel,.trap,tbody tr,.trg details")].find(e=>norm(e.textContent).includes(t));}
+    const h=memHTML(x);
+    if(el&&el.tagName==="LI"){el.insertAdjacentHTML("beforeend",h);return;}
+    const anchor=el?(el.closest(".nums,.story,.traps,.trg,.tw")||el):cb;
+    let box=anchor.nextElementSibling;
+    if(!box||!box.classList.contains("memgrp")){anchor.insertAdjacentHTML("afterend",'<div class="memgrp"></div>');box=anchor.nextElementSibling;}
+    box.insertAdjacentHTML("beforeend",h);});}
 document.querySelectorAll(".cb").forEach(el=>{const c=chs[+el.dataset.i];T[c.type](c,el);});
+placeMem();
 
 /* ---- quiz (question-bank pattern) ---- */
 function quiz(el){

@@ -218,6 +218,16 @@ nav.rail .home{font:600 .8rem var(--mono);color:var(--teal);margin-bottom:10px;p
 table.mini{border-collapse:collapse;font-size:.9rem;margin:8px 0}table.mini td,table.mini th{border:1px solid var(--line);padding:5px 9px;text-align:left}
 .kpis.co .v{font:700 1.05rem/1.35 var(--mono);overflow-wrap:anywhere}
 .kpi.w{grid-column:1/-1}.kpi.w .v{font-size:.92rem}
+/*MEM-CSS*/
+.memf{border:1px dashed var(--accent);border-radius:12px;background:var(--paper);padding:9px 13px;margin:8px 0;font-size:.93rem;line-height:1.5}
+.memf p{margin:0;max-width:none}.memf p+p{margin-top:4px}
+.memf .mk{font:600 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--teal);margin-right:4px}
+.memf .mk.mm{color:var(--accent)}
+li .memf{margin:6px 0 2px}
+.memgrp{margin-top:12px;display:grid;gap:2px}
+.t-mem h3{margin:22px 0 6px;font:700 1.1rem var(--display)}
+.t-mem.cov .memf p+p{filter:blur(6px);cursor:pointer;user-select:none}
+.t-mem.cov .memf.rev p+p{filter:none}
 </style>
 <script src="explain/tutor.js"></script><script src="explain/practice.js"></script><script src="explain/gw.js"></script>
 </head>
@@ -270,7 +280,7 @@ chapters:[
  ["HA",0,"Built in","One ENI per AZ you choose"]]},
 {type:"deep",nav:"Nano facts",title:"Nano facts",sub:"Grouped details.",groups:[
  {h:"How it works",items:["You choose the VPC and the route tables; AWS adds pl → vpce to each.","The prefix list (pl-xxxx) holds the service's public IP ranges for that Region.","Because the prefix list routes are more specific than 0.0.0.0/0, they beat the NAT/IGW route.","Instances keep using the normal public S3/DynamoDB names; nothing changes in code.","Traffic stays on the AWS network."]},
- {h:"Limits",items:["Same Region only.","IPv4 traffic.","Members only: on-prem over VPN/DX, peered VPCs and Transit Gateway attachments can't use it.","No SG. NACLs still apply: outbound to S3's ranges, and because NACLs are stateless, inbound ephemeral ports 1024–65535 for replies.","You can have several endpoints for the same service, but a route table can point to only one per service."]},
+ {h:"Limits",items:["Same Region only.","IP types: IPv4, Dualstack, or IPv6 (IPv6 only when every selected subnet is IPv6-only). 🆕 Older guides say IPv4 only.","Members only: on-prem over VPN/DX, peered VPCs and Transit Gateway attachments can't use it.","No SG. NACLs still apply: outbound to S3's ranges, and because NACLs are stateless, inbound ephemeral ports 1024–65535 for replies.","You can have several endpoints for the same service, but a route table can point to only one per service."]},
  {h:"Policies",items:["Endpoint policy: a resource policy on the endpoint; default allows full access.","Tighten it, e.g. allow only your company's buckets, to stop someone copying data to their own bucket (exfiltration).","IAM is still needed: the endpoint policy doesn't grant permissions, it only limits them.","Bucket policy can require the endpoint: Condition aws:SourceVpce = vpce-xxxx (or aws:SourceVpc).","With aws:SourceVpce in a Deny, even console access from outside gets blocked; test carefully."]}]},
 {type:"traps",nav:"Trap cards",title:"Trap cards",sub:"True or false?",cards:[
  ["Services","Create a Gateway Endpoint for SQS to avoid NAT costs.","<b>False.</b> Only S3 and DynamoDB. SQS needs an Interface Endpoint."],
@@ -284,6 +294,26 @@ chapters:[
  ["“Reduce NAT costs, traffic is mostly S3/DynamoDB”","Gateway Endpoint"],["“Private access to S3 without internet, lowest cost”","S3 Gateway Endpoint"],
  ["“Bucket must only accept traffic from our VPC”","Bucket policy with aws:SourceVpce / aws:SourceVpc"],["“Prevent copying data to other buckets”","Restrictive endpoint policy"],
  ["“On-prem needs private S3 access over DX”","S3 Interface Endpoint"],["“Access Denied through the endpoint”","IAM / endpoint policy / bucket policy, not an SG"]]}
+],
+mem:[
+{ch:"The numbers",at:"Only Amazon S3 and Amazon DynamoDB.",f:"VPC Gateway Endpoints (Only S3 and DynamoDB)",m:"Only TWO VIPs get through the FREE GATEWAY (Gateway Endpoint) — S3 (S3) and a DINOSAUR (DynamoDB)."},
+{ch:"The numbers",at:"No hourly or per-GB charge.",f:"Gateway Endpoint Cost (Free: $0 hourly, $0 per GB; Interface Endpoint = per AZ-hour + per GB)",m:"The GATE (Gateway Endpoint) waves everyone through for ZERO coins (free: $0 per hour, $0 per GB), while the INTERFERING FACE (Interface Endpoint) taxes every hour on every ISLAND (per AZ-hour) and every bag (per GB)."},
+{ch:"The numbers",at:"Reaches the service in the same Region only.",f:"Gateway Endpoint Scope (Same Region only; 1 Region; cross-Region S3 needs another path, e.g. NAT/internet)",m:"The GATE opens onto only ONE town square (1 Region, same Region only); to visit a bucket in a far-away town you must ride the GNAT highway (cross-Region = NAT/internet)."},
+{ch:"The numbers",at:"A Gateway Endpoint has no ENI, so no SG.",f:"Gateway Endpoint Security Groups (0 SGs, because no ENI; control with endpoint policy, IAM and bucket policy)",m:"The GATE has ZERO SECURITY GORILLAS (0 SGs) because no ANNIE lives there (no ENI); POLLY, the I-AM boss and the BUCKET BOUNCER guard it instead (endpoint policy, IAM, bucket policy)."},
+{ch:"The numbers",at:"Destination: the service's prefix list.",f:"Gateway Endpoint Route (Destination = AWS-managed prefix list pl-xxxx; Target = vpce-xxxx; added to the route tables you select; can’t be typed or edited by hand)",m:"A PLATYPUS (pl-xxxx prefix list) points to a VIPER (vpce-xxxx target) on every ROAD SIGN you pick (selected route tables), and only AWS may paint those signs (no manual route)."},
+{ch:"The numbers",at:"Allows any principal, any action, any resource",f:"Default Endpoint Policy (Full access: any principal, any action, any resource; tighten to your own buckets to stop exfiltration)",m:"POLLY the doorwoman (endpoint policy) lets EVERYONE do ANYTHING by DEFAULT (full access) — tighten her guest list to your own BUCKETS (allow only company buckets) to stop EXPORT smugglers (data exfiltration)."},
+{ch:"Gateway or Interface?",f:"Which Endpoint Type? (S3/DynamoDB from this VPC only → Gateway; on-prem or other VPCs → Interface, incl. DynamoDB Interface since 2024; any other service → Interface)",m:"STAY-AT-HOME kids use the free GATE (this VPC only), TRAVELLERS knock on the INTERFERING FACE (on-prem/other VPCs), which the DINOSAUR joined in TWENTY-TWENTY-FOUR (DynamoDB Interface since 2024), and every OTHER guest (SQS, KMS…) only ever gets the FACE (Interface)."},
+{ch:"vs Interface",at:"A route target in route tables",f:"Gateway vs Interface: What It Is (Gateway = route-table target, normal public DNS name; Interface = ENI with private IP in your subnet, has an SG, private DNS)",m:"The GATE is just a ROAD SIGN (route-table target) using the usual NAME TAG (public DNS), while the INTERFERING FACE is a real ANNIE with a private phone number (ENI + private IP), her own SECURITY GORILLA (SG) and a PRIVATE DETECTIVE (private DNS)."},
+{ch:"vs Interface",at:"Built in",f:"Endpoint HA (Gateway = built in, AWS-managed, not tied to an AZ; Interface = one ENI per AZ you choose)",m:"The GATE floats above ALL the islands (HA built in, not tied to an AZ), while the INTERFERING FACE needs ONE cardboard ANNIE per ISLAND you pick (one ENI per AZ)."},
+{ch:"Nano facts",at:"Because the prefix list routes are more specific",f:"Longest Prefix Match (prefix-list route is more specific than 0.0.0.0/0 → NAT, so S3/DynamoDB traffic goes to the endpoint)",m:"The LONGEST PLATYPUS (longest prefix match, prefix list) is more specific than the ZERO-ZERO tramp (0.0.0.0/0 → NAT), so bucket traffic takes the GATE (endpoint wins)."},
+{ch:"Nano facts",at:"Instances keep using the normal public S3/DynamoDB names",f:"No App Changes (same public S3/DynamoDB DNS name, no code change, no public IP needed, traffic stays on the AWS network)",m:"A CHAMELEON (no code change) keeps the SAME NAME TAG (normal S3/DynamoDB DNS name), wears no PUBLIC hat (no public IP needed) and walks only the AWS HALLWAY (stays on the AWS network)."},
+{ch:"Nano facts",at:"IP types: IPv4, Dualstack",f:"Gateway Endpoint IP Types (IPv4, IPv6 for IPv6-only subnets, or Dualstack; 🆕 older guides say IPv4 only)",m:"FOUR-eyed and SIX-legged twins (IPv4 and IPv6) may each pass the GATE alone, or walk through HAND-IN-HAND (Dualstack)."},
+{ch:"Nano facts",at:"Members only: on-prem over VPN/DX",f:"Gateway Endpoint = Members Only (only traffic from its own VPC; NOT on-prem via VPN/DX, NOT peered VPCs, NOT Transit Gateway; can’t be centralized → use an S3 Interface Endpoint or a DX public VIF)",m:"The MEMBERS-ONLY club GATE (own VPC only) bounces the HOME-PIRATES (on-prem VPN/DX), the PEEPING neighbours (peered VPCs) and the TRANSIT TRAIN riders (TGW); they must knock on the INTERFERING FACE (S3 Interface Endpoint) or the DIRECT PUBLIC window (DX public VIF)."},
+{ch:"Nano facts",at:"No SG. NACLs still apply",f:"NACLs & SGs with a Gateway Endpoint (NACL: outbound 443 to S3’s IP ranges + inbound ephemeral 1024–65535 for replies, stateless; instance SG can allow outbound 443 to the S3 prefix list)",m:"The KNUCKLEHEADS (NACLs) still frisk you: let you OUT on FOUR-FORTY-THREE (443 to S3 ranges) and, since they forget faces (stateless), must open the back door from TEN-TWENTY-FOUR to SIXTY-FIVE-FIVE-THIRTY-FIVE (inbound ephemeral 1024–65535); your own SECURITY GORILLA may simply point at the PLATYPUS on 443 (SG outbound to S3 prefix list)."},
+{ch:"Nano facts",at:"a route table can point to only one per service",f:"Endpoints per Route Table (several endpoints per service allowed, but 1 per service per route table; one endpoint can serve many route tables/subnets)",m:"You may build MANY GATES to one service, but each ROAD SIGN points to only ONE per service (1 per service per route table), and one GATE can be named on MANY road signs (many route tables)."},
+{ch:"Nano facts",at:"IAM is still needed",f:"Endpoint Policy Limits, Never Grants (IAM still needed; endpoint policy + IAM + bucket policy must all allow)",m:"POLLY (endpoint policy) can only say NO, never YES — the I-AM boss (IAM) must still sign your pass, and the BUCKET BOUNCER (bucket policy) gets the final veto."},
+{ch:"Nano facts",at:"Bucket policy can require the endpoint",f:"Lock a Bucket to the VPC (bucket policy Condition aws:SourceVpce = vpce-xxxx or aws:SourceVpc; a Deny also blocks console access from outside)",m:"The BUCKET BOUNCER only admits guests wearing a SOURCE VIPER badge (aws:SourceVpce) or SOURCE VIP badge (aws:SourceVpc); her DENY rule even turns away the CONSOLE crowd outside (console blocked)."},
+{ch:"Exam triggers",at:"Reduce NAT costs, traffic is mostly S3/DynamoDB",f:"Cut NAT Cost for S3/DynamoDB → Gateway Endpoint ($0; same-Region S3 → EC2 data transfer also free; S3 request charges still apply; cheapest private DynamoDB access for VPC Lambda)",m:"When the GNAT taxi meter (NAT Gateway per GB) runs wild for BUCKETS and DINOSAURS (S3/DynamoDB), even for a little LAMB (VPC Lambda), take the FREE GATE ($0) — the same-town ride is free too (same-Region transfer $0), only each TICKET still costs (S3 request charges)."}
 ],
 quiz:[
  {q:"Which services support Gateway Endpoints?",o:["S3 and DynamoDB","S3 only","All AWS services","S3, DynamoDB and SQS"],a:0,e:"Everything else uses Interface Endpoints."},
@@ -309,7 +339,7 @@ document.title=D.short+" Bible";
 rail.innerHTML=`<a class="home" href="index.html">← All bibles</a><div class="brand">${esc(D.short)} <span>Bible</span></div>`;
 let html=`<header class="hero"><div class="eyebrow">SAA-C03 field guide · ${esc(D.title)}</div><h1>${D.h1}</h1><p>${D.intro}</p>${D.hooks?`<div class="tags">${D.hooks.map(h=>`<span class="tag">${h}</span>`).join("")}</div>`:""}</header>`;
 const R={};let n=0;
-const chs=D.chapters.concat([{type:"quiz",title:"Boss quiz",sub:""}]);
+const chs=D.chapters.concat(D.mem&&D.mem.length?[{type:"mem",nav:"Memory sheet",title:"Memory sheet: every fact + mnemonic",sub:"Every exam fact in this bible with its mnemonic, in the order taught. Cover the mnemonics to test yourself; tap one to peek."}]:[]).concat([{type:"quiz",title:"Boss quiz",sub:""}]);
 chs.forEach((c,i)=>{n++;const id="c"+n,num=String(n).padStart(2,"0");
   rail.insertAdjacentHTML("beforeend",`<a href="#${id}"><b>${num}</b>${esc(c.nav||c.title)}</a>`);
   html+=`<section class="ch t-${c.type}" id="${id}"><div class="num">CHAPTER ${num}</div><h2>${c.title}</h2>${c.sub?`<p class="sub">${c.sub}</p>`:""}<div class="cb" data-i="${i}"></div>${c.callout?`<div class="callout">${c.callout}</div>`:""}${c.after||""}</section>`;});
@@ -364,9 +394,27 @@ deep(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button cla
 traps(c,el){el.innerHTML=`<div class="traps">${c.cards.map(t=>`<button type="button" class="trap"><span class="t1">${t[0]} · true or false?</span><div class="q">${t[1]}</div><span class="tap">tap to reveal</span><div class="a">${t[2]}</div></button>`).join("")}</div>`;
   el.querySelectorAll(".trap").forEach(b=>b.onclick=()=>b.classList.toggle("open"));},
 triggers(c,el){el.innerHTML=`<div class="trg">${c.items.map(g=>`<details><summary>${g[0]}</summary><p>→ ${g[1]}</p></details>`).join("")}</div>`;},
+mem(c,el){const g={};D.mem.forEach(x=>(g[x.ch]=g[x.ch]||[]).push(x));
+  el.innerHTML=`<div class="row" style="margin-bottom:6px"><button class="btn mcov" type="button" aria-pressed="false">Cover the mnemonics (self-test)</button></div>`+Object.keys(g).map(k=>`<h3>${k}</h3>${g[k].map(memHTML).join("")}`).join("");
+  const sec=el.closest("section"),b=el.querySelector(".mcov");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);sec.classList.toggle("cov",on);};
+  el.querySelectorAll(".memf").forEach(m=>m.onclick=()=>{if(sec.classList.contains("cov"))m.classList.toggle("rev");});},
 quiz(c,el){quiz(el);}
 };
+/*MEM-ENGINE*/
+const memHTML=x=>`<div class="memf"><p><span class="mk">Knowledge fact to remember:</span> ${x.f}</p><p><span class="mk mm">Mnemonic:</span> ${x.m}</p></div>`;
+function placeMem(){if(!D.mem)return;const secs=[...document.querySelectorAll("section.ch")];
+  const norm=s=>String(s).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().toLowerCase();
+  const findSec=ch=>secs.find(s=>{const cb=s.querySelector(".cb");const c=cb&&chs[+cb.dataset.i];return c&&c.type!=="mem"&&(norm(c.nav||"")===norm(ch)||norm(c.title)===norm(ch));});
+  D.mem.forEach(x=>{const sec=findSec(x.ch);if(!sec)return;const cb=sec.querySelector(".cb");let el=null;
+    if(x.at){const t=norm(x.at);el=[...cb.querySelectorAll("li,.flip,.panel,.trap,tbody tr,.trg details")].find(e=>norm(e.textContent).includes(t));}
+    const h=memHTML(x);
+    if(el&&el.tagName==="LI"){el.insertAdjacentHTML("beforeend",h);return;}
+    const anchor=el?(el.closest(".nums,.story,.traps,.trg,.tw")||el):cb;
+    let box=anchor.nextElementSibling;
+    if(!box||!box.classList.contains("memgrp")){anchor.insertAdjacentHTML("afterend",'<div class="memgrp"></div>');box=anchor.nextElementSibling;}
+    box.insertAdjacentHTML("beforeend",h);});}
 document.querySelectorAll(".cb").forEach(el=>{const c=chs[+el.dataset.i];T[c.type](c,el);});
+placeMem();
 
 /* ---- quiz (question-bank pattern) ---- */
 function quiz(el){

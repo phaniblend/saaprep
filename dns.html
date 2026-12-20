@@ -218,6 +218,16 @@ nav.rail .home{font:600 .8rem var(--mono);color:var(--teal);margin-bottom:10px;p
 table.mini{border-collapse:collapse;font-size:.9rem;margin:8px 0}table.mini td,table.mini th{border:1px solid var(--line);padding:5px 9px;text-align:left}
 .kpis.co .v{font:700 1.05rem/1.35 var(--mono);overflow-wrap:anywhere}
 .kpi.w{grid-column:1/-1}.kpi.w .v{font-size:.92rem}
+/*MEM-CSS*/
+.memf{border:1px dashed var(--accent);border-radius:12px;background:var(--paper);padding:9px 13px;margin:8px 0;font-size:.93rem;line-height:1.5}
+.memf p{margin:0;max-width:none}.memf p+p{margin-top:4px}
+.memf .mk{font:600 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--teal);margin-right:4px}
+.memf .mk.mm{color:var(--accent)}
+li .memf{margin:6px 0 2px}
+.memgrp{margin-top:12px;display:grid;gap:2px}
+.t-mem h3{margin:22px 0 6px;font:700 1.1rem var(--display)}
+.t-mem.cov .memf p+p{filter:blur(6px);cursor:pointer;user-select:none}
+.t-mem.cov .memf.rev p+p{filter:none}
 </style>
 <script src="explain/tutor.js"></script><script src="explain/practice.js"></script><script src="explain/dns.js"></script>
 </head>
@@ -285,6 +295,23 @@ chapters:[
  ["“Share DNS forwarding rules across accounts”","RAM-shared Resolver rules"],["“Block DNS exfiltration / malicious domains”","DNS Firewall"],
  ["“Private hosted zone not resolving”","Check VPC association and both DNS attributes"],["“Same domain, different answers inside vs outside”","Split-horizon (public + private zones)"]]}
 ],
+mem:[
+ {ch:"Hybrid lookups",f:"Conditional Forwarder on-prem (on-prem DNS forwards the AWS domain, e.g. aws.corp.example, to the INBOUND endpoint’s IPs)",m:"On-prem COWBOYS with CONDITIONS (conditional forwarders) only lasso questions about the AWS ranch (AWS domain) and throw them through the IN-door (inbound endpoint IPs)."},
+ {ch:"The numbers",at:"The VPC CIDR base + 2",f:"Amazon-provided DNS / Route 53 Resolver Address (VPC CIDR base + 2, e.g. 10.0.0.2; also 169.254.169.253 from any instance; .1 is the router, not DNS)",m:"The RESOLVER RACCOON (Route 53 Resolver) always sits in seat PLUS TWO (base + 2, e.g. 10.0.0.2) — seat ONE belongs to the ROUTER (.1 = router) — and keeps a hotline ONE-SIX-NINE, TWO-FIVE-FOUR, ONE-SIX-NINE, TWO-FIVE-THREE (169.254.169.253) any instance can ring."},
+ {ch:"The numbers",at:"enableDnsSupport (resolver works) and enableDnsHostnames",f:"VPC DNS Attributes (2: enableDnsSupport = the resolver works; enableDnsHostnames = instances with public IPs get public DNS names; BOTH must be on for private hosted zones and endpoint private DNS)",m:"TWO (2 attributes) switches in the lighthouse: the SUPPORT beam (enableDnsSupport) wakes the RACCOON (resolver works), and GHOST NAMES (enableDnsHostnames) hang name tags on public-IP sailors (public DNS names) — flip BOTH (both on) or the PRIVATE HOSTED ZOO (private hosted zone) stays dark."},
+ {ch:"The numbers",at:"Resolver endpoints need IPs in at least two AZs",f:"Resolver Endpoint ENIs (IPs in at least 2 AZs / 2 subnets for HA; protected by security groups; billed per ENI-hour + per query)",m:"Each ENDPOINT is a pair of TWIN ANNIES (ENIs) standing on TWO islands (2+ AZs, 2 subnets) wearing SECURITY GUARD badges (security groups), charging by the HOUR and per QUESTION (per ENI-hour + per query)."},
+ {ch:"The numbers",at:"Inbound (on-prem → AWS) and outbound",f:"Resolver Endpoint Directions (2 types: Inbound = on-prem → AWS; Outbound = AWS → on-prem, uses forwarding rules; direction is named from AWS’s point of view)",m:"TWO (2 types) mail slots on the AWS house: IN-BOUND letters come INTO AWS from on-prem (on-prem → AWS), OUT-BOUND letters leave AWS for on-prem (AWS → on-prem) and need FORWARDING labels (forwarding rules) — always read the envelope from AWS’s doorstep (AWS’s view)."},
+ {ch:"The numbers",at:"One PHZ can be associated with many VPCs",f:"Private Hosted Zone Scope (visible ONLY to associated VPCs; 1 PHZ ↔ many VPCs; cross-account association needs an authorization from the zone owner)",m:"ONE PRIVATE HOSTED ZOO (1 PHZ) admits only villages holding its membership card (associated VPCs only), MANY villages can share it (many VPCs), and villages from another kingdom need the ZOOKEEPER’s signed pass (cross-account authorization)."},
+ {ch:"The numbers",at:"Share Resolver forwarding rules with other accounts via AWS RAM",f:"Sharing Resolver Rules (share forwarding rules across accounts with AWS RAM, then associate them with each VPC)",m:"A RAM (AWS RAM) carries the FORWARDING rulebook (forwarding rules) on its horns to every account, and each village must sign for it (associate with each VPC)."},
+ {ch:"Inbound vs outbound",at:"Your on-prem DNS servers (conditional forwarders)",f:"Who Sends to Each Endpoint (Inbound ← on-prem DNS conditional forwarders, no AWS rules needed; Outbound ← the VPC Resolver, using forwarding rules per domain)",m:"The IN-door is knocked by on-prem COWBOYS (conditional forwarders) who carry no AWS rulebook (no rules), while the OUT-door opens only when the RACCOON’s FORWARDING rulebook (forwarding rules per domain) says so."},
+ {ch:"Nano facts",at:"Default VPC: both on.",f:"DNS Attribute Defaults (Default VPC = both on; Custom VPC = DNS support ON, DNS hostnames OFF)",m:"In the DEFAULT village (Default VPC) BOTH lights burn (both on); in a CUSTOM-built house (Custom VPC) the SUPPORT beam is ON but the GHOST NAMES are OFF (hostnames off) until you flip them."},
+ {ch:"Nano facts",at:"DHCP options set controls the DNS servers",f:"DHCP Options Set (tells instances which DNS servers to use, default AmazonProvidedDNS; point to your own DNS here; only 1 per VPC at a time)",m:"A DOCTOR’s HAPPY PILL (DHCP options set) tells instances which DNS phone to dial (default AmazonProvidedDNS, or your own servers) — and a VPC swallows only ONE pill at a time (1 per VPC)."},
+ {ch:"Nano facts",at:"Split-horizon: a public and a private zone with the same name",f:"Split-Horizon DNS (a public and a private hosted zone with the SAME name; VPC clients get the private answers, the internet gets the public ones)",m:"A SPLIT HORIZON (Split-horizon) sunset shows TWO faces of the SAME island name (same zone name): insiders in the VPC see the PRIVATE beach (private answers), outsiders see the PUBLIC pier (public answers)."},
+ {ch:"Nano facts",at:"Interface Endpoint private DNS uses a hidden private hosted zone",f:"Interface Endpoint Private DNS (uses a hidden private hosted zone; resolves only via the VPC Resolver, so on-prem needs an INBOUND endpoint to use it)",m:"The INTERFACE (Interface Endpoint) hides its name in a SECRET ZOO (hidden private hosted zone) only the RACCOON can read (VPC Resolver only), so on-prem must come through the IN-door (inbound endpoint)."},
+ {ch:"Nano facts",at:"Forwarding rules: domain → target IPs",f:"Resolver Forwarding Rules (domain → target IPs; system rules for AWS names; most specific domain wins)",m:"FORWARDING foxes (Forwarding rules) deliver letters by street name to target houses (domain → target IPs), SYSTEM foxes handle AWS’s own mail (system rules), and the fox with the LONGEST address wins (most specific domain wins)."},
+ {ch:"Nano facts",at:"DNS Firewall: managed or custom domain lists",f:"Route 53 Resolver DNS Firewall (filters outbound DNS queries from VPCs with managed or custom domain lists; actions block/allow/alert; associated per VPC)",m:"A FIRE-WALL dragon (DNS Firewall) reads every name on outgoing letters (outbound DNS queries), checks its naughty LISTS (managed/custom domain lists), and BLOCKS, ALLOWS or ROARS an ALERT (block/allow/alert) — one dragon per village (associated per VPC)."},
+ {ch:"Nano facts",at:"Query logging: CloudWatch Logs, S3, Kinesis Data Firehose.",f:"Resolver Query Logging (logs every DNS query from the VPC to CloudWatch Logs, S3 or Kinesis Data Firehose; VPC Flow Logs do NOT capture traffic to the Amazon DNS server)",m:"A LOG-ging lumberjack (Query logging) writes every question on a CLOUD WATCHTOWER (CloudWatch Logs), in an S3 bucket (S3), or onto the FIRE HOSE truck (Kinesis Data Firehose) — the FLOW river (VPC Flow Logs) never carries the RACCOON’s mail (no Amazon DNS traffic)."},
+ {ch:"Nano facts",at:"filter traffic to the Amazon DNS server",f:"NACLs & Amazon DNS (NACLs do NOT filter traffic to the Amazon DNS server; use DNS Firewall to block domains)",m:"The NACK-NACK bouncers (NACLs) can’t see the RACCOON’s private phone line (traffic to Amazon DNS not filtered) — call the FIRE-WALL dragon (DNS Firewall) instead."}],
 quiz:[
  {q:"On-prem DNS must resolve records in a Route 53 private hosted zone. What do you create?",o:["An inbound Resolver endpoint","An outbound Resolver endpoint","A public hosted zone","A NAT Gateway"],a:0,e:"On-prem forwards to its IPs."},
  {q:"EC2 instances must resolve corp.example from on-prem DNS. What do you create?",o:["Outbound endpoint + forwarding rule","Inbound endpoint","Private hosted zone","DHCP options with public DNS"],a:0,e:"Rules live on the outbound side."},
@@ -306,7 +333,7 @@ document.title=D.short+" Bible";
 rail.innerHTML=`<a class="home" href="index.html">← All bibles</a><div class="brand">${esc(D.short)} <span>Bible</span></div>`;
 let html=`<header class="hero"><div class="eyebrow">SAA-C03 field guide · ${esc(D.title)}</div><h1>${D.h1}</h1><p>${D.intro}</p>${D.hooks?`<div class="tags">${D.hooks.map(h=>`<span class="tag">${h}</span>`).join("")}</div>`:""}</header>`;
 const R={};let n=0;
-const chs=D.chapters.concat([{type:"quiz",title:"Boss quiz",sub:""}]);
+const chs=D.chapters.concat(D.mem&&D.mem.length?[{type:"mem",nav:"Memory sheet",title:"Memory sheet: every fact + mnemonic",sub:"Every exam fact in this bible with its mnemonic, in the order taught. Cover the mnemonics to test yourself; tap one to peek."}]:[]).concat([{type:"quiz",title:"Boss quiz",sub:""}]);
 chs.forEach((c,i)=>{n++;const id="c"+n,num=String(n).padStart(2,"0");
   rail.insertAdjacentHTML("beforeend",`<a href="#${id}"><b>${num}</b>${esc(c.nav||c.title)}</a>`);
   html+=`<section class="ch t-${c.type}" id="${id}"><div class="num">CHAPTER ${num}</div><h2>${c.title}</h2>${c.sub?`<p class="sub">${c.sub}</p>`:""}<div class="cb" data-i="${i}"></div>${c.callout?`<div class="callout">${c.callout}</div>`:""}${c.after||""}</section>`;});
@@ -361,9 +388,27 @@ deep(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button cla
 traps(c,el){el.innerHTML=`<div class="traps">${c.cards.map(t=>`<button type="button" class="trap"><span class="t1">${t[0]} · true or false?</span><div class="q">${t[1]}</div><span class="tap">tap to reveal</span><div class="a">${t[2]}</div></button>`).join("")}</div>`;
   el.querySelectorAll(".trap").forEach(b=>b.onclick=()=>b.classList.toggle("open"));},
 triggers(c,el){el.innerHTML=`<div class="trg">${c.items.map(g=>`<details><summary>${g[0]}</summary><p>→ ${g[1]}</p></details>`).join("")}</div>`;},
+mem(c,el){const g={};D.mem.forEach(x=>(g[x.ch]=g[x.ch]||[]).push(x));
+  el.innerHTML=`<div class="row" style="margin-bottom:6px"><button class="btn mcov" type="button" aria-pressed="false">Cover the mnemonics (self-test)</button></div>`+Object.keys(g).map(k=>`<h3>${k}</h3>${g[k].map(memHTML).join("")}`).join("");
+  const sec=el.closest("section"),b=el.querySelector(".mcov");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);sec.classList.toggle("cov",on);};
+  el.querySelectorAll(".memf").forEach(m=>m.onclick=()=>{if(sec.classList.contains("cov"))m.classList.toggle("rev");});},
 quiz(c,el){quiz(el);}
 };
+/*MEM-ENGINE*/
+const memHTML=x=>`<div class="memf"><p><span class="mk">Knowledge fact to remember:</span> ${x.f}</p><p><span class="mk mm">Mnemonic:</span> ${x.m}</p></div>`;
+function placeMem(){if(!D.mem)return;const secs=[...document.querySelectorAll("section.ch")];
+  const norm=s=>String(s).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().toLowerCase();
+  const findSec=ch=>secs.find(s=>{const cb=s.querySelector(".cb");const c=cb&&chs[+cb.dataset.i];return c&&c.type!=="mem"&&(norm(c.nav||"")===norm(ch)||norm(c.title)===norm(ch));});
+  D.mem.forEach(x=>{const sec=findSec(x.ch);if(!sec)return;const cb=sec.querySelector(".cb");let el=null;
+    if(x.at){const t=norm(x.at);el=[...cb.querySelectorAll("li,.flip,.panel,.trap,tbody tr,.trg details")].find(e=>norm(e.textContent).includes(t));}
+    const h=memHTML(x);
+    if(el&&el.tagName==="LI"){el.insertAdjacentHTML("beforeend",h);return;}
+    const anchor=el?(el.closest(".nums,.story,.traps,.trg,.tw")||el):cb;
+    let box=anchor.nextElementSibling;
+    if(!box||!box.classList.contains("memgrp")){anchor.insertAdjacentHTML("afterend",'<div class="memgrp"></div>');box=anchor.nextElementSibling;}
+    box.insertAdjacentHTML("beforeend",h);});}
 document.querySelectorAll(".cb").forEach(el=>{const c=chs[+el.dataset.i];T[c.type](c,el);});
+placeMem();
 
 /* ---- quiz (question-bank pattern) ---- */
 function quiz(el){

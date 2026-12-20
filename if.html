@@ -218,6 +218,16 @@ nav.rail .home{font:600 .8rem var(--mono);color:var(--teal);margin-bottom:10px;p
 table.mini{border-collapse:collapse;font-size:.9rem;margin:8px 0}table.mini td,table.mini th{border:1px solid var(--line);padding:5px 9px;text-align:left}
 .kpis.co .v{font:700 1.05rem/1.35 var(--mono);overflow-wrap:anywhere}
 .kpi.w{grid-column:1/-1}.kpi.w .v{font-size:.92rem}
+/*MEM-CSS*/
+.memf{border:1px dashed var(--accent);border-radius:12px;background:var(--paper);padding:9px 13px;margin:8px 0;font-size:.93rem;line-height:1.5}
+.memf p{margin:0;max-width:none}.memf p+p{margin-top:4px}
+.memf .mk{font:600 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--teal);margin-right:4px}
+.memf .mk.mm{color:var(--accent)}
+li .memf{margin:6px 0 2px}
+.memgrp{margin-top:12px;display:grid;gap:2px}
+.t-mem h3{margin:22px 0 6px;font:700 1.1rem var(--display)}
+.t-mem.cov .memf p+p{filter:blur(6px);cursor:pointer;user-select:none}
+.t-mem.cov .memf.rev p+p{filter:none}
 </style>
 <script src="explain/tutor.js"></script><script src="explain/practice.js"></script><script src="explain/if.js"></script>
 </head>
@@ -293,6 +303,32 @@ chapters:[
  ["“Same SDK code, private path”","Private DNS on the endpoint"],["“Insert third-party firewalls transparently”","Gateway Load Balancer endpoints"],
  ["“Lots of VPCs each with their own endpoints, costs high”","Centralize endpoints in a shared services VPC via TGW"]]}
 ],
+mem:[
+{ch:"The numbers",at:"One endpoint ENI in each subnet/AZ you choose.",f:"Interface Endpoint HA (1 ENI per AZ; each ENI lives in one AZ; pick 2+ AZs for HA)",m:"ONE cardboard ANNIE stands on each ISLAND (1 ENI per AZ), so set her up on TWO-plus islands (2+ AZs) and a storm on one won’t stop the show (HA)."},
+{ch:"The numbers",at:"The endpoint SG must allow HTTPS in",f:"Interface Endpoint Security Group (endpoint SG must allow inbound 443 HTTPS from the clients’ CIDR/SG; missing rule → timeouts; default = VPC’s default SG)",m:"ANNIE’s SECURITY GORILLA (endpoint SG) opens only door FOUR-FORTY-THREE (inbound HTTPS 443) for your app; forget it and callers wait FOREVER (timeouts). Until you choose, she borrows the VPC’s DEFAULT gorilla (default SG)."},
+{ch:"The numbers",at:"Billed per endpoint per AZ per hour",f:"Interface Endpoint Pricing (per endpoint per AZ-hour + per GB processed; Gateway Endpoint is free, so Gateway is cheaper for S3 inside the VPC)",m:"The FACE runs a PARKING METER per ISLAND per HOUR (per AZ-hour) plus a TOLL per GIG-bag (per GB), while the GATE next door is FREE (Gateway Endpoint $0, cheaper for S3 in-VPC)."},
+{ch:"The numbers",at:"Each endpoint ENI supports 10 Gbps",f:"Interface Endpoint Bandwidth (10 Gbps sustained per AZ, scales up to 100 Gbps)",m:"Each ANNIE jogs at TEN (10 Gbps per AZ) and can sprint up to a HUNDRED (100 Gbps)."},
+{ch:"The numbers",at:"enableDnsSupport and enableDnsHostnames must both be on.",f:"Private DNS Prerequisites (2 VPC settings: enableDnsSupport + enableDnsHostnames both on)",m:"TWO light switches (2 VPC settings) — DNS SUPPORT and DNS HOSTNAMES (enableDnsSupport + enableDnsHostnames) — must both be ON before the PRIVATE DETECTIVE (private DNS) can work."},
+{ch:"The numbers",at:"Consumers start connections to the service",f:"PrivateLink Direction (1-way: consumer → provider only; provider can’t open connections into the consumer VPC; so overlapping CIDRs are fine)",m:"PRIVATE LINK is a ONE-WAY slide (1-way, consumer → provider): the provider can never climb back up, so both playgrounds may share the same street numbers (overlapping CIDRs OK)."},
+{ch:"Cost check",f:"Interface Endpoints vs NAT Cost (endpoints = endpoints × AZs × 730 hr × $/AZ-hr + GB × $/GB; NAT = GB × $/GB processed; at low volume endpoints can cost more → choose for security/compliance or centralize)",m:"Count FACES × ISLANDS × SEVEN-THIRTY hours (endpoints × AZs × 730 hr/month) on the meter plus the GIG toll, versus the GNAT’s GIG toll (NAT $/GB); when FACES lose on price, keep them for SECRECY (security/compliance) or share them in ONE STATION (centralize)."},
+{ch:"Which endpoint?",f:"Which Services Use Interface Endpoints (almost all AWS services — SQS, SNS, KMS, STS, Secrets Manager, ECR, SSM — plus S3 and DynamoDB, your own services and third-party SaaS via PrivateLink)",m:"The FACE greets almost EVERYONE — SQUIRRELS, SNEEZERS, KISSERS, STARS (SQS, SNS, KMS, STS), the SECRET keeper (Secrets Manager), ECHO and SUMMONS (ECR, SSM) — plus BUCKETS and DINOSAURS (S3, DynamoDB) and MARKET vendors (third-party SaaS)."},
+{ch:"Which endpoint?",f:"Private ECR Pulls with No NAT (ecr.api + ecr.dkr Interface Endpoints + S3 Gateway Endpoint for image layers; + CloudWatch Logs endpoint if tasks send logs)",m:"To fetch a WHALE photo from the ECHO cave (ECR) with no GNAT, open the cave’s API door and DOCKER door (ecr.api + ecr.dkr) plus the free BUCKET GATE (S3 Gateway Endpoint) where the photo’s LAYERS sleep — and a LOG cabin (CloudWatch Logs endpoint) if it chatters."},
+{ch:"Which endpoint?",f:"Session Manager with No Internet (ssm + ssmmessages + ec2messages Interface Endpoints + instance profile with the SSM managed policy)",m:"The SESSION MAGICIAN (Session Manager) needs THREE doors — SUMMONS, SUMMONS-MESSAGES, EC2-MESSAGES (ssm, ssmmessages, ec2messages) — plus a ROLE badge (instance profile with SSM policy)."},
+{ch:"Which endpoint?",f:"Amazon VPC Lattice (application-layer HTTP/gRPC service-to-service connectivity across VPCs and accounts, IAM auth policies, no peering or load balancers to manage)",m:"A garden LATTICE fence (VPC Lattice) links APPS across yards and families (VPCs, accounts) at the HTTP / gRPC level, checking I-AM passes (IAM auth policies) — no PEEPING or LOADERS to babysit (no peering/LBs)."},
+{ch:"Endpoint vs peering",at:"One service (behind an NLB)",f:"PrivateLink vs VPC Peering (PrivateLink: one service behind an NLB, one-way, overlapping CIDRs fine, thousands of consumer VPCs, per AZ-hour + GB; Peering: whole VPCs, two-way, no overlap, 1:1 non-transitive, data transfer only)",m:"PRIVATE LINK shows ONE shop window (one service) on a ONE-WAY street to THOUSANDS of shoppers (thousands of VPCs) who may share street numbers (overlap OK), while PEEPING neighbours (VPC peering) open the WHOLE house BOTH ways (entire VPC, two-way) but need different street numbers (no overlap) and can’t see around corners (non-transitive)."},
+{ch:"Nano facts",at:"one requester-managed ENI per subnet you choose",f:"What an Interface Endpoint Is (requester-managed ENI with a private IP from your subnet; one per subnet you choose, max one subnet per AZ; powered by AWS PrivateLink; traffic never crosses the internet)",m:"An INTERFERING FACE (Interface Endpoint) is a cardboard ANNIE (ENI) glued inside your SUBMARINE (subnet) with a private phone number (private IP), at most ONE per ISLAND (max one subnet per AZ), pulled along a PRIVATE LINK chain (PrivateLink) that never touches the open sea (no internet)."},
+{ch:"Nano facts",at:"Endpoint policies are supported by many services",f:"Interface Endpoint Policies (supported by most services; default = full access; endpoint policy + IAM must both allow)",m:"POLLY the doorwoman (endpoint policy) works at MOST shops (most services), lets EVERYONE in by default (full access), and the I-AM boss (IAM) must still agree."},
+{ch:"Nano facts",at:"Each endpoint gets endpoint-specific DNS names",f:"Endpoint-Specific DNS Names (vpce-xxx.service.region.vpce.amazonaws.com, regional and per-AZ; use them when private DNS is off, e.g. bucket.vpce-xxx.s3.region.vpce.amazonaws.com)",m:"Without the detective you dial ANNIE’s long VIPER number (vpce-xxx…vpce.amazonaws.com), one for the whole REGION and one per ISLAND (regional + per-AZ)."},
+{ch:"Nano facts",at:"Private DNS: a hidden private hosted zone",f:"Private DNS (hidden private hosted zone makes the normal service name resolve to the endpoint’s private IPs inside the VPC; no code changes)",m:"The PRIVATE DETECTIVE (private DNS) secretly rewrites the phone book (hidden private hosted zone) so the usual name rings ANNIE’s private number (endpoint IPs) — the CHAMELEON app changes nothing (no code change)."},
+{ch:"Nano facts",at:"On-prem clients don't use the VPC resolver",f:"On-Prem DNS for Interface Endpoints (on-prem doesn’t use the VPC resolver; forward queries to a Route 53 Resolver inbound endpoint, or use the vpce DNS names)",m:"HOME callers (on-prem) don’t know the PRIVATE DETECTIVE, so they ring the RESOLVER’s FRONT DESK (Route 53 Resolver inbound endpoint) or dial the long VIPER number (vpce DNS name)."},
+{ch:"Nano facts",f:"S3 Gateway + S3 Interface in One VPC (enable private DNS “only for inbound endpoints” on the interface endpoint: in-VPC traffic stays on the free gateway, on-prem via Resolver uses the interface)",m:"Tell the PRIVATE DETECTIVE to help only VISITORS at the FRONT DESK (private DNS only for inbound endpoints): locals keep the free GATE (in-VPC → gateway), HOME callers get the FACE (on-prem → interface)."},
+{ch:"Nano facts",at:"On-prem over VPN or Direct Connect, peered VPCs",f:"Who Can Use an Interface Endpoint (the VPC + on-prem over VPN/DX + peered VPCs + TGW-attached VPCs, because it’s just a private IP; unlike Gateway Endpoints)",m:"Because ANNIE has a real private number (private IP), callers from HOME (on-prem VPN/DX), PEEPING neighbours (peered VPCs) and TRANSIT TRAIN riders (TGW) can all ring her — unlike the members-only GATE (Gateway Endpoint)."},
+{ch:"Nano facts",at:"Shared centrally: one 'endpoints VPC'",f:"Centralized Endpoints (one shared-services endpoints VPC reached via TGW; disable private DNS on the central endpoints; Route 53 private hosted zones associated with spoke VPCs; cuts cost)",m:"Build ONE CENTRAL STATION (shared-services VPC) on the TRANSIT TRAIN line (TGW), send the PRIVATE DETECTIVE home there (private DNS off) and hand each SPOKE town a copy of the PHONE BOOK (Route 53 PHZs associated) — fewer FACES, smaller bill."},
+{ch:"Nano facts",at:"Put your service behind a Network Load Balancer",f:"PrivateLink Endpoint Service (provider puts the service behind an NLB or GWLB, never an ALB; consumers connect with Interface Endpoints; works across accounts)",m:"To SELL your service down the PRIVATE LINK chain, post a NERD (NLB) or a GOBLIN BOUNCER (GWLB) at the shop door — never an APPS clerk (not ALB) — and customers from other families (other accounts) plug in their own FACES (Interface Endpoints)."},
+{ch:"Nano facts",at:"you can require acceptance and allow-list principals",f:"Provider Access Control (allowed principals on the endpoint service + optional manual acceptance; friendly private DNS name verified with a TXT record)",m:"The shop keeps a GUEST LIST (allowed principals) and may demand a HANDSHAKE from each newcomer (acceptance required); to hang a FRIENDLY sign (private DNS name) it proves ownership by TEXT message (TXT record)."},
+{ch:"Exam triggers",at:"On-prem must reach S3 privately over DX",f:"On-Prem → S3 Privately over Direct Connect (S3 Interface Endpoint via a private VIF; alternative: DX public VIF to S3 public endpoints)",m:"HOME needs a BUCKET over the DIRECT cable (on-prem S3 via DX): ring the BUCKET FACE (S3 Interface Endpoint) through the PRIVATE VIP door (private VIF), or wave through the PUBLIC VIP window (public VIF)."},
+{ch:"Exam triggers",at:"Insert third-party firewalls transparently",f:"Gateway Load Balancer Endpoint (route-table target that sends traffic to third-party inspection appliances behind a GWLB)",m:"A GOBLIN BOUNCER’s doorway (GWLB endpoint) is just a ROAD SIGN (route-table target) that detours every car past a GANG of hired FIREWALL guards (third-party appliances behind GWLB)."}
+],
 quiz:[
  {q:"What is an Interface Endpoint, physically, in your VPC?",o:["An ENI with a private IP in a subnet","A route table entry","An IGW","A NAT Gateway"],a:0,e:"That's why it takes a security group."},
  {q:"The endpoint's SG has no inbound rule for 443. Can your EC2 reach Secrets Manager through it?",o:["No, the call is blocked","Yes, SGs don't apply to endpoints","Yes, outbound rules are enough","Only with private DNS off"],a:0,e:"The endpoint ENI's SG must allow inbound 443 from the clients."},
@@ -317,7 +353,7 @@ document.title=D.short+" Bible";
 rail.innerHTML=`<a class="home" href="index.html">← All bibles</a><div class="brand">${esc(D.short)} <span>Bible</span></div>`;
 let html=`<header class="hero"><div class="eyebrow">SAA-C03 field guide · ${esc(D.title)}</div><h1>${D.h1}</h1><p>${D.intro}</p>${D.hooks?`<div class="tags">${D.hooks.map(h=>`<span class="tag">${h}</span>`).join("")}</div>`:""}</header>`;
 const R={};let n=0;
-const chs=D.chapters.concat([{type:"quiz",title:"Boss quiz",sub:""}]);
+const chs=D.chapters.concat(D.mem&&D.mem.length?[{type:"mem",nav:"Memory sheet",title:"Memory sheet: every fact + mnemonic",sub:"Every exam fact in this bible with its mnemonic, in the order taught. Cover the mnemonics to test yourself; tap one to peek."}]:[]).concat([{type:"quiz",title:"Boss quiz",sub:""}]);
 chs.forEach((c,i)=>{n++;const id="c"+n,num=String(n).padStart(2,"0");
   rail.insertAdjacentHTML("beforeend",`<a href="#${id}"><b>${num}</b>${esc(c.nav||c.title)}</a>`);
   html+=`<section class="ch t-${c.type}" id="${id}"><div class="num">CHAPTER ${num}</div><h2>${c.title}</h2>${c.sub?`<p class="sub">${c.sub}</p>`:""}<div class="cb" data-i="${i}"></div>${c.callout?`<div class="callout">${c.callout}</div>`:""}${c.after||""}</section>`;});
@@ -372,9 +408,27 @@ deep(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button cla
 traps(c,el){el.innerHTML=`<div class="traps">${c.cards.map(t=>`<button type="button" class="trap"><span class="t1">${t[0]} · true or false?</span><div class="q">${t[1]}</div><span class="tap">tap to reveal</span><div class="a">${t[2]}</div></button>`).join("")}</div>`;
   el.querySelectorAll(".trap").forEach(b=>b.onclick=()=>b.classList.toggle("open"));},
 triggers(c,el){el.innerHTML=`<div class="trg">${c.items.map(g=>`<details><summary>${g[0]}</summary><p>→ ${g[1]}</p></details>`).join("")}</div>`;},
+mem(c,el){const g={};D.mem.forEach(x=>(g[x.ch]=g[x.ch]||[]).push(x));
+  el.innerHTML=`<div class="row" style="margin-bottom:6px"><button class="btn mcov" type="button" aria-pressed="false">Cover the mnemonics (self-test)</button></div>`+Object.keys(g).map(k=>`<h3>${k}</h3>${g[k].map(memHTML).join("")}`).join("");
+  const sec=el.closest("section"),b=el.querySelector(".mcov");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);sec.classList.toggle("cov",on);};
+  el.querySelectorAll(".memf").forEach(m=>m.onclick=()=>{if(sec.classList.contains("cov"))m.classList.toggle("rev");});},
 quiz(c,el){quiz(el);}
 };
+/*MEM-ENGINE*/
+const memHTML=x=>`<div class="memf"><p><span class="mk">Knowledge fact to remember:</span> ${x.f}</p><p><span class="mk mm">Mnemonic:</span> ${x.m}</p></div>`;
+function placeMem(){if(!D.mem)return;const secs=[...document.querySelectorAll("section.ch")];
+  const norm=s=>String(s).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().toLowerCase();
+  const findSec=ch=>secs.find(s=>{const cb=s.querySelector(".cb");const c=cb&&chs[+cb.dataset.i];return c&&c.type!=="mem"&&(norm(c.nav||"")===norm(ch)||norm(c.title)===norm(ch));});
+  D.mem.forEach(x=>{const sec=findSec(x.ch);if(!sec)return;const cb=sec.querySelector(".cb");let el=null;
+    if(x.at){const t=norm(x.at);el=[...cb.querySelectorAll("li,.flip,.panel,.trap,tbody tr,.trg details")].find(e=>norm(e.textContent).includes(t));}
+    const h=memHTML(x);
+    if(el&&el.tagName==="LI"){el.insertAdjacentHTML("beforeend",h);return;}
+    const anchor=el?(el.closest(".nums,.story,.traps,.trg,.tw")||el):cb;
+    let box=anchor.nextElementSibling;
+    if(!box||!box.classList.contains("memgrp")){anchor.insertAdjacentHTML("afterend",'<div class="memgrp"></div>');box=anchor.nextElementSibling;}
+    box.insertAdjacentHTML("beforeend",h);});}
 document.querySelectorAll(".cb").forEach(el=>{const c=chs[+el.dataset.i];T[c.type](c,el);});
+placeMem();
 
 /* ---- quiz (question-bank pattern) ---- */
 function quiz(el){

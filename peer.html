@@ -218,6 +218,16 @@ nav.rail .home{font:600 .8rem var(--mono);color:var(--teal);margin-bottom:10px;p
 table.mini{border-collapse:collapse;font-size:.9rem;margin:8px 0}table.mini td,table.mini th{border:1px solid var(--line);padding:5px 9px;text-align:left}
 .kpis.co .v{font:700 1.05rem/1.35 var(--mono);overflow-wrap:anywhere}
 .kpi.w{grid-column:1/-1}.kpi.w .v{font-size:.92rem}
+/*MEM-CSS*/
+.memf{border:1px dashed var(--accent);border-radius:12px;background:var(--paper);padding:9px 13px;margin:8px 0;font-size:.93rem;line-height:1.5}
+.memf p{margin:0;max-width:none}.memf p+p{margin-top:4px}
+.memf .mk{font:600 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--teal);margin-right:4px}
+.memf .mk.mm{color:var(--accent)}
+li .memf{margin:6px 0 2px}
+.memgrp{margin-top:12px;display:grid;gap:2px}
+.t-mem h3{margin:22px 0 6px;font:700 1.1rem var(--display)}
+.t-mem.cov .memf p+p{filter:blur(6px);cursor:pointer;user-select:none}
+.t-mem.cov .memf.rev p+p{filter:none}
 </style>
 <script src="explain/tutor.js"></script><script src="explain/practice.js"></script><script src="explain/peer.js"></script>
 </head>
@@ -288,6 +298,30 @@ chapters:[
  ["“Multiple accounts use one central VPC's subnets”","VPC sharing (RAM)"],["“Scale VPN bandwidth beyond one tunnel”","TGW with ECMP"],["“Overlapping CIDRs, expose one service”","PrivateLink"],
  ["“One NAT for all VPCs”","Central egress VPC via TGW"]]}
 ],
+mem:[
+ {ch:"Transitive test",f:"VPC Peering Non-Transitive (A-B + B-C != A-C)",m:"PEEPING (Peering) through a window doesn't let you see around corners (Not transitive)."},
+ {ch:"Transitive test",f:"No edge-to-edge routing over peering (a VPC can’t use its peer’s IGW, NAT Gateway, VPN, Direct Connect or Gateway Endpoint)",m:"Your PEEPING neighbour can’t borrow anything parked at your EDGE (no edge-to-edge): not your IGUANA (IGW), your GNATS (NAT Gateway), your VIPER (VPN), your DUCKS (Direct Connect) or your GATE KEY (Gateway Endpoint)."},
+ {ch:"The numbers",at:"Peering shape",f:"Peering shape (1:1, one connection links exactly two VPCs; only one peering between the same two VPCs)",m:"PEEPING is ONE eye at ONE window (1:1, exactly two VPCs), and two houses only ever get ONE window between them (one peering per VPC pair)."},
+ {ch:"The numbers",at:"Overlapping CIDRs",f:"No overlapping CIDRs (0 overlap allowed, including secondary CIDRs; overlap → PrivateLink or private NAT Gateway)",m:"Two PEEPING houses may share ZERO inches of garden (0 overlap), not even the back yard (secondary CIDRs); if they do, pass notes through a PRIVATE LINKED fence (PrivateLink) or send a PRIVATE GNAT in disguise (private NAT Gateway)."},
+ {ch:"The numbers",at:"Peerings per VPC",f:"Peering connections per VPC (50 active by default, adjustable up to 125)",m:"One house can PEEP through FIFTY windows (50 default), and with a building permit up to a HUNDRED-AND-TWENTY-FIVE (125 max)."},
+ {ch:"The numbers",at:"Full mesh",f:"Full-mesh peering count (n(n−1)/2: 10 VPCs = 45 peerings, 6 VPCs = 15; Transit Gateway = n attachments, e.g. 10)",m:"At a party where every pair must SHAKE HANDS (full mesh), count N times N-MINUS-ONE over TWO (n(n−1)/2): TEN guests = FORTY-FIVE handshakes (10 → 45), SIX guests = FIFTEEN (6 → 15), but the TRANSIT train needs just TEN tickets (10 attachments)."},
+ {ch:"The numbers",at:"TGW scope",f:"Transit Gateway (TGW — Regional Hub-and-Spoke, Transitive, Multicast)",m:"TRANSIT trains (TGW) run regionally (Regional hub), connecting EVERYTHING (Transitive) and broadcasting on a MEGAPHONE (Supports Multicast)."},
+ {ch:"The numbers",at:"TGW cost",f:"Pricing: TGW vs Peering (TGW = per attachment-hour + per GB processed; peering = no hourly fee, data transfer only)",m:"The TRANSIT train charges per CARRIAGE per HOUR (per attachment-hour) PLUS per GIG of luggage (per GB processed); PEEPING is free to look (no hourly fee), you only pay for what you carry across (data transfer)."},
+ {ch:"The numbers",at:"SG referencing",f:"SG referencing across peering (same Region only)",m:"A SECURITY GUARD can recognise the PEEPING neighbour’s uniforms (reference peer SG) only when both live in the SAME REGION (same-Region peering only)."},
+ {ch:"The numbers",at:"Inter-Region peering",f:"Peering properties (cross-Region traffic encrypted on the AWS backbone; no single point of failure; no bandwidth bottleneck)",m:"Long-distance PEEPING wears a CRYPT mask (encrypted) and walks the AWS BACKBONE (never the public internet), and the window never shatters or jams (no single point of failure, no bandwidth bottleneck)."},
+ {ch:"Pick a connection",f:"Picking the connection (2–3 VPCs → peering; many VPCs or shared VPN/DX → Transit Gateway; many accounts share one network → VPC sharing via RAM; overlap + one service → PrivateLink; overlap + whole networks → private NAT Gateway + TGW)",m:"TWO or THREE houses (2–3 VPCs) just PEEP (peering); a whole CITY (many VPCs, VPN/DX) rides the TRANSIT train (TGW); flatmates who share one flat get keys from a RAM goat (VPC sharing via RAM); twins with the same address (overlap) pass ONE parcel through a PRIVATE LINKED fence (PrivateLink, one service) or send whole families via PRIVATE GNATS on the TRANSIT train (private NAT GW + TGW)."},
+ {ch:"Peering vs TGW",at:"Attach once, all VPCs use it",f:"VPN / Direct Connect sharing (attach once to TGW and all VPCs use it; can’t be shared through peering)",m:"VIPERS (VPN) and DUCKS (Direct Connect) board the TRANSIT train ONCE (attach once) and every VPC rides with them; a PEEPING window can’t pass them along (not via peering)."},
+ {ch:"Peering vs TGW",at:"TGW peering between Regions",f:"Connecting Regions with TGW (Transit Gateway inter-Region peering over the AWS backbone)",m:"To cross into another REGION, the TRANSIT train PEEPS at the next country’s train (TGW inter-Region peering) along AWS’s private tracks (AWS backbone)."},
+ {ch:"Nano facts",at:"Requester creates, accepter accepts",f:"Peering setup scope (requester creates, accepter accepts; works cross-account and cross-Region)",m:"One neighbour ASKS (requester) and the other says YES (accepter), even over the FENCE (cross-account) or across the OCEAN (cross-Region)."},
+ {ch:"Nano facts",at:"Add routes in both VPCs' route tables",f:"After accepting a peering (add routes to the peer’s CIDR in BOTH VPCs’ route tables, and allow it in SGs/NACLs)",m:"An open PEEPING window shows nothing until BOTH houses paint ROAD signs (routes in both route tables) and the GUARDS and KNUCKLEHEADS nod (SGs/NACLs allow)."},
+ {ch:"Nano facts",at:"DNS resolution from peer",f:"DNS over peering (enable DNS resolution support so the peer’s public DNS names resolve to private IPs)",m:"Flip the DNS-ANCE (DNS resolution) switch on the PEEPING window, or the neighbour’s nicknames ring PUBLIC phone numbers instead of PRIVATE extensions (public names → private IPs)."},
+ {ch:"Nano facts",at:"TGW route tables: each attachment is associated",f:"TGW route tables (each attachment associated with ONE table, propagates to MANY; separate tables = segmentation, e.g. prod vs dev)",m:"Each TRANSIT carriage is MARRIED to ONE timetable (associated with one route table) but GOSSIPS its stops into MANY (propagates to many); separate timetables keep the PROD princes away from the DEV kids (segmentation)."},
+ {ch:"Nano facts",at:"VPC attachment: pick one subnet per AZ",f:"TGW VPC attachment (pick one subnet per AZ for the TGW’s ENIs)",m:"The TRANSIT train drops ONE ANNIE (ENI) into ONE SUBMARINE (one subnet) in each EAZY zone (per AZ)."},
+ {ch:"Nano facts",at:"Supports ECMP across multiple VPN tunnels",f:"Scaling VPN bandwidth (one VPN tunnel ≈ 1.25 Gbps; TGW + ECMP across multiple tunnels; ECMP not supported on a virtual private gateway)",m:"One VIPER tunnel crawls at ONE-POINT-TWO-FIVE (1.25 Gbps); to go faster, the TRANSIT train hitches many VIPERS side by side on an ECHO-MAP (ECMP), which the old VAULT GATE can’t do (no ECMP on virtual private gateway)."},
+ {ch:"Nano facts",at:"Share across accounts with AWS RAM.",f:"Sharing a Transit Gateway (cross-account via AWS RAM; other accounts then attach their VPCs)",m:"A RAM goat (AWS RAM) delivers TRANSIT train passes to other ACCOUNTS (share TGW cross-account), who then hook on their own carriages (attach their VPCs)."},
+ {ch:"Nano facts",at:"Appliance mode keeps flows symmetric",f:"TGW Appliance mode (on the inspection VPC attachment; keeps both directions of a flow on the same AZ/appliance for stateful firewalls)",m:"APPLIANCE mode is a washing machine that sends every sock pair OUT and BACK through the SAME door (symmetric flow, same AZ/appliance), so the stateful inspector never loses one sock (inspection VPC attachment)."},
+ {ch:"Nano facts",at:"Central egress: spoke VPCs",f:"Centralized egress &amp; inspection (spokes → TGW → one egress VPC with NAT Gateways; inspection VPC with Network Firewall or GWLB appliances; peering can’t do this)",m:"All the spoke kids ride the TRANSIT train to ONE EXIT door (central egress VPC) where the GNATS live (NAT Gateways), past an INSPECTOR’s booth (inspection VPC: Network Firewall/GWLB); PEEPING can’t do it (no edge-to-edge)."},
+ {ch:"Nano facts",at:"Owner shares subnets with other accounts",f:"VPC sharing (owner shares subnets via RAM with accounts in the same Organization; participants create resources but can’t modify the VPC, subnets, route tables or NACLs)",m:"The LANDLORD (owner) shares ROOMS (subnets) with ORGANIZATION family via the RAM goat (RAM); TENANTS (participants) may bring furniture (create resources) but can’t knock down walls (can’t modify VPC, subnets, route tables, NACLs)."}],
 quiz:[
  {q:"VPC-A peers with B, and B with C. Can A reach C?",o:["No, peering isn't transitive","Yes","Only with routes in B","Only cross-Region"],a:0,e:"Create A–C peering or use a TGW."},
  {q:"Can two VPCs with overlapping CIDRs be peered?",o:["No","Yes","Only same account","Only if subnets don't overlap"],a:0,e:"Any overlap blocks peering."},
@@ -311,7 +345,7 @@ document.title=D.short+" Bible";
 rail.innerHTML=`<a class="home" href="index.html">← All bibles</a><div class="brand">${esc(D.short)} <span>Bible</span></div>`;
 let html=`<header class="hero"><div class="eyebrow">SAA-C03 field guide · ${esc(D.title)}</div><h1>${D.h1}</h1><p>${D.intro}</p>${D.hooks?`<div class="tags">${D.hooks.map(h=>`<span class="tag">${h}</span>`).join("")}</div>`:""}</header>`;
 const R={};let n=0;
-const chs=D.chapters.concat([{type:"quiz",title:"Boss quiz",sub:""}]);
+const chs=D.chapters.concat(D.mem&&D.mem.length?[{type:"mem",nav:"Memory sheet",title:"Memory sheet: every fact + mnemonic",sub:"Every exam fact in this bible with its mnemonic, in the order taught. Cover the mnemonics to test yourself; tap one to peek."}]:[]).concat([{type:"quiz",title:"Boss quiz",sub:""}]);
 chs.forEach((c,i)=>{n++;const id="c"+n,num=String(n).padStart(2,"0");
   rail.insertAdjacentHTML("beforeend",`<a href="#${id}"><b>${num}</b>${esc(c.nav||c.title)}</a>`);
   html+=`<section class="ch t-${c.type}" id="${id}"><div class="num">CHAPTER ${num}</div><h2>${c.title}</h2>${c.sub?`<p class="sub">${c.sub}</p>`:""}<div class="cb" data-i="${i}"></div>${c.callout?`<div class="callout">${c.callout}</div>`:""}${c.after||""}</section>`;});
@@ -366,9 +400,27 @@ deep(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button cla
 traps(c,el){el.innerHTML=`<div class="traps">${c.cards.map(t=>`<button type="button" class="trap"><span class="t1">${t[0]} · true or false?</span><div class="q">${t[1]}</div><span class="tap">tap to reveal</span><div class="a">${t[2]}</div></button>`).join("")}</div>`;
   el.querySelectorAll(".trap").forEach(b=>b.onclick=()=>b.classList.toggle("open"));},
 triggers(c,el){el.innerHTML=`<div class="trg">${c.items.map(g=>`<details><summary>${g[0]}</summary><p>→ ${g[1]}</p></details>`).join("")}</div>`;},
+mem(c,el){const g={};D.mem.forEach(x=>(g[x.ch]=g[x.ch]||[]).push(x));
+  el.innerHTML=`<div class="row" style="margin-bottom:6px"><button class="btn mcov" type="button" aria-pressed="false">Cover the mnemonics (self-test)</button></div>`+Object.keys(g).map(k=>`<h3>${k}</h3>${g[k].map(memHTML).join("")}`).join("");
+  const sec=el.closest("section"),b=el.querySelector(".mcov");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);sec.classList.toggle("cov",on);};
+  el.querySelectorAll(".memf").forEach(m=>m.onclick=()=>{if(sec.classList.contains("cov"))m.classList.toggle("rev");});},
 quiz(c,el){quiz(el);}
 };
+/*MEM-ENGINE*/
+const memHTML=x=>`<div class="memf"><p><span class="mk">Knowledge fact to remember:</span> ${x.f}</p><p><span class="mk mm">Mnemonic:</span> ${x.m}</p></div>`;
+function placeMem(){if(!D.mem)return;const secs=[...document.querySelectorAll("section.ch")];
+  const norm=s=>String(s).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().toLowerCase();
+  const findSec=ch=>secs.find(s=>{const cb=s.querySelector(".cb");const c=cb&&chs[+cb.dataset.i];return c&&c.type!=="mem"&&(norm(c.nav||"")===norm(ch)||norm(c.title)===norm(ch));});
+  D.mem.forEach(x=>{const sec=findSec(x.ch);if(!sec)return;const cb=sec.querySelector(".cb");let el=null;
+    if(x.at){const t=norm(x.at);el=[...cb.querySelectorAll("li,.flip,.panel,.trap,tbody tr,.trg details")].find(e=>norm(e.textContent).includes(t));}
+    const h=memHTML(x);
+    if(el&&el.tagName==="LI"){el.insertAdjacentHTML("beforeend",h);return;}
+    const anchor=el?(el.closest(".nums,.story,.traps,.trg,.tw")||el):cb;
+    let box=anchor.nextElementSibling;
+    if(!box||!box.classList.contains("memgrp")){anchor.insertAdjacentHTML("afterend",'<div class="memgrp"></div>');box=anchor.nextElementSibling;}
+    box.insertAdjacentHTML("beforeend",h);});}
 document.querySelectorAll(".cb").forEach(el=>{const c=chs[+el.dataset.i];T[c.type](c,el);});
+placeMem();
 
 /* ---- quiz (question-bank pattern) ---- */
 function quiz(el){

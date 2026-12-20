@@ -218,6 +218,16 @@ nav.rail .home{font:600 .8rem var(--mono);color:var(--teal);margin-bottom:10px;p
 table.mini{border-collapse:collapse;font-size:.9rem;margin:8px 0}table.mini td,table.mini th{border:1px solid var(--line);padding:5px 9px;text-align:left}
 .kpis.co .v{font:700 1.05rem/1.35 var(--mono);overflow-wrap:anywhere}
 .kpi.w{grid-column:1/-1}.kpi.w .v{font-size:.92rem}
+/*MEM-CSS*/
+.memf{border:1px dashed var(--accent);border-radius:12px;background:var(--paper);padding:9px 13px;margin:8px 0;font-size:.93rem;line-height:1.5}
+.memf p{margin:0;max-width:none}.memf p+p{margin-top:4px}
+.memf .mk{font:600 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--teal);margin-right:4px}
+.memf .mk.mm{color:var(--accent)}
+li .memf{margin:6px 0 2px}
+.memgrp{margin-top:12px;display:grid;gap:2px}
+.t-mem h3{margin:22px 0 6px;font:700 1.1rem var(--display)}
+.t-mem.cov .memf p+p{filter:blur(6px);cursor:pointer;user-select:none}
+.t-mem.cov .memf.rev p+p{filter:none}
 </style>
 <script src="explain/tutor.js"></script><script src="explain/practice.js"></script><script src="explain/rt.js"></script>
 </head>
@@ -253,7 +263,7 @@ chapters:[
  ["1","table","Tables per subnet","A subnet is associated with exactly one route table at a time. One table can serve many subnets.",""],
  ["1","main","Main route table","Every VPC has one main table. Subnets without an explicit association use it.","Best practice: keep main private."],
  ["200","per VPC","Route tables per VPC","Default quota (adjustable).",""],
- ["50","routes","Routes per table","Default for routes you add (adjustable, up to 1,000). Propagated routes have their own limit (100).","A prefix list counts as its max entries."],
+ ["500","routes","Routes per table","🆕 Default for routes you add (adjustable, up to 1,000; older guides say 50). Propagated routes have their own limit (100).","A prefix list counts as its max entries."],
  ["/32","beats /0","Longest prefix wins","The most specific matching route wins, regardless of row order.",""],
  ["0.0.0.0/0","IPv4","Catch-all","Default route for IPv4. For IPv6 it's ::/0.",""],
  ["1","per edge","Gateway route table","A route table edge-associated with an IGW or VGW handles traffic coming <b>in</b> through that gateway.","Used for ingress inspection."]]},
@@ -290,6 +300,26 @@ chapters:[
  ["“Inspect traffic between two subnets”","More specific route than local → appliance ENI"],["“New subnets shouldn't be public by default”","Keep the main route table private"],
  ["“S3 traffic should bypass the NAT”","Gateway Endpoint adds pl → vpce route"]]}
 ],
+mem:[
+ {ch:"Why route tables",at:"so instances in a VPC can always reach each other",f:"Local Route (every route table has a local route for each VPC CIDR, IPv4 and IPv6; it can’t be deleted; it lets all subnets in the VPC reach each other; to isolate subnets use SGs/NACLs instead)",m:"LOCO the LOCAL mayor (local route) holds a key to every house in town (each VPC CIDR, IPv4 &amp; IPv6, all subnets reach each other), and nobody can EVICT him (can’t be deleted) — to keep neighbours apart you hire guards and fences (SGs/NACLs)."},
+ {ch:"Why route tables",at:"the one with the longest prefix",f:"Longest Prefix Match (the most specific matching route wins: /32 beats /24 beats /0; row order doesn’t matter, unlike NACL rule numbers)",m:"The LONGEST-nosed PRINCE (longest prefix) wins every duel — a THIRTY-TWO-inch nose (/32) beats a TWENTY-FOUR (/24) beats a ZERO (/0) — no matter who stood first in the queue (row order doesn’t matter, not top-to-bottom like NACLs)."},
+ {ch:"Route lookup",f:"Gateway Endpoint Route Beats the NAT (the S3 prefix list pl-xxxx route is more specific than 0.0.0.0/0, so S3 traffic goes to the free Gateway Endpoint vpce-xxxx instead of the NAT)",m:"The PREFIX-LIZARD (S3 prefix list) has a longer tongue than the ZERO-ZERO CAT (more specific than 0.0.0.0/0), so SEA-THREE ships (S3 traffic) sail through the free VIP-CE gate (Gateway Endpoint vpce, free) and skip the NANNY’S toll booth (NAT)."},
+ {ch:"The numbers",at:"A subnet is associated with exactly one route table",f:"Subnet ↔ Route Table Association (1 subnet → exactly 1 route table at a time; 1 route table → many subnets)",m:"Each SUBMARINE (subnet) obeys exactly ONE captain’s map (1 route table at a time), but ONE map can be photocopied for MANY submarines (one table → many subnets)."},
+ {ch:"The numbers",at:"Every VPC has one main table",f:"Main Route Table (1 per VPC, created automatically with the VPC; subnets with no explicit association use it; can’t be deleted, only replaced by making another table main; best practice: keep it private and give public subnets a custom table)",m:"The MANE-haired LION (main route table) — ONE per jungle (1 per VPC), born with the jungle (created automatically) — adopts every stray cub with no family (subnets with no explicit association), can’t be kicked out, only out-crowned (can’t delete, make another table main), and stays PRIVATE in its den (keep main private; public subnets get a CUSTOMS desk, a custom table)."},
+ {ch:"The numbers",at:"Default quota (adjustable).",f:"Route Tables per VPC (200 default, adjustable; the main route table counts)",m:"TWO HUNDRED (200) TABLE-tennis players (route tables) squeeze into one VEEP’S gym (per VPC), the LION included (main counts), and the VEEP can ADJUST the guest list (adjustable)."},
+ {ch:"The numbers",at:"Propagated routes have their own limit",f:"Routes per Route Table (non-propagated routes: 500 by default (🆕 older guides say 50), adjustable up to 1,000; propagated routes: 100, not adjustable; a prefix list counts as its max entries)",m:"FIVE HUNDRED (500) ROOTS (routes you add) grow under each table and gardeners can stretch them to a THOUSAND (1,000 max), but only a HUNDRED (100) PROPELLER-seeds (propagated routes, fixed) may blow in — and a PREFIX-LIZARD counts its whole TAIL length (a prefix list counts as its max entries)."},
+ {ch:"The numbers",at:"Default route for IPv4. For IPv6",f:"Catch-All Routes (IPv4 default route 0.0.0.0/0; IPv6 default route ::/0)",m:"A ZERO-ZERO-ZERO-ZERO stray CAT (0.0.0.0/0, IPv4 catch-all) grabs every ball nobody else claims; its SIX-toed cousin (IPv6) is called COLON-COLON-ZERO (::/0)."},
+ {ch:"The numbers",at:"A route table edge-associated with an IGW or VGW",f:"Gateway Route Table / Ingress Routing (1 per edge: a route table edge-associated with an IGW or VGW; handles traffic ENTERING the VPC through that gateway; sends a subnet’s inbound traffic to an appliance ENI or GWLB endpoint first for inspection)",m:"ONE BOUNCER at the GATE (1 gateway route table per edge) stands on the EDGE (edge association) of the IGUANA’S or VAGABOND’S door (IGW or VGW), frisks everyone coming IN (ingress traffic), and marches them through ANNIE’S X-ray booth or the GOBLIN’S checkpoint (appliance ENI or GWLB endpoint) before they reach the SUBMARINES (subnets)."},
+ {ch:"Pick the target",f:"Internet Route Targets (public subnet: 0.0.0.0/0 → igw, instances need public IPs; private IPv4 out-only: 0.0.0.0/0 → nat in the private table, the NAT itself lives in a public subnet; IPv6 out-only: ::/0 → eigw; never point a private subnet’s 0.0.0.0/0 to an IGW)",m:"Two-way chatterboxes hug the IGUANA (0.0.0.0/0 → igw, public subnet, public IPs); shy IPv4 whisperers send letters by NANNY (0.0.0.0/0 → nat, the nanny lives on the public porch); SIX-toed loners (IPv6) fly out on an EAGLE-WIG (::/0 → eigw) — and a private submarine never hugs the IGUANA (no IGW route in private tables)."},
+ {ch:"Pick the target",f:"Routes to Other Networks (one peered VPC: its CIDR → pcx, add routes on BOTH sides and allow it in SGs; many VPCs: → tgw hub; on-prem: → vgw (or tgw) over VPN/Direct Connect; firewall appliance: → eni / instance / GWLB endpoint)",m:"A PIER (peering, pcx) needs planks nailed from BOTH shores (routes on both sides) and a guard’s nod (SG allow); for MANY islands build a TIGER hub (tgw); for the HOME island (on-prem) ride the VAGABOND’S boat (vgw, VPN/DX); to search luggage, stop at ANNIE’S booth or the GOBLIN (eni / instance / GWLB endpoint)."},
+ {ch:"Table types",at:"Can be deleted",f:"Deleting Route Tables (main: can’t be deleted, make another table main; custom: only when no subnets use it; gateway route table: after removing the edge association)",m:"You can’t fire the LION (main can’t be deleted) — crown a new king first; a CUSTOMS desk (custom table) closes only when no SUBMARINES queue (no subnets associated); the gate BOUNCER leaves only after you peel him off the EDGE (remove edge association)."},
+ {ch:"Nano facts",at:"more specific than local (for a subnet",f:"Middlebox Routing Between Subnets (add a route more specific than local, for a subnet’s CIDR, pointing to an appliance ENI to inspect subnet-to-subnet traffic)",m:"A MIDDLE-aged BOX-er (middlebox routing) shouts a LONGER address than LOCO (route more specific than local, for a subnet’s CIDR), so every punch between submarines passes through ANNIE’S gloves (appliance ENI)."},
+ {ch:"Nano facts",at:"carrier gateway (Wavelength)",f:"Valid Route Targets (local, igw, nat, eigw, vgw, tgw, pcx, vpce (Gateway Endpoint or GWLB endpoint), eni / instance, carrier gateway (Wavelength), core network (Cloud WAN); an S3 bucket is NOT a target)",m:"The taxi rank stops: LOCO (local), IGUANA (igw), NANNY (nat), EAGLE-WIG (eigw), VAGABOND (vgw), TIGER (tgw), PIER (pcx), VIP-CE (vpce: Gateway or GWLB endpoint), ANNIE or her INSTANT twin (eni / instance), a CARRIER pigeon on a WAVE (carrier gateway, Wavelength) and a CORE drill (core network, Cloud WAN) — but a SAND BUCKET (S3 bucket) is never a stop (not a valid target)."},
+ {ch:"Nano facts",at:"can't be added by hand",f:"Gateway Endpoint Routes (destination is a prefix list pl-xxxx → vpce; AWS adds them automatically to the subnet route tables you select; you can’t type them by hand; they go in the subnets’ tables, NOT the gateway route table)",m:"The PREFIX-LIZARD (pl-xxxx) is nailed in only by AWS carpenters (added automatically, can’t add by hand) onto the SUBMARINE maps you pick (subnet tables you select), never onto the gate BOUNCER’S clipboard (not the gateway route table)."},
+ {ch:"Nano facts",at:"A NAT instance route targets the instance ID",f:"NAT Instance Route Target (0.0.0.0/0 → the instance ID or its ENI)",m:"The DIY NANNY robot (NAT instance) is addressed by its INSTANT ID badge or ANNIE collar (instance ID or ENI)."},
+ {ch:"Nano facts",at:"the route stays but its state becomes blackhole",f:"Blackhole Routes (target deleted — NAT, peering, ENI, instance — the route stays with state blackhole; matching traffic is dropped and does NOT fall back to a less specific route; fix: delete or replace the route)",m:"When the NANNY, PIER or ANNIE vanishes (NAT, peering, ENI/instance deleted), the road sign stays up but points into a BLACK HOLE (blackhole) — cars fall in (dropped) and never U-turn to the CAT’S road (no fallback to a less specific route) until you tear down or repaint the sign (delete/replace the route)."},
+ {ch:"Nano facts",at:"turn on route propagation per route table",f:"Route Propagation (with a VGW attached, turn it on per route table; routes learned over VPN/Direct Connect via BGP appear automatically; same prefix: static route beats propagated; Transit Gateways have their own route tables with associations and propagations)",m:"The VAGABOND (VGW) scatters PROPELLER-seeds (route propagation, switched on per route table) that BIG GOSSIP (BGP) heard through the VPN and DIRECT tunnels (VPN/DX); where a seed lands on a STATUE’S spot, the STATUE stays (static beats propagated, same prefix); the TIGER (TGW) keeps its own map books (own route tables, associations + propagations)."},
+ {ch:"Nano facts",at:"One private table per AZ when each AZ",f:"Per-AZ Private Route Tables (one private route table per AZ, each pointing 0.0.0.0/0 to the NAT Gateway in its own AZ: keeps traffic in-AZ for resilience and avoids cross-AZ data charges)",m:"Each AZ village gets its OWN private map (one private table per AZ) pointing to its OWN-village NANNY (its own AZ’s NAT Gateway), so one village’s flood stays local (resilience) and nobody pays the BRIDGE TOLL (no cross-AZ data charges)."}],
 quiz:[
  {q:"Routes 10.0.0.0/16 → local, 10.0.8.0/24 → eni-fw and 0.0.0.0/0 → nat. Traffic to 10.0.8.9 goes where?",o:["eni-fw","local","nat","Dropped"],a:0,e:"/24 is more specific than /16."},
  {q:"A subnet has no explicit route table association. Which table does it use?",o:["The main route table","None, it can't send traffic","The most recent custom table","The gateway route table"],a:0,e:"Implicit association with main."},
@@ -315,7 +345,7 @@ document.title=D.short+" Bible";
 rail.innerHTML=`<a class="home" href="index.html">← All bibles</a><div class="brand">${esc(D.short)} <span>Bible</span></div>`;
 let html=`<header class="hero"><div class="eyebrow">SAA-C03 field guide · ${esc(D.title)}</div><h1>${D.h1}</h1><p>${D.intro}</p>${D.hooks?`<div class="tags">${D.hooks.map(h=>`<span class="tag">${h}</span>`).join("")}</div>`:""}</header>`;
 const R={};let n=0;
-const chs=D.chapters.concat([{type:"quiz",title:"Boss quiz",sub:""}]);
+const chs=D.chapters.concat(D.mem&&D.mem.length?[{type:"mem",nav:"Memory sheet",title:"Memory sheet: every fact + mnemonic",sub:"Every exam fact in this bible with its mnemonic, in the order taught. Cover the mnemonics to test yourself; tap one to peek."}]:[]).concat([{type:"quiz",title:"Boss quiz",sub:""}]);
 chs.forEach((c,i)=>{n++;const id="c"+n,num=String(n).padStart(2,"0");
   rail.insertAdjacentHTML("beforeend",`<a href="#${id}"><b>${num}</b>${esc(c.nav||c.title)}</a>`);
   html+=`<section class="ch t-${c.type}" id="${id}"><div class="num">CHAPTER ${num}</div><h2>${c.title}</h2>${c.sub?`<p class="sub">${c.sub}</p>`:""}<div class="cb" data-i="${i}"></div>${c.callout?`<div class="callout">${c.callout}</div>`:""}${c.after||""}</section>`;});
@@ -370,9 +400,27 @@ deep(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button cla
 traps(c,el){el.innerHTML=`<div class="traps">${c.cards.map(t=>`<button type="button" class="trap"><span class="t1">${t[0]} · true or false?</span><div class="q">${t[1]}</div><span class="tap">tap to reveal</span><div class="a">${t[2]}</div></button>`).join("")}</div>`;
   el.querySelectorAll(".trap").forEach(b=>b.onclick=()=>b.classList.toggle("open"));},
 triggers(c,el){el.innerHTML=`<div class="trg">${c.items.map(g=>`<details><summary>${g[0]}</summary><p>→ ${g[1]}</p></details>`).join("")}</div>`;},
+mem(c,el){const g={};D.mem.forEach(x=>(g[x.ch]=g[x.ch]||[]).push(x));
+  el.innerHTML=`<div class="row" style="margin-bottom:6px"><button class="btn mcov" type="button" aria-pressed="false">Cover the mnemonics (self-test)</button></div>`+Object.keys(g).map(k=>`<h3>${k}</h3>${g[k].map(memHTML).join("")}`).join("");
+  const sec=el.closest("section"),b=el.querySelector(".mcov");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);sec.classList.toggle("cov",on);};
+  el.querySelectorAll(".memf").forEach(m=>m.onclick=()=>{if(sec.classList.contains("cov"))m.classList.toggle("rev");});},
 quiz(c,el){quiz(el);}
 };
+/*MEM-ENGINE*/
+const memHTML=x=>`<div class="memf"><p><span class="mk">Knowledge fact to remember:</span> ${x.f}</p><p><span class="mk mm">Mnemonic:</span> ${x.m}</p></div>`;
+function placeMem(){if(!D.mem)return;const secs=[...document.querySelectorAll("section.ch")];
+  const norm=s=>String(s).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().toLowerCase();
+  const findSec=ch=>secs.find(s=>{const cb=s.querySelector(".cb");const c=cb&&chs[+cb.dataset.i];return c&&c.type!=="mem"&&(norm(c.nav||"")===norm(ch)||norm(c.title)===norm(ch));});
+  D.mem.forEach(x=>{const sec=findSec(x.ch);if(!sec)return;const cb=sec.querySelector(".cb");let el=null;
+    if(x.at){const t=norm(x.at);el=[...cb.querySelectorAll("li,.flip,.panel,.trap,tbody tr,.trg details")].find(e=>norm(e.textContent).includes(t));}
+    const h=memHTML(x);
+    if(el&&el.tagName==="LI"){el.insertAdjacentHTML("beforeend",h);return;}
+    const anchor=el?(el.closest(".nums,.story,.traps,.trg,.tw")||el):cb;
+    let box=anchor.nextElementSibling;
+    if(!box||!box.classList.contains("memgrp")){anchor.insertAdjacentHTML("afterend",'<div class="memgrp"></div>');box=anchor.nextElementSibling;}
+    box.insertAdjacentHTML("beforeend",h);});}
 document.querySelectorAll(".cb").forEach(el=>{const c=chs[+el.dataset.i];T[c.type](c,el);});
+placeMem();
 
 /* ---- quiz (question-bank pattern) ---- */
 function quiz(el){

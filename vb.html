@@ -218,6 +218,16 @@ nav.rail .home{font:600 .8rem var(--mono);color:var(--teal);margin-bottom:10px;p
 table.mini{border-collapse:collapse;font-size:.9rem;margin:8px 0}table.mini td,table.mini th{border:1px solid var(--line);padding:5px 9px;text-align:left}
 .kpis.co .v{font:700 1.05rem/1.35 var(--mono);overflow-wrap:anywhere}
 .kpi.w{grid-column:1/-1}.kpi.w .v{font-size:.92rem}
+/*MEM-CSS*/
+.memf{border:1px dashed var(--accent);border-radius:12px;background:var(--paper);padding:9px 13px;margin:8px 0;font-size:.93rem;line-height:1.5}
+.memf p{margin:0;max-width:none}.memf p+p{margin-top:4px}
+.memf .mk{font:600 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--teal);margin-right:4px}
+.memf .mk.mm{color:var(--accent)}
+li .memf{margin:6px 0 2px}
+.memgrp{margin-top:12px;display:grid;gap:2px}
+.t-mem h3{margin:22px 0 6px;font:700 1.1rem var(--display)}
+.t-mem.cov .memf p+p{filter:blur(6px);cursor:pointer;user-select:none}
+.t-mem.cov .memf.rev p+p{filter:none}
 </style>
 <script src="explain/tutor.js"></script><script src="explain/practice.js"></script><script src="explain/vb.js"></script>
 </head>
@@ -320,6 +330,34 @@ chapters:[
  ["“Will peer later / connect to on-prem”","Choose non-overlapping CIDRs now (IPAM helps)"],["“Highly available across AZs”","Subnets in at least two AZs"],["“Share subnets with other accounts in the Organization”","VPC sharing via AWS RAM"],
  ["“Track IP ranges across many accounts”","Amazon VPC IPAM"],["“Instances must run on single-tenant hardware”","Dedicated tenancy (or Dedicated Hosts)"],["“Custom DNS servers or domain name for the VPC”","New DHCP options set"],["“Reuse a list of CIDRs in many SGs”","Customer-managed prefix list"]]}
 ],
+mem:[
+ {ch:"Why a VPC",at:"Each subnet lives in exactly one Availability Zone",f:"VPC vs Subnet Scope (VPC = 1 Region, spans all its AZs, never 2 Regions; Subnet = exactly 1 AZ, never spans AZs; HA = subnets in at least 2 AZs)",m:"A giant VIPER (VPC) coils around one whole REGION (1 Region, all its AZs) but can never reach a second kingdom (never 2 Regions), while each SUBMARINE (subnet) is docked in exactly ONE harbor (exactly 1 AZ); for safety, dock subs in TWO or more harbors (HA = at least 2 AZs)."},
+ {ch:"Carve a VPC",f:"Account & Region Scope (AWS account = Global; a Region contains 3+ Availability Zones)",m:"A GLOBE-trotting ACCOUNTANT (AWS account = Global) visits a REGAL king (Region) who owns THREE-or-more castles (3+ AZs)."},
+ {ch:"The numbers",at:"Biggest block is /16 (65,536 addresses)",f:"VPC CIDR Size Limits (/16 Max to /28 Min)",m:"A SIXTEEN-year-old (/16 max) grew up to TWENTY-EIGHT (/28 min) before shrinking his VPC (VPC CIDR range: /16 to /28)."},
+ {ch:"The numbers",at:"First four (.0 .1 .2 .3) and the last address",f:"AWS Reserved IPs per Subnet (First 4 + Last 1 = 5 IPs)",m:"FIVE fingers stole the FIRST FOUR (0, 1, 2, 3) cookies and the LAST ONE (255) from the jar (5 reserved IPs)."},
+ {ch:"The numbers",at:"/20 → 4,091 · /16 → 65,531",f:"Usable IPs per Subnet (Usable = 2^(32−n) − 5; /28 = 11 (smallest), /24 = 251, /20 = 4,091, /16 = 65,531)",m:"ELEVEN (11) ELVES squeeze into the tiniest TWENTY-EIGHT hut (/28 = smallest), TWO-FIVE-ONE (251) TWEENS fill a TWENTY-FOUR room hostel (/24), FOUR-OH-NINE-ONE (4,091) PENGUINS crowd a TWENTY iceberg (/20), and SIXTY-FIVE-FIVE-THREE-ONE (65,531) FANS pack a SIXTEEN stadium (/16) — count all the seats, then always MINUS FIVE (2^(32−n) − 5)."},
+ {ch:"The numbers",at:"DNS resolver sits at the VPC CIDR base + 2",f:"Amazon DNS Address (VPC CIDR base + 2, e.g. 10.0.0.2; also 169.254.169.253)",m:"TWO (.2) DONKEYS (Amazon DNS) graze right after base camp (VPC CIDR base + 2), and their spare stable has the ONE-SIX-NINE TWO-FIVE-FOUR ONE-SIX-NINE TWO-FIVE-THREE gate number (169.254.169.253)."},
+ {ch:"The numbers",at:"Every Region comes with a default VPC using this range.",f:"Default VPC CIDR (172.31.0.0/16, one default VPC in every Region)",m:"A DEFAULT DOLPHIN (default VPC) is ONE-SEVENTY-TWO years old, swims THIRTY-ONE laps (172.31) in a SIXTEEN-metre pool (/16), and there's exactly ONE in EVERY REGION (1 default VPC per Region)."},
+ {ch:"The numbers",at:"4,096 addresses, 4,091 usable, public",f:"AWS Default VPC Subnets (Public /20, one per AZ)",m:"TWENTY (/20) SEMI-NUDE people ran in PUBLIC (public), and ONE got away EAZY (one per AZ) — it wasn't their fault (Default VPC)."},
+ {ch:"The numbers",at:"Default quota; you can ask for more.",f:"VPCs per Region & IGWs per VPC (5 VPCs per Region by default quota, only 1 of them is the default VPC; 1 IGW per VPC)",m:"FIVE kids (5 VPCs per Region, default quota) shared ONE giant ice-cream cone (1 IGW per VPC)."},
+ {ch:"The numbers",at:"1 primary + secondaries, 5 total by default",f:"IPv4 CIDRs per VPC (5 total by default, adjustable: 1 primary + secondaries; primary can't be changed or removed)",m:"FIVE SPIDERS (5 IPv4 CIDRs per VPC, adjustable) share one web: the ONE PRIMARY queen (1 primary) is glued in place forever (can't change or remove), and SECOND-cousin spiders (secondaries) can move in later to fill the rest."},
+ {ch:"The numbers",at:"Default quota (adjustable).",f:"Subnets per VPC (200, default quota, adjustable)",m:"TWO HUNDRED (200) SUBMARINES (subnets) crowd around one VIPER (per VPC), and the harbor master can stretch the dock (adjustable quota)."},
+ {ch:"The numbers",at:"Amazon gives a VPC a /56. Each subnet gets a /64.",f:"IPv6 Block Sizes (VPC = /56, each subnet = /64; IPv6 subnet still reserves first 4 + last; optional, dual-stack or IPv6-only, BYOIP or IPAM also possible)",m:"A SIX-legged (IPv6) VIPER (VPC) is FIFTY-SIX (/56) feet long, and each SUBMARINE (subnet) it carries is SIXTY-FOUR (/64) feet, still robbed by the same FIVE fingers (first 4 + last reserved)."},
+ {ch:"The numbers",at:"10.0.0.0/8 · 172.16.0.0/12 · 192.168.0.0/16. Use these",f:"RFC 1918 Private IPv4 CIDRs (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16)",m:"A TEN-year-old ate (10 /8) 172 sixteen-year-olds in TWELVE seconds (172.16 /12) — back in 1968, and he is SIXTEEN now (192.168 /16)."},
+ {ch:"Subnet calculator",f:"CIDR Slicing Rules (+1 on the slash halves the block; split into 4 = +2 bits, into 16 = +4 bits; last address = start + size − 1; a block must start on a multiple of its size)",m:"Every time the SLASHER (slash /n) adds ONE notch (+1), the BLANKET (block) is cut in HALF (halves); FOUR kids need TWO notches (split into 4 = +2 bits), SIXTEEN kids need FOUR (split into 16 = +4 bits); the LAST kid stands at START plus SIZE MINUS ONE (last = start + size − 1), and every blanket must begin on a MULTIPLE of its size (valid network address)."},
+ {ch:"Pick a CIDR",f:"Non-Overlapping CIDRs (Required for VPC peering, Transit Gateway, VPN/Direct Connect routing; PrivateLink is the exception that tolerates overlap; plan with IPAM)",m:"OVERLAPPING OVERALLS get rejected by the PEEPING Toms (VPC peering), the TRANSIT train (Transit Gateway) and the VAN and DIRECT drivers (VPN/Direct Connect); only the PRIVATE LINKS chain (PrivateLink) shrugs and accepts overlap, and an I-PAD MAP (IPAM) plans who wears what."},
+ {ch:"Default vs custom",at:"You can recreate a default VPC",f:"Default VPC vs Custom VPC (Default: IGW attached + 0.0.0.0/0 → igw, default subnets auto-assign public IPv4 ON, can be deleted & recreated; Custom: no subnets, no IGW, auto-assign OFF until you set them up)",m:"The DEFAULT DOLPHIN (default VPC) arrives with a pet IGUANA at the door (IGW attached, 0.0.0.0/0 → igw) and hands out PUBLIC badges automatically (auto-assign public IPv4 ON); if it dies you can CLONE it (delete & recreate). The CUSTOM COYOTE (custom VPC) arrives empty-pawed: no submarines, no iguana, badges OFF (no subnets, no IGW, auto-assign off)."},
+ {ch:"Nano facts",at:"CIDR after creation; delete and recreate",f:"Subnet CIDR Rules (Must sit inside the VPC CIDR, primary or secondary; no overlap between subnets; can't be changed after creation, delete & recreate)",m:"A SUBMARINE (subnet) must park INSIDE the VIPER’s coils (inside VPC CIDR, primary or secondary), can never BUMP another sub (no overlap), and its hull is WELDED shut (can't change CIDR; delete & recreate)."},
+ {ch:"Nano facts",at:"You can use a public range, but then",f:"Public Ranges as VPC CIDR (Allowed but not recommended: you can't reach the real owners of those public IPs)",m:"If your VIPER (VPC) SQUATS in a PUBLIC park (uses a public range), the real PARK OWNERS (real owners of those IPs) turn into unreachable ghosts (you can't reach them)."},
+ {ch:"Nano facts",at:"No NAT is needed for IPv6 to reach the internet",f:"IPv6 Reachability (AWS IPv6 addresses are globally unique & public; IGW = two-way, Egress-only IGW = outbound only; no NAT needed, NAT64 only to reach IPv4-only services)",m:"SIX-legged bugs (IPv6) are WORLD-FAMOUS celebrities (globally unique, public): an IGUANA (IGW) lets them walk in and out (two-way), the EGG-only hatch (Egress-only IGW) lets them only walk OUT (outbound only), and they never need a GNAT (no NAT), except a GNAT-SIXTY-FOUR (NAT64) to visit old FOUR-legged-only towns (IPv4-only services)."},
+ {ch:"Nano facts",at:"You can change a VPC from dedicated to default",f:"VPC Tenancy (Dedicated = single-tenant hardware, costs more; can change Dedicated → Default only, never Default → Dedicated)",m:"A DEDICATED DIVA (dedicated tenancy) demands a SINGLE dressing room (single-tenant hardware, costs more) and may calm down into a DEFAULT DUDE (dedicated → default OK), but a DEFAULT DUDE can never become a DIVA (default → dedicated not allowed)."},
+ {ch:"Nano facts",at:"VPC sharing (through AWS RAM)",f:"VPC Sharing (AWS RAM shares subnets with accounts in the same AWS Organization; participants launch their own instances & SGs but can't modify the subnets, route tables or NACLs)",m:"A RAM (AWS RAM) owner LENDS his SUBMARINES (shares subnets) to cousins in the same ORGAN-ization family (same AWS Organization); guests ride with their own luggage and SECURITY GUARDS (own instances & SGs) but can't repaint the sub, its ROAD MAP or its KNUCKLEHEAD gatekeeper (can't modify subnets, route tables, NACLs)."},
+ {ch:"Nano facts",at:"IPAM (VPC IP Address Manager): plans",f:"Amazon VPC IPAM (Plans, allocates & tracks IP ranges across accounts and Regions; flags overlaps)",m:"An I-PAD MAP (IPAM) tracks every plot of land across all ACCOUNTANTS and KINGDOMS (across accounts & Regions) and BEEPS when two plots OVERLAP (flags overlaps)."},
+ {ch:"Nano facts",at:"Prefix lists: a named set of CIDRs",f:"Prefix Lists (Named set of CIDRs referenced in security groups & route tables, update once; AWS-managed ones for S3, DynamoDB, CloudFront)",m:"A PREFECT’S LIST (prefix list) names a gang of SPIDERS (CIDRs) that SECURITY GUARDS and ROAD MAPS (SGs & route tables) check by name, so you update it ONCE; AWS hands out ready-made lists for a BUCKET (S3), a DINOSAUR (DynamoDB) and a CLOUDY FRONT porch (CloudFront)."},
+ {ch:"Nano facts",at:"DHCP options set: domain name, DNS servers",f:"DHCP Options Set (Domain name, DNS servers (default AmazonProvidedDNS), NTP servers; one per VPC; can't be edited: create a new set & associate it)",m:"A DOCTOR’S HELP CARD (DHCP options set) lists a NAME tag (domain name), DONKEYS (DNS servers, default AmazonProvidedDNS) and a CLOCK (NTP); each VIPER wears just ONE card (one per VPC), and you can't SCRIBBLE on it — print a NEW card and swap it in (create new & associate)."},
+ {ch:"Nano facts",at:"virtual network card. It lives in one subnet",f:"Elastic Network Interface (ENI) AZ Scope (Can move between instances in the same AZ only)",m:"ANNIE (ENI) is locked to a SUBMARINE'S (subnet) AC pipe (can move between instances in the same AZ only)."},
+ {ch:"Nano facts",at:"stays through stop/start; it",f:"Primary ENI & Private IP Lifetime (Primary ENI can't be detached, only secondary ENIs move; private IP stays through stop/start, released only on terminate; always from the subnet's range)",m:"PRIME MINISTER ANNIE (primary ENI) is chained to her desk (can't be detached), and the PRIVATE EYE (private IP) keeps his badge through every NAP and WAKE-UP (stop/start), handing it back only when he's FIRED (terminate)."}
+],
 quiz:[
  {q:"How many usable IP addresses are in a /26 subnet in AWS?",o:["59","62","64","61"],a:0,e:"2^6 = 64, minus 5 reserved = 59."},
  {q:"Which address in 10.0.3.0/24 is the Amazon DNS address for that subnet?",o:["10.0.3.2","10.0.3.1","10.0.3.3","10.0.3.255"],a:0,e:".1 is the router, .2 DNS, .3 future use."},
@@ -349,7 +387,7 @@ document.title=D.short+" Bible";
 rail.innerHTML=`<a class="home" href="index.html">← All bibles</a><div class="brand">${esc(D.short)} <span>Bible</span></div>`;
 let html=`<header class="hero"><div class="eyebrow">SAA-C03 field guide · ${esc(D.title)}</div><h1>${D.h1}</h1><p>${D.intro}</p>${D.hooks?`<div class="tags">${D.hooks.map(h=>`<span class="tag">${h}</span>`).join("")}</div>`:""}</header>`;
 const R={};let n=0;
-const chs=D.chapters.concat([{type:"quiz",title:"Boss quiz",sub:""}]);
+const chs=D.chapters.concat(D.mem&&D.mem.length?[{type:"mem",nav:"Memory sheet",title:"Memory sheet: every fact + mnemonic",sub:"Every exam fact in this bible with its mnemonic, in the order taught. Cover the mnemonics to test yourself; tap one to peek."}]:[]).concat([{type:"quiz",title:"Boss quiz",sub:""}]);
 chs.forEach((c,i)=>{n++;const id="c"+n,num=String(n).padStart(2,"0");
   rail.insertAdjacentHTML("beforeend",`<a href="#${id}"><b>${num}</b>${esc(c.nav||c.title)}</a>`);
   html+=`<section class="ch t-${c.type}" id="${id}"><div class="num">CHAPTER ${num}</div><h2>${c.title}</h2>${c.sub?`<p class="sub">${c.sub}</p>`:""}<div class="cb" data-i="${i}"></div>${c.callout?`<div class="callout">${c.callout}</div>`:""}${c.after||""}</section>`;});
@@ -404,9 +442,27 @@ deep(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button cla
 traps(c,el){el.innerHTML=`<div class="traps">${c.cards.map(t=>`<button type="button" class="trap"><span class="t1">${t[0]} · true or false?</span><div class="q">${t[1]}</div><span class="tap">tap to reveal</span><div class="a">${t[2]}</div></button>`).join("")}</div>`;
   el.querySelectorAll(".trap").forEach(b=>b.onclick=()=>b.classList.toggle("open"));},
 triggers(c,el){el.innerHTML=`<div class="trg">${c.items.map(g=>`<details><summary>${g[0]}</summary><p>→ ${g[1]}</p></details>`).join("")}</div>`;},
+mem(c,el){const g={};D.mem.forEach(x=>(g[x.ch]=g[x.ch]||[]).push(x));
+  el.innerHTML=`<div class="row" style="margin-bottom:6px"><button class="btn mcov" type="button" aria-pressed="false">Cover the mnemonics (self-test)</button></div>`+Object.keys(g).map(k=>`<h3>${k}</h3>${g[k].map(memHTML).join("")}`).join("");
+  const sec=el.closest("section"),b=el.querySelector(".mcov");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);sec.classList.toggle("cov",on);};
+  el.querySelectorAll(".memf").forEach(m=>m.onclick=()=>{if(sec.classList.contains("cov"))m.classList.toggle("rev");});},
 quiz(c,el){quiz(el);}
 };
+/*MEM-ENGINE*/
+const memHTML=x=>`<div class="memf"><p><span class="mk">Knowledge fact to remember:</span> ${x.f}</p><p><span class="mk mm">Mnemonic:</span> ${x.m}</p></div>`;
+function placeMem(){if(!D.mem)return;const secs=[...document.querySelectorAll("section.ch")];
+  const norm=s=>String(s).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().toLowerCase();
+  const findSec=ch=>secs.find(s=>{const cb=s.querySelector(".cb");const c=cb&&chs[+cb.dataset.i];return c&&c.type!=="mem"&&(norm(c.nav||"")===norm(ch)||norm(c.title)===norm(ch));});
+  D.mem.forEach(x=>{const sec=findSec(x.ch);if(!sec)return;const cb=sec.querySelector(".cb");let el=null;
+    if(x.at){const t=norm(x.at);el=[...cb.querySelectorAll("li,.flip,.panel,.trap,tbody tr,.trg details")].find(e=>norm(e.textContent).includes(t));}
+    const h=memHTML(x);
+    if(el&&el.tagName==="LI"){el.insertAdjacentHTML("beforeend",h);return;}
+    const anchor=el?(el.closest(".nums,.story,.traps,.trg,.tw")||el):cb;
+    let box=anchor.nextElementSibling;
+    if(!box||!box.classList.contains("memgrp")){anchor.insertAdjacentHTML("afterend",'<div class="memgrp"></div>');box=anchor.nextElementSibling;}
+    box.insertAdjacentHTML("beforeend",h);});}
 document.querySelectorAll(".cb").forEach(el=>{const c=chs[+el.dataset.i];T[c.type](c,el);});
+placeMem();
 
 /* ---- quiz (question-bank pattern) ---- */
 function quiz(el){

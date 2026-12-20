@@ -218,6 +218,16 @@ nav.rail .home{font:600 .8rem var(--mono);color:var(--teal);margin-bottom:10px;p
 table.mini{border-collapse:collapse;font-size:.9rem;margin:8px 0}table.mini td,table.mini th{border:1px solid var(--line);padding:5px 9px;text-align:left}
 .kpis.co .v{font:700 1.05rem/1.35 var(--mono);overflow-wrap:anywhere}
 .kpi.w{grid-column:1/-1}.kpi.w .v{font-size:.92rem}
+/*MEM-CSS*/
+.memf{border:1px dashed var(--accent);border-radius:12px;background:var(--paper);padding:9px 13px;margin:8px 0;font-size:.93rem;line-height:1.5}
+.memf p{margin:0;max-width:none}.memf p+p{margin-top:4px}
+.memf .mk{font:600 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--teal);margin-right:4px}
+.memf .mk.mm{color:var(--accent)}
+li .memf{margin:6px 0 2px}
+.memgrp{margin-top:12px;display:grid;gap:2px}
+.t-mem h3{margin:22px 0 6px;font:700 1.1rem var(--display)}
+.t-mem.cov .memf p+p{filter:blur(6px);cursor:pointer;user-select:none}
+.t-mem.cov .memf.rev p+p{filter:none}
 </style>
 <script src="explain/tutor.js"></script><script src="explain/practice.js"></script><script src="explain/fw.js"></script>
 </head>
@@ -303,6 +313,34 @@ chapters:[
  ["“Works with SG but replies are dropped”","NACL missing ephemeral port rule"],["“Stateful”","Security group"],["“Stateless / subnet level”","NACL"],
  ["“Allow members of the cluster to talk to each other”","Self-referencing SG rule"],["“SQL injection / rate limiting”","AWS WAF"],["“Central firewall rules across all accounts”","Firewall Manager"]]}
 ],
+mem:[
+ {ch:"Why two",at:"Security group: the bodyguard",f:"Security Groups vs. NACLs (Stateful vs. Stateless)",m:"SECURITY GUARDS (Security Groups) remember your face (Stateful, Allow only), while KNUCKLEHEADS (NACLs) forget you every time (Stateless, Allow & Deny, Subnet level)."},
+ {ch:"Packet journey",f:"Order of checks &amp; HTTPS rules (Inbound: NACL first, then SG; Outbound: SG first, then NACL; web server NACL needs inbound 443 AND outbound 1024–65535; SG needs only inbound 443)",m:"Coming IN, you pass the KNUCKLEHEAD at the street gate first (NACL first) and then the SECURITY GUARD at the front door (SG second); going OUT it’s the reverse (SG, then NACL). The guard lets your answer out by memory (SG: inbound 443 only), but the KNUCKLEHEAD needs a FOUR-FORTY-THREE ticket IN (inbound 443) AND a TEN-TWENTY-FOUR to SIXTY-FIVE-FIVE-THREE-FIVE ticket OUT (outbound 1024–65535)."},
+ {ch:"The numbers",at:"SGs per ENI",f:"Security Groups per ENI (5 by default, adjustable up to 16; effective rules = union of all attached SGs)",m:"ANNIE (ENI) wears FIVE (5 default) SECURITY GUARD badges and can beg the boss for up to SIXTEEN (max 16); all their rulebooks are stapled together into one (union of rules)."},
+ {ch:"The numbers",at:"Rules per SG",f:"Rules per Security Group (60 inbound + 60 outbound by default; rules × SGs per ENI ≤ 1,000)",m:"Each SECURITY GUARD carries a SIXTY-page rulebook for IN (60 inbound) and a SIXTY-page one for OUT (60 outbound), but ANNIE’s shelf only holds a THOUSAND pages in total (rules × SGs ≤ 1,000)."},
+ {ch:"The numbers",at:"Rules per NACL",f:"Rules per NACL (20 inbound + 20 outbound by default, adjustable up to 40)",m:"A KNUCKLEHEAD can count only to TWENTY on fingers and toes (20 inbound + 20 outbound), or FORTY if he borrows his brother’s (max 40)."},
+ {ch:"The numbers",at:"NACLs per subnet",f:"NACL to Subnet scope (exactly 1 NACL per subnet; 1 NACL can cover many subnets)",m:"Each SUBMARINE (subnet) has exactly ONE KNUCKLEHEAD (1 NACL) at its hatch, but one KNUCKLEHEAD can patrol MANY SUBMARINES (many subnets)."},
+ {ch:"The numbers",at:"Ephemeral range",f:"Safe NACL ephemeral port rule (allow 1024–65535 for return traffic)",m:"EPHEMERAL FAIRIES (ephemeral ports) fly home to any apartment from TEN-TWENTY-FOUR to SIXTY-FIVE-FIVE-THREE-FIVE (1024–65535), so the KNUCKLEHEAD must leave that whole block unlocked (return traffic)."},
+ {ch:"The numbers",at:"NACL catch-all",f:"NACL final * rule (denies anything unmatched; can’t be changed or removed)",m:"Every KNUCKLEHEAD queue ends with a STAR bouncer (* rule) who says NO to everyone left over (denies unmatched) and can never be fired (can’t change or remove)."},
+ {ch:"The numbers",at:"Rule numbering",f:"NACL rule order (numbers 1–32766; lowest number first; first match wins; number in steps of 100)",m:"KNUCKLEHEADS line up by jersey number from ONE to THIRTY-TWO-SEVEN-SIX-SIX (1–32766); the LOWEST jersey (lowest first) grabs the ball and the game stops (first match wins), so leave gaps of a HUNDRED (100, 200…) for late signings."},
+ {ch:"The numbers",at:"SG denies",f:"Security Groups have no deny (0 deny rules; to block one IP use a NACL deny or AWS WAF IP set)",m:"SECURITY GUARDS own ZERO ‘NO’ stamps (0 deny rules); to ban one troll’s IP you call the KNUCKLEHEAD at the gate (NACL deny) or the WOLF at the web door (WAF IP set)."},
+ {ch:"NACL evaluator",f:"Deny placement in a NACL (rule 100 ALLOW 443 + rule 200 DENY an IP = still allowed; put the deny at a lower number such as 90)",m:"The jersey-NINETY KNUCKLEHEAD (rule 90 DENY) tackles the troll before jersey ONE-HUNDRED (rule 100 ALLOW) waves him in; a deny wearing TWO-HUNDRED (rule 200) shows up too late (first match already won)."},
+ {ch:"Which tool?",f:"Security group referencing for tiers (DB SG allows the DB port, e.g. 3306, with source = app/web SG; scales as instances change)",m:"The DATABASE door guard lets in anyone wearing the APP TEAM jersey (source = app SG) at door THIRTY-THREE-OH-SIX (port 3306), so brand-new app clones walk straight in (scales automatically)."},
+ {ch:"SG vs NACL",at:"CIDRs, prefix lists, other SGs",f:"Allowed rule sources (SG: CIDRs, prefix lists, other SGs; NACL: CIDRs only)",m:"SECURITY GUARDS recognise street addresses, guest LISTS and other guards’ UNIFORMS (CIDR, prefix list, SG), while KNUCKLEHEADS can only read house numbers (CIDRs only)."},
+ {ch:"SG vs NACL",at:"All rules; any allow wins",f:"Security group rule evaluation (all rules evaluated together; any allow wins; no order)",m:"SECURITY GUARDS hold a group vote with no seating order (all rules together, no numbers), and ONE ‘yes’ is enough to let you in (any allow wins)."},
+ {ch:"SG vs NACL",at:"Denies everything until you add rules",f:"New custom defaults (custom SG: no inbound, all outbound; custom NACL: denies all in and out)",m:"A brand-new SECURITY GUARD lets NOBODY IN but EVERYBODY OUT (custom SG: no inbound, all outbound); a brand-new KNUCKLEHEAD slams the gate both ways (custom NACL: deny all)."},
+ {ch:"SG vs NACL",at:"Allows all in and out",f:"VPC default defaults (default NACL: allows all in and out; default SG: inbound only from members of the same SG, all outbound, can’t be deleted)",m:"The DEFAULT KNUCKLEHEAD is asleep with the gate wide open (default NACL: allow all in/out); the DEFAULT GUARD lets in only his own TWINS (inbound from the same SG), lets everyone out (all outbound), and can never be fired (can’t delete)."},
+ {ch:"Nano facts",at:"Belong to a VPC; attach to ENIs",f:"Security group scope (belongs to one VPC; attaches to ENIs = instance level: EC2, RDS, Lambda in VPC, endpoints, load balancers; NACL = subnet level)",m:"Each SECURITY GUARD is hired by one VILLAGE (belongs to a VPC) and handcuffed to ANNIE (ENI = instance level), following her into every job (EC2, RDS, Lambda, endpoints, load balancers), while the KNUCKLEHEAD stays at the SUBMARINE hatch (NACL = subnet level)."},
+ {ch:"Nano facts",at:"Changes apply immediately to existing ENIs",f:"Security group rule changes (take effect immediately; no reboot or re-attach)",m:"SECURITY GUARDS get new orders by WALKIE-TALKIE (immediately), no REBOOT nap and no new badge needed (no restart, no re-attach)."},
+ {ch:"Nano facts",at:"Sources: CIDR, prefix list, or another SG",f:"SG reference across peering (allowed for peered VPCs in the same Region only; not cross-Region)",m:"A GUARD can recognise the PEEPING neighbour’s uniforms (SG in a peered VPC) only when they live on the SAME ISLAND (same Region), never across the ocean (no cross-Region)."},
+ {ch:"Nano facts",at:"Self-referencing rule",f:"Self-referencing SG rule (lets members of the same SG talk to each other, e.g. clusters)",m:"A SELFIE-taking guard (self-referencing rule) lets everyone in his own fan club (members of the same SG) chat with each other (cluster traffic)."},
+ {ch:"Nano facts",at:"Doesn't filter traffic to/from the Amazon DNS",f:"Traffic NACLs don’t filter (Amazon DNS at .2, instance metadata 169.254.169.254, Time Sync, reserved addresses)",m:"KNUCKLEHEADS can’t stop the house staff: the DEUCE butler (Amazon DNS at .2), the ONE-SIX-NINE-TWO-FIVE-FOUR nurse twice over (metadata 169.254.169.254), the CLOCK winder (Time Sync) and the RESERVED staff (reserved IPs)."},
+ {ch:"Nano facts",at:"Linux: 32768–60999",f:"Ephemeral port ranges by client (Linux 32768–60999; Windows 49152–65535; ELB and NAT Gateway 1024–65535)",m:"The LINUX PENGUIN (Linux) rents rooms THIRTY-TWO-SEVEN-SIX-EIGHT to SIXTY-NINE-NINE-NINE (32768–60999), the WINDOW cleaner (Windows) FORTY-NINE-ONE-FIVE-TWO to the top (49152–65535), and the ELK (ELB) and GNAT (NAT Gateway) take the whole block TEN-TWENTY-FOUR up (1024–65535)."},
+ {ch:"Nano facts",at:"Inbound NACL needs it for replies",f:"Replies to outbound calls (inbound NACL must allow 1024–65535, e.g. yum updates or S3 via endpoint)",m:"When your server shouts OUT across the canyon (outbound call: yum, S3), the ECHO comes back IN to apartments TEN-TWENTY-FOUR to SIXTY-FIVE-FIVE-THREE-FIVE (1024–65535), so the KNUCKLEHEAD needs an INBOUND rule for them."},
+ {ch:"Nano facts",at:"AWS WAF: layer 7 rules",f:"AWS WAF (Layer 7: SQLi, XSS, rate limits, IP sets, geo; on CloudFront, ALB, API Gateway, AppSync)",m:"The WOLF (WAF) guards floor SEVEN (Layer 7) of four towers — the CLOUD castle (CloudFront), the ALLEY (ALB), the API gate (API Gateway) and the APP SYNC choir (AppSync) — sniffing out SQL snakes (SQLi), XSS scratches, stampedes (rate limits), banned lists (IP sets) and foreigners (geo)."},
+ {ch:"Nano facts",at:"AWS Network Firewall: managed stateful",f:"AWS Network Firewall (managed, stateful, whole-VPC; domain lists, IPS)",m:"A NETWORK FIRE-WALRUS (Network Firewall) guards the WHOLE VILLAGE (whole VPC), remembers every visitor (stateful), and checks the DOMAIN guest list and IPS burglar alarm."},
+ {ch:"Nano facts",at:"AWS Firewall Manager: central rules",f:"AWS Firewall Manager (central WAF, SG and Network Firewall rules across all accounts in an Organization)",m:"The FIRE MARSHAL (Firewall Manager) bosses every station (WAF, SGs, Network Firewall) across all ACCOUNTS in the ORGANIZATION (central rules)."},
+ {ch:"Nano facts",at:"Shield: DDoS protection",f:"AWS Shield (DDoS protection; Standard free, Advanced paid)",m:"SHIELD (Shield) blocks the DEE-DOSS arrow storm (DDoS): the plain wooden STANDARD one is FREE (Standard free), the shiny ADVANCED gold one costs money (Advanced paid)."}],
 quiz:[
  {q:"Which firewall is stateful?",o:["Security group","NACL","Both","Neither"],a:0,e:"SG remembers, NACL forgets."},
  {q:"A NACL has rule 100 ALLOW 443 0.0.0.0/0 and rule 200 DENY 443 203.0.113.0/24. Is 203.0.113.9 allowed on 443?",o:["Yes, rule 100 matches first","No, deny always wins","No, rule 200 is more specific","It depends on the SG"],a:0,e:"Put the deny at a lower number, e.g. 90."},
@@ -327,7 +365,7 @@ document.title=D.short+" Bible";
 rail.innerHTML=`<a class="home" href="index.html">← All bibles</a><div class="brand">${esc(D.short)} <span>Bible</span></div>`;
 let html=`<header class="hero"><div class="eyebrow">SAA-C03 field guide · ${esc(D.title)}</div><h1>${D.h1}</h1><p>${D.intro}</p>${D.hooks?`<div class="tags">${D.hooks.map(h=>`<span class="tag">${h}</span>`).join("")}</div>`:""}</header>`;
 const R={};let n=0;
-const chs=D.chapters.concat([{type:"quiz",title:"Boss quiz",sub:""}]);
+const chs=D.chapters.concat(D.mem&&D.mem.length?[{type:"mem",nav:"Memory sheet",title:"Memory sheet: every fact + mnemonic",sub:"Every exam fact in this bible with its mnemonic, in the order taught. Cover the mnemonics to test yourself; tap one to peek."}]:[]).concat([{type:"quiz",title:"Boss quiz",sub:""}]);
 chs.forEach((c,i)=>{n++;const id="c"+n,num=String(n).padStart(2,"0");
   rail.insertAdjacentHTML("beforeend",`<a href="#${id}"><b>${num}</b>${esc(c.nav||c.title)}</a>`);
   html+=`<section class="ch t-${c.type}" id="${id}"><div class="num">CHAPTER ${num}</div><h2>${c.title}</h2>${c.sub?`<p class="sub">${c.sub}</p>`:""}<div class="cb" data-i="${i}"></div>${c.callout?`<div class="callout">${c.callout}</div>`:""}${c.after||""}</section>`;});
@@ -382,9 +420,27 @@ deep(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button cla
 traps(c,el){el.innerHTML=`<div class="traps">${c.cards.map(t=>`<button type="button" class="trap"><span class="t1">${t[0]} · true or false?</span><div class="q">${t[1]}</div><span class="tap">tap to reveal</span><div class="a">${t[2]}</div></button>`).join("")}</div>`;
   el.querySelectorAll(".trap").forEach(b=>b.onclick=()=>b.classList.toggle("open"));},
 triggers(c,el){el.innerHTML=`<div class="trg">${c.items.map(g=>`<details><summary>${g[0]}</summary><p>→ ${g[1]}</p></details>`).join("")}</div>`;},
+mem(c,el){const g={};D.mem.forEach(x=>(g[x.ch]=g[x.ch]||[]).push(x));
+  el.innerHTML=`<div class="row" style="margin-bottom:6px"><button class="btn mcov" type="button" aria-pressed="false">Cover the mnemonics (self-test)</button></div>`+Object.keys(g).map(k=>`<h3>${k}</h3>${g[k].map(memHTML).join("")}`).join("");
+  const sec=el.closest("section"),b=el.querySelector(".mcov");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);sec.classList.toggle("cov",on);};
+  el.querySelectorAll(".memf").forEach(m=>m.onclick=()=>{if(sec.classList.contains("cov"))m.classList.toggle("rev");});},
 quiz(c,el){quiz(el);}
 };
+/*MEM-ENGINE*/
+const memHTML=x=>`<div class="memf"><p><span class="mk">Knowledge fact to remember:</span> ${x.f}</p><p><span class="mk mm">Mnemonic:</span> ${x.m}</p></div>`;
+function placeMem(){if(!D.mem)return;const secs=[...document.querySelectorAll("section.ch")];
+  const norm=s=>String(s).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().toLowerCase();
+  const findSec=ch=>secs.find(s=>{const cb=s.querySelector(".cb");const c=cb&&chs[+cb.dataset.i];return c&&c.type!=="mem"&&(norm(c.nav||"")===norm(ch)||norm(c.title)===norm(ch));});
+  D.mem.forEach(x=>{const sec=findSec(x.ch);if(!sec)return;const cb=sec.querySelector(".cb");let el=null;
+    if(x.at){const t=norm(x.at);el=[...cb.querySelectorAll("li,.flip,.panel,.trap,tbody tr,.trg details")].find(e=>norm(e.textContent).includes(t));}
+    const h=memHTML(x);
+    if(el&&el.tagName==="LI"){el.insertAdjacentHTML("beforeend",h);return;}
+    const anchor=el?(el.closest(".nums,.story,.traps,.trg,.tw")||el):cb;
+    let box=anchor.nextElementSibling;
+    if(!box||!box.classList.contains("memgrp")){anchor.insertAdjacentHTML("afterend",'<div class="memgrp"></div>');box=anchor.nextElementSibling;}
+    box.insertAdjacentHTML("beforeend",h);});}
 document.querySelectorAll(".cb").forEach(el=>{const c=chs[+el.dataset.i];T[c.type](c,el);});
+placeMem();
 
 /* ---- quiz (question-bank pattern) ---- */
 function quiz(el){

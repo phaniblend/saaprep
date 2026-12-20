@@ -218,6 +218,16 @@ nav.rail .home{font:600 .8rem var(--mono);color:var(--teal);margin-bottom:10px;p
 table.mini{border-collapse:collapse;font-size:.9rem;margin:8px 0}table.mini td,table.mini th{border:1px solid var(--line);padding:5px 9px;text-align:left}
 .kpis.co .v{font:700 1.05rem/1.35 var(--mono);overflow-wrap:anywhere}
 .kpi.w{grid-column:1/-1}.kpi.w .v{font-size:.92rem}
+/*MEM-CSS*/
+.memf{border:1px dashed var(--accent);border-radius:12px;background:var(--paper);padding:9px 13px;margin:8px 0;font-size:.93rem;line-height:1.5}
+.memf p{margin:0;max-width:none}.memf p+p{margin-top:4px}
+.memf .mk{font:600 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--teal);margin-right:4px}
+.memf .mk.mm{color:var(--accent)}
+li .memf{margin:6px 0 2px}
+.memgrp{margin-top:12px;display:grid;gap:2px}
+.t-mem h3{margin:22px 0 6px;font:700 1.1rem var(--display)}
+.t-mem.cov .memf p+p{filter:blur(6px);cursor:pointer;user-select:none}
+.t-mem.cov .memf.rev p+p{filter:none}
 </style>
 <style>
 /* Additions for the new bibles: lesson chapters, scope + mnemonic callouts, arrow diagrams, reworded retries. */
@@ -518,6 +528,57 @@ chapters:[
  ["“Allow every account in our organization in a bucket policy”","Condition aws:PrincipalOrgID"],
  ["“Temporary credentials”","STS (AssumeRole and friends)"]]}
 ],
+mem:[
+ {ch:"Why IAM",f:"IAM Scope (Global; belongs to one account; no Region)",m:"I AM the GLOBE (Global): a spinning planet wearing ONE name badge (one account) and NO map pins (no Region)."},
+ {ch:"Root user",at:"The root user has full access",f:"Root User (1 per account; full access; IAM policies in the account can’t limit it; only an SCP can, in member accounts)",m:"ONE ROOSTER (root user) per FARM (1 per account) crows any command (full access); the farm’s RULE BOOK can’t gag it (IAM policies can’t limit it), only the SCARY CAP from head office (SCP, member accounts only)."},
+ {ch:"Root user",at:"A few tasks need root",f:"Root-only Tasks (change account email, name or root password; close the account; change the Support plan)",m:"Only the ROOSTER may REPAINT the mailbox (change email, name, root password), LOCK the farm gate forever (close the account) and SWAP the vet plan (change the Support plan)."},
+ {ch:"Root user",at:"Turn on MFA (multi-factor",f:"Protecting Root (MFA on; no root access keys; no daily use)",m:"Put a MAGIC FINGERPRINT ALARM (MFA) on the rooster’s vault, throw away its KEYS (no root access keys) and let it SLEEP all week (no daily use)."},
+ {ch:"Users & groups",at:"An IAM user is a long-lived",f:"IAM User Credentials (console password + up to 2 access keys)",m:"A YOU-ZER (IAM user) carries ONE PASSWORD (console password) and TWO KEY rings (2 access keys), so one can be swapped while the other still works (rotation)."},
+ {ch:"Users & groups",at:"A group holds users only",f:"IAM Groups (users only; no nesting; up to 10 groups per user; a group is never a Principal)",m:"A GROUP HUG (group) takes USERS only (users only), turns away NESTING DOLLS (no groups in groups), lets each person join TEN circles (10 groups per user), and a hug can’t sign a contract (not a Principal)."},
+ {ch:"Policy anatomy",at:"denied by default",f:"Default Decision (implicit deny until a policy allows)",m:"The BOUNCER (IAM) says NO to everyone (implicit deny) until a GUEST LIST (a policy Allow) names you."},
+ {ch:"Policy anatomy",at:"Effect is Allow or Deny",f:"Policy Statement Elements (Effect, Action, Resource, Condition; Principal only in resource-based policies)",m:"EVERY APP ROUTE CHECK (Effect, Action, Resource, Condition), and the PRINCE (Principal) only shows up at the RESOURCE palace (resource-based policies)."},
+ {ch:"Policy anatomy",at:"names the things, by ARN",f:"ARN Format (arn:aws:service:region:account:resource; IAM ARNs leave the Region empty)",m:"An ARE-EN pirate (ARN) writes his address as SHIP:REGION:ACCOUNT:CHEST (arn:aws:service:region:account:resource), but on IAM treasure the REGION is left blank (IAM is Global)."},
+ {ch:"Policy anatomy",at:"Always write",f:"Policy Version (always “2012-10-17”; it’s the language version, not a date you update)",m:"The policy language was BORN on 17 October 2012 (Version 2012-10-17) and never has another birthday (never change it)."},
+ {ch:"Policy families",at:"AWS managed policies are written",f:"Managed Policies (AWS managed = written by AWS, can’t edit; customer managed = yours, reusable, up to 5 versions)",m:"AWS-MANAGED uncles (AWS managed) write rules you can’t edit, while CUSTOMER-MADE kites (customer managed) are yours, flown on many identities, with FIVE spare tails (5 versions)."},
+ {ch:"Policy families",at:"An inline policy is embedded",f:"Inline Policy (1-to-1 with one identity; deleted with it)",m:"An IN-LION (inline) lives in ONE cage (one identity) and leaves when the cage is scrapped (deleted with it)."},
+ {ch:"Policy families",at:"Attached to a resource",f:"Resource-based Policy (on the resource; has a Principal; can name other accounts; a group is never a Principal)",m:"A BUCKET with a BOUNCER LIST (resource-based policy) names PRINCES (Principal), even from FOREIGN kingdoms (other accounts), but never a GROUP HUG (groups can’t be Principals)."},
+ {ch:"Roles",at:"An IAM role is an identity",f:"IAM Role (no password, no access keys; temporary credentials when assumed; Global, one account)",m:"A ROLL-ON HAT (role) has NO lock and NO key (no password, no access keys); wear it and you get a FADING ticket (temporary credentials)."},
+ {ch:"Roles",at:"A role has a trust policy",f:"Trust Policy vs Permission Policy (trust = who may assume, has a Principal; permission = what the role may do)",m:"The TRUST FALL (trust policy) decides WHO may fall into the hat (who may assume); the PERMISSION SLIP (permission policy) says WHAT they may do."},
+ {ch:"Roles",at:"you use an instance profile",f:"Instance Profile (holds exactly 1 role; attached to 1 EC2 instance)",m:"An INSTANT PROFILE photo (instance profile) has room for ONE face (1 role) and hangs on ONE server’s wall (1 EC2 instance)."},
+ {ch:"Roles",at:"needs the iam:PassRole",f:"iam:PassRole (needed to hand a role to a service, e.g. attach it to an EC2 instance)",m:"To PASS the hat (iam:PassRole) to a ROBOT (AWS service), you need a PASSPORT stamped for that exact hat (PassRole on that role’s ARN)."},
+ {ch:"Roles",at:"A service-linked role is created",f:"Service-linked Role (created and owned by the service; permissions can’t be edited; SCPs and RCPs don’t affect it)",m:"A SERVICE-LINKED leash (service-linked role) is clipped on by the dog itself (the service creates it); you can’t shorten it (can’t edit), and no SCARY CAP or RED CAP touches it (SCPs/RCPs don’t apply)."},
+ {ch:"STS AssumeRole",f:"AssumeRole Durations (default 1 h; minimum 15 min; up to the role’s max session of 1–12 h; role chaining max 1 h)",m:"A STICKER (STS) fades in ONE HOUR (1 h default), never lasts under FIFTEEN minutes (15 min minimum), can stretch to TWELVE (12 h role max), but a CHAIN of stickers (role chaining) fades in ONE (1 h)."},
+ {ch:"STS AssumeRole",f:"Temporary Credentials (access key ID + secret access key + session token)",m:"STS hands over a THREE-piece suit (3 values): a KEY-ID jacket (access key ID), SECRET trousers (secret access key) and a SESSION TOKEN tie that only temporary suits wear."},
+ {ch:"STS AssumeRole",f:"🆕 STS Endpoints (Regional endpoint is the default in current SDKs and CLI v2; global sts.amazonaws.com is legacy)",m:"The LOCAL sticker shop (Regional STS endpoint) is now the DEFAULT stop (SDKs and CLI v2), and the old GLOBAL megastore (sts.amazonaws.com) is a LEGACY museum."},
+ {ch:"STS AssumeRole",f:"GetSessionToken (15 min–36 h, default 12 h; root max 1 h; used to prove MFA)",m:"GET-SESSION-TOKEN lasts from FIFTEEN minutes (15 min) to THIRTY-SIX hours (36 h), usually TWELVE (12 h default), but the ROOSTER gets only ONE (root 1 h); handy to prove your MAGIC FINGERPRINT (MFA)."},
+ {ch:"Cross-account",f:"Cross-account Access (role: trust policy in the owner account + Allow sts:AssumeRole in the caller account; resource policy: Allow on both sides, caller keeps its own identity)",m:"Two CASTLES (two accounts) must BOTH nod: the owner castle TRUSTS (trust policy) and the visiting castle ALLOWS (identity policy). With the HAT (role) you swap identities; with the BUCKET LIST (resource policy) you keep your own."},
+ {ch:"Cross-account",f:"sts:ExternalId (condition in a vendor’s role trust policy; stops the confused deputy)",m:"EXTRA ID at the door (sts:ExternalId) stops the CONFUSED DEPUTY sheriff from opening your jail for the wrong customer (confused deputy problem)."},
+ {ch:"Boundaries",at:"A permissions boundary is a managed policy",f:"Permissions Boundary (maximum for one user or role; grants nothing; effective = identity ∩ boundary; users and roles only, never groups; managed policy only)",m:"A BOUND-AIRY fence (boundary) circles ONE YOU-ZER or ROLL-ON HAT (users and roles only, never groups), holds an EMPTY gift box (grants nothing), and only what’s INSIDE both fence and badge counts (identity ∩ boundary)."},
+ {ch:"Boundaries",at:"Let developers call",f:"Safe Role Delegation (allow iam:CreateRole only with the iam:PermissionsBoundary condition)",m:"Developers may BUILD hats (iam:CreateRole) only if every hat has the FENCE sewn in (iam:PermissionsBoundary condition)."},
+ {ch:"Organizations",at:"groups accounts under one",f:"AWS Organizations (Global; 1 management account pays the consolidated bill; an account belongs to 1 organization at a time)",m:"ORGAN-EYE-ZATION (Organizations) watches the whole GLOBE (Global); ONE ORGANIST (management account) pays for all the PIPES (consolidated billing), and each pipe plays in only ONE organ (1 org per account)."},
+ {ch:"Organizations",at:"organizational units (OUs)",f:"OUs (folders under the root; nest up to 5 levels; each account in exactly 1 place)",m:"OOH-WEE folders (OUs) stack FIVE deep (5 levels) under the ROOT, and each account sits in exactly ONE folder (one place)."},
+ {ch:"Organizations",at:"Accounts you create",f:"OrganizationAccountAccessRole (auto-created only in accounts created from the org; invited accounts need it created manually)",m:"Babies BORN in the organ house (created accounts) get an ORGAN KEY (OrganizationAccountAccessRole) automatically; INVITED guests must cut their own key (create it manually)."},
+ {ch:"Organizations",at:"a condition that allows every account",f:"aws:PrincipalOrgID (resource-policy condition that allows every account in your organization)",m:"PRINCIPAL-ORG-ID (aws:PrincipalOrgID) is a FAMILY wristband: everyone from the same ORGAN house gets in without a name list (all accounts in the org)."},
+ {ch:"Organizations",at:"Root access, centrally",f:"🆕 Centralized Root Access (Nov 2024; remove member accounts’ root credentials; run root-only tasks with sts:AssumeRoot)",m:"Since NOVEMBER (Nov 2024) the head ORGANIST can pluck the ROOSTERS’ passwords (remove member root credentials) and borrow a rooster for a minute with ASSUME-ROOT (sts:AssumeRoot)."},
+ {ch:"SCPs & RCPs",f:"SCP (caps users and roles in member accounts, member root included; grants nothing; attaches to root, OU or account and inherits down; FullAWSAccess by default; doesn’t affect the management account or service-linked roles)",m:"A SCARY CAP (SCP) is dropped on the ROOT, an OOH-WEE folder or an account (attach points) and slides DOWN the tree (inherits). It never hands out presents (grants nothing), even member ROOSTERS wear it (limits member root), but the head ORGANIST and the SERVICE dogs go bare-headed (management account, service-linked roles). Out of the box every cap reads FULL ACCESS (FullAWSAccess)."},
+ {ch:"SCPs & RCPs",f:"🆕 SCP Limits & Language (up to 10 SCPs per root/OU/account; 10,240 characters each; full IAM policy language since Sept 2025)",m:"TEN scary caps (10 SCPs per target) per head, each with TEN-TWO-FOUR-OH letters stitched inside (10,240 characters), and since SEPTEMBER (Sept 2025) the caps speak FULL IAM (full policy language)."},
+ {ch:"SCPs & RCPs",f:"🆕 RCP (Nov 2024; caps resources in member accounts against any caller, outsiders included; grants nothing; RCPFullAWSAccess can’t be detached; up to 5 per target; doesn’t affect the management account)",m:"A RED CAP (RCP) sits on every TREASURE CHEST (resources) since NOVEMBER (Nov 2024), blocking even STRANGERS (outside principals). It gives nothing (grants nothing), its FULL-ACCESS lining is stitched on (RCPFullAWSAccess can’t be detached), FIVE per head (5 per target), and the head ORGANIST’s chests go bare (management account)."},
+ {ch:"Evaluation",f:"Policy Evaluation Order (explicit Deny → RCPs → SCPs → resource-based → identity-based → boundary → session policy; start = implicit deny; explicit Deny always wins)",m:"DENY DYNAMITE (explicit Deny) blows first, then come the RED CAP (RCP), the SCARY CAP (SCP), the BUCKET LIST (resource-based), the YOU-ZER’s badge (identity-based), the FENCE (boundary) and last the SESSION sticker (session policy). With no YES anywhere the door stays shut (implicit deny)."},
+ {ch:"Evaluation",f:"Same-account vs Cross-account Allow (same account: identity OR resource Allow is enough; cross-account: identity AND resource Allow)",m:"At HOME (same account) ONE yes opens the door (OR); ABROAD (cross-account) you need TWO yeses, one from each castle (AND)."},
+ {ch:"Evaluation",f:"Session Policy (passed in the AssumeRole call; can only narrow that one session)",m:"A SESSION sticker (session policy) slapped on at AssumeRole can only SHRINK the hat for that ONE ride (narrows only)."},
+ {ch:"Identity Center",at:"IAM Identity Center (formerly",f:"IAM Identity Center (formerly AWS SSO; one sign-in portal for every account in the org and for business apps; enabled from the management account)",m:"IDENTITY CENTER STAGE (Identity Center), once called SINGLE SIGN-ON (AWS SSO), has ONE stage door (one sign-in) to every ACCOUNT room and APP, and the head ORGANIST unlocks it (management account)."},
+ {ch:"Identity Center",at:"Where the users come from",f:"Identity Sources (Identity Center directory, Active Directory, or an external IdP via SAML 2.0 + SCIM)",m:"Actors come from the HOUSE list (Identity Center directory), the ACTIVE DIRECTOR (Active Directory) or a FOREIGN agency like OCTOPUS (Okta) that sends a SAMURAI (SAML 2.0) and SKIMS the roster (SCIM sync)."},
+ {ch:"Identity Center",at:"A permission set is a template",f:"Permission Set (template of policies; group + permission set + account → an IAM role in that account)",m:"A PERMISSION SET is a COSTUME pattern: pick a GROUP + PATTERN + ROOM (group + permission set + account) and the tailor sews a HAT in that room (IAM role)."},
+ {ch:"Identity Center",f:"Identity Center Scope (one home/primary Region; 🆕 can be replicated to more Regions, not with Active Directory as the source)",m:"The STAGE has ONE HOME theatre (home Region) and 🆕 can open TOURING copies in more cities (replica Regions), unless the ACTIVE DIRECTOR (Active Directory) refuses to travel."},
+ {ch:"The numbers",at:"IAM users per account",f:"IAM Users per Account (5,000)",m:"FIVE THOUSAND YOU-ZERS (5,000 users) squeeze into one stadium (per account), so big crowds use the STAGE door instead (Identity Center)."},
+ {ch:"The numbers",at:"Managed policies per role",f:"🆕 Managed Policies Attached (role: 20 default, max 25; user: 10, max 20; group: 10)",m:"A ROLL-ON HAT holds TWENTY badges (20 per role), stretchable to TWENTY-FIVE (25); a YOU-ZER and a GROUP HUG get TEN (10 each), and only the YOU-ZER can stretch to TWENTY (20)."},
+ {ch:"The numbers",at:"Roles per account",f:"Roles per Account (1,000 default; up to 10,000)",m:"A THOUSAND hats (1,000 roles) on the account’s coat rack, and the bigger rack fits TEN THOUSAND (10,000 max)."},
+ {ch:"The numbers",at:"Managed policy size",f:"Policy Size Limits (customer managed 6,144 characters; inline totals: user 2,048, group 5,120, role 10,240)",m:"A MANAGED letter fits SIX-ONE-FOUR-FOUR characters (6,144); IN-LION cages hold TWO-OH-FOUR-EIGHT for a YOU-ZER (2,048), FIVE-ONE-TWO-OH for a GROUP (5,120) and TEN-TWO-FOUR-OH for a ROLL-ON HAT (10,240)."},
+ {ch:"The numbers",at:"Default accounts per org",f:"Accounts per Organization (10 by default, adjustable)",m:"The ORGAN starts with TEN pipes (10 accounts by default), and you can ask the builder for more (adjustable)."},
+ {ch:"Nano facts",at:"IAM Access Analyzer: finds",f:"IAM Access Analyzer (external access, unused access, policy validation, policy generation)",m:"ACCESS ANAL-EYES-ER (Access Analyzer) spots STRANGERS at the gate (external access), DUSTY keys (unused access), GRAMMAR mistakes (policy validation), and writes a tidy new rule book from the logs (policy generation)."},
+ {ch:"Nano facts",at:"Credential report: an account-wide",f:"Credential Report vs Last Accessed Info (account-wide CSV of every user’s credentials vs which services one identity used)",m:"The CREDENTIAL REPORT is a CLASS register (account-wide CSV of all users); LAST-ACCESSED (Access Advisor) is one student’s DIARY (services one identity used)."},
+ {ch:"Nano facts",at:"AWS Control Tower sets up",f:"AWS Control Tower (multi-account landing zone with ready-made guardrails, built on Organizations)",m:"CONTROL TOWER air-traffic controllers (Control Tower) lay out a whole AIRPORT (landing zone) with ready-made FENCES (guardrails) on top of the ORGAN house (Organizations)."}
+],
 quiz:[
  {q:"What is the scope of IAM users, groups, roles and policies?",o:["Global, within one account","One Region","One Availability Zone","One VPC"],a:0,e:"IAM has no Regions. Its identities belong to one account and work in all of that account's Regions.",
   r:{q:"You create an IAM role while the console shows us-east-1. Where can that role be used?",o:["In every Region of that account","Only in us-east-1","Only in the AZ you chose","In every account in the organization"],a:0,e:"IAM is Global, so the Region shown in the console doesn't matter."}},
@@ -621,7 +682,7 @@ document.title=D.short+" Bible";
 rail.innerHTML=`<a class="home" href="index.html">← All bibles</a><div class="brand">${esc(D.short)} <span>Bible</span></div>`;
 let html=`<header class="hero"><div class="eyebrow">SAA-C03 field guide · ${esc(D.title)}</div><h1>${D.h1}</h1><p>${D.intro}</p>${D.hooks?`<div class="tags">${D.hooks.map(h=>`<span class="tag">${h}</span>`).join("")}</div>`:""}</header>`;
 let n=0;
-const chs=D.chapters.concat([{type:"quiz",title:"Boss quiz",sub:""}]);
+const chs=D.chapters.concat(D.mem&&D.mem.length?[{type:"mem",nav:"Memory sheet",title:"Memory sheet: every fact + mnemonic",sub:"Every exam fact in this bible with its mnemonic, in the order taught. Cover the mnemonics to test yourself; tap one to peek."}]:[]).concat([{type:"quiz",title:"Boss quiz",sub:""}]);
 chs.forEach((c,i)=>{n++;const id="c"+n,num=String(n).padStart(2,"0");
   rail.insertAdjacentHTML("beforeend",`<a href="#${id}"><b>${num}</b>${esc(c.nav||c.title)}</a>`);
   html+=`<section class="ch t-${c.type}" id="${id}"><div class="num">CHAPTER ${num}</div><h2>${c.title}</h2>${c.sub?`<p class="sub">${c.sub}</p>`:""}<div class="cb" data-i="${i}"></div>${c.scope?`<div class="callout scope"><span class="sl">📍 Where it lives</span>${c.scope}</div>`:""}${c.mn?`<div class="mnem"><span class="ml">🎈 Memory picture</span>${c.mn}</div>`:""}${c.callout?`<div class="callout">${c.callout}</div>`:""}${c.after||""}</section>`;});
@@ -676,9 +737,27 @@ deep(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button cla
 traps(c,el){el.innerHTML=`<div class="traps">${c.cards.map(t=>`<button type="button" class="trap"><span class="t1">${t[0]} · true or false?</span><div class="q">${t[1]}</div><span class="tap">tap to reveal</span><div class="a">${t[2]}</div></button>`).join("")}</div>`;
   el.querySelectorAll(".trap").forEach(b=>b.onclick=()=>b.classList.toggle("open"));},
 triggers(c,el){el.innerHTML=`<div class="trg">${c.items.map(g=>`<details><summary>${g[0]}</summary><p>→ ${g[1]}</p></details>`).join("")}</div>`;},
+mem(c,el){const g={};D.mem.forEach(x=>(g[x.ch]=g[x.ch]||[]).push(x));
+  el.innerHTML=`<div class="row" style="margin-bottom:6px"><button class="btn mcov" type="button" aria-pressed="false">Cover the mnemonics (self-test)</button></div>`+Object.keys(g).map(k=>`<h3>${k}</h3>${g[k].map(memHTML).join("")}`).join("");
+  const sec=el.closest("section"),b=el.querySelector(".mcov");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);sec.classList.toggle("cov",on);};
+  el.querySelectorAll(".memf").forEach(m=>m.onclick=()=>{if(sec.classList.contains("cov"))m.classList.toggle("rev");});},
 quiz(c,el){quiz(el);}
 };
+/*MEM-ENGINE*/
+const memHTML=x=>`<div class="memf"><p><span class="mk">Knowledge fact to remember:</span> ${x.f}</p><p><span class="mk mm">Mnemonic:</span> ${x.m}</p></div>`;
+function placeMem(){if(!D.mem)return;const secs=[...document.querySelectorAll("section.ch")];
+  const norm=s=>String(s).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().toLowerCase();
+  const findSec=ch=>secs.find(s=>{const cb=s.querySelector(".cb");const c=cb&&chs[+cb.dataset.i];return c&&c.type!=="mem"&&(norm(c.nav||"")===norm(ch)||norm(c.title)===norm(ch));});
+  D.mem.forEach(x=>{const sec=findSec(x.ch);if(!sec)return;const cb=sec.querySelector(".cb");let el=null;
+    if(x.at){const t=norm(x.at);el=[...cb.querySelectorAll("li,.flip,.panel,.trap,tbody tr,.trg details")].find(e=>norm(e.textContent).includes(t));}
+    const h=memHTML(x);
+    if(el&&el.tagName==="LI"){el.insertAdjacentHTML("beforeend",h);return;}
+    const anchor=el?(el.closest(".nums,.story,.traps,.trg,.tw")||el):cb;
+    let box=anchor.nextElementSibling;
+    if(!box||!box.classList.contains("memgrp")){anchor.insertAdjacentHTML("afterend",'<div class="memgrp"></div>');box=anchor.nextElementSibling;}
+    box.insertAdjacentHTML("beforeend",h);});}
 document.querySelectorAll(".cb").forEach(el=>{const c=chs[+el.dataset.i];T[c.type](c,el);});
+placeMem();
 
 /* ---- quiz (question-bank pattern) + reworded retries ----
    st[id] = {p, ok} for the first try; st[id].r = {p, ok} for the reworded retry (question field r).
