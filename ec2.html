@@ -1,0 +1,883 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EC2 Bible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky chapter rail (left on desktop, top strip on phones) + one long field guide of interactive chapters. */
+:root{
+  --bg:#f4f1ec; --paper:#fffdf9; --ink:#1b1d22; --muted:#61656e; --line:#ddd6cb; --accent:#e0531f; --accent-soft:#fbe6dc;
+  --teal:#11706a; --teal-soft:#dcf0ee; --bad:#c0392b; --bad-soft:#f8e0dc; --ok:#23784a; --ok-soft:#dff2e6; --code:#f0ece5; --hl:#ffe58f;
+  --display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body)}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1260px;margin:0 auto;gap:28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+nav.rail{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;padding-block:28px;display:flex;flex-direction:column;gap:2px;max-height:100vh;overflow:auto}
+nav.rail .brand{font:800 1.5rem/1 var(--display);margin-bottom:14px}
+nav.rail .brand span{color:var(--accent)}
+nav.rail a{font:500 .9rem var(--body);color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px;display:flex;gap:8px}
+nav.rail a b{font:600 .74rem var(--mono);color:var(--accent);min-width:20px;padding-top:2px}
+nav.rail a:hover,nav.rail a.cur{background:var(--paper);color:var(--ink)}
+main{padding-block:28px 80px;min-width:0}
+.hero{padding:6px 0 18px}
+.hero .eyebrow{font:600 .78rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.hero h1{font:800 clamp(2.4rem,6vw,4.2rem)/.95 var(--display);margin:8px 0 12px;letter-spacing:-.02em;text-wrap:balance}
+.hero p{max-width:62ch;color:var(--muted);font-size:1.08rem;margin:0}
+.hero .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tag{font:600 .76rem var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:5px 10px}
+section.ch{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px 28px;margin-top:22px;scroll-margin-top:16px}
+.ch .num{font:600 .78rem var(--mono);color:var(--accent);letter-spacing:.08em}
+.ch h2{font:800 1.9rem/1.1 var(--display);margin:4px 0 6px;letter-spacing:-.01em;text-wrap:balance}
+.ch .sub{color:var(--muted);margin:0 0 18px;max-width:66ch}
+h3{font:600 1.05rem var(--body);margin:20px 0 6px}
+p{max-width:70ch}
+code{font:.86em var(--mono);background:var(--code);padding:1px 5px;border-radius:4px}
+pre{font:13px/1.55 var(--mono);background:var(--code);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:8px 0}
+.btn{font:600 .88rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0}
+.new{display:inline-block;font:600 .7rem var(--mono);background:var(--teal);color:var(--paper);border-radius:6px;padding:2px 7px;vertical-align:2px}
+/* story */
+.story{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.panel .em{font-size:1.8rem;line-height:1}
+.panel b{display:block;margin:6px 0 2px}
+/* journey */
+.jgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.jsvg{border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
+.jsvg svg{display:block;width:100%;height:auto}
+.node rect{fill:var(--paper);stroke:var(--line);stroke-width:1.6;transition:stroke .3s,fill .3s}
+.node text{fill:var(--ink);font:600 12px var(--mono)}
+.node .s{font:400 10.5px var(--mono);fill:var(--muted)}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.zone{fill:none;stroke:var(--line);stroke-dasharray:5 4}
+.zl{font:600 11px var(--mono);fill:var(--muted)}
+.wire{stroke:var(--line);stroke-width:2;fill:none}
+#pkt{transition:transform .8s cubic-bezier(.5,0,.3,1)}
+#pkt circle{fill:var(--accent)}
+#pkt.bad circle{fill:var(--bad)}
+.hdr{font:13px/1.5 var(--mono);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.hdr .r{display:grid;grid-template-columns:88px 1fr;border-bottom:1px solid var(--line)}
+.hdr .r:last-child{border-bottom:0}
+.hdr .k{background:var(--code);padding:6px 10px;color:var(--muted)}
+.hdr .v{padding:6px 10px;transition:background .4s}
+.hdr .v.chg{background:var(--hl)}
+.ttab{width:100%;border-collapse:collapse;font:12.5px var(--mono);margin-top:10px}
+.ttab th,.ttab td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.ttab th{background:var(--code);color:var(--muted);font-weight:600}
+.jtext{margin-top:12px;min-height:110px}
+.jtext .stepn{font:600 .74rem var(--mono);color:var(--accent)}
+.jtext h4{margin:2px 0 4px;font:700 1.15rem var(--display)}
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;cursor:pointer;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flip.f .in{transform:rotateY(180deg)}
+.flip .fa,.flip .ba{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column}
+.flip .fa{background:var(--bg)}
+.flip .fa .big{font:800 2.1rem/1 var(--display);color:var(--accent);margin-top:auto}
+.flip .fa .lab{font:600 .82rem var(--body)}
+.flip .fa .hint{font:.7rem var(--mono);color:var(--muted)}
+.flip .ba{background:var(--ink);color:var(--paper);transform:rotateY(180deg);font-size:.86rem;line-height:1.45;overflow:auto}
+.flip .ba i{display:block;font-style:normal;color:var(--hl);font-weight:600;margin-top:6px}
+:root[data-theme="dark"] .flip .ba i{color:#ffd76a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .flip .ba i{color:#8a5a00}}
+/* sim */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim input[type=range]{width:100%;accent-color:var(--accent)}
+.gauge{height:26px;border-radius:99px;background:var(--code);overflow:hidden;border:1px solid var(--line);margin-top:8px}
+.gauge i{display:block;height:100%;background:var(--ok);transition:width .3s,background .3s}
+.gauge.over i{background:var(--bad)}
+.big2{font:800 2rem/1.1 var(--display)}
+.status{border-radius:12px;padding:12px 14px;margin-top:12px;font-weight:600}
+.status.ok{background:var(--ok-soft);color:var(--ok)}
+.status.bad{background:var(--bad-soft);color:var(--bad)}
+/* ha */
+.ha svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.az rect.box{fill:var(--paper);stroke:var(--line);stroke-width:1.6}
+.az.down rect.box{fill:var(--bad-soft);stroke:var(--bad)}
+.az text{font:600 12px var(--mono);fill:var(--ink)}
+.natb rect{fill:var(--accent);stroke:none}
+.natb text{fill:#fff;font:600 11px var(--mono)}
+.natb.dead rect{fill:var(--muted)}
+.ec{fill:var(--paper);stroke:var(--ink);stroke-width:1.2}
+.lk{stroke-width:2.4;fill:none;stroke-dasharray:6 5}
+.lk.good{stroke:var(--teal)}
+.lk.cross{stroke:var(--bad)}
+.lk.dead{stroke:var(--muted);opacity:.35}
+.lk.anim{animation:d 1s linear infinite}
+@keyframes d{to{stroke-dashoffset:-22}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.kpi .l{font:600 .72rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.kpi .v{font:800 1.35rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.inline-in{font:inherit;width:110px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+/* compare */
+.cmp{width:100%;border-collapse:collapse;font-size:.92rem}
+.cmp th,.cmp td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+.cmp th{font:600 .74rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.cmp td:first-child{font-weight:600;width:22%}
+.cmp tr.ex td:first-child::after{content:" ★";color:var(--accent)}
+.cmp.only tr:not(.ex){display:none}
+.tw{overflow-x:auto}
+/* lab */
+.lab ol{list-style:none;padding:0;margin:0;counter-reset:s}
+.lab li{counter-increment:s;border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 52px;margin-bottom:10px;position:relative;background:var(--bg)}
+.lab li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:600 .82rem/26px var(--mono);text-align:center}
+.lab li.done{opacity:.6}
+.lab li.done::before{content:"✓";background:var(--ok-soft);color:var(--ok)}
+.lab .cb{position:absolute;right:12px;top:10px}
+.copy{font:600 .72rem var(--mono);border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:6px;padding:3px 8px;cursor:pointer;float:right}
+/* traps */
+.traps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.trap{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg);text-align:left;font:inherit;color:inherit;cursor:pointer}
+.trap .t1{font:600 .72rem var(--mono);color:var(--bad);text-transform:uppercase;letter-spacing:.06em}
+.trap .q{font-weight:600;margin:4px 0}
+.trap .a{display:none;border-top:1px dashed var(--line);margin-top:8px;padding-top:8px;font-size:.92rem}
+.trap .a b{color:var(--ok)}
+.trap.open .a{display:block}
+.trap .tap{font:.72rem var(--mono);color:var(--muted)}
+.trap.open .tap{display:none}
+/* metrics */
+.mx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
+.sym{display:flex;flex-direction:column;gap:6px}
+.sym button{text-align:left}
+.mcard{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);min-height:180px}
+.mcard .mn{font:600 1.15rem var(--mono);color:var(--teal)}
+/* triggers */
+.trg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.trg details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.trg summary{cursor:pointer;font-weight:600}
+.trg details p{margin:6px 0 0;color:var(--teal);font-weight:600}
+/* quiz */
+.bar{height:8px;background:var(--code);border-radius:99px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+/* bank-style quiz */
+.qstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.qs{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.qs b{display:block;font:800 1.5rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.qs span{font:600 .7rem var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.qctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.qctl select,.qjump input{font:500 .9rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.qctl select{flex:1 1 220px;min-width:0}
+.qjump{display:flex;gap:6px}
+.qjump input{width:110px}
+.qcard{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--bg)}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.qtag{font:600 .76rem var(--body);background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:4px 10px}
+.qpos{font:600 .78rem var(--mono);color:var(--muted)}
+.qz .q{font:600 1.1rem var(--body);margin:12px 0 14px}
+.qz .opts{display:grid;gap:8px}
+.qz .opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--paper);font-weight:500}
+.qz .opt .L{flex:none;width:26px;height:26px;border-radius:7px;background:var(--code);font:600 .8rem/26px var(--mono);text-align:center}
+.qz .opt:disabled{opacity:1;cursor:default}
+.qz .opt.ok{background:var(--ok-soft);border-color:var(--ok)}
+.qz .opt.no{background:var(--bad-soft);border-color:var(--bad)}
+.qz .why{margin-top:12px;font-size:.95rem;border-radius:10px;padding:10px 12px}
+.qz .why.ok{background:var(--ok-soft)}.qz .why.no{background:var(--bad-soft)}
+.qnav{display:flex;justify-content:space-between;margin-top:16px}
+@media (max-width:600px){.qstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.src{font-size:.82rem;color:var(--muted)}
+.src a{color:var(--teal)}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:0}nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);flex-direction:row;overflow-x:auto;padding-block:10px;max-height:none;border-bottom:1px solid var(--line)}nav.rail .brand{display:none}nav.rail a{white-space:nowrap}.jgrid,.sim,.mx{grid-template-columns:minmax(0,1fr)}section.ch{padding:20px 16px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#pkt,.flip .in{transition:none}.lk.anim{animation:none}}
+
+nav.rail .home{font:600 .8rem var(--mono);color:var(--teal);margin-bottom:10px;padding:0 10px}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.pkt{transition:transform .8s cubic-bezier(.5,0,.3,1),opacity .3s}
+.pkt circle{fill:var(--accent)}.pkt.bad circle{fill:var(--bad)}
+.kv{margin-bottom:10px}
+.jd{line-height:1.55}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim label select,.sim label input.wide{display:block;margin-top:4px;width:100%;max-width:320px}
+.inline-sel{font:inherit;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.kpis.co{margin-top:0}
+.tree{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.tq{font:700 1.15rem var(--display);margin-bottom:10px}
+.crumbs{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;font-size:.88rem;color:var(--muted)}
+.leaf .big2{color:var(--teal);font-size:1.6rem}
+.deep details{border:1px solid var(--line);border-radius:12px;background:var(--bg);margin-bottom:8px}
+.deep summary{cursor:pointer;padding:12px 14px;font-weight:600;display:flex;justify-content:space-between;gap:10px}
+.deep .cnt{font:600 .72rem var(--mono);color:var(--muted);white-space:nowrap}
+.deep ul{margin:0;padding:0 18px 12px 34px}
+.deep li{margin:5px 0}
+.qz .sub{margin-bottom:14px}
+table.mini{border-collapse:collapse;font-size:.9rem;margin:8px 0}table.mini td,table.mini th{border:1px solid var(--line);padding:5px 9px;text-align:left}
+.kpis.co .v{font:700 1.05rem/1.35 var(--mono);overflow-wrap:anywhere}
+.kpi.w{grid-column:1/-1}.kpi.w .v{font-size:.92rem}
+/*MEM-CSS*/
+.memf{border:1px dashed var(--accent);border-radius:12px;background:var(--paper);padding:9px 13px;margin:8px 0;font-size:.93rem;line-height:1.5}
+.memf p{margin:0;max-width:none}.memf p+p{margin-top:4px}
+.memf .mk{font:600 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--teal);margin-right:4px}
+.memf .mk.mm{color:var(--accent)}
+li .memf{margin:6px 0 2px}
+.memgrp{margin-top:12px;display:grid;gap:2px}
+.t-mem h3{margin:22px 0 6px;font:700 1.1rem var(--display)}
+.t-mem.cov .memf p+p{filter:blur(6px);cursor:pointer;user-select:none}
+.t-mem.cov .memf.rev p+p{filter:none}
+</style>
+<style>
+/* Additions for the new bibles: lesson chapters, scope + mnemonic callouts, arrow diagrams, reworded retries. */
+.callout.scope{border-left-color:var(--teal);background:var(--teal-soft)}
+.callout.scope .sl{display:block;font:600 .72rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--teal);margin-bottom:2px}
+.mnem{border:1px dashed var(--accent);border-radius:12px;padding:10px 14px;margin:12px 0;background:var(--bg)}
+.mnem .ml{display:block;font:600 .72rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.lsvg{max-width:760px;margin:12px 0 14px}
+.lsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.lsteps li{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg);max-width:78ch}
+.lsteps .lt{display:block;font:600 .7rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.lsteps pre{margin:8px 0 2px;font-size:12px}
+.wire.a{stroke:var(--muted);stroke-width:1.5}
+.wire.a.bad{stroke:var(--bad);stroke-dasharray:5 4}
+.wire.a.ok{stroke:var(--teal)}
+.ahd{fill:var(--muted)}
+.wl{font:500 10px var(--mono);fill:var(--muted)}
+.node.k-acc rect{fill:var(--accent-soft);stroke:var(--accent)}
+.node.k-ok rect{fill:var(--ok-soft);stroke:var(--ok)}
+.node.k-bad rect{fill:var(--bad-soft);stroke:var(--bad)}
+.node.k-teal rect{fill:var(--teal-soft);stroke:var(--teal)}
+.node.on rect{stroke:var(--accent);stroke-width:3}
+.retry{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fixed{font:600 .8rem var(--mono);color:var(--ok)}
+.qtag.alt{background:var(--teal-soft);color:var(--teal)}
+</style>
+<script src="explain/tutor.js"></script><script src="explain/practice.js"></script><script src="explain/ec2.js"></script>
+</head>
+<body>
+<div class="shell"><nav class="rail" id="rail" aria-label="Chapters"></nav><main id="main"></main></div>
+<script id="bible-data">window.D={
+code:"EC2",short:"EC2",title:"EC2: Instances, Pricing & Placement",
+tagline:"Instance families and naming, Nitro, T-family credits, lifecycle, user data, IMDSv2, instance roles, Instance Connect and Session Manager, hibernate, ENI/ENA/EFA, placement groups, On-Demand, RIs, Savings Plans, Spot, Dedicated Hosts, Capacity Reservations",
+h1:"Which server, how do you pay for it, and where does it sit?",
+intro:"Amazon EC2 rents you virtual servers by the second. This bible builds EC2 one tiny step at a time: what an instance is and how its name reads, how it boots, talks to itself and gets permissions, how you log in, how it connects to the network, where it is placed, and every way to pay for it. Every chapter says where each thing lives.",
+hooks:["an instance lives in ONE subnet = ONE AZ","IMDSv2 = PUT a token first","Spot = up to 90% off, 2-minute warning","Spread = max 7 per AZ"],
+chapters:[
+{type:"story",nav:"Why EC2",title:"Why EC2 exists, in four panels",sub:"The problem first.",panels:[
+ ["🖥️","You need a server","Your web app needs a machine that runs Node, Nginx or Docker all day. Buying hardware takes weeks and money up front."],
+ ["☁️","Rent one in seconds","<i>Amazon EC2</i> (Elastic Compute Cloud) rents you a virtual server, called an <i>instance</i>, in about a minute. You pay only while it runs."],
+ ["🎛️","Pick the shape","You choose CPU, memory, network and disk by picking an <i>instance type</i>, like picking a plan size on a hosting site."],
+ ["💸","Pick how to pay","Pay by the second, commit for 1 or 3 years for a discount, or bid on spare capacity for up to 90% off. Most of the exam lives in these choices."]],
+ svg:{w:640,h:160,zones:[[260,10,370,140,"subnet (one AZ)"]],nodes:[{id:"dev",x:10,y:55,w:150,h:50,t:"you",s:"console · CLI · SDK"},{id:"ec2",x:285,y:30,w:150,h:50,t:"EC2 instance",s:"a virtual server",k:"acc"},{id:"type",x:465,y:30,w:150,h:50,t:"instance type",s:"CPU · RAM · network"},{id:"pay",x:285,y:95,w:150,h:44,t:"pricing option",s:"how you pay"}],
+  wires:[["dev","ec2","RunInstances"],["ec2","type","shape"],["ec2","pay"]]},
+ scope:"An instance is launched into <b>one subnet</b>, so it lives in <b>one AZ</b> of one Region. EC2 itself is a <b>Regional</b> service: each Region has its own instances, and you pick the Region first.",
+ mn:"<b>“EASY-2 robot”</b>: a robot named EASY-2 (EC2) stands on ONE island (one AZ) and waits for your orders.",
+ callout:"<b>Web dev picture:</b> an EC2 instance is like a VPS from a hosting company, but you can create or delete hundreds of them with one API call."},
+
+{type:"lesson",nav:"Instance types",title:"Instance types, families and names",sub:"Read an instance name like a version string.",
+ steps:[
+ ["Context","Apps need different shapes: a small blog needs little CPU; a cache needs lots of RAM; a video encoder needs lots of CPU. EC2 sells many fixed shapes, called <b>instance types</b>."],
+ ["Read the name","Take <code>m7g.2xlarge</code>. <b>m</b> = the <b>family</b> (general purpose). <b>7</b> = the <b>generation</b> (higher is newer). <b>g</b> = extra <b>attributes</b> (g = AWS Graviton, an ARM processor). <b>2xlarge</b> = the <b>size</b>. Like <code>package@major.minor</code>, every part has a meaning."],
+ ["Common attribute letters","<b>g</b> = Graviton (ARM), <b>a</b> = AMD, <b>i</b> = Intel, <b>d</b> = local NVMe disks, <b>n</b> = extra network bandwidth, <b>e</b> = extra memory or storage. Sizes grow: nano, micro, small, medium, large, xlarge, 2xlarge … metal."],
+ ["Families","<b>General purpose</b> (M, T): balanced, web servers. <b>Compute optimized</b> (C): CPU-heavy work like batch jobs, encoding, game servers. <b>Memory optimized</b> (R, X, z, U): big in-memory databases and caches. <b>Storage optimized</b> (I, D, H): huge fast local disks. <b>Accelerated computing</b> (P, G, Trn, Inf, F): GPUs and AI chips."],
+ ["Exam rule of thumb","“CPU-bound” → C. “Memory-bound / in-memory cache” → R or X. “High local disk I/O” → I. “Machine learning training / GPU” → P or Trn. “Small, spiky, cheap” → T."],
+ ["Change the type later","You can change an instance's type, but only while it's <b>stopped</b> (an EBS-backed instance). Think of it as resizing a VM: stop, change, start."]],
+ svg:{w:640,h:200,nodes:[{id:"fam",x:20,y:20,w:120,h:50,t:"m",s:"family",k:"acc"},{id:"gen",x:170,y:20,w:120,h:50,t:"7",s:"generation",k:"acc"},{id:"att",x:320,y:20,w:120,h:50,t:"g",s:"attributes",k:"acc"},{id:"size",x:470,y:20,w:150,h:50,t:"2xlarge",s:"size",k:"acc"},
+  {id:"f2",x:20,y:130,w:120,h:50,t:"general",s:"M · T"},{id:"g2",x:170,y:130,w:120,h:50,t:"newer",s:"higher = newer"},{id:"a2",x:320,y:130,w:120,h:50,t:"Graviton",s:"ARM CPU"},{id:"s2",x:470,y:130,w:150,h:50,t:"8 vCPU",s:"bigger = more"}],
+  wires:[["fam","f2"],["gen","g2"],["att","a2"],["size","s2"]]},
+ scope:"An instance type is a <b>catalog entry</b>; not every type is offered in every <b>Region</b> or <b>AZ</b>. Your instance runs in the one AZ of its subnet.",
+ mn:"<b>“My 7 Giraffes are 2-extra-large”</b>: m7g.2xlarge = family M, generation 7, Graviton, size 2xlarge."},
+
+{type:"lesson",nav:"Nitro",title:"The Nitro System",sub:"The hardware under modern instances.",
+ steps:[
+ ["Context","A virtual server runs on a real physical server, under a <b>hypervisor</b>: the software that splits one machine into many VMs (like Docker splits one OS into containers, but at the hardware level)."],
+ ["What","The <b>AWS Nitro System</b> moves networking, storage and security work onto dedicated <b>Nitro cards</b>, and uses a very thin <b>Nitro Hypervisor</b>. Almost all of the server's CPU and memory goes to your instance."],
+ ["Why it matters","Nitro gives near bare-metal speed, faster networking, and features such as <b>bare metal</b> instances (<code>.metal</code> sizes: no hypervisor at all), the IMDS <b>IPv6</b> endpoint and <b>EFA</b> networking (later chapters)."],
+ ["Security","AWS operators have no shell access to Nitro hosts. <b>Nitro Enclaves</b> let you carve an isolated, network-less mini-VM from an instance to process secrets such as private keys."],
+ ["Exam angle","If an option says “highest network performance” or “enhanced networking” on a current instance, that's a Nitro-based instance using <b>ENA</b>. All current-generation types are Nitro-based."]],
+ svg:{w:640,h:200,nodes:[{id:"inst",x:20,y:20,w:180,h:50,t:"your instance",s:"almost all CPU + RAM",k:"ok"},{id:"hv",x:20,y:120,w:180,h:50,t:"Nitro Hypervisor",s:"very thin",k:"teal"},{id:"card",x:260,y:120,w:170,h:50,t:"Nitro cards",s:"network · EBS · security",k:"acc"},{id:"enc",x:260,y:20,w:170,h:50,t:"Nitro Enclave",s:"isolated, no network"},{id:"metal",x:480,y:70,w:140,h:50,t:".metal",s:"no hypervisor"}],
+  wires:[["hv","inst","runs"],["card","hv","offloads"],["enc","inst","carved from"]]},
+ scope:"Nitro is the <b>platform</b> under each instance type; you don't configure it. A Nitro Enclave lives <b>inside one instance</b>.",
+ mn:"<b>“NITRO boost card”</b>: a racing car whose engine (CPU) is free because a NITRO card under the hood does the networking and storage chores."},
+
+{type:"lesson",nav:"T-family credits",title:"Burstable T instances and CPU credits",sub:"Cheap servers that save up CPU for spikes.",
+ steps:[
+ ["Context","A small blog or dev server sits idle most of the day and only spikes now and then. Paying for full-time CPU wastes money."],
+ ["What","<b>Burstable</b> instances (T2, T3, T3a, T4g and newer) give a <b>baseline</b> CPU level (e.g. 20%) and can <b>burst</b> above it by spending <b>CPU credits</b>."],
+ ["Credits","1 CPU credit = 1 vCPU at 100% for 1 minute. Below baseline, the instance <b>earns</b> credits; above it, it <b>spends</b> them. It can store at most <b>24 hours</b> of earned credits. Like an API rate-limit bucket that refills."],
+ ["Standard mode","When credits run out, CPU is throttled back to the baseline. <b>T2</b> defaults to Standard and gets <b>launch credits</b>; T2 credits are <b>lost when it stops</b>."],
+ ["Unlimited mode","The instance keeps bursting after credits run out, and you pay a flat extra rate only if the <b>24-hour average</b> CPU is above baseline. <b>T3, T3a, T4g</b> (and newer T) default to <b>Unlimited</b>; their accrued credits survive a stop for <b>7 days</b>."],
+ ["Exam angle","“Mostly idle, occasional spikes, lowest cost” → T. “Steady high CPU all day” → not T (use M or C). Watch the CloudWatch metric <b>CPUCreditBalance</b> (CloudWatch = AWS's monitoring service)."]],
+ svg:{w:640,h:200,nodes:[{id:"idle",x:20,y:20,w:170,h:50,t:"below baseline",s:"earns credits",k:"ok"},{id:"bank",x:235,y:20,w:170,h:50,t:"credit balance",s:"max 24 h of earnings",k:"teal"},{id:"burst",x:450,y:20,w:170,h:50,t:"burst above",s:"spends credits",k:"acc"},
+  {id:"std",x:120,y:130,w:190,h:50,t:"Standard: empty",s:"throttled to baseline",k:"bad"},{id:"unl",x:350,y:130,w:190,h:50,t:"Unlimited: empty",s:"keeps going, pay extra"}],
+  wires:[["idle","bank","saves"],["bank","burst","pays for"],["bank","std"],["bank","unl"]]},
+ scope:"Credits belong to <b>one instance</b>. They don't move to another instance.",
+ mn:"<b>“T-REX piggy bank”</b>: a lazy T-REX (T family) drops energy coins (credits) in a jar while it naps and spends them to sprint."},
+
+{type:"stepper",nav:"Lifecycle",title:"Instance lifecycle states",sub:"Step through what happens from launch to terminate, and what you pay for.",
+ svg:{w:640,h:300,nodes:[{id:"pend",x:20,y:20,w:140,h:50,t:"pending",s:"booting, no bill"},{id:"run",x:250,y:20,w:140,h:50,t:"running",s:"billed per second",k:"ok"},{id:"reb",x:480,y:20,w:140,h:50,t:"rebooting",s:"same host"},
+  {id:"stopg",x:250,y:125,w:140,h:50,t:"stopping",s:"hibernate = billed"},{id:"stop",x:480,y:125,w:140,h:50,t:"stopped",s:"EBS still billed",k:"teal"},
+  {id:"shut",x:20,y:230,w:150,h:50,t:"shutting-down",s:"on its way out"},{id:"term",x:250,y:230,w:140,h:50,t:"terminated",s:"gone for good",k:"bad"}],
+  wires:[["pend","run","boots"],["run","reb"],["run","stopg","stop"],["stopg","stop"],["stop","run","start"],["run","shut","terminate"],["shut","term"]]},
+ steps:[
+ {at:"pend",t:"pending",d:"You launch an instance from an <b>AMI</b> (Amazon Machine Image: a saved disk template with the OS, like a Docker image; full detail in the EBS bible). EC2 finds a host and boots it. You aren't billed yet.",kv:[["Billed?","no",1]]},
+ {at:"run",t:"running",d:"The instance is up. You pay <b>per second</b> (Linux, 60-second minimum) or per hour for some OSes. It has a private IPv4 address from its subnet and maybe a public IPv4.",kv:[["Billed?","yes",1],["Linux","per second, 60 s min"]]},
+ {at:"reb",t:"reboot",d:"A <b>reboot</b> is like restarting the OS. The instance stays on the <b>same host</b> and keeps its public IP, private IP and all disk data.",kv:[["Host","same",1],["Public IP","kept"]]},
+ {at:"stop",on:["stopg","stop"],t:"stop and start",d:"<b>Stopped</b>: no instance charge, but its <b>EBS volumes</b> (network disks, EBS bible) are still billed. On <b>start</b> it usually moves to a <b>new host</b>. The private IPv4 stays; the auto-assigned <b>public IPv4 changes</b> (use an Elastic IP to keep one). Data on <b>instance store</b> (disks physically on the host) is lost.",kv:[["Private IP","kept",1],["Public IPv4","changes"],["Instance store","lost"]]},
+ {at:"stopg",t:"stopping for hibernate",d:"While <b>stopping</b> to hibernate, you're billed, because RAM is being saved to disk. A normal stop isn't billed in this state.",kv:[["Hibernate stopping","billed",1]]},
+ {at:"term",bad:true,on:["shut","term"],t:"terminate",d:"<b>Terminate</b> deletes the instance. By default the <b>root EBS volume is deleted</b> too (DeleteOnTermination = true); extra attached volumes are kept by default. The instance stays visible in the console for a short while, then disappears.",kv:[["Root volume","deleted by default",1],["Other EBS","kept by default"]]},
+ {at:"term",t:"Protect against mistakes",d:"<b>Termination protection</b> blocks terminate calls from the console, CLI and API until you turn it off. <b>Stop protection</b> does the same for stop. Neither stops a shutdown run from inside the OS, unless you set shutdown behavior to stop.",kv:[["Termination protection","blocks API terminate",1]]},
+ {at:"run",t:"🆕 Public IPv4 costs money",d:"Since February 2024, AWS charges for every public IPv4 address, in use or idle (about $0.005 per hour). Older guides say in-use public IPs are free.",kv:[["Public IPv4","charged since Feb 2024",1]]}],
+ scope:"State belongs to <b>one instance</b>. A stopped instance stays in its <b>subnet and AZ</b>; only the host underneath can change.",
+ mn:"<b>“Pending, Running, Stopping, Stopped, Shutting, Terminated”</b> = “<b>P</b>lease <b>R</b>un <b>S</b>lowly; <b>S</b>top, <b>S</b>hut, <b>T</b>erminate”."},
+
+{type:"lesson",nav:"User data",title:"User data: a boot script",sub:"Configure the server the first time it starts.",
+ steps:[
+ ["Context","A new instance is a bare OS. You want Nginx installed and your app pulled every time you launch one, without logging in."],
+ ["What","<b>User data</b> is text you pass at launch, usually a shell script starting with <code>#!/bin/bash</code> or a <code>#cloud-config</code> file. On Linux, <b>cloud-init</b> runs it."],
+ ["How it runs","By default it runs <b>once</b>, at the <b>first boot</b>, as <b>root</b> (no sudo needed). Output goes to <code>/var/log/cloud-init-output.log</code>. Like a Dockerfile's RUN steps, but executed on the live server."],
+ ["Limits","User data is limited to <b>16 KB</b> in raw form, before base64 encoding. You can view it anytime, but change it only while the instance is <b>stopped</b>."],
+ ["Not a secret store","Anyone or any process on the instance can read user data from the metadata service (next chapter). Don't put passwords or keys in it."],
+ ["Needs AWS access?","If the script calls AWS APIs (for example, downloads from S3), give the instance a <b>role</b> (chapter 9), not keys in the script."]],
+ svg:{w:640,h:170,nodes:[{id:"you",x:20,y:60,w:150,h:50,t:"launch",s:"pass user data"},{id:"ci",x:240,y:60,w:160,h:50,t:"cloud-init",s:"first boot, as root",k:"acc"},{id:"app",x:470,y:20,w:150,h:50,t:"app installed",s:"nginx · node",k:"ok"},{id:"log",x:470,y:105,w:150,h:50,t:"output log",s:"cloud-init-output"}],
+  wires:[["you","ci","≤ 16 KB"],["ci","app","runs script"],["ci","log"]]},
+ scope:"User data is an attribute of <b>one instance</b>. It's <b>not</b> copied into an AMI you create from that instance.",
+ mn:"<b>“USER DIARY, page one”</b>: the robot reads its USER DIARY (user data) only on its FIRST morning (first boot), and the diary holds just SIXTEEN pages (16 KB)."},
+
+{type:"lesson",nav:"Metadata (IMDS)",title:"Instance metadata: IMDSv1 vs IMDSv2",sub:"How an instance learns about itself.",
+ steps:[
+ ["Context","Code on an instance often needs facts about itself: its instance ID, its AZ, its IP, and temporary credentials for its role."],
+ ["What","The <b>Instance Metadata Service (IMDS)</b> is a tiny HTTP API reachable only from inside the instance at <code>http://169.254.169.254/latest/meta-data/</code>. (IPv6: <code>[fd00:ec2::254]</code>, Nitro only.) User data is at <code>/latest/user-data</code>."],
+ ["IMDSv1","Plain <code>GET</code> requests, no token. Risky: if your web app has an <b>SSRF</b> bug (server-side request forgery: an attacker makes your server fetch a URL), the attacker can read the role's credentials."],
+ ["IMDSv2","Session-based. First send <code>PUT /latest/api/token</code> with header <code>X-aws-ec2-metadata-token-ttl-seconds</code> (1 second to <b>6 hours</b>). Then send the token in <code>X-aws-ec2-metadata-token</code> on every GET. Like getting a CSRF token before you may POST."],
+ ["Why v2 is safer","Most SSRF bugs can't send a PUT with custom headers. PUTs with an <code>X-Forwarded-For</code> header are rejected. The token response has an IP <b>hop limit</b> of <b>1</b> by default, so it can't leave the instance. Containers need hop limit <b>2</b>."],
+ ["Require v2","Set <b>HttpTokens = required</b> (“V2 only”) per instance, per AMI (<code>imds-support v2.0</code>) or as an account default. Then v1 calls get <b>401</b>."],
+ ["🆕 Account-wide defaults","Since 2024 you can set IMDSv2 as the <b>account default</b> per Region, and even <b>enforce</b> it so IMDSv1 instances can't launch. 🆕 Organizations <b>declarative policies</b> can set it across many accounts. Older guides say this was per instance only."]],
+ svg:{w:640,h:220,zones:[[10,10,420,200,"inside one instance"]],nodes:[{id:"app",x:30,y:40,w:150,h:50,t:"your code",s:"curl · SDK"},{id:"put",x:240,y:40,w:170,h:50,t:"PUT /api/token",s:"TTL ≤ 6 h",k:"acc"},{id:"get",x:30,y:140,w:150,h:50,t:"GET meta-data",s:"token in header"},{id:"imds",x:240,y:140,w:170,h:50,t:"169.254.169.254",s:"IMDS",k:"teal"},{id:"atk",x:470,y:90,w:150,h:50,t:"SSRF attacker",s:"can't PUT headers",k:"bad"}],
+  wires:[["app","put","1"],["put","imds","token"],["app","get","2"],["get","imds"],["atk","imds","blocked","bad"]]},
+ scope:"IMDS is <b>link-local</b>: reachable only <b>from inside the instance itself</b>, never from the internet or other instances. Each instance has its own.",
+ mn:"<b>“I'M DIZZY at one-six-nine”</b>: the robot gets DIZZY (IMDS) and phones ONE-SIX-NINE (169.254.169.254); version TWO makes it PUT on a TOKEN wristband first (IMDSv2)."},
+
+{type:"lesson",nav:"Instance roles",title:"Roles on EC2: instance profiles",sub:"AWS permissions for code on the server, without keys.",
+ steps:[
+ ["Context","Your app on the instance must read from <b>Amazon S3</b> (AWS's file storage; S3 bible). From the IAM bible: never store access keys on an instance."],
+ ["What","You attach an <b>IAM role</b> to the instance through an <b>instance profile</b>, a container that holds exactly <b>one role</b>. One instance has at most <b>one</b> instance profile."],
+ ["How it works","EC2 assumes the role for you. The temporary credentials appear in IMDS at <code>/latest/meta-data/iam/security-credentials/&lt;role-name&gt;</code>. AWS SDKs and the CLI find them automatically and refresh them before they expire."],
+ ["Change it live","You can attach, replace or detach an instance's role <b>while it's running</b>. No restart needed."],
+ ["PassRole","The person launching the instance needs <code>iam:PassRole</code> on that role (IAM bible)."],
+ ["Exam angle","“App on EC2 needs to call an AWS service securely” → instance role. “Keys found in code or user data” → replace them with a role."]],
+ svg:{w:640,h:200,nodes:[{id:"role",x:20,y:20,w:160,h:50,t:"IAM role",s:"Global, one account",k:"acc"},{id:"ip",x:240,y:20,w:170,h:50,t:"instance profile",s:"holds 1 role",k:"teal"},{id:"inst",x:470,y:20,w:150,h:50,t:"EC2 instance",s:"1 profile max"},
+  {id:"imds",x:470,y:125,w:150,h:50,t:"IMDS",s:"temp credentials"},{id:"sdk",x:240,y:125,w:170,h:50,t:"AWS SDK",s:"finds + refreshes",k:"ok"},{id:"s3",x:20,y:125,w:160,h:50,t:"S3 bucket",s:"GetObject allowed"}],
+  wires:[["role","ip","inside"],["ip","inst","attached"],["inst","imds"],["imds","sdk","credentials"],["sdk","s3","signed call"]]},
+ scope:"The role is <b>Global</b> (IAM). The instance profile attaches to <b>one instance</b>, and that instance is in <b>one AZ</b>.",
+ mn:"<b>“INSTANT PROFILE photo”</b>: one face (1 role) in one frame on one robot (1 instance), and the robot reads fresh passes from its DIZZY phone (IMDS)."},
+
+{type:"lesson",nav:"Connecting",title:"Logging in: SSH, Instance Connect, Session Manager",sub:"Three ways in, from most to least open.",
+ steps:[
+ ["Context","You need a shell on the server to debug. Classic SSH needs a <b>key pair</b>, port <b>22</b> open in the security group and a reachable IP."],
+ ["Key pairs","A <b>key pair</b> is an SSH public key that EC2 places on the instance at launch; you keep the private <code>.pem</code> file. Key pairs are <b>Regional</b>."],
+ ["EC2 Instance Connect","Uses IAM instead of shared keys. The Instance Connect API pushes a one-time SSH <b>public key</b> into instance metadata, where it stays for <b>60 seconds</b>. Every connection is logged in <b>CloudTrail</b> (AWS's API audit log). Still needs port 22 reachable."],
+ ["🆕 Instance Connect Endpoint","An <b>EC2 Instance Connect Endpoint</b> (2023) is placed in a subnet and lets you SSH or RDP to instances in <b>private subnets</b> with <b>no public IP</b>, no bastion host and no internet gateway. The instance's security group must allow SSH from the endpoint."],
+ ["Session Manager","<b>AWS Systems Manager Session Manager</b> gives a browser or CLI shell with <b>no inbound ports open</b>, no SSH keys and no bastion. Needs: the <b>SSM Agent</b> on the instance, an instance role with <code>AmazonSSMManagedInstanceCore</code>, and outbound HTTPS 443 to the Systems Manager endpoints (or interface endpoints for a private subnet)."],
+ ["Exam angle","“Most secure shell access, no open inbound ports, session logs to S3 / CloudWatch Logs” → <b>Session Manager</b>. “SSH with IAM control, no key distribution” → <b>Instance Connect</b>."]],
+ svg:{w:640,h:230,zones:[[330,10,300,210,"VPC"]],nodes:[{id:"you",x:20,y:90,w:150,h:50,t:"you",s:"IAM identity"},{id:"eic",x:350,y:30,w:150,h:50,t:"EIC Endpoint",s:"in a subnet",k:"teal"},{id:"ssm",x:20,y:170,w:150,h:50,t:"Session Manager",s:"AWS service",k:"acc"},{id:"inst",x:350,y:150,w:150,h:50,t:"private instance",s:"no public IP",k:"ok"},{id:"sg",x:525,y:150,w:95,h:50,t:"SG",s:"0 inbound"}],
+  wires:[["you","eic","SSH tunnel"],["eic","inst","port 22"],["inst","ssm","agent, outbound 443"],["you","ssm"]]},
+ scope:"Key pairs are <b>Regional</b>. An Instance Connect Endpoint lives in <b>one subnet</b> of one VPC. Session Manager is a <b>Regional</b> AWS service; the agent runs on each instance.",
+ mn:"<b>“INSTANT CONNECT key melts in SIXTY”</b>: the key (Instance Connect) melts after SIXTY seconds, while the SESSION MANAGER butler walks in through no door at all (no inbound ports)."},
+
+{type:"lesson",nav:"Hibernate",title:"Hibernate",sub:"Stop the server but keep what's in RAM.",
+ steps:[
+ ["Context","Some apps take ages to warm up: they load large caches into memory. A normal stop throws RAM away, so the next start is slow."],
+ ["What","<b>Hibernate</b> saves the instance's <b>RAM</b> to its <b>root EBS volume</b>, then stops. On start, RAM is reloaded and processes carry on where they were. Like closing a laptop lid."],
+ ["Rules","Must be <b>enabled at launch</b> (not later). Root volume must be <b>EBS</b> (not instance store), <b>encrypted</b>, and big enough to hold the RAM. RAM must be <b>under 150 GiB</b> on Linux and <b>16 GiB or less</b> on Windows. Not for bare metal. Supported families include C, M, R, T and I (Graviton too)."],
+ ["Billing","While hibernated you pay for the EBS volumes and Elastic IPs, not for the instance. The private IPv4 is kept."],
+ ["Spot","Spot instances can hibernate too (persistent request). With hibernate as the Spot interruption behavior, hibernation begins immediately, without the usual two-minute warning."],
+ ["Exam angle","“Long boot / pre-warmed in-memory state, want fast resume after stop” → hibernate."]],
+ svg:{w:640,h:170,nodes:[{id:"ram",x:20,y:60,w:150,h:50,t:"RAM contents",s:"warm caches",k:"acc"},{id:"ebs",x:245,y:60,w:170,h:50,t:"root EBS volume",s:"encrypted",k:"teal"},{id:"stop",x:490,y:20,w:130,h:50,t:"stopped",s:"no instance bill"},{id:"res",x:490,y:105,w:130,h:50,t:"start",s:"RAM restored",k:"ok"}],
+  wires:[["ram","ebs","saved to"],["ebs","stop"],["ebs","res","reloaded"]]},
+ scope:"Hibernation is set per <b>instance at launch</b>. The RAM image lives on that instance's <b>root EBS volume</b>, which is in the same <b>AZ</b>.",
+ mn:"<b>“HIBERNATING BEAR”</b>: a bear (hibernate) stuffs its memories (RAM) into a LOCKED (encrypted) ROOT cellar (root EBS) and can't carry more than ONE-FIFTY (under 150 GiB) of them."},
+
+{type:"lesson",nav:"ENI, ENA & EFA",title:"Network interfaces: ENI, ENA and EFA",sub:"The instance's network cards.",
+ steps:[
+ ["Context","From the VPC bibles: an <b>ENI</b> (elastic network interface) is a virtual network card, locked to one AZ (one subnet). Every instance has a <b>primary</b> ENI."],
+ ["Primary vs secondary","The <b>primary</b> ENI (eth0) is created with the instance and <b>can't be detached</b>. You can add <b>secondary</b> ENIs, up to a limit that depends on the instance type."],
+ ["Attach and detach","Secondary ENIs can be attached when the instance is running (<b>hot</b>), stopped (<b>warm</b>) or at launch (<b>cold</b>). Detach one and attach it to another instance in the <b>same AZ</b>: its private IP, Elastic IP, MAC address and security groups move with it. Handy for fast failover or a license tied to a MAC."],
+ ["Dual-homed","Secondary ENIs can sit in <b>different subnets of the same AZ</b>, e.g. one in a management subnet and one in a public subnet, each with its own security groups."],
+ ["ENA","<b>Enhanced networking</b> with the <b>Elastic Network Adapter (ENA)</b> gives higher bandwidth, more packets per second and lower latency, at no extra cost. All Nitro instances use ENA."],
+ ["EFA","An <b>Elastic Fabric Adapter (EFA)</b> is an ENA plus an <b>OS-bypass</b> device for tightly coupled <b>HPC</b> (high-performance computing, e.g. MPI simulations) and <b>ML training</b> (NCCL). Apps talk straight to the card, skipping the OS network stack. EFA traffic can't leave its AZ or VPC and isn't routable. 🆕 <b>EFA-only</b> interfaces (no IP) now exist too."],
+ ["Exam angle","“HPC / MPI / lowest latency between nodes” → <b>EFA</b> + cluster placement group. “Just higher bandwidth” → <b>ENA</b>."]],
+ svg:{w:640,h:220,zones:[[10,10,620,200,"one AZ"]],nodes:[{id:"i1",x:30,y:40,w:150,h:50,t:"instance A",s:"eth0 primary"},{id:"eni",x:245,y:40,w:150,h:50,t:"secondary ENI",s:"IP · EIP · MAC · SG",k:"acc"},{id:"i2",x:460,y:40,w:150,h:50,t:"instance B",s:"standby"},
+  {id:"ena",x:30,y:140,w:150,h:50,t:"ENA",s:"enhanced networking",k:"teal"},{id:"efa",x:245,y:140,w:150,h:50,t:"EFA",s:"ENA + OS-bypass",k:"ok"},{id:"hpc",x:460,y:140,w:150,h:50,t:"HPC / ML nodes",s:"MPI · NCCL"}],
+  wires:[["eni","i1","attached"],["eni","i2","move on failover"],["ena","efa","plus"],["efa","hpc","bypasses OS"]]},
+ scope:"An ENI lives in <b>one subnet</b>, so <b>one AZ</b>. It can move only between instances in <b>that AZ</b>. EFA OS-bypass traffic stays inside <b>one AZ</b> and one VPC.",
+ mn:"<b>“ANNIE, ENA and EFFA”</b>: ANNIE (ENI) carries her ID card between desks in ONE office (same AZ), ENA is a faster cable, and EFFA (EFA) is an F1 car that skips the OS traffic lights (OS-bypass)."},
+
+{type:"lesson",nav:"Placement groups",title:"Placement groups: cluster, spread, partition",sub:"Tell EC2 how close or how far apart to put instances.",
+ steps:[
+ ["Context","EC2 normally decides which physical racks your instances land on. Sometimes you care: HPC nodes want to be close; critical servers want to be far apart."],
+ ["Cluster","Packs instances close together in <b>one AZ</b> on a high-bisection-bandwidth network segment. Lowest latency and highest throughput between them (up to 10 Gbps single-flow vs 5 Gbps outside). Risk: one rack problem can hit many. Best: same instance type, launched in <b>one request</b>."],
+ ["Spread","Puts each instance on <b>distinct hardware</b> (its own rack, network and power). Max <b>7 running instances per AZ</b> per group; can span AZs (3 AZs → up to 21). For a few <b>critical</b> instances that must not fail together."],
+ ["Partition","Splits the group into <b>partitions</b>; each partition gets its own racks. Up to <b>7 partitions per AZ</b>, can span AZs, and hundreds of instances. Apps see which partition they're in (via metadata), so <b>HDFS, HBase, Cassandra, Kafka</b> can place replicas wisely."],
+ ["Rules","No extra cost. An instance is in at most one placement group. You can move a <b>stopped</b> instance into or out of a group. T (burstable) instances can't use cluster groups. Spread groups don't support Dedicated Instances."],
+ ["Capacity tip","Capacity errors are common in cluster groups. Reserve space with an On-Demand <b>Capacity Reservation</b> in the cluster group (chapter 17); spread and partition groups can't hold reservations."]],
+ svg:{w:640,h:250,zones:[[10,10,190,230,"cluster: 1 AZ"],[225,10,190,230,"spread: 1 per rack"],[440,10,190,230,"partition"]],
+  nodes:[{id:"c1",x:30,y:50,w:150,h:40,t:"rack 1",k:"acc"},{id:"c2",x:30,y:110,w:70,h:40,t:"i1",k:"acc"},{id:"c3",x:110,y:110,w:70,h:40,t:"i2",k:"acc"},{id:"c4",x:30,y:170,w:150,h:50,t:"low latency",s:"same segment",k:"ok"},
+   {id:"s1",x:245,y:50,w:150,h:40,t:"rack A: i1"},{id:"s2",x:245,y:110,w:150,h:40,t:"rack B: i2"},{id:"s3",x:245,y:170,w:150,h:50,t:"max 7 per AZ",s:"critical apps",k:"bad"},
+   {id:"p1",x:460,y:50,w:150,h:40,t:"partition 1",k:"teal"},{id:"p2",x:460,y:110,w:150,h:40,t:"partition 2",k:"teal"},{id:"p3",x:460,y:170,w:150,h:50,t:"7 per AZ",s:"HDFS · Kafka",k:"teal"}],
+  wires:[]},
+ scope:"<b>Cluster</b>: always <b>one AZ</b>. <b>Spread</b> and <b>partition</b>: can span <b>several AZs in one Region</b>. A placement group itself is a <b>Regional</b> object in your account.",
+ mn:"CLUSTERS (Cluster) cuddle in ONE AZ (low latency), SPREAD (Spread) puts SEVEN (max 7/AZ) loners on separate islands, and PARTITIONS (Partition) slice big Hadoop pies (HDFS/Kafka)."},
+
+{type:"lesson",nav:"On-Demand & RIs",title:"On-Demand and Reserved Instances",sub:"Pay as you go, or commit for a discount.",
+ steps:[
+ ["Context","Your production web servers run 24/7 for years. Paying full price per second forever wastes money."],
+ ["On-Demand","Pay per second (Linux) or per hour, <b>no commitment</b>, stop anytime. Highest price. Best for short, unpredictable or brand-new workloads. Like a pay-as-you-go API plan."],
+ ["Reserved Instances","A <b>Reserved Instance (RI)</b> is a <b>billing discount</b>, not a server: you commit to a specific instance configuration for <b>1 or 3 years</b>. Running instances that match get the lower rate automatically."],
+ ["Payment","<b>All Upfront</b> (biggest discount), <b>Partial Upfront</b>, or <b>No Upfront</b>. Longer term + more upfront = bigger discount."],
+ ["Standard vs Convertible","<b>Standard RI</b>: up to <b>72%</b> off; can't be exchanged; can be <b>sold</b> on the RI Marketplace. <b>Convertible RI</b>: up to <b>66%</b> off; can be <b>exchanged</b> for another family, OS or tenancy; can't be sold on the Marketplace. Both can be modified a little (e.g. AZ, size within a family)."],
+ ["Regional vs zonal","A <b>regional</b> RI applies the discount to matching usage in any AZ of the Region (and any size in the family on Linux), but <b>reserves no capacity</b>. A <b>zonal</b> RI is tied to <b>one AZ</b> and also <b>reserves capacity</b> there."],
+ ["Today's advice","AWS now steers most people to <b>Savings Plans</b> (next chapter), which give the same discounts with more flexibility. RIs still appear on the exam."]],
+ svg:{w:640,h:210,nodes:[{id:"od",x:20,y:20,w:170,h:50,t:"On-Demand",s:"full price, no commit"},{id:"std",x:240,y:20,w:180,h:50,t:"Standard RI",s:"≤ 72% off · can sell",k:"acc"},{id:"conv",x:240,y:130,w:180,h:50,t:"Convertible RI",s:"≤ 66% off · exchange",k:"teal"},
+  {id:"reg",x:470,y:20,w:150,h:50,t:"regional",s:"discount, no capacity"},{id:"zon",x:470,y:130,w:150,h:50,t:"zonal",s:"1 AZ + capacity",k:"ok"}],
+  wires:[["od","std","commit 1–3 y"],["od","conv"],["std","reg"],["std","zon"]]},
+ scope:"A <b>regional</b> RI covers usage in <b>every AZ of one Region</b>. A <b>zonal</b> RI covers <b>one AZ</b> and reserves capacity there. RIs belong to <b>one account</b>, but the discount is shared across an Organization's consolidated bill by default.",
+ mn:"<b>“REINDEER contracts”</b>: a STANDARD REINDEER (Standard RI) pulls at SEVENTY-TWO (72%) and can be SOLD at the market, while a CONVERTIBLE REINDEER (Convertible RI) pulls at SIXTY-SIX (66%) but can SWAP its antlers (exchange)."},
+
+{type:"lesson",nav:"Savings Plans",title:"Savings Plans",sub:"Commit to dollars per hour, not to a server shape.",
+ steps:[
+ ["Context","RIs lock you into a shape. Teams change instance types, Regions and even move to containers. You want the discount without the lock."],
+ ["What","A <b>Savings Plan</b> is a commitment to spend a fixed amount <b>per hour</b> (e.g. $10/hour) for <b>1 or 3 years</b>. Usage up to that amount gets the discounted rate; anything above is billed On-Demand."],
+ ["Compute Savings Plans","Up to <b>66%</b> off. Applies to EC2 in <b>any family, size, AZ, Region, OS or tenancy</b>, and also to <b>AWS Fargate</b> (serverless containers) and <b>AWS Lambda</b> (serverless functions; both in the SLS bible). The most flexible."],
+ ["EC2 Instance Savings Plans","Up to <b>72%</b> off. Locked to <b>one instance family in one Region</b> (e.g. M7 in us-east-1), but any size, AZ, OS or tenancy inside that."],
+ ["Payment","All, Partial or No Upfront, like RIs. Savings Plans give a <b>discount only</b>; they <b>reserve no capacity</b>. Pair them with a Capacity Reservation if you need guaranteed capacity."],
+ ["Exam angle","“Flexibility across families / Regions / Fargate / Lambda” → <b>Compute SP</b>. “Biggest discount, staying on one family in one Region” → <b>EC2 Instance SP</b> (or Standard RI)."]],
+ svg:{w:640,h:200,nodes:[{id:"commit",x:20,y:70,w:160,h:50,t:"$ per hour",s:"1 or 3 years",k:"acc"},{id:"comp",x:250,y:20,w:180,h:50,t:"Compute SP",s:"≤ 66% · anywhere",k:"teal"},{id:"inst",x:250,y:125,w:180,h:50,t:"EC2 Instance SP",s:"≤ 72% · 1 family",k:"ok"},
+  {id:"any",x:480,y:20,w:140,h:50,t:"EC2 · Fargate",s:"+ Lambda, any Region"},{id:"one",x:480,y:125,w:140,h:50,t:"M7 in 1 Region",s:"any size or AZ"}],
+  wires:[["commit","comp"],["commit","inst"],["comp","any","covers"],["inst","one","covers"]]},
+ scope:"<b>Compute SP</b>: any <b>Region</b>. <b>EC2 Instance SP</b>: <b>one family in one Region</b>. Neither reserves capacity in any AZ.",
+ mn:"<b>“SAVINGS PIGGY”</b>: the COMPUTER PIGGY (Compute SP) flies to any city with SIXTY-SIX (66%) coins and also feeds the FAR-GATE (Fargate) LAMB (Lambda); the FAMILY PIGGY (EC2 Instance SP) stays home in ONE city with SEVENTY-TWO (72%)."},
+
+{type:"stepper",nav:"Spot",title:"Spot Instances",sub:"Spare capacity, huge discount, can be taken back.",
+ svg:{w:640,h:300,nodes:[{id:"pool",x:20,y:20,w:170,h:50,t:"Spot pool",s:"type + AZ",k:"teal"},{id:"run",x:240,y:20,w:170,h:50,t:"Spot instance",s:"≤ 90% off",k:"ok"},{id:"need",x:460,y:20,w:160,h:50,t:"AWS needs it",s:"capacity or price"},
+  {id:"reb",x:20,y:125,w:170,h:50,t:"rebalance signal",s:"elevated risk"},{id:"warn",x:240,y:125,w:170,h:50,t:"2-minute notice",s:"EventBridge + IMDS",k:"acc"},{id:"act",x:460,y:125,w:160,h:50,t:"interruption",s:"terminate · stop",k:"bad"},
+  {id:"fleet",x:20,y:230,w:170,h:50,t:"Spot Fleet",s:"legacy API"},{id:"asg",x:240,y:230,w:170,h:50,t:"Auto Scaling group",s:"recommended",k:"ok"},{id:"alloc",x:460,y:230,w:160,h:50,t:"price-capacity",s:"recommended strategy"}],
+  wires:[["pool","run","launch"],["need","run","reclaims"],["run","reb"],["run","warn"],["warn","act","then"],["asg","alloc","uses"],["fleet","asg","replaced by"]]},
+ steps:[
+ {at:"pool",t:"What Spot is",d:"<b>Spot Instances</b> use EC2's <b>spare capacity</b> for up to <b>90%</b> off On-Demand. Each <b>Spot pool</b> (one instance type in one AZ) has its own Spot price, which changes slowly with supply and demand.",kv:[["Discount","up to 90%",1],["Pool","instance type + AZ"]]},
+ {at:"run",t:"Requesting Spot",d:"You request Spot capacity, optionally with a <b>maximum price</b> (the default cap is the On-Demand price). A <b>one-time</b> request ends when the instance stops; a <b>persistent</b> request relaunches after an interruption. Cancelling a request does <b>not</b> terminate its running instances.",kv:[["Max price default","On-Demand price",1],["Cancel request","instances keep running"]]},
+ {at:"need",t:"AWS takes it back",d:"EC2 can <b>interrupt</b> a Spot instance when it needs the capacity back (most common) or when the Spot price rises above your maximum.",kv:[["Main cause","capacity needed",1]]},
+ {at:"warn",t:"The two-minute warning",d:"EC2 gives a <b>2-minute interruption notice</b> as an <b>Amazon EventBridge</b> event (AWS's event bus, like a webhook router) and in instance metadata at <code>/latest/meta-data/spot/instance-action</code>. Poll it about every 5 seconds and save your work.",kv:[["Warning","2 minutes",1],["Where","EventBridge + IMDS"]]},
+ {at:"act",bad:true,t:"Interruption behavior",d:"You choose: <b>terminate</b> (default), <b>stop</b> or <b>hibernate</b> (stop and hibernate need a persistent request). With hibernate, it starts at once, with no two-minute wait.",kv:[["Default","terminate",1],["Also","stop · hibernate"]]},
+ {at:"reb",t:"Rebalance recommendation",d:"A <b>rebalance recommendation</b> is an earlier hint that a Spot instance is at <b>elevated risk</b>. Fleets with <b>Capacity Rebalancing</b> launch a replacement before the interruption arrives.",kv:[["Signal","before the 2-min notice",1]]},
+ {at:"fleet",t:"Spot Fleet",d:"A <b>Spot Fleet</b> launches and maintains a target capacity of Spot (and optional On-Demand) instances across many pools. 🆕 AWS now says Spot Fleet uses a <b>legacy API with no planned investment</b> and strongly discourages it. Older guides present it as the main tool.",kv:[["Status","legacy",1]]},
+ {at:"asg",on:["asg","alloc"],t:"What to use today",d:"Use an <b>EC2 Auto Scaling group</b> (keeps a set number of instances running and replaces failed ones; ELB bible) with mixed Spot + On-Demand, or <b>EC2 Fleet</b>. Use many instance types and AZs, and the <b>price-capacity-optimized</b> allocation strategy (lowest interruption, then lowest price).",kv:[["Recommended","Auto Scaling group",1],["Strategy","price-capacity-optimized"]]},
+ {at:"run",t:"Good and bad fits",d:"<b>Good</b>: batch jobs, CI builds, rendering, big data, stateless web tiers, anything that can stop and resume. <b>Bad</b>: a single database, anything that must never be interrupted.",kv:[["Good","fault-tolerant, flexible",1],["Bad","critical single servers"]]},
+ {at:"pool",t:"🆕 Spot blocks are gone",d:"Spot blocks (Spot with a fixed 1–6 hour duration) are no longer offered. Older guides still mention them.",kv:[["Spot blocks","discontinued",1]]}],
+ scope:"A Spot price belongs to one <b>pool = instance type + AZ</b>. Spreading across many types and AZs lowers interruption risk.",
+ mn:"<b>“SPOT the dog”</b>: SPOT (Spot) eats leftovers at NINETY percent off (90%), and the owner blows a TWO-minute whistle (2-minute notice) before kicking him out."},
+
+{type:"lesson",nav:"Dedicated",title:"Dedicated Hosts vs Dedicated Instances",sub:"Hardware no other customer touches.",
+ steps:[
+ ["Context","By default (shared <b>tenancy</b>), your instance may share a physical server with other AWS customers, isolated by the hypervisor. Some rules or licenses forbid that."],
+ ["Dedicated Instances","Your instances run on hardware <b>dedicated to your account</b>. AWS still picks and may change the physical server. You don't see sockets or cores. Billed <b>per instance</b> (plus a per-Region fee)."],
+ ["Dedicated Hosts","You rent a <b>whole physical server</b>. You see its <b>sockets and physical cores</b>, choose which instances go on it, and can keep an instance on the same host (<b>host affinity</b>). Billed <b>per host</b>, On-Demand or with Savings Plans / reservations."],
+ ["Why Hosts","<b>Bring your own license (BYOL)</b> for software licensed per socket or per core (e.g. Windows Server, SQL Server, Oracle), and strict compliance rules that require a known physical server."],
+ ["Tenancy setting","An instance's tenancy is <b>default</b> (shared), <b>dedicated</b> (Dedicated Instance) or <b>host</b> (Dedicated Host). A VPC can also be set to dedicated tenancy, forcing every instance in it to be dedicated."],
+ ["Exam angle","“Per-socket / per-core licenses, BYOL, visibility of physical cores” → <b>Dedicated Host</b>. “Just don't share hardware with other customers” → <b>Dedicated Instance</b> (cheaper)."]],
+ svg:{w:640,h:200,nodes:[{id:"shared",x:20,y:70,w:150,h:50,t:"default tenancy",s:"shared hardware"},{id:"di",x:240,y:20,w:180,h:50,t:"Dedicated Instance",s:"your account only",k:"teal"},{id:"dh",x:240,y:125,w:180,h:50,t:"Dedicated Host",s:"whole server, you see it",k:"acc"},
+  {id:"bill1",x:470,y:20,w:150,h:50,t:"per instance",s:"AWS picks host"},{id:"byol",x:470,y:125,w:150,h:50,t:"BYOL",s:"sockets · cores",k:"ok"}],
+  wires:[["shared","di","isolate"],["shared","dh"],["di","bill1"],["dh","byol","enables"]]},
+ scope:"A Dedicated Host is a physical server in <b>one AZ</b>. Dedicated Instances are dedicated to <b>one account</b>.",
+ mn:"<b>“DEDICATED HOST throws the party”</b>: the HOST (Dedicated Host) owns the whole house and counts every SOCKET (sockets/cores, BYOL); a DEDICATED INSTANCE only rents a private room the landlord can swap."},
+
+{type:"lesson",nav:"Capacity Reservations",title:"On-Demand Capacity Reservations",sub:"Guarantee the servers will be there.",
+ steps:[
+ ["Context","For a launch day or disaster recovery you must be sure EC2 has capacity for, say, 50 <code>m7i.xlarge</code> in one AZ. A discount doesn't help if the capacity isn't there."],
+ ["What","An <b>On-Demand Capacity Reservation</b> reserves capacity for a chosen instance type, platform, tenancy and count in <b>one AZ</b>. Matching instances run in it automatically (open) or only when they target it (targeted)."],
+ ["Term","An immediate reservation has <b>no term</b>: create and cancel it anytime. 🆕 <b>Future-dated</b> reservations (2024) start on a date you choose, with a commitment period; they need at least <b>32 vCPUs</b>."],
+ ["Billing","You pay the <b>On-Demand rate</b> for the reserved capacity <b>whether you use it or not</b>. It gives <b>no discount</b> by itself; combine it with <b>Savings Plans</b> or <b>regional RIs</b> to get one."],
+ ["Rules","Works with <b>cluster</b> placement groups, not spread or partition. Not with Dedicated Hosts. Counts toward your On-Demand instance quota. Can be shared with other accounts."],
+ ["🆕 Capacity Blocks for ML","<b>EC2 Capacity Blocks for ML</b> (2023) reserve GPU instances for a short, fixed future window for ML training. They don't support placement groups."]],
+ svg:{w:640,h:200,zones:[[230,10,200,180,"one AZ"]],nodes:[{id:"cr",x:250,y:40,w:160,h:50,t:"Capacity Resv.",s:"50 × m7i.xlarge",k:"acc"},{id:"inst",x:250,y:125,w:160,h:50,t:"matching instances",s:"run inside it",k:"ok"},{id:"sp",x:20,y:40,w:160,h:50,t:"Savings Plan",s:"adds the discount",k:"teal"},{id:"bill",x:480,y:40,w:140,h:50,t:"On-Demand rate",s:"used or not",k:"bad"}],
+  wires:[["sp","cr","discount"],["cr","inst"],["cr","bill","billed"]]},
+ scope:"A Capacity Reservation is in <b>one AZ</b> of <b>one account</b> (shareable). Compare: a <b>zonal RI</b> also reserves capacity in one AZ but needs a 1–3 year term.",
+ mn:"<b>“CAPACITY RESERVATION = reserved parking bay”</b>: a parking bay in ONE lot (one AZ) you pay for even when it's EMPTY (billed unused), with NO discount coupon unless you bring a SAVINGS PIGGY."},
+
+{type:"compare",nav:"Pricing compared",title:"Every way to pay, side by side",sub:"★ marks rows the exam loves.",cols:["Max discount","Commitment","Reserves capacity?","Scope / flexibility"],rows:[
+ ["On-Demand",0,"none","none","No","Any type, any time"],
+ ["Standard RI",1,"up to 72%","1 or 3 years","Only if zonal","Fixed type; can sell on Marketplace"],
+ ["Convertible RI",1,"up to 66%","1 or 3 years","Only if zonal","Can exchange family, OS, tenancy"],
+ ["Compute Savings Plan",1,"up to 66%","$ per hour, 1 or 3 years","No","Any family, Region; also Fargate and Lambda"],
+ ["EC2 Instance Savings Plan",1,"up to 72%","$ per hour, 1 or 3 years","No","One family in one Region"],
+ ["Spot",1,"up to 90%","none","No","Can be interrupted with a 2-minute notice"],
+ ["Capacity Reservation",1,"none (add SP or regional RI)","none (future-dated: yes)","Yes, one AZ","Billed whether used or not"],
+ ["Dedicated Instance",0,"—","none","No","Hardware for your account only"],
+ ["Dedicated Host",1,"—","On-Demand or reserved","The whole host","BYOL per socket or core"]]},
+
+{type:"tree",nav:"Which option?",title:"Pick the right EC2 option",sub:"Answer the questions; get the option with the reason.",root:{q:"What is the main need?",opts:[
+ ["Lowest cost",{q:"Can the work be interrupted?",opts:[["Yes, it's batch / fault-tolerant",{a:"Spot (via an Auto Scaling group or EC2 Fleet)",why:"Up to 90% off; design for the 2-minute notice."}],["No, steady 24/7 for 1–3 years",{q:"Will instance families or Regions change?",opts:[["Yes, or we use Fargate / Lambda",{a:"Compute Savings Plan",why:"Up to 66% off with the most flexibility."}],["No, one family in one Region",{a:"EC2 Instance Savings Plan or Standard RI",why:"Up to 72% off."}]]}],["No, short or unpredictable",{a:"On-Demand",why:"No commitment; pay per second."}]]}],
+ ["Guaranteed capacity in one AZ",{a:"On-Demand Capacity Reservation (+ Savings Plan for a discount)",why:"No term needed; billed whether used or not."}],
+ ["Licensing or compliance",{q:"What exactly?",opts:[["Per-socket / per-core BYOL",{a:"Dedicated Host",why:"You see the physical sockets and cores."}],["Just no shared hardware",{a:"Dedicated Instance",why:"Isolated hardware, billed per instance."}]]}],
+ ["Where instances sit",{q:"What do you want?",opts:[["Lowest latency between nodes (HPC)",{a:"Cluster placement group (+ EFA)",why:"One AZ, same network segment."}],["A few critical servers must not fail together",{a:"Spread placement group",why:"Distinct racks; max 7 per AZ."}],["Big distributed data cluster",{a:"Partition placement group",why:"Up to 7 partitions per AZ; topology-aware apps."}]]}]]}},
+
+{type:"numbers",nav:"The numbers",title:"The numbers wall",sub:"Guess, then tap to flip.",cards:[
+ ["1 AZ","scope","Where an instance lives","Its subnet is in one AZ, so the instance is too.","EC2 itself is Regional."],
+ ["90%","off","Spot max discount","Spare capacity; can be interrupted.",""],
+ ["2 min","notice","Spot interruption notice","EventBridge event + spot/instance-action in IMDS.","Hibernate: no 2-minute wait."],
+ ["72%","off","Standard RI / EC2 Instance SP","The biggest commitment discounts.","1 or 3 years."],
+ ["66%","off","Convertible RI / Compute SP","Less discount, more flexibility.",""],
+ ["7","per AZ","Spread group running instances","Max 7 running instances per AZ per group.","3 AZs → 21."],
+ ["7","partitions","Partition group per AZ","Up to 7 partitions per AZ; instances limited only by account quotas.",""],
+ ["16 KB","raw","User data size","Before base64 encoding.","Runs once, at first boot, as root."],
+ ["169.254.169.254","IMDS","Metadata address","Link-local, only from inside the instance.","IPv6: fd00:ec2::254 (Nitro)."],
+ ["6 h","max","IMDSv2 token TTL","21,600 seconds; minimum 1 second.",""],
+ ["1","hop","IMDSv2 default hop limit","Use 2 for containers on the instance.",""],
+ ["150 GiB","RAM","Hibernate RAM limit (Linux)","Must be under 150 GiB.","Windows: 16 GiB or less."],
+ ["60 s","key life","Instance Connect key","The pushed SSH public key lasts 60 seconds.",""],
+ ["24 h","of credits","T credit balance cap","Max accrued = credits earned in 24 hours.","T3/T4g credits survive a stop for 7 days; T2 lose them."],
+ ["1","role","Roles per instance profile","One profile per instance, one role per profile.",""],
+ ["10 Gbps","single flow","Cluster group flow limit","Inside a cluster group; 5 Gbps outside.",""],
+ ["32","vCPUs","Future-dated reservation minimum","🆕 Future-dated Capacity Reservations need at least 32 vCPUs.",""]]},
+
+{type:"deep",nav:"Nano facts",title:"Nano facts",sub:"Every small rule, grouped. Open what you need.",groups:[
+ {h:"Instances & types",items:["Name = family + generation + attributes + size (m7g.2xlarge).","Change the instance type only while stopped (EBS-backed).","Families: M/T general, C compute, R/X memory, I/D/H storage, P/G/Trn/Inf accelerated.","Graviton (g) instances are ARM and usually give the best price-performance.","Bare metal (.metal) sizes run with no hypervisor."]},
+ {h:"Lifecycle",items:["Billed in running; also in stopping when preparing to hibernate.","Reboot keeps the host, public IP and instance store data.","Stop/start: private IP kept, public IPv4 changes, instance store lost, usually a new host.","Terminate deletes the root EBS volume by default (DeleteOnTermination); extra volumes are kept by default.","Termination protection blocks API/console terminate, not an OS shutdown set to terminate.","🆕 Every public IPv4 address is charged since February 2024."]},
+ {h:"Metadata & user data",items:["IMDS lives at 169.254.169.254; it's only reachable from inside the instance.","IMDSv2: PUT /latest/api/token, then send X-aws-ec2-metadata-token on each GET.","With HttpTokens = required, IMDSv1 calls get 401 Unauthorized.","Role credentials appear under /latest/meta-data/iam/security-credentials/.","User data runs once at first boot as root; edit it only when stopped; it's not copied into AMIs.","Instance tags can be exposed in metadata only if you allow it."]},
+ {h:"Access",items:["Key pairs are Regional.","Instance Connect pushes a public key that lasts 60 seconds; connections are logged in CloudTrail.","🆕 EC2 Instance Connect Endpoint: SSH/RDP to private instances with no public IP or bastion.","Session Manager: no inbound ports, needs SSM Agent + AmazonSSMManagedInstanceCore + outbound 443; can log sessions to S3 or CloudWatch Logs."]},
+ {h:"Networking",items:["Primary ENI can't be detached; secondary ENIs move between instances in the same AZ.","Secondary ENIs can be in different subnets of the same AZ.","ENA = enhanced networking, free, on all Nitro instances.","EFA = ENA + OS-bypass for HPC (MPI) and ML (NCCL); EFA traffic can't cross AZs or VPCs.","🆕 EFA-only interfaces carry only EFA traffic and have no IP address."]},
+ {h:"Placement",items:["Cluster: one AZ; can span peered VPCs in the same Region; no T instances.","Spread: rack-level, max 7 running instances per AZ; host-level spread only on AWS Outposts.","Partition: up to 7 partitions per AZ; Dedicated Instances limit it to 2 partitions.","Capacity Reservations work only in cluster groups.","🆕 Precision time placement groups give microsecond-accurate clocks for supported types."]},
+ {h:"Pricing",items:["RIs and Savings Plans: 1 or 3 years; All, Partial or No Upfront.","Only Standard RIs can be sold or bought on the RI Marketplace.","Regional RIs: no capacity reservation; zonal RIs: capacity in one AZ.","Spot: one-time vs persistent requests; cancelling a request doesn't terminate instances.","🆕 Spot Fleet is a legacy API; prefer Auto Scaling groups or EC2 Fleet with price-capacity-optimized.","Spot blocks (fixed-duration Spot) are discontinued.","Capacity Reservations: billed at On-Demand rate even unused; discount only with SP or regional RIs."]}]},
+
+{type:"traps",nav:"Trap cards",title:"Trap cards",sub:"Decide true or false, then tap.",cards:[
+ ["Scope","An EC2 instance can span two Availability Zones.","<b>False.</b> It lives in one subnet, so one AZ. Use several instances in several AZs for high availability."],
+ ["Placement","A cluster placement group can span several AZs.","<b>False.</b> Cluster = one AZ. Spread and partition can span AZs."],
+ ["Placement","A spread placement group can run 10 instances in one AZ.","<b>False.</b> Max 7 running instances per AZ per spread group."],
+ ["Pricing","A Reserved Instance is a physical server kept for you.","<b>False.</b> It's a billing discount. Only a zonal RI also reserves capacity."],
+ ["Pricing","Convertible RIs can be sold on the RI Marketplace.","<b>False.</b> Only Standard RIs can be sold."],
+ ["Pricing","A Compute Savings Plan also covers AWS Lambda and Fargate.","<b>True.</b> EC2 Instance Savings Plans don't."],
+ ["Pricing","Savings Plans reserve capacity in an AZ.","<b>False.</b> They give a discount only. Use a Capacity Reservation for capacity."],
+ ["Pricing","A Capacity Reservation is only billed when instances run in it.","<b>False.</b> You pay the On-Demand rate whether it's used or not."],
+ ["Spot","Cancelling a Spot request terminates its running instances.","<b>False.</b> You must terminate the instances yourself."],
+ ["Spot","Spot gives a 2-minute warning before every interruption.","<b>False.</b> With the hibernate behavior, hibernation starts immediately, without the two-minute wait."],
+ ["Metadata","Anyone on the internet can call 169.254.169.254 on your instance.","<b>False.</b> IMDS is reachable only from inside the instance."],
+ ["Metadata","IMDSv2 requires a PUT request to get a session token first.","<b>True.</b> Then each GET sends the token in a header."],
+ ["Hibernate","You can turn on hibernation for an instance that's already running.","<b>False.</b> It must be enabled at launch."],
+ ["ENI","You can detach an instance's primary ENI and move it to another instance.","<b>False.</b> Only secondary ENIs can be detached, and only within the same AZ."]]},
+
+{type:"triggers",nav:"Exam triggers",title:"Exam triggers",sub:"When the question says this, think that.",items:[
+ ["“HPC, tightly coupled, lowest latency between instances”","Cluster placement group + EFA"],
+ ["“Small number of critical instances, avoid simultaneous failure”","Spread placement group"],
+ ["“HDFS, HBase, Cassandra, Kafka, rack-aware”","Partition placement group"],
+ ["“Fault-tolerant batch jobs, lowest cost”","Spot Instances"],
+ ["“Steady state 24/7 for 3 years, may change instance family or Region”","Compute Savings Plan"],
+ ["“Steady state, one instance family, maximum discount”","EC2 Instance Savings Plan or Standard RI"],
+ ["“Must guarantee capacity in a specific AZ, no long-term commitment”","On-Demand Capacity Reservation"],
+ ["“Per-socket / per-core license, BYOL”","Dedicated Host"],
+ ["“Protect metadata credentials from SSRF”","Require IMDSv2 (HttpTokens = required)"],
+ ["“Shell access without opening inbound ports or using SSH keys”","Systems Manager Session Manager"],
+ ["“SSH to a private instance with no public IP or bastion”","EC2 Instance Connect Endpoint"],
+ ["“Resume quickly with in-memory state after stop”","Hibernate"],
+ ["“Mostly idle web server with occasional spikes, cheap”","T-family burstable instance"],
+ ["“Run setup commands automatically at first boot”","User data"]]}
+],
+mem:[
+ {ch:"Why EC2",f:"EC2 Instance Scope (launched into one subnet = one AZ; EC2 is a Regional service)",m:"EASY-2 robot (EC2 instance) stands on ONE island (one AZ) of ONE kingdom (Region), and each kingdom has its own robots (Regional service)."},
+ {ch:"Instance types",at:"Take m7g.2xlarge",f:"Instance Type Naming (family + generation + attributes + size, e.g. m7g.2xlarge)",m:"MY SEVEN GIRAFFES are TWO-EXTRA-LARGE (m7g.2xlarge): M = family, SEVEN = generation, G = Graviton attribute, TWO-X-LARGE = size."},
+ {ch:"Instance types",at:"General purpose (M, T)",f:"Instance Families (M/T general; C compute; R/X memory; I/D/H storage; P/G/Trn/Inf accelerated)",m:"A MIGHTY TIGER (M, T) does a bit of everything, a CALCULATOR (C) crunches numbers, a RAM-headed RHINO (R, X) remembers everything, an IGLOO (I) stores loads, and a PARTY GPU (P, G) trains AI."},
+ {ch:"Instance types",at:"only while it's stopped",f:"Changing Instance Type (only while stopped, EBS-backed)",m:"You can only swap the robot's BODY (instance type) while it's ASLEEP (stopped)."},
+ {ch:"Nitro",at:"moves networking, storage and security",f:"Nitro System (Nitro cards offload network/storage/security; thin hypervisor; enables bare metal, ENA, EFA)",m:"A NITRO boost card (Nitro) under the hood does the CHORES (network, storage, security) so the ENGINE (CPU) is free, and some cars come with NO hood at all (.metal)."},
+ {ch:"T-family credits",at:"1 CPU credit = 1 vCPU",f:"CPU Credit (1 credit = 1 vCPU at 100% for 1 minute; max balance = 24 h of earned credits)",m:"A T-REX (T family) earns ONE coin (1 credit) for ONE minute of full sprint (1 vCPU at 100%) and its piggy bank holds only ONE DAY of coins (24 h)."},
+ {ch:"T-family credits",at:"T2 defaults to Standard",f:"T Credit Modes (T2 = Standard default, launch credits, credits lost on stop; T3/T3a/T4g = Unlimited default, credits kept 7 days after stop)",m:"OLD T-TWO (T2) is STANDARD and drops its coins when it naps (lost on stop); young T-THREE and T-FOUR (T3/T4g) are UNLIMITED and keep coins for SEVEN days (7 days)."},
+ {ch:"Lifecycle",f:"Instance States (pending, running, stopping, stopped, shutting-down, terminated; billed when running, and stopping-to-hibernate)",m:"PLEASE RUN SLOWLY; STOP, SHUT, TERMINATE (pending, running, stopping, stopped, shutting-down, terminated) — the METER only ticks while RUNNING (and while a bear packs for hibernation)."},
+ {ch:"Lifecycle",f:"Stop/Start vs Reboot (stop/start: new host, private IP kept, public IPv4 changes, instance store lost; reboot: same host, everything kept)",m:"A REBOOT is a nap in the SAME bed (same host); a STOP-START moves to a NEW bed (new host) where your PUBLIC nametag changes (public IPv4) and the old BEDSIDE DRAWER is emptied (instance store lost)."},
+ {ch:"Lifecycle",f:"Terminate (root EBS deleted by default; extra EBS kept by default; termination protection blocks API terminate)",m:"TERMINATOR (terminate) takes the ROOT cellar with him (root volume deleted) but leaves the GARAGE (extra volumes), unless a SHIELD (termination protection) stops him."},
+ {ch:"Lifecycle",f:"🆕 Public IPv4 Charge (every public IPv4 billed since Feb 2024, about $0.005/hour)",m:"Since FEBRUARY (Feb 2024) every PUBLIC nametag (public IPv4) costs HALF A CENT an hour ($0.005/h), worn or not."},
+ {ch:"User data",at:"limited to 16 KB",f:"User Data (≤16 KB raw before base64; runs once at first boot as root; edit only when stopped; not a secret store)",m:"The USER DIARY (user data) has SIXTEEN pages (16 KB), is read ONCE on the FIRST morning (first boot) by the KING (root), and anyone in the house can peek (not secret)."},
+ {ch:"Metadata (IMDS)",at:"reachable only from inside the instance",f:"IMDS Address (169.254.169.254; IPv6 fd00:ec2::254 on Nitro; reachable only from inside the instance)",m:"The robot gets DIZZY (IMDS) and phones ONE-SIX-NINE, TWO-FIVE-FOUR twice (169.254.169.254), an inside line no outsider can dial (link-local)."},
+ {ch:"Metadata (IMDS)",at:"First send PUT /latest/api/token",f:"IMDSv2 (PUT for a session token, TTL 1 s–6 h; token sent in a header on each GET; hop limit 1 default, 2 for containers)",m:"Version TWO makes you PUT on a TOKEN wristband (PUT /api/token) that lasts up to SIX hours (6 h TTL), and the wristband can't hop past ONE door (hop limit 1) unless containers ask for TWO."},
+ {ch:"Metadata (IMDS)",at:"Most SSRF bugs can't send a PUT",f:"Why IMDSv2 (blocks SSRF credential theft; HttpTokens=required makes v1 return 401)",m:"A SNEAKY SURF-ER (SSRF) can only shout GET, never PUT a wristband on, so with WRISTBANDS REQUIRED (HttpTokens = required) old v1 callers get FOUR-OH-ONE (401)."},
+ {ch:"Metadata (IMDS)",at:"Account-wide defaults",f:"🆕 IMDSv2 Account Default (set per Region since 2024; can be enforced; declarative policies across accounts)",m:"Since 2024 the whole TOWN HALL (account) can make WRISTBANDS the DEFAULT in each district (per Region), even LOCK the gate to wristband-less robots (enforce), and the ORGAN house can decree it for every town (declarative policies)."},
+ {ch:"Instance roles",at:"exactly one role",f:"Instance Profile on EC2 (1 role per profile; 1 profile per instance; credentials served by IMDS; can change while running)",m:"An INSTANT PROFILE photo (instance profile) holds ONE face (1 role), hangs on ONE robot (1 per instance), and can be SWAPPED while the robot works (change while running); the robot reads fresh passes from its DIZZY phone (IMDS)."},
+ {ch:"Connecting",at:"Key pairs are Regional",f:"Key Pairs (Regional; EC2 keeps the public key, you keep the private .pem)",m:"A KEY PAIR lives in ONE KINGDOM (Regional): the robot keeps the LOCK (public key), you keep the KEY (.pem)."},
+ {ch:"Connecting",at:"where it stays for 60 seconds",f:"EC2 Instance Connect (IAM-controlled SSH; one-time public key valid 60 s; logged in CloudTrail; needs port 22 reachable)",m:"The INSTANT CONNECT key (Instance Connect) MELTS after SIXTY seconds (60 s), and a CLOUD TRAIL of footprints (CloudTrail) records every visit."},
+ {ch:"Connecting",at:"Instance Connect Endpoint",f:"🆕 EC2 Instance Connect Endpoint (2023; SSH/RDP to private-subnet instances, no public IP, no bastion, no IGW)",m:"Since 2023 a SECRET TUNNEL (Instance Connect Endpoint) dug inside the subnet lets you reach a HIDDEN robot (private instance) with no front door (no public IP), no GUARD TOWER (bastion) and no GATE (IGW)."},
+ {ch:"Connecting",at:"no inbound ports open",f:"Session Manager (no inbound ports, no SSH keys, no bastion; needs SSM Agent, AmazonSSMManagedInstanceCore role, outbound 443)",m:"The SESSION MANAGER butler walks in through NO door (no inbound ports), needs no KEY (no SSH keys), only an AGENT inside (SSM Agent) with a CORE badge (AmazonSSMManagedInstanceCore) phoning out on line FOUR-FOUR-THREE (outbound 443)."},
+ {ch:"Hibernate",at:"saves the instance's RAM",f:"Hibernate (RAM saved to root EBS; enabled at launch only; root must be EBS + encrypted + big enough; RAM <150 GiB Linux, ≤16 GiB Windows)",m:"A HIBERNATING BEAR (hibernate) must decide at BIRTH (enabled at launch), stuffs its memories (RAM) into a LOCKED ROOT cellar (encrypted root EBS), and carries under ONE-FIFTY (150 GiB Linux) or SIXTEEN (16 GiB Windows) of them."},
+ {ch:"ENI, ENA & EFA",at:"can't be detached",f:"Primary vs Secondary ENI (primary can't be detached; secondary attach hot/warm/cold; moves with IP, EIP, MAC, SGs; same AZ only)",m:"ANNIE (ENI) number ONE is glued to her desk (primary can't detach), but her SISTERS (secondary ENIs) carry their ID, MAC badge and guards (IP, EIP, MAC, SGs) to any desk in the SAME office (same AZ)."},
+ {ch:"ENI, ENA & EFA",at:"Elastic Network Adapter",f:"ENA (enhanced networking; higher bandwidth, more PPS, lower latency; free; all Nitro instances)",m:"ENA the SPRINTER (ENA) runs faster on every NITRO track (all Nitro instances) and charges NOTHING (free)."},
+ {ch:"ENI, ENA & EFA",at:"OS-bypass",f:"EFA (ENA + OS-bypass for HPC/MPI and ML/NCCL; EFA traffic stays in one AZ and VPC, not routable)",m:"EFFA (EFA) is an F1 car that SKIPS the OS traffic lights (OS-bypass) for MATH RACES (HPC/MPI) and AI RACES (NCCL), but never leaves its HOME track (one AZ, one VPC)."},
+ {ch:"Placement groups",at:"Packs instances close together",f:"EC2 Placement Groups (Cluster = Low Latency/Single AZ; Spread = Max 7/AZ Critical; Partition = Big Data/HDFS)",m:"CLUSTERS (Cluster) cuddle in ONE AZ (low latency), SPREAD (Spread) puts SEVEN (max 7/AZ) loners on separate islands, and PARTITIONS (Partition) slice big Hadoop pies (HDFS/Kafka)."},
+ {ch:"Placement groups",at:"Up to 7 partitions per AZ",f:"Partition Group Limits (up to 7 partitions per AZ; can span AZs; hundreds of instances; partition visible in metadata)",m:"PARTITION walls (partition group) split each island into SEVEN rooms (7 per AZ), can cross to other islands (span AZs), and every guest reads their ROOM NUMBER on the DIZZY phone (metadata)."},
+ {ch:"Placement groups",at:"no extra cost",f:"Placement Group Rules (free; 1 group per instance; move only when stopped; no T in cluster; Capacity Reservations only in cluster)",m:"Placement is FREE, ONE club per robot (1 group), you change clubs only while ASLEEP (stopped), the lazy T-REX can't join the CUDDLE club (no T in cluster), and only the CUDDLE club takes PARKING BAYS (Capacity Reservations)."},
+ {ch:"On-Demand & RIs",at:"Pay per second (Linux)",f:"On-Demand (per second on Linux, 60 s minimum; no commitment; highest price)",m:"The ON-DEMAND TAXI meter ticks every SECOND (per second) after the first SIXTY (60 s minimum), with no contract and the highest fare."},
+ {ch:"On-Demand & RIs",at:"Standard RI: up to 72%",f:"Standard vs Convertible RI (Standard ≤72%, no exchange, can sell on Marketplace; Convertible ≤66%, exchangeable, can't sell)",m:"A STANDARD REINDEER (Standard RI) pulls at SEVENTY-TWO (72%) and can be SOLD at the MARKET, while a CONVERTIBLE REINDEER (Convertible RI) pulls at SIXTY-SIX (66%) but can SWAP its antlers (exchange)."},
+ {ch:"On-Demand & RIs",at:"A regional RI applies the discount",f:"Regional vs Zonal RI (regional = discount in any AZ, no capacity; zonal = one AZ + capacity reserved)",m:"A REGIONAL reindeer roams the whole KINGDOM (any AZ) but books NO stable (no capacity); a ZONAL reindeer stays on ONE island (one AZ) with its own STABLE (capacity reserved)."},
+ {ch:"On-Demand & RIs",at:"All Upfront",f:"Commitment Terms & Payment (1 or 3 years; All, Partial or No Upfront; more upfront + longer = bigger discount)",m:"Sign for ONE or THREE winters (1 or 3 years) and pay ALL, HALF or NONE up front (All, Partial, No Upfront): the more and longer you pay, the faster the sleigh."},
+ {ch:"Savings Plans",at:"Compute Savings Plans",f:"Compute Savings Plan (≤66%; any family, size, AZ, Region, OS, tenancy; also Fargate and Lambda)",m:"The COMPUTER PIGGY (Compute SP) flies to ANY city (any Region, any family) with SIXTY-SIX (66%) coins and also feeds the FAR-GATE (Fargate) LAMB (Lambda)."},
+ {ch:"Savings Plans",at:"EC2 Instance Savings Plans",f:"EC2 Instance Savings Plan (≤72%; one family in one Region; any size, AZ, OS, tenancy)",m:"The FAMILY PIGGY (EC2 Instance SP) stays home with ONE FAMILY in ONE city (one family, one Region) and saves SEVENTY-TWO (72%)."},
+ {ch:"Savings Plans",at:"reserve no capacity",f:"Savings Plans Basics ($/hour commitment for 1 or 3 years; usage above is On-Demand; discount only, no capacity)",m:"You feed the SAVINGS PIGGY a fixed DOLLAR every HOUR ($/hour) for ONE or THREE years; extra spending pays TAXI fares (On-Demand), and the piggy books NO parking (no capacity)."},
+ {ch:"Spot",f:"Spot Instances (up to 90% off spare capacity; price per pool = instance type + AZ; can be interrupted)",m:"SPOT the dog (Spot) eats leftovers at NINETY percent off (90%), and each FEEDING BOWL (pool) is one BREED on one ISLAND (instance type + AZ)."},
+ {ch:"Spot",f:"Spot Interruption (2-minute notice via EventBridge + IMDS spot/instance-action; behaviors terminate (default), stop, hibernate; hibernate has no 2-minute wait)",m:"Before kicking SPOT out, the owner blows a TWO-minute whistle (2-minute notice) through the EVENT BRIDGE and the DIZZY phone (EventBridge + IMDS); SPOT is usually THROWN OUT (terminate default), sometimes told to SIT (stop) or SLEEP at once (hibernate, no wait)."},
+ {ch:"Spot",f:"Spot Requests (one-time vs persistent; cancelling a request doesn't terminate instances; max price defaults to On-Demand)",m:"A ONE-TIME leash vs a FOREVER leash (one-time vs persistent request): cutting the leash (cancel request) doesn't send SPOT home (instances keep running), and SPOT never pays more than a TAXI fare (max price = On-Demand)."},
+ {ch:"Spot",f:"🆕 Spot Fleet Status (legacy API, no planned investment; use Auto Scaling groups or EC2 Fleet with price-capacity-optimized)",m:"The old SPOT FLEET kennel (Spot Fleet) is now a MUSEUM (legacy API); new packs live in an AUTO-SCALING dog park (Auto Scaling group) choosing bowls that are FULL and CHEAP (price-capacity-optimized)."},
+ {ch:"Dedicated",at:"rent a whole physical server",f:"Dedicated Host vs Dedicated Instance (Host = whole server, see sockets/cores, BYOL, host affinity, billed per host; Instance = your account's hardware, billed per instance)",m:"The DEDICATED HOST throws the whole house party (whole server), counts every SOCKET and CORE (visibility, BYOL) and pays per HOUSE; a DEDICATED INSTANCE rents one private ROOM (per instance) the landlord may swap."},
+ {ch:"Dedicated",at:"An instance's tenancy is default",f:"Tenancy Values (default = shared; dedicated = Dedicated Instance; host = Dedicated Host)",m:"Three LEASES (tenancy): DEFAULT shared flat, DEDICATED private room, HOST whole house."},
+ {ch:"Capacity Reservations",at:"reserves capacity for a chosen instance type",f:"On-Demand Capacity Reservation (one AZ; no term for immediate; billed On-Demand rate used or not; no discount alone; add Savings Plans or regional RIs)",m:"A CAPACITY RESERVATION is a parking BAY in ONE lot (one AZ), no contract (no term), paid at TAXI rate even when EMPTY (billed unused), with NO coupon unless you bring a SAVINGS PIGGY or a REGIONAL REINDEER."},
+ {ch:"Capacity Reservations",at:"Future-dated",f:"🆕 Future-dated Capacity Reservations (2024; choose a start date + commitment; minimum 32 vCPUs)",m:"Since 2024 you can book a FUTURE parking bay (future-dated) for a date you choose, but only for THIRTY-TWO wheels or more (32 vCPUs)."},
+ {ch:"Capacity Reservations",at:"Capacity Blocks for ML",f:"🆕 Capacity Blocks for ML (2023; reserve GPU instances for a short future window; no placement groups)",m:"Since 2023 AI teams book a GPU BLOCK party (Capacity Blocks for ML) for a few future days, but the block has no SEATING plan (no placement groups)."},
+ {ch:"The numbers",at:"Cluster group flow limit",f:"Cluster Group Bandwidth (up to 10 Gbps single-flow inside; 5 Gbps outside; 5 Gbps to internet/Direct Connect)",m:"Inside the CUDDLE club one hose carries TEN (10 Gbps single flow); outside it carries only FIVE (5 Gbps)."},
+ {ch:"Exam triggers",at:"Protect metadata credentials from SSRF",f:"SSRF Protection (require IMDSv2: HttpTokens = required)",m:"When a SNEAKY SURF-ER (SSRF) circles, make TOKEN wristbands REQUIRED (HttpTokens = required)."}
+],
+quiz:[
+ {q:"Where does a single EC2 instance live?",o:["In one subnet, so one Availability Zone","Across all AZs of its Region","Globally, like IAM","In one Region but no specific AZ"],a:0,e:"An instance is launched into one subnet, and a subnet is in one AZ.",
+  r:{q:"An AZ has an outage. What happens to an instance running in that AZ?",o:["It is affected, because an instance lives in exactly one AZ","It moves itself to another AZ automatically","Nothing, instances span every AZ","It moves to another Region"],a:0,e:"For high availability, run instances in several AZs."}},
+ {q:"In the instance type m7g.2xlarge, what does the “g” mean?",o:["An AWS Graviton (ARM) processor","A GPU is included","General purpose family","Second generation"],a:0,e:"m = family, 7 = generation, g = Graviton, 2xlarge = size.",
+  r:{q:"In c6in.large, which part is the generation?",o:["6","c","in","large"],a:0,e:"c = compute family, 6 = generation, i = Intel and n = network attributes, large = size."}},
+ {q:"Which instance family fits an in-memory cache that needs a lot of RAM per vCPU?",o:["Memory optimized (R or X)","Compute optimized (C)","Storage optimized (I)","Burstable (T)"],a:0,e:"R and X families give the most memory per vCPU.",
+  r:{q:"A video encoding job is CPU-bound and needs little memory. Which family fits best?",o:["Compute optimized (C)","Memory optimized (R)","Storage optimized (I)","Accelerated (P)"],a:0,e:"C families give the most CPU per dollar."}},
+ {q:"When can you change the instance type of an EBS-backed instance?",o:["Only while it is stopped","While it is running","Only at launch","Never; launch a new instance"],a:0,e:"Stop it, change the type, start it.",
+  r:{q:"You need to resize a running m7i.large to m7i.xlarge. What must happen first?",o:["Stop the instance","Hibernate is required","Detach its primary ENI","Terminate and relaunch"],a:0,e:"Instance type changes need the instance stopped."}},
+ {q:"What does the AWS Nitro System do?",o:["Offloads networking, storage and security to dedicated cards with a thin hypervisor","Encrypts all S3 buckets","Schedules Spot interruptions","Provides SSH access without keys"],a:0,e:"Nitro gives nearly all host resources to your instance.",
+  r:{q:"Which instance sizes run with no hypervisor at all?",o:[".metal sizes","nano sizes","T-family sizes","xlarge sizes"],a:0,e:"Bare metal instances are part of the Nitro platform."}},
+ {q:"What is one CPU credit for a burstable T instance?",o:["One vCPU at 100% for one minute","One vCPU at 100% for one hour","One GB of RAM for one minute","One request to the instance"],a:0,e:"Credits measure vCPU time.",
+  r:{q:"A t3.micro idles below its baseline all night. What happens?",o:["It earns and stores CPU credits, up to 24 hours' worth","It loses credits","It is stopped automatically","Its baseline is raised"],a:0,e:"Below baseline, credits accrue up to the cap."}},
+ {q:"What is the default credit mode for T3 and T4g instances?",o:["Unlimited","Standard","Fixed","Burst-off"],a:0,e:"T2 defaults to Standard; T3/T3a/T4g default to Unlimited.",
+  r:{q:"In Unlimited mode, when do you pay extra?",o:["When average CPU over 24 hours is above the baseline","Every time the instance bursts","Never","Only after a reboot"],a:0,e:"Short bursts are covered if the 24-hour average stays at or below baseline."}},
+ {q:"In which state is an instance billed for compute?",o:["running","stopped","pending","terminated"],a:0,e:"Compute billing happens in running (and while stopping to hibernate).",
+  r:{q:"An instance is stopped (not hibernated). What do you still pay for?",o:["Its EBS volumes","Its vCPU hours","Its instance store","Nothing at all, ever"],a:0,e:"Stopped instances aren't billed for compute, but EBS storage is."}},
+ {q:"You stop and start an instance that has an auto-assigned public IPv4 and no Elastic IP. What happens?",o:["It usually gets a new public IPv4; the private IPv4 stays","Both IPs stay the same","Both IPs change","It loses all IPs"],a:0,e:"Use an Elastic IP to keep a fixed public IPv4.",
+  r:{q:"Which action keeps an instance on the same physical host?",o:["Reboot","Stop and start","Hibernate and resume","Change instance type"],a:0,e:"Reboot stays on the same host; stop/start usually moves."}},
+ {q:"What happens to the root EBS volume when you terminate an instance with default settings?",o:["It is deleted","It is kept","It becomes a snapshot","It moves to another instance"],a:0,e:"DeleteOnTermination is true for the root volume by default.",
+  r:{q:"Which setting stops a colleague from terminating a production instance by accident from the console?",o:["Termination protection","Hibernate","A placement group","IMDSv2"],a:0,e:"Termination protection blocks console/CLI/API terminate."}},
+ {q:"By default, when does EC2 user data run on Linux?",o:["Once, at the first boot, as root","On every reboot","Only when you SSH in","Every hour"],a:0,e:"cloud-init runs it once at first launch by default.",
+  r:{q:"What is the maximum size of user data?",o:["16 KB raw, before base64 encoding","1 MB","64 KB after encoding","256 bytes"],a:0,e:"16 KB in raw form."}},
+ {q:"Why should you not put a database password in user data?",o:["Any process on the instance can read it from the metadata service","It is deleted after boot","It is limited to numbers","AWS rejects passwords in user data"],a:0,e:"User data isn't a secret store.",
+  r:{q:"A script in user data must download files from S3. How should it get permissions?",o:["Through an IAM role attached to the instance","Hard-code access keys in the script","Use the root user's keys","Make the bucket public"],a:0,e:"Use an instance role; never put keys in user data."}},
+ {q:"What is the IPv4 address of the instance metadata service?",o:["169.254.169.254","10.0.0.2","127.0.0.1","172.31.0.1"],a:0,e:"It's a link-local address, reachable only from inside the instance.",
+  r:{q:"From where can you reach an instance's metadata service?",o:["Only from inside that instance","From any instance in the VPC","From the internet with the instance ID","From the AWS console only"],a:0,e:"IMDS is link-local."}},
+ {q:"How does IMDSv2 differ from IMDSv1?",o:["You first PUT to get a session token, then send it in a header on each GET","It uses a different IP address","It needs an access key","It only works over HTTPS from the internet"],a:0,e:"Session tokens block most SSRF attacks.",
+  r:{q:"Which request starts an IMDSv2 session?",o:["PUT /latest/api/token with a TTL header","GET /latest/meta-data/","POST /latest/login","DELETE /latest/session"],a:0,e:"The PUT returns the token."}},
+ {q:"What is the maximum lifetime of an IMDSv2 session token?",o:["6 hours","1 hour","12 hours","15 minutes"],a:0,e:"TTL can be 1 second to 21,600 seconds.",
+  r:{q:"An app sets X-aws-ec2-metadata-token-ttl-seconds to 21600. How long is the token valid?",o:["6 hours, the maximum","1 hour; the rest is ignored","12 hours","Forever"],a:0,e:"21,600 s = 6 h, the maximum."}},
+ {q:"Containers on an instance can't get IMDSv2 tokens. What setting usually fixes this?",o:["Raise the metadata response hop limit to 2","Turn off IMDS","Switch to IMDSv1","Add a second ENI"],a:0,e:"The default hop limit of 1 stops the token leaving the host network namespace.",
+  r:{q:"What is the default IMDSv2 PUT response hop limit for an instance without special settings?",o:["1","2","5","64"],a:0,e:"1 hop keeps the token on the instance; containers need 2."}},
+ {q:"Which setting makes IMDSv1 calls fail on an instance?",o:["HttpTokens = required","HttpEndpoint = enabled","Hop limit = 2","Termination protection"],a:0,e:"With tokens required, v1 requests get 401.",
+  r:{q:"A security team wants every new instance in an account to require IMDSv2, without editing each launch. What can they set?",o:["The account-level IMDS default (and optionally enforcement) in each Region","A placement group","An instance profile","A Spot Fleet"],a:0,e:"Account defaults apply to new instances in that Region."}},
+ {q:"How do applications on an instance get the temporary credentials of its IAM role?",o:["From the instance metadata service, found automatically by the SDK","From a file you upload at launch","From user data","From the root user's keys"],a:0,e:"Credentials appear under iam/security-credentials in IMDS.",
+  r:{q:"Can you change the IAM role of a running instance?",o:["Yes, replace the instance profile's role without stopping it","No, only at launch","Only after stopping","Only by terminating"],a:0,e:"Attach, replace or detach a role while running."}},
+ {q:"How long does the public key pushed by EC2 Instance Connect stay in instance metadata?",o:["60 seconds","1 hour","24 hours","Until the instance stops"],a:0,e:"One-time keys keep access short-lived.",
+  r:{q:"What does EC2 Instance Connect use to control who may SSH in?",o:["IAM policies","Security group names","User data","Spot prices"],a:0,e:"IAM authorizes pushing the key; CloudTrail logs it."}},
+ {q:"Which option gives shell access with no inbound ports open and no SSH keys?",o:["Systems Manager Session Manager","EC2 Instance Connect over the internet","A bastion host","SSH with a key pair"],a:0,e:"The SSM Agent connects outbound; nothing listens inbound.",
+  r:{q:"What does an instance need for Session Manager to work?",o:["SSM Agent, a role with AmazonSSMManagedInstanceCore, and outbound HTTPS to Systems Manager","Port 22 open to 0.0.0.0/0","A public IP and a key pair","A Dedicated Host"],a:0,e:"No inbound rules are needed."}},
+ {q:"What does an EC2 Instance Connect Endpoint let you do?",o:["SSH or RDP to instances in private subnets with no public IP or bastion","Get Spot interruption notices","Reserve capacity in one AZ","Share AMIs across Regions"],a:0,e:"It creates a private tunnel from inside your VPC.",
+  r:{q:"A team wants to remove its bastion host but still SSH to private instances using IAM. Which feature fits?",o:["EC2 Instance Connect Endpoint","A cluster placement group","IMDSv1","A Dedicated Instance"],a:0,e:"No public IP, no bastion, no internet gateway needed."}},
+ {q:"Which is required to hibernate an instance?",o:["Hibernation enabled at launch and an encrypted EBS root volume","An instance store root volume","IMDSv1","A Dedicated Host"],a:0,e:"Also: RAM under 150 GiB on Linux.",
+  r:{q:"You want to hibernate an instance that was launched without hibernation enabled. What's true?",o:["You can't; it must be enabled at launch","Enable it while running","Enable it after stopping","Enable it in the placement group"],a:0,e:"Hibernation can't be added to an existing instance."}},
+ {q:"Where does hibernation save the contents of RAM?",o:["To the instance's root EBS volume","To instance store","To S3","To another instance"],a:0,e:"That's why the root volume must be big enough and encrypted.",
+  r:{q:"What is the RAM limit for hibernating a Linux instance?",o:["Under 150 GiB","Up to 16 GiB","Up to 1 TiB","No limit"],a:0,e:"Windows: 16 GiB or less."}},
+ {q:"Which ENI can't be detached from its instance?",o:["The primary ENI (eth0)","Any secondary ENI","An ENI with an Elastic IP","An ENI in a public subnet"],a:0,e:"Only secondary ENIs can be detached.",
+  r:{q:"You detach a secondary ENI to attach it to a standby instance. What must be true?",o:["The standby instance is in the same AZ","It's in another Region","It's in any AZ of the VPC","It has no other ENIs"],a:0,e:"ENIs are AZ-locked."}},
+ {q:"What is an Elastic Fabric Adapter (EFA)?",o:["An ENA plus OS-bypass for low-latency HPC and ML traffic","A load balancer for EC2","A storage volume","An IAM feature"],a:0,e:"Apps using MPI or NCCL skip the OS network stack.",
+  r:{q:"A tightly coupled MPI simulation needs the lowest latency between nodes. Which network option fits?",o:["EFA","A second ENI","IMDSv2","A public IPv4"],a:0,e:"EFA with OS-bypass, ideally in a cluster placement group."}},
+ {q:"Which placement group puts instances in one AZ for the lowest network latency?",o:["Cluster","Spread","Partition","Dedicated"],a:0,e:"Cluster groups pack instances close together.",
+  r:{q:"Can a cluster placement group span two AZs?",o:["No, it's one AZ only","Yes, up to two","Yes, any number","Only with Dedicated Hosts"],a:0,e:"Spread and partition can span AZs; cluster can't."}},
+ {q:"How many running instances can a spread placement group have in one AZ?",o:["7","3","10","Unlimited"],a:0,e:"Seven per AZ per group.",
+  r:{q:"A spread placement group spans 3 AZs. How many running instances can it hold in total?",o:["21","7","9","30"],a:0,e:"7 per AZ × 3 AZs."}},
+ {q:"Which placement group suits HDFS, HBase, Cassandra or Kafka?",o:["Partition","Cluster","Spread","None; they can't use placement groups"],a:0,e:"Partitions are rack-isolated, and apps can see the partition layout.",
+  r:{q:"How many partitions can a partition placement group have per AZ?",o:["7","3","10","1"],a:0,e:"Up to 7 per AZ, with many instances per partition."}},
+ {q:"What is a Reserved Instance?",o:["A billing discount for a 1- or 3-year commitment to an instance configuration","A physical server set aside for you","A Spot instance that can't be interrupted","A free-tier instance"],a:0,e:"Only zonal RIs also reserve capacity.",
+  r:{q:"Which kind of RI also reserves capacity?",o:["A zonal RI","A regional RI","A Convertible RI only","None"],a:0,e:"Regional RIs give the discount across AZs but reserve no capacity."}},
+ {q:"Which is true of Convertible RIs compared with Standard RIs?",o:["They can be exchanged for other families, OS or tenancy, for a smaller discount","They give a bigger discount","They can be sold on the RI Marketplace","They reserve capacity in every AZ"],a:0,e:"Convertible: up to 66%; Standard: up to 72% and sellable.",
+  r:{q:"You want to sell unused RIs. Which type can you sell on the RI Marketplace?",o:["Standard RIs","Convertible RIs","Both","Neither"],a:0,e:"Only Standard RIs can be sold."}},
+ {q:"What do Compute Savings Plans cover that EC2 Instance Savings Plans don't?",o:["Any instance family and Region, plus Fargate and Lambda","Only one family in one Region","Spot instances only","Dedicated Hosts only"],a:0,e:"Compute SP is the most flexible (up to 66%).",
+  r:{q:"What is the main limit of an EC2 Instance Savings Plan?",o:["It applies to one instance family in one Region","It covers only one instance size","It lasts 1 month","It reserves capacity"],a:0,e:"Up to 72% off, any size/AZ/OS within that family and Region."}},
+ {q:"What does a Savings Plan commit you to?",o:["A fixed spend in dollars per hour for 1 or 3 years","A fixed number of instances","A specific AZ","A specific AMI"],a:0,e:"Usage above the commitment is billed On-Demand.",
+  r:{q:"Does a Savings Plan guarantee capacity in an AZ?",o:["No, it's a discount only","Yes, always","Only Compute Savings Plans","Only for 3-year terms"],a:0,e:"Use a Capacity Reservation for capacity."}},
+ {q:"What is the maximum Spot discount versus On-Demand?",o:["Up to 90%","Up to 50%","Up to 72%","Up to 100%"],a:0,e:"Spot uses spare capacity.",
+  r:{q:"Which pricing option gives the deepest EC2 discount?",o:["Spot","Standard RI","Compute Savings Plan","Dedicated Host"],a:0,e:"Up to 90% off, but interruptible."}},
+ {q:"How much warning does EC2 give before interrupting a Spot instance (terminate or stop)?",o:["2 minutes","30 seconds","10 minutes","1 hour"],a:0,e:"Via EventBridge and the spot/instance-action metadata item.",
+  r:{q:"Where can code on a Spot instance check for an upcoming interruption?",o:["Instance metadata: /latest/meta-data/spot/instance-action","User data","The AMI","The key pair"],a:0,e:"Poll about every 5 seconds; EventBridge also gets an event."}},
+ {q:"You cancel a Spot request. What happens to its running instances?",o:["They keep running until you terminate them","They are terminated at once","They become On-Demand","They hibernate"],a:0,e:"Cancelling a request doesn't terminate instances.",
+  r:{q:"What is the default Spot interruption behavior?",o:["Terminate","Stop","Hibernate","Reboot"],a:0,e:"Stop and hibernate are options with persistent requests."}},
+ {q:"What does AWS now recommend for launching a mix of Spot and On-Demand instances?",o:["An EC2 Auto Scaling group (or EC2 Fleet) with the price-capacity-optimized strategy","Spot Fleet with the lowest-price strategy","Spot blocks","Dedicated Hosts"],a:0,e:"Spot Fleet is a legacy API with no planned investment.",
+  r:{q:"Which Spot allocation strategy does AWS recommend for most workloads?",o:["Price capacity optimized","Lowest price","Diversified only","Random"],a:0,e:"It picks low-interruption pools, then the cheapest of them."}},
+ {q:"A company must bring its own per-core Windows Server licenses. Which option fits?",o:["Dedicated Host","Dedicated Instance","Spot Instance","Shared tenancy"],a:0,e:"Hosts show sockets and physical cores for BYOL.",
+  r:{q:"What is the key difference between Dedicated Instances and Dedicated Hosts?",o:["Hosts give you a whole physical server with socket/core visibility; Dedicated Instances don't","Dedicated Instances are shared with others","Hosts are cheaper per instance always","Only Dedicated Instances support Windows"],a:0,e:"Both avoid sharing with other customers."}},
+ {q:"What does an On-Demand Capacity Reservation guarantee?",o:["Capacity for a chosen instance type in one AZ","A billing discount","Capacity in every AZ of a Region","Protection from Spot interruptions"],a:0,e:"It reserves capacity; add a Savings Plan or regional RI for a discount.",
+  r:{q:"A team creates a Capacity Reservation but runs no instances in it this week. What do they pay?",o:["The On-Demand rate for the reserved capacity","Nothing until instances launch","A 1-year upfront fee","Only for EBS"],a:0,e:"Reservations are billed whether used or not."}},
+ {q:"An HPC team needs its nodes as close as possible, with guaranteed capacity at launch. What combination fits?",o:["Cluster placement group + On-Demand Capacity Reservation in that group","Spread placement group + Spot","Partition placement group + regional RI","Dedicated Instances + Savings Plan"],a:0,e:"Capacity Reservations are supported only in cluster groups.",
+  r:{q:"Which placement group types can hold a Capacity Reservation?",o:["Cluster only","Spread only","Partition only","All three"],a:0,e:"Spread and partition groups don't support Capacity Reservations."}},
+ {q:"A batch job can be stopped and restarted anytime and must cost as little as possible. Which option fits?",o:["Spot Instances in an Auto Scaling group across many types and AZs","Standard RIs","Dedicated Hosts","On-Demand only"],a:0,e:"Fault-tolerant work → Spot.",
+  r:{q:"Which workload is a poor fit for Spot?",o:["A single database server that must never be interrupted","A CI build farm","Image rendering","Stateless web workers"],a:0,e:"Spot can be taken back with 2 minutes' notice."}},
+ {q:"A company runs steady workloads 24/7 and plans to move some to containers on Fargate within 3 years. Which pricing fits best?",o:["Compute Savings Plan","EC2 Instance Savings Plan","Standard RI","Spot"],a:0,e:"Only Compute SP also covers Fargate and Lambda.",
+  r:{q:"A team will switch from M to C instance families and between Regions over 3 years. Which commitment keeps the discount?",o:["Compute Savings Plan","EC2 Instance Savings Plan","Zonal Standard RI","Capacity Reservation"],a:0,e:"Compute SP applies across families and Regions."}},
+ {q:"A web app had an SSRF bug that leaked instance role credentials. What change best prevents this?",o:["Require IMDSv2 on the instances","Move to a spread placement group","Use a Dedicated Host","Switch to Spot"],a:0,e:"SSRF requests usually can't do the token PUT.",
+  r:{q:"Which IMDS setting protects role credentials from most SSRF attacks?",o:["HttpTokens = required (IMDSv2 only)","Hop limit = 64","IMDSv1 only","Disable the IPv6 endpoint"],a:0,e:"IMDSv2 tokens need a PUT with a custom header."}},
+ {q:"An app loads a 40 GB cache into memory at boot, which takes 20 minutes. It's stopped every night. How do you make mornings faster?",o:["Enable hibernation at launch and hibernate instead of stop","Use a larger instance store","Use a spread placement group","Use user data"],a:0,e:"Hibernate restores RAM on start.",
+  r:{q:"Which feature lets processes resume where they left off after the instance is started again?",o:["Hibernate","Reboot","Termination protection","Capacity Reservation"],a:0,e:"RAM is saved to the encrypted root EBS volume."}},
+ {q:"Five critical license servers must never fail at the same time due to shared hardware. Which placement fits?",o:["Spread placement group","Cluster placement group","Partition with one partition","No placement group"],a:0,e:"Each instance on distinct hardware; 7 per AZ max.",
+  r:{q:"A team needs 12 instances in a spread group in one AZ. What's the problem?",o:["Spread allows only 7 running instances per AZ per group","Spread allows only 1 per AZ","Spread needs Dedicated Hosts","Nothing"],a:0,e:"Use more AZs or several spread groups."}}
+],
+checked:"Dec 2026",
+sources:[["Placement strategies","https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html"],["Hibernation prerequisites","https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/hibernating-prerequisites.html"],["Use IMDS (v1/v2)","https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html"],["IMDS defaults for new instances","https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-IMDS-new-instances.html"],["Burstable credit concepts","https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-credits-baseline-concepts.html"],["User data","https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/user-data.html"],["Spot interruption notices","https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-instance-termination-notices.html"],["Which fleet method to use","https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/which-fleet-method-to-use.html"],["Allocation strategies","https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-fleet-allocation-strategy.html"],["Standard vs Convertible RIs","https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/reserved-instances-types.html"],["Reserved Instances pricing","https://aws.amazon.com/ec2/pricing/reserved-instances/"],["Savings Plans pricing","https://aws.amazon.com/savingsplans/compute-pricing/"],["Capacity Reservations","https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-reservations.html"],["EC2 Instance Connect","https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/connect-linux-inst-eic.html"],["Instance Connect Endpoint","https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/connect-using-eice.html"],["Elastic Fabric Adapter","https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/efa.html"]]
+};
+window.BANK=[];</script>
+<script>
+/* Bible engine: renders window.D (topic data) and window.BANK (bank questions for this topic). */
+(function(){
+const D=window.D,BANK=window.BANK||[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const main=$("main"),rail=$("rail");
+document.title=D.short+" Bible";
+rail.innerHTML=`<a class="home" href="index.html">← All bibles</a><div class="brand">${esc(D.short)} <span>Bible</span></div>`;
+let html=`<header class="hero"><div class="eyebrow">SAA-C03 field guide · ${esc(D.title)}</div><h1>${D.h1}</h1><p>${D.intro}</p>${D.hooks?`<div class="tags">${D.hooks.map(h=>`<span class="tag">${h}</span>`).join("")}</div>`:""}</header>`;
+let n=0;
+const chs=D.chapters.concat(D.mem&&D.mem.length?[{type:"mem",nav:"Memory sheet",title:"Memory sheet: every fact + mnemonic",sub:"Every exam fact in this bible with its mnemonic, in the order taught. Cover the mnemonics to test yourself; tap one to peek."}]:[]).concat([{type:"quiz",title:"Boss quiz",sub:""}]);
+chs.forEach((c,i)=>{n++;const id="c"+n,num=String(n).padStart(2,"0");
+  rail.insertAdjacentHTML("beforeend",`<a href="#${id}"><b>${num}</b>${esc(c.nav||c.title)}</a>`);
+  html+=`<section class="ch t-${c.type}" id="${id}"><div class="num">CHAPTER ${num}</div><h2>${c.title}</h2>${c.sub?`<p class="sub">${c.sub}</p>`:""}<div class="cb" data-i="${i}"></div>${c.scope?`<div class="callout scope"><span class="sl">📍 Where it lives</span>${c.scope}</div>`:""}${c.mn?`<div class="mnem"><span class="ml">🎈 Memory picture</span>${c.mn}</div>`:""}${c.callout?`<div class="callout">${c.callout}</div>`:""}${c.after||""}</section>`;});
+main.innerHTML=html;
+const links=[...rail.querySelectorAll("a[href^='#']")];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle("cur",a.getAttribute("href")==="#"+e.target.id));}),{rootMargin:"-40% 0px -55% 0px"});
+document.querySelectorAll("section.ch").forEach(s=>io.observe(s));
+
+/* Line diagram from {w,h,zones,nodes,wires}. Wires: [fromId,toId,label?,kind?] drawn as arrows clipped to the boxes. Returns the open <svg> (caller closes it). */
+let SV=0;
+function drawSvg(S,label){const uid="ah"+(++SV)+Math.random().toString(36).slice(2,5),R={},ctr={},dot={};
+  S.nodes.forEach(nd=>{R[nd.id]=nd;ctr[nd.id]=[nd.x+nd.w/2,nd.y+nd.h/2];dot[nd.id]=[nd.x+nd.w-14,nd.y+nd.h/2];});
+  const edge=(nd,dx,dy)=>{const hw=nd.w/2+3,hh=nd.h/2+3,t=Math.min(dx?hw/Math.abs(dx):1e9,dy?hh/Math.abs(dy):1e9),c=ctr[nd.id];return [c[0]+dx*t,c[1]+dy*t];};
+  let svg=`<svg viewBox="0 0 ${S.w} ${S.h}" role="img" aria-label="${esc(label||"diagram")}"><defs><marker id="${uid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahd" d="M0,0 L10,5 L0,10 z"/></marker></defs>`;
+  (S.zones||[]).forEach(z=>svg+=`<rect class="zone" x="${z[0]}" y="${z[1]}" width="${z[2]}" height="${z[3]}" rx="12"/><text class="zl" x="${z[0]+10}" y="${z[1]+18}">${esc(z[4])}</text>`);
+  (S.wires||[]).forEach(w=>{if(typeof w==="string"){svg+=`<path class="wire" d="${w}"/>`;return;}
+    const a=R[w[0]],b=R[w[1]];if(!a||!b)return;const dx=ctr[b.id][0]-ctr[a.id][0],dy=ctr[b.id][1]-ctr[a.id][1],p=edge(a,dx,dy),q=edge(b,-dx,-dy);
+    svg+=`<path class="wire a ${w[3]||""}" d="M${p[0].toFixed(1)},${p[1].toFixed(1)} L${q[0].toFixed(1)},${q[1].toFixed(1)}" marker-end="url(#${uid})"/>`;
+    if(w[2]){const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,hz=Math.abs(dx)>=Math.abs(dy);svg+=`<text class="wl" x="${(hz?mx:mx+6).toFixed(0)}" y="${(hz?my-5:my+3).toFixed(0)}"${hz?' text-anchor="middle"':""}>${esc(w[2])}</text>`;}});
+  S.nodes.forEach(nd=>svg+=`<g class="node${nd.k?" k-"+nd.k:""}" data-id="${nd.id}"><rect x="${nd.x}" y="${nd.y}" width="${nd.w}" height="${nd.h}" rx="9"/><text x="${nd.x+10}" y="${nd.y+(nd.s?20:nd.h/2+4)}">${esc(nd.t)}</text>${nd.s?`<text class="s" x="${nd.x+10}" y="${nd.y+37}">${esc(nd.s)}</text>`:""}</g>`);
+  return {svg,ctr,dot};}
+
+const T={
+story(c,el){el.innerHTML=`<div class="story">${c.panels.map(p=>`<div class="panel"><div class="em">${p[0]}</div><b>${p[1]}</b>${p[2]}</div>`).join("")}</div>${c.svg?`<div class="jsvg lsvg">${drawSvg(c.svg,c.title).svg}</svg></div>`:""}${c.body||""}`;},
+html(c,el){el.innerHTML=c.body;},
+lesson(c,el){const sv=c.svgRaw||(c.svg?drawSvg(c.svg,c.title).svg+"</svg>":"");const li=s=>`<li><span class="lt">${s[0]}</span>${s[1]}</li>`;
+  el.innerHTML=`<ol class="lsteps">${li(c.steps[0])}</ol>${sv?`<div class="jsvg lsvg">${sv}</div>`:""}<ol class="lsteps">${c.steps.slice(1).map(li).join("")}</ol>${c.body||""}`;},
+stepper(c,el){const G=drawSvg(c.svg,c.title),ctr=G.ctr,dot=G.dot;
+  const svg=G.svg+`<g class="pkt"><circle r="8" cx="0" cy="0"/></g></svg>`;
+  el.innerHTML=`<div class="jgrid"><div><div class="jsvg">${svg}</div><div class="row" style="margin-top:10px"><button class="btn sp" type="button">← Back</button><button class="btn pri sn" type="button">Next step →</button><button class="btn sr" type="button">Restart</button></div></div><div><div class="kv"></div><div class="jtext"><div class="stepn"></div><h4></h4><div class="jd"></div></div></div></div>`;
+  let k=0;const pk=el.querySelector(".pkt");
+  function go(i){k=Math.max(0,Math.min(c.steps.length-1,i));const s=c.steps[k];
+    if(s.at&&ctr[s.at]){pk.style.opacity=1;pk.style.transform=`translate(${dot[s.at][0]}px,${dot[s.at][1]}px)`;}else pk.style.opacity=0;
+    pk.classList.toggle("bad",!!s.bad);
+    el.querySelectorAll(".node").forEach(g=>g.classList.toggle("on",(s.on||[s.at]).includes(g.dataset.id)));
+    el.querySelector(".kv").innerHTML=s.kv?`<div class="hdr">${s.kv.map(r=>`<div class="r"><div class="k">${esc(r[0])}</div><div class="v${r[2]?" chg":""}">${r[1]}</div></div>`).join("")}</div>`:"";
+    el.querySelector(".stepn").textContent=`STEP ${k+1} OF ${c.steps.length}`;el.querySelector("h4").innerHTML=s.t;el.querySelector(".jd").innerHTML=s.d;
+    el.querySelector(".sp").disabled=k===0;el.querySelector(".sn").disabled=k===c.steps.length-1;}
+  el.querySelector(".sp").onclick=()=>go(k-1);el.querySelector(".sn").onclick=()=>go(k+1);el.querySelector(".sr").onclick=()=>go(0);go(0);},
+numbers(c,el){el.innerHTML=`<div class="nums">${c.cards.map(n=>`<button type="button" class="flip" aria-label="${esc(n[2])}: tap to flip"><div class="in"><div class="fa"><span class="lab">${n[2]}</span><span class="hint">tap to flip</span><span class="big">${n[0]}</span><span class="hint">${n[1]}</span></div><div class="ba">${n[3]}${n[4]?`<i>${n[4]}</i>`:""}</div></div></button>`).join("")}</div>`;
+  el.querySelectorAll(".flip").forEach(f=>f.onclick=()=>f.classList.toggle("f"));},
+tree(c,el){let path=[];function node(){let nd=c.root;path.forEach(i=>nd=nd.opts[i][1]);return nd;}
+  function draw(){const nd=node();let crumbs="";let cur=c.root;path.forEach(i=>{crumbs+=`<span class="crumb">${cur.q} → <b>${cur.opts[i][0]}</b></span>`;cur=cur.opts[i][1];});
+    el.innerHTML=`<div class="tree">${crumbs?`<div class="crumbs">${crumbs}</div>`:""}${nd.a?`<div class="leaf"><div class="src">Answer</div><div class="big2">${nd.a}</div><p>${nd.why||""}</p></div>`:`<div class="tq">${nd.q}</div><div class="row">${nd.opts.map((o,i)=>`<button class="btn" type="button" data-i="${i}">${o[0]}</button>`).join("")}</div>`}<div class="row" style="margin-top:12px">${path.length?`<button class="btn" type="button" data-b="1">← Back</button><button class="btn" type="button" data-r="1">Start over</button>`:""}</div></div>`;
+    el.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{path.push(+b.dataset.i);draw();});
+    const bb=el.querySelector("[data-b]");if(bb)bb.onclick=()=>{path.pop();draw();};const rr=el.querySelector("[data-r]");if(rr)rr.onclick=()=>{path=[];draw();};}
+  draw();},
+compare(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn ox" type="button" aria-pressed="false">Show ★ rows only</button></div><div class="tw"><table class="cmp"><thead><tr><th>Feature</th>${c.cols.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${c.rows.map(r=>`<tr class="${r[1]?"ex":""}"><td>${r[0]}</td>${r.slice(2).map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const b=el.querySelector(".ox");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);el.querySelector(".cmp").classList.toggle("only",on);};},
+deep(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn oa" type="button">Open all</button><button class="btn ca" type="button">Close all</button></div><div class="deep">${c.groups.map(g=>`<details><summary>${g.h}<span class="cnt">${g.items.length} facts</span></summary><ul>${g.items.map(x=>`<li>${x}</li>`).join("")}</ul></details>`).join("")}</div>`;
+  el.querySelector(".oa").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=true);el.querySelector(".ca").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=false);},
+traps(c,el){el.innerHTML=`<div class="traps">${c.cards.map(t=>`<button type="button" class="trap"><span class="t1">${t[0]} · true or false?</span><div class="q">${t[1]}</div><span class="tap">tap to reveal</span><div class="a">${t[2]}</div></button>`).join("")}</div>`;
+  el.querySelectorAll(".trap").forEach(b=>b.onclick=()=>b.classList.toggle("open"));},
+triggers(c,el){el.innerHTML=`<div class="trg">${c.items.map(g=>`<details><summary>${g[0]}</summary><p>→ ${g[1]}</p></details>`).join("")}</div>`;},
+mem(c,el){const g={};D.mem.forEach(x=>(g[x.ch]=g[x.ch]||[]).push(x));
+  el.innerHTML=`<div class="row" style="margin-bottom:6px"><button class="btn mcov" type="button" aria-pressed="false">Cover the mnemonics (self-test)</button></div>`+Object.keys(g).map(k=>`<h3>${k}</h3>${g[k].map(memHTML).join("")}`).join("");
+  const sec=el.closest("section"),b=el.querySelector(".mcov");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);sec.classList.toggle("cov",on);};
+  el.querySelectorAll(".memf").forEach(m=>m.onclick=()=>{if(sec.classList.contains("cov"))m.classList.toggle("rev");});},
+quiz(c,el){quiz(el);}
+};
+/*MEM-ENGINE*/
+const memHTML=x=>`<div class="memf"><p><span class="mk">Knowledge fact to remember:</span> ${x.f}</p><p><span class="mk mm">Mnemonic:</span> ${x.m}</p></div>`;
+function placeMem(){if(!D.mem)return;const secs=[...document.querySelectorAll("section.ch")];
+  const norm=s=>String(s).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().toLowerCase();
+  const findSec=ch=>secs.find(s=>{const cb=s.querySelector(".cb");const c=cb&&chs[+cb.dataset.i];return c&&c.type!=="mem"&&(norm(c.nav||"")===norm(ch)||norm(c.title)===norm(ch));});
+  D.mem.forEach(x=>{const sec=findSec(x.ch);if(!sec)return;const cb=sec.querySelector(".cb");let el=null;
+    if(x.at){const t=norm(x.at);el=[...cb.querySelectorAll("li,.flip,.panel,.trap,tbody tr,.trg details")].find(e=>norm(e.textContent).includes(t));}
+    const h=memHTML(x);
+    if(el&&el.tagName==="LI"){el.insertAdjacentHTML("beforeend",h);return;}
+    const anchor=el?(el.closest(".nums,.story,.traps,.trg,.tw")||el):cb;
+    let box=anchor.nextElementSibling;
+    if(!box||!box.classList.contains("memgrp")){anchor.insertAdjacentHTML("afterend",'<div class="memgrp"></div>');box=anchor.nextElementSibling;}
+    box.insertAdjacentHTML("beforeend",h);});}
+document.querySelectorAll(".cb").forEach(el=>{const c=chs[+el.dataset.i];T[c.type](c,el);});
+placeMem();
+
+/* ---- quiz (question-bank pattern) + reworded retries ----
+   st[id] = {p, ok} for the first try; st[id].r = {p, ok} for the reworded retry (question field r).
+   Accuracy counts first tries; "Missed" counts misses not yet fixed by a correct reworded retry. */
+function quiz(el){
+  const sec=el.closest("section");sec.classList.add("qz");
+  const QB=[];(D.quiz||[]).forEach(q=>QB.push(Object.assign({c:"X"},q)));BANK.forEach(q=>QB.push({c:"B",q:q.q,o:q.o,a:q.a,e:q.e,n:q.n,r:q.r}));
+  QB.forEach((q,i)=>q.id=i);
+  const QC={X:"Bible questions",B:"From your question bank"};
+  const hasBank=BANK.length>0;
+  sec.querySelector(".sub")?.remove();
+  el.innerHTML=`<p class="sub">${hasBank?`${QB.length} questions: ${(D.quiz||[]).length} new ones from this bible, plus all ${BANK.length} from your question bank's "${esc(D.title)}" topic (each shows its bank Q#).`:`${QB.length} questions written for this bible, facts first, then scenarios.`} Miss one and you can retry it in new wording. Progress saves in this browser.</p>
+  <div class="qstats"><div class="qs"><b class="qTotal">0</b><span>Questions</span></div><div class="qs"><b class="qDone">0</b><span>Answered</span></div><div class="qs"><b class="qPct">–</b><span>First-try accuracy</span></div><div class="qs"><b class="qMiss">0</b><span>Missed, not fixed</span></div></div>
+  <div class="bar"><i class="qBar"></i></div>
+  <div class="qctl"><select class="qCat" aria-label="Source"${hasBank?"":" hidden"}><option value="all">All questions (${QB.length})</option><option value="X">Bible questions (${(D.quiz||[]).length})</option><option value="B">From your bank (${BANK.length})</option></select>
+  <select class="qMode" aria-label="Mode"><option value="all">All questions</option><option value="new">Unanswered only</option><option value="miss">Missed only (reworded)</option></select>
+  <button class="btn qShuf" type="button">Shuffle: off</button><button class="btn qReset" type="button">Reset ${D.code} progress</button>
+  <form class="qjump"><input type="number" min="1" inputmode="numeric" placeholder="Go to Q#" aria-label="Go to question number"><button class="btn" type="submit">Go</button></form></div>
+  <div class="qcard"></div><p class="src">Keys (while the quiz is on screen): 1–4 or A–D to answer · ← → to move · Enter for next</p>
+  ${D.sources?`<p class="src" style="margin-top:22px">Sources: ${D.sources.map(s=>`<a href="${s[1]}">${esc(s[0])}</a>`).join(" · ")}. Checked ${D.checked||"Nov 2026"}.</p>`:""}`;
+  const q$=s=>el.querySelector(s);
+  const KEY="bible-"+D.code+"-v1";let st={};try{st=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+  const perm={},alt={};const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const fixed=id=>!!(st[id]&&st[id].r&&st[id].r.ok);
+  const missed=id=>!!(st[id]&&!st[id].ok);
+  /* The card a question shows right now: the original, or its reworded twin. */
+  function view(q){const useAlt=q.r&&missed(q.id)&&(alt[q.id]||q$(".qMode").value==="miss");
+    if(!useAlt)return {alt:false,q,s:st[q.id],pk:q.id};
+    return {alt:true,q:{id:q.id,c:q.c,n:q.n,q:q.r.q,o:q.r.o,a:q.r.a,e:q.r.e||q.e},s:st[q.id].r,pk:"r"+q.id};}
+  const ord=V=>perm[V.pk]||(perm[V.pk]=sh(V.q.o.map((_,i)=>i)));
+  let deck=[],pos=0,shuf=false;
+  function build(){const c=q$(".qCat").value,m=q$(".qMode").value;deck=QB.filter(q=>(c==="all"||q.c===c)&&(m==="all"||(m==="new"&&!st[q.id])||(m==="miss"&&missed(q.id)&&!fixed(q.id))));if(shuf)deck=sh(deck);pos=0;}
+  function stats(){const ans=QB.filter(q=>st[q.id]),ok=ans.filter(q=>st[q.id].ok).length,unfixed=ans.filter(q=>!st[q.id].ok&&!fixed(q.id)).length;q$(".qTotal").textContent=QB.length;q$(".qDone").textContent=ans.length;q$(".qPct").textContent=ans.length?Math.round(ok/ans.length*100)+"%":"–";q$(".qMiss").textContent=unfixed;q$(".qBar").style.width=(ans.length/QB.length*100)+"%";}
+  function render(){stats();const box=q$(".qcard");if(!deck.length){box.innerHTML=`<p>${q$(".qMode").value==="miss"?"No unfixed misses. Nice work.":"No questions match this filter."}</p>`;return;}
+    const base=deck[pos],V=view(base),q=V.q,s=V.s,L="ABCD";
+    let retry="";
+    if(!V.alt&&s&&!s.ok&&base.r)retry=fixed(base.id)?`<span class="fixed">✓ Fixed on a reworded retry</span>`:`<button type="button" class="btn rtry">🔁 Retry in new wording</button>`;
+    if(V.alt&&s&&!s.ok)retry=`<button type="button" class="btn rtry2">🔁 Try the reworded one again</button><button type="button" class="btn rorig">See the original</button>`;
+    if(V.alt&&s&&s.ok)retry=`<span class="fixed">✓ Fixed: you got it in new wording</span><button type="button" class="btn rorig">See the original</button>`;
+    if(V.alt&&!s)retry=`<button type="button" class="btn rorig">See the original</button>`;
+    box.innerHTML=`<div class="qhead"><span class="qtag${V.alt?" alt":""}">${V.alt?"🔁 Reworded retry":QC[q.c]}${q.n?` · bank Q${q.n}`:""}</span><span class="qpos">Q${q.id+1} · ${pos+1} / ${deck.length}</span></div><div class="q">${esc(q.q)}</div>
+    <div class="opts">${ord(V).map((oi,k)=>{let cl="";if(s){if(oi===q.a)cl=" ok";else if(oi===s.p)cl=" no";}return `<button type="button" class="btn opt${cl}" data-o="${oi}"${s?" disabled":""}><span class="L">${L[k]}</span><span>${esc(q.o[oi])}</span></button>`;}).join("")}</div>
+    ${s?`<div class="why ${s.ok?"ok":"no"}"><b>${s.ok?"✓ Correct.":"✗ Not quite."}</b> ${esc(q.e)}</div>`:""}
+    ${retry?`<div class="retry">${retry}</div>`:""}
+    <div class="qnav"><button class="btn qp" type="button"${pos===0?" disabled":""}>← Prev</button><button class="btn pri qn" type="button"${pos===deck.length-1?" disabled":""}>Next →</button></div>`;
+    box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(+b.dataset.o));window.Tutor&&Tutor.attach(box,q,s);box.querySelector(".qp").onclick=()=>go(-1);box.querySelector(".qn").onclick=()=>go(1);
+    const r1=box.querySelector(".rtry");if(r1)r1.onclick=()=>{alt[base.id]=true;render();};
+    const r2=box.querySelector(".rtry2");if(r2)r2.onclick=()=>{delete st[base.id].r;delete perm["r"+base.id];save();render();};
+    const ro=box.querySelector(".rorig");if(ro)ro.onclick=()=>{alt[base.id]=false;if(q$(".qMode").value==="miss"){q$(".qMode").value="all";const id=base.id;build();pos=Math.max(0,deck.findIndex(x=>x.id===id));}render();};}
+  function pick(oi){const base=deck[pos];if(!base)return;const V=view(base);if(V.s)return;const rec={p:oi,ok:oi===V.q.a};
+    if(V.alt)st[base.id].r=rec;else st[base.id]=rec;save();render();}
+  function go(d){const k=pos+d;if(k<0||k>=deck.length)return;pos=k;render();try{history.replaceState(null,"","#q="+(deck[pos].id+1));}catch(e){}}
+  function jump(v){v=parseInt(v,10);if(!(v>=1&&v<=QB.length))return false;let i=deck.findIndex(q=>q.id===v-1);if(i<0){q$(".qCat").value="all";q$(".qMode").value="all";build();i=deck.findIndex(q=>q.id===v-1);}pos=i;render();try{history.replaceState(null,"","#q="+v);}catch(e){}return true;}
+  q$(".qCat").onchange=q$(".qMode").onchange=()=>{build();render();};
+  q$(".qShuf").onclick=()=>{shuf=!shuf;q$(".qShuf").textContent="Shuffle: "+(shuf?"on":"off");build();render();};
+  q$(".qReset").onclick=()=>{if(!confirm("Reset all "+D.code+" quiz answers? Your other bibles keep their progress."))return;st={};save();for(const k in perm)delete perm[k];for(const k in alt)delete alt[k];build();render();};
+  q$(".qjump").onsubmit=e=>{e.preventDefault();const inp=q$(".qjump input");if(jump(inp.value)){inp.value="";q$(".qcard").scrollIntoView({block:"nearest"});}};
+  let vis=false;new IntersectionObserver(es=>es.forEach(e=>vis=e.isIntersecting),{threshold:.2}).observe(sec);
+  document.addEventListener("keydown",e=>{if(!vis||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;const base=deck[pos];if(!base)return;const V=view(base);const k=e.key.toUpperCase();
+    let idx="1234".indexOf(k);if(idx<0)idx="ABCD".indexOf(k);
+    if(k.length===1&&idx>=0){const oi=ord(V)[idx];if(oi!==undefined){pick(oi);e.preventDefault();}}
+    else if(e.key==="ArrowRight"||(e.key==="Enter"&&V.s)){go(1);e.preventDefault();}else if(e.key==="ArrowLeft"){go(-1);e.preventDefault();}});
+  build();const m=(location.hash+"&"+location.search).match(/(?:^|[#?&])(?:q|page)=(\d+)/i);if(m&&jump(m[1]))setTimeout(()=>sec.scrollIntoView(),60);else render();
+}
+})();
+</script>
+</body>
+</html>
