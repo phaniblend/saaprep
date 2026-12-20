@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IAM Bible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky chapter rail (left on desktop, top strip on phones) + one long field guide of interactive chapters. */
+:root{
+  --bg:#f4f1ec; --paper:#fffdf9; --ink:#1b1d22; --muted:#61656e; --line:#ddd6cb; --accent:#e0531f; --accent-soft:#fbe6dc;
+  --teal:#11706a; --teal-soft:#dcf0ee; --bad:#c0392b; --bad-soft:#f8e0dc; --ok:#23784a; --ok-soft:#dff2e6; --code:#f0ece5; --hl:#ffe58f;
+  --display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body)}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1260px;margin:0 auto;gap:28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+nav.rail{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;padding-block:28px;display:flex;flex-direction:column;gap:2px;max-height:100vh;overflow:auto}
+nav.rail .brand{font:800 1.5rem/1 var(--display);margin-bottom:14px}
+nav.rail .brand span{color:var(--accent)}
+nav.rail a{font:500 .9rem var(--body);color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px;display:flex;gap:8px}
+nav.rail a b{font:600 .74rem var(--mono);color:var(--accent);min-width:20px;padding-top:2px}
+nav.rail a:hover,nav.rail a.cur{background:var(--paper);color:var(--ink)}
+main{padding-block:28px 80px;min-width:0}
+.hero{padding:6px 0 18px}
+.hero .eyebrow{font:600 .78rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.hero h1{font:800 clamp(2.4rem,6vw,4.2rem)/.95 var(--display);margin:8px 0 12px;letter-spacing:-.02em;text-wrap:balance}
+.hero p{max-width:62ch;color:var(--muted);font-size:1.08rem;margin:0}
+.hero .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tag{font:600 .76rem var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:5px 10px}
+section.ch{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px 28px;margin-top:22px;scroll-margin-top:16px}
+.ch .num{font:600 .78rem var(--mono);color:var(--accent);letter-spacing:.08em}
+.ch h2{font:800 1.9rem/1.1 var(--display);margin:4px 0 6px;letter-spacing:-.01em;text-wrap:balance}
+.ch .sub{color:var(--muted);margin:0 0 18px;max-width:66ch}
+h3{font:600 1.05rem var(--body);margin:20px 0 6px}
+p{max-width:70ch}
+code{font:.86em var(--mono);background:var(--code);padding:1px 5px;border-radius:4px}
+pre{font:13px/1.55 var(--mono);background:var(--code);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:8px 0}
+.btn{font:600 .88rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0}
+.new{display:inline-block;font:600 .7rem var(--mono);background:var(--teal);color:var(--paper);border-radius:6px;padding:2px 7px;vertical-align:2px}
+/* story */
+.story{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.panel .em{font-size:1.8rem;line-height:1}
+.panel b{display:block;margin:6px 0 2px}
+/* journey */
+.jgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.jsvg{border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
+.jsvg svg{display:block;width:100%;height:auto}
+.node rect{fill:var(--paper);stroke:var(--line);stroke-width:1.6;transition:stroke .3s,fill .3s}
+.node text{fill:var(--ink);font:600 12px var(--mono)}
+.node .s{font:400 10.5px var(--mono);fill:var(--muted)}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.zone{fill:none;stroke:var(--line);stroke-dasharray:5 4}
+.zl{font:600 11px var(--mono);fill:var(--muted)}
+.wire{stroke:var(--line);stroke-width:2;fill:none}
+#pkt{transition:transform .8s cubic-bezier(.5,0,.3,1)}
+#pkt circle{fill:var(--accent)}
+#pkt.bad circle{fill:var(--bad)}
+.hdr{font:13px/1.5 var(--mono);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.hdr .r{display:grid;grid-template-columns:88px 1fr;border-bottom:1px solid var(--line)}
+.hdr .r:last-child{border-bottom:0}
+.hdr .k{background:var(--code);padding:6px 10px;color:var(--muted)}
+.hdr .v{padding:6px 10px;transition:background .4s}
+.hdr .v.chg{background:var(--hl)}
+.ttab{width:100%;border-collapse:collapse;font:12.5px var(--mono);margin-top:10px}
+.ttab th,.ttab td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.ttab th{background:var(--code);color:var(--muted);font-weight:600}
+.jtext{margin-top:12px;min-height:110px}
+.jtext .stepn{font:600 .74rem var(--mono);color:var(--accent)}
+.jtext h4{margin:2px 0 4px;font:700 1.15rem var(--display)}
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;cursor:pointer;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flip.f .in{transform:rotateY(180deg)}
+.flip .fa,.flip .ba{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column}
+.flip .fa{background:var(--bg)}
+.flip .fa .big{font:800 2.1rem/1 var(--display);color:var(--accent);margin-top:auto}
+.flip .fa .lab{font:600 .82rem var(--body)}
+.flip .fa .hint{font:.7rem var(--mono);color:var(--muted)}
+.flip .ba{background:var(--ink);color:var(--paper);transform:rotateY(180deg);font-size:.86rem;line-height:1.45;overflow:auto}
+.flip .ba i{display:block;font-style:normal;color:var(--hl);font-weight:600;margin-top:6px}
+:root[data-theme="dark"] .flip .ba i{color:#ffd76a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .flip .ba i{color:#8a5a00}}
+/* sim */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim input[type=range]{width:100%;accent-color:var(--accent)}
+.gauge{height:26px;border-radius:99px;background:var(--code);overflow:hidden;border:1px solid var(--line);margin-top:8px}
+.gauge i{display:block;height:100%;background:var(--ok);transition:width .3s,background .3s}
+.gauge.over i{background:var(--bad)}
+.big2{font:800 2rem/1.1 var(--display)}
+.status{border-radius:12px;padding:12px 14px;margin-top:12px;font-weight:600}
+.status.ok{background:var(--ok-soft);color:var(--ok)}
+.status.bad{background:var(--bad-soft);color:var(--bad)}
+/* ha */
+.ha svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.az rect.box{fill:var(--paper);stroke:var(--line);stroke-width:1.6}
+.az.down rect.box{fill:var(--bad-soft);stroke:var(--bad)}
+.az text{font:600 12px var(--mono);fill:var(--ink)}
+.natb rect{fill:var(--accent);stroke:none}
+.natb text{fill:#fff;font:600 11px var(--mono)}
+.natb.dead rect{fill:var(--muted)}
+.ec{fill:var(--paper);stroke:var(--ink);stroke-width:1.2}
+.lk{stroke-width:2.4;fill:none;stroke-dasharray:6 5}
+.lk.good{stroke:var(--teal)}
+.lk.cross{stroke:var(--bad)}
+.lk.dead{stroke:var(--muted);opacity:.35}
+.lk.anim{animation:d 1s linear infinite}
+@keyframes d{to{stroke-dashoffset:-22}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.kpi .l{font:600 .72rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.kpi .v{font:800 1.35rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.inline-in{font:inherit;width:110px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+/* compare */
+.cmp{width:100%;border-collapse:collapse;font-size:.92rem}
+.cmp th,.cmp td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+.cmp th{font:600 .74rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.cmp td:first-child{font-weight:600;width:22%}
+.cmp tr.ex td:first-child::after{content:" ★";color:var(--accent)}
+.cmp.only tr:not(.ex){display:none}
+.tw{overflow-x:auto}
+/* lab */
+.lab ol{list-style:none;padding:0;margin:0;counter-reset:s}
+.lab li{counter-increment:s;border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 52px;margin-bottom:10px;position:relative;background:var(--bg)}
+.lab li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:600 .82rem/26px var(--mono);text-align:center}
+.lab li.done{opacity:.6}
+.lab li.done::before{content:"✓";background:var(--ok-soft);color:var(--ok)}
+.lab .cb{position:absolute;right:12px;top:10px}
+.copy{font:600 .72rem var(--mono);border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:6px;padding:3px 8px;cursor:pointer;float:right}
+/* traps */
+.traps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.trap{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg);text-align:left;font:inherit;color:inherit;cursor:pointer}
+.trap .t1{font:600 .72rem var(--mono);color:var(--bad);text-transform:uppercase;letter-spacing:.06em}
+.trap .q{font-weight:600;margin:4px 0}
+.trap .a{display:none;border-top:1px dashed var(--line);margin-top:8px;padding-top:8px;font-size:.92rem}
+.trap .a b{color:var(--ok)}
+.trap.open .a{display:block}
+.trap .tap{font:.72rem var(--mono);color:var(--muted)}
+.trap.open .tap{display:none}
+/* metrics */
+.mx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
+.sym{display:flex;flex-direction:column;gap:6px}
+.sym button{text-align:left}
+.mcard{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);min-height:180px}
+.mcard .mn{font:600 1.15rem var(--mono);color:var(--teal)}
+/* triggers */
+.trg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.trg details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.trg summary{cursor:pointer;font-weight:600}
+.trg details p{margin:6px 0 0;color:var(--teal);font-weight:600}
+/* quiz */
+.bar{height:8px;background:var(--code);border-radius:99px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+/* bank-style quiz */
+.qstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.qs{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.qs b{display:block;font:800 1.5rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.qs span{font:600 .7rem var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.qctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.qctl select,.qjump input{font:500 .9rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.qctl select{flex:1 1 220px;min-width:0}
+.qjump{display:flex;gap:6px}
+.qjump input{width:110px}
+.qcard{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--bg)}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.qtag{font:600 .76rem var(--body);background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:4px 10px}
+.qpos{font:600 .78rem var(--mono);color:var(--muted)}
+.qz .q{font:600 1.1rem var(--body);margin:12px 0 14px}
+.qz .opts{display:grid;gap:8px}
+.qz .opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--paper);font-weight:500}
+.qz .opt .L{flex:none;width:26px;height:26px;border-radius:7px;background:var(--code);font:600 .8rem/26px var(--mono);text-align:center}
+.qz .opt:disabled{opacity:1;cursor:default}
+.qz .opt.ok{background:var(--ok-soft);border-color:var(--ok)}
+.qz .opt.no{background:var(--bad-soft);border-color:var(--bad)}
+.qz .why{margin-top:12px;font-size:.95rem;border-radius:10px;padding:10px 12px}
+.qz .why.ok{background:var(--ok-soft)}.qz .why.no{background:var(--bad-soft)}
+.qnav{display:flex;justify-content:space-between;margin-top:16px}
+@media (max-width:600px){.qstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.src{font-size:.82rem;color:var(--muted)}
+.src a{color:var(--teal)}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:0}nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);flex-direction:row;overflow-x:auto;padding-block:10px;max-height:none;border-bottom:1px solid var(--line)}nav.rail .brand{display:none}nav.rail a{white-space:nowrap}.jgrid,.sim,.mx{grid-template-columns:minmax(0,1fr)}section.ch{padding:20px 16px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#pkt,.flip .in{transition:none}.lk.anim{animation:none}}
+
+nav.rail .home{font:600 .8rem var(--mono);color:var(--teal);margin-bottom:10px;padding:0 10px}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.pkt{transition:transform .8s cubic-bezier(.5,0,.3,1),opacity .3s}
+.pkt circle{fill:var(--accent)}.pkt.bad circle{fill:var(--bad)}
+.kv{margin-bottom:10px}
+.jd{line-height:1.55}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim label select,.sim label input.wide{display:block;margin-top:4px;width:100%;max-width:320px}
+.inline-sel{font:inherit;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.kpis.co{margin-top:0}
+.tree{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.tq{font:700 1.15rem var(--display);margin-bottom:10px}
+.crumbs{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;font-size:.88rem;color:var(--muted)}
+.leaf .big2{color:var(--teal);font-size:1.6rem}
+.deep details{border:1px solid var(--line);border-radius:12px;background:var(--bg);margin-bottom:8px}
+.deep summary{cursor:pointer;padding:12px 14px;font-weight:600;display:flex;justify-content:space-between;gap:10px}
+.deep .cnt{font:600 .72rem var(--mono);color:var(--muted);white-space:nowrap}
+.deep ul{margin:0;padding:0 18px 12px 34px}
+.deep li{margin:5px 0}
+.qz .sub{margin-bottom:14px}
+table.mini{border-collapse:collapse;font-size:.9rem;margin:8px 0}table.mini td,table.mini th{border:1px solid var(--line);padding:5px 9px;text-align:left}
+.kpis.co .v{font:700 1.05rem/1.35 var(--mono);overflow-wrap:anywhere}
+.kpi.w{grid-column:1/-1}.kpi.w .v{font-size:.92rem}
+</style>
+<style>
+/* Additions for the new bibles: lesson chapters, scope + mnemonic callouts, arrow diagrams, reworded retries. */
+.callout.scope{border-left-color:var(--teal);background:var(--teal-soft)}
+.callout.scope .sl{display:block;font:600 .72rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--teal);margin-bottom:2px}
+.mnem{border:1px dashed var(--accent);border-radius:12px;padding:10px 14px;margin:12px 0;background:var(--bg)}
+.mnem .ml{display:block;font:600 .72rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.lsvg{max-width:760px;margin:12px 0 14px}
+.lsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.lsteps li{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg);max-width:78ch}
+.lsteps .lt{display:block;font:600 .7rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.lsteps pre{margin:8px 0 2px;font-size:12px}
+.wire.a{stroke:var(--muted);stroke-width:1.5}
+.wire.a.bad{stroke:var(--bad);stroke-dasharray:5 4}
+.wire.a.ok{stroke:var(--teal)}
+.ahd{fill:var(--muted)}
+.wl{font:500 10px var(--mono);fill:var(--muted)}
+.node.k-acc rect{fill:var(--accent-soft);stroke:var(--accent)}
+.node.k-ok rect{fill:var(--ok-soft);stroke:var(--ok)}
+.node.k-bad rect{fill:var(--bad-soft);stroke:var(--bad)}
+.node.k-teal rect{fill:var(--teal-soft);stroke:var(--teal)}
+.node.on rect{stroke:var(--accent);stroke-width:3}
+.retry{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fixed{font:600 .8rem var(--mono);color:var(--ok)}
+.qtag.alt{background:var(--teal-soft);color:var(--teal)}
+</style>
+<script src="explain/tutor.js"></script><script src="explain/practice.js"></script><script src="explain/iam.js"></script>
+</head>
+<body>
+<div class="shell"><nav class="rail" id="rail" aria-label="Chapters"></nav><main id="main"></main></div>
+<script id="bible-data">window.D={
+code:"IAM",short:"IAM",title:"IAM, STS & Organizations",
+tagline:"Users, groups, roles, policy types and evaluation, boundaries, STS, cross-account, Organizations, SCPs, RCPs, Identity Center",
+h1:"Who are you, and what may you do?",
+intro:"Every AWS request answers two questions. This bible builds the answers one tiny step at a time: identities, policies, roles and temporary credentials, then the guardrails that cap a whole company of accounts. Every chapter says where each thing lives.",
+hooks:["IAM = Global","explicit Deny always wins","boundaries, SCPs, RCPs never grant","roles = temporary keys"],
+chapters:[
+{type:"story",nav:"Why IAM",title:"Why IAM exists, in four panels",sub:"The problem first.",panels:[
+ ["🔌","Every click is an API call","The console, the CLI and your code all send HTTPS requests to AWS APIs, the same way a front end calls a REST API."],
+ ["🪪","Question 1: who are you?","AWS first checks the caller's identity. This is <i>authentication</i>, like login middleware reading a session cookie."],
+ ["🚦","Question 2: may you do this?","Then AWS checks the caller's permissions. This is <i>authorization</i>, like a route guard that returns 403 Forbidden."],
+ ["🧾","IAM answers both","<i>IAM</i> (Identity and Access Management) stores the identities and the permission rules for your account. It costs nothing."]],
+ svg:{w:640,h:150,nodes:[{id:"req",x:10,y:50,w:135,h:50,t:"API request",s:"console · CLI · SDK"},{id:"who",x:180,y:50,w:140,h:50,t:"Who are you?",s:"authentication"},{id:"may",x:355,y:50,w:140,h:50,t:"May you do it?",s:"authorization"},{id:"ok",x:530,y:12,w:100,h:40,t:"Allowed",k:"ok"},{id:"no",x:530,y:98,w:100,h:40,t:"403 Denied",k:"bad"}],
+  wires:[["req","who"],["who","may","known"],["may","ok","yes","ok"],["may","no","no","bad"]]},
+ scope:"IAM is <b>Global</b>. You never pick a Region for users, groups, roles or policies. They belong to <b>one AWS account</b> and work in every Region of it.",
+ mn:"<b>“I AM the globe”</b>: picture a spinning globe wearing a name badge that says “I AM”. IAM is Global.",
+ callout:"<b>Web dev picture:</b> IAM is the auth layer in front of every AWS API: login middleware plus route guards, run by AWS for you."},
+
+{type:"lesson",nav:"Root user",title:"The root user",sub:"The one login that can do everything.",
+ steps:[
+ ["Context","When you sign up for AWS, you give an email address and a password. That login is the <b>root user</b> of the new account."],
+ ["What","The root user has <b>full access</b> to every service, every resource and the billing of the account. IAM policies inside the account can't limit it. (One Organizations feature can, in chapter 11.)"],
+ ["Why it's risky","It's like the production database superuser password. If it leaks, an attacker owns the whole account, including the bill."],
+ ["How to protect it","Turn on <b>MFA</b> (multi-factor authentication: a second proof at sign-in, such as a code from an authenticator app or a hardware security key). Don't create access keys for root. Don't use root for daily work."],
+ ["Root-only tasks","A few tasks need root: changing the account's email, name or root password, closing the account, and changing the AWS Support plan. For everything else, use the identities in the next chapters."]],
+ svg:{w:640,h:230,zones:[[10,10,620,210,"AWS account"]],nodes:[{id:"root",x:30,y:45,w:210,h:50,t:"root user",s:"sign-up email · full access",k:"acc"},{id:"mfa",x:30,y:150,w:210,h:50,t:"MFA",s:"second proof at sign-in",k:"teal"},{id:"tasks",x:340,y:45,w:270,h:50,t:"root-only tasks",s:"close account · change email or plan"},{id:"daily",x:340,y:150,w:270,h:50,t:"daily work",s:"use other identities (next)"}],
+  wires:[["mfa","root","protects","ok"],["root","tasks","only for"],["root","daily","not for","bad"]]},
+ scope:"There is exactly <b>one root user per AWS account</b>. It belongs to the account, not to a Region.",
+ mn:"<b>“Root Rooster in a vault”</b>: a rooster that can crow any command, locked in a vault with an MFA padlock."},
+
+{type:"lesson",nav:"Users & groups",title:"IAM users and groups",sub:"One identity per person or app, grouped by job.",
+ steps:[
+ ["Context","Nobody should share the root login. Each person or app gets its own identity, the way each developer has their own GitHub account instead of sharing one."],
+ ["What is a user","An <b>IAM user</b> is a long-lived identity in your account. It can have a console <b>password</b> and up to <b>2 access keys</b>. An access key is an ID plus a secret that the CLI and SDKs use, like an API key."],
+ ["What is a group","An <b>IAM group</b> is a collection of users. Permissions attached to the group apply to every member, like assigning the “editor” role to everyone in a table in your app."],
+ ["Rules","A group holds <b>users only</b>: no groups inside groups. A user can be in up to <b>10 groups</b>. A group is not an identity: it can't sign in and can't make requests."],
+ ["Why groups","You manage permissions per job, not per person. A new hire joins the Developers group and gets everything that job needs in one step."],
+ ["Today's advice","AWS now recommends <b>temporary credentials</b> (roles, chapter 6) and <b>single sign-on</b> (chapter 13) over many IAM users with long-lived keys. IAM users still appear on the exam."]],
+ svg:{w:640,h:270,nodes:[{id:"u1",x:20,y:30,w:110,h:40,t:"alice"},{id:"u2",x:20,y:115,w:110,h:40,t:"bob"},{id:"u3",x:20,y:205,w:110,h:40,t:"cara"},
+  {id:"g1",x:215,y:30,w:180,h:50,t:"group: Developers",s:"alice, bob",k:"teal"},{id:"bad",x:215,y:116,w:180,h:38,t:"✗ group in group",k:"bad"},{id:"g2",x:215,y:195,w:180,h:50,t:"group: Admins",s:"cara",k:"teal"},
+  {id:"p1",x:470,y:30,w:150,h:50,t:"dev policy",s:"applies to members"},{id:"p2",x:470,y:195,w:150,h:50,t:"admin policy",s:"applies to members"}],
+  wires:[["u1","g1"],["u2","g1"],["u3","g2"],["p1","g1","attached"],["p2","g2","attached"]]},
+ scope:"Users and groups live in <b>one account</b> and are <b>Global</b> (no Region). Access keys belong to <b>one user</b>.",
+ mn:"<b>“Group Hug, no nesting dolls”</b>: users hug in a circle; a Russian nesting doll that tries to join is turned away."},
+
+{type:"lesson",nav:"Policy anatomy",title:"Anatomy of a policy",sub:"Permissions are JSON documents.",
+ steps:[
+ ["Context","So far the identities exist but can do nothing. In IAM, every request is <b>denied by default</b>. Permissions come only from <b>policies</b>."],
+ ["What","A policy is a JSON document, like a config file. It holds one or more <b>statements</b>.<pre>{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [{\n    \"Effect\": \"Allow\",\n    \"Action\": \"s3:GetObject\",\n    \"Resource\": \"arn:aws:s3:::photos/*\",\n    \"Condition\": {\"Bool\": {\"aws:MultiFactorAuthPresent\": \"true\"}}\n  }]\n}</pre>"],
+ ["Effect","<b>Effect</b> is <code>Allow</code> or <code>Deny</code>."],
+ ["Action","<b>Action</b> names the API calls, written <code>service:Operation</code>. <code>s3:GetObject</code> reads a file from <b>Amazon S3</b> (AWS's file storage; files live in containers called <b>buckets</b>; full detail in the S3 bible). Wildcards work: <code>s3:*</code>."],
+ ["Resource","<b>Resource</b> names the things, by <b>ARN</b> (Amazon Resource Name): a unique ID, like a full URL for one resource: <code>arn:aws:service:region:account:resource</code>. IAM ARNs leave the Region part empty, because IAM is Global."],
+ ["Condition","<b>Condition</b> says when the statement applies, like an <code>if</code> in middleware: only with MFA (<code>aws:MultiFactorAuthPresent</code>), only from an IP range (<code>aws:SourceIp</code>), only in some Regions (<code>aws:RequestedRegion</code>)."],
+ ["Version","Always write <code>\"Version\": \"2012-10-17\"</code>. It's the policy language version, not a date you update."]],
+ svg:{w:640,h:250,nodes:[{id:"e",x:20,y:12,w:170,h:44,t:"Effect",k:"acc"},{id:"a",x:20,y:72,w:170,h:44,t:"Action",k:"acc"},{id:"r",x:20,y:132,w:170,h:44,t:"Resource",k:"acc"},{id:"c",x:20,y:192,w:170,h:44,t:"Condition",k:"acc"},
+  {id:"e2",x:290,y:12,w:330,h:44,t:"Allow or Deny"},{id:"a2",x:290,y:72,w:330,h:44,t:"which API calls: s3:GetObject"},{id:"r2",x:290,y:132,w:330,h:44,t:"which things: an ARN"},{id:"c2",x:290,y:192,w:330,h:44,t:"when: MFA, IP range, Region"}],
+  wires:[["e","e2"],["a","a2"],["r","r2"],["c","c2"]]},
+ scope:"A policy does nothing until it's <b>attached</b>. You attach it to a user or a group now, and later to roles and resources.",
+ mn:"<b>“Every App Route Check”</b> = <b>E</b>ffect, <b>A</b>ction, <b>R</b>esource, <b>C</b>ondition: picture a router checking every route in your app, in that order."},
+
+{type:"lesson",nav:"Policy families",title:"Managed, inline and resource-based policies",sub:"Where a policy is attached changes what it means.",
+ steps:[
+ ["Context","Policies come in two families. What decides the family is <b>what the policy is attached to</b>."],
+ ["Identity-based","Attached to an identity (a user or a group, and later a role). It says what <i>that identity</i> may do. It has no Principal element: the identity it's attached to is the one acting."],
+ ["Managed","<b>AWS managed</b> policies are written and updated by AWS (for example <code>ReadOnlyAccess</code>). You can't edit them. <b>Customer managed</b> policies are written by you, reused on many identities, and keep up to <b>5 versions</b> so you can roll back."],
+ ["Inline","An <b>inline</b> policy is embedded in one identity only (1-to-1) and is deleted with it. Use it when a permission must never be reused by accident."],
+ ["Resource-based","Attached to a <b>resource</b>, for example an S3 <b>bucket policy</b>. It has a <b>Principal</b> element: who may access this resource, even another AWS account. Not every service supports them; S3 does. A group can never be a Principal."],
+ ["Web dev picture","Identity-based = the permissions inside a user's JWT. Resource-based = an allow-list kept on the API endpoint itself, like a server's CORS settings."]],
+ svg:{w:640,h:250,nodes:[{id:"amp",x:20,y:15,w:190,h:46,t:"AWS managed",s:"written by AWS",k:"teal"},{id:"cmp",x:20,y:100,w:190,h:46,t:"customer managed",s:"you write · reuse",k:"teal"},{id:"inl",x:20,y:185,w:190,h:46,t:"inline",s:"inside one identity",k:"teal"},
+  {id:"user",x:265,y:100,w:120,h:46,t:"IAM user",s:"identity"},{id:"bkt",x:450,y:100,w:170,h:46,t:"S3 bucket",s:"resource"},{id:"rp",x:450,y:185,w:170,h:46,t:"bucket policy",s:"has a Principal",k:"acc"},{id:"oth",x:450,y:15,w:170,h:46,t:"other account",s:"named as Principal"}],
+  wires:[["amp","user"],["cmp","user"],["inl","user","1-to-1"],["user","bkt","GetObject"],["rp","bkt","attached"],["oth","bkt","allowed"]]},
+ scope:"Identity-based policies live in the <b>same account</b> as the identity. A resource-based policy is part of the <b>resource</b>, so it lives wherever that resource lives (for example, in the bucket's Region).",
+ mn:"<b>“Old Man-aged vs In-lion”</b>: an old man (managed) who visits many families, and a lion living in one cage (inline)."},
+
+{type:"lesson",nav:"Roles",title:"IAM roles",sub:"An identity you put on for a while.",
+ steps:[
+ ["Context","Users have long-lived access keys. Keys stored in code or on servers leak. Better: an identity that hands out <b>temporary</b> credentials only when needed."],
+ ["What","An <b>IAM role</b> is an identity with permissions but <b>no password and no access keys</b>. Someone or something <b>assumes</b> the role and gets temporary credentials, like signing in and getting a JWT that expires."],
+ ["Two policies","A role has a <b>trust policy</b>: who may assume it. It's a resource-based policy on the role, so it has a Principal. A role also has <b>permission policies</b>: what the role may do once assumed."],
+ ["Web dev picture","Trust policy ≈ the CORS allowed origins (who may call you). Permission policy ≈ the scopes inside the issued token (what the caller may do)."],
+ ["Who assumes roles","IAM users, other roles, identities in another account, AWS services, and people from a company login. One AWS service is <b>Amazon EC2</b>: virtual servers, called <b>instances</b> (full detail in the EC2 bible)."],
+ ["Roles for EC2","To give a role to an EC2 instance, you use an <b>instance profile</b>: a container that holds exactly <b>one role</b>. The console creates it for you with the same name. Code on the instance then gets temporary credentials that rotate automatically. Never store access keys on an instance."],
+ ["PassRole","Attaching a role to a service is called <b>passing</b> the role. The person doing it needs the <code>iam:PassRole</code> permission for that role. This stops people from handing a service a more powerful role than they have."],
+ ["Service-linked roles","A <b>service-linked role</b> is created and owned by an AWS service, with permissions the service predefines. You can't edit its permissions."]],
+ svg:{w:640,h:240,nodes:[{id:"who",x:10,y:25,w:160,h:50,t:"EC2 instance",s:"or user / service"},{id:"tp",x:230,y:25,w:170,h:50,t:"trust policy",s:"who may assume?",k:"teal"},{id:"role",x:455,y:25,w:170,h:50,t:"IAM role",s:"no password, no keys",k:"acc"},
+  {id:"ip",x:10,y:160,w:160,h:50,t:"instance profile",s:"holds 1 role"},{id:"cred",x:230,y:160,w:170,h:50,t:"temp credentials",s:"expire automatically",k:"ok"},{id:"pp",x:455,y:160,w:170,h:50,t:"permission policy",s:"what it may do"}],
+  wires:[["who","tp","assume"],["tp","role","trusted"],["pp","role","attached"],["role","cred","issues"],["ip","who","attached to"]]},
+ scope:"A role lives in <b>one account</b> and is <b>Global</b> (no Region). An instance profile is attached to <b>one EC2 instance</b> and holds <b>one role</b>.",
+ mn:"<b>“Roll-on hat”</b>: a hat on wheels rolls onto your head, works for a while, then rolls off (temporary credentials)."},
+
+{type:"stepper",nav:"STS AssumeRole",title:"STS: how a role gets assumed",sub:"Step through one AssumeRole call, then the other ways to get temporary credentials.",
+ svg:{w:640,h:320,nodes:[{id:"caller",x:20,y:20,w:170,h:50,t:"caller",s:"user / app / service"},{id:"sts",x:240,y:20,w:170,h:50,t:"STS",s:"Regional endpoint",k:"teal"},{id:"trust",x:460,y:20,w:165,h:50,t:"trust policy",s:"is caller allowed?"},
+  {id:"api",x:20,y:135,w:170,h:50,t:"AWS API call",s:"acts as the role"},{id:"creds",x:240,y:135,w:170,h:50,t:"temp credentials",s:"key + secret + token",k:"ok"},{id:"dur",x:460,y:135,w:165,h:50,t:"1 h default",s:"15 min … 12 h"},
+  {id:"exp",x:20,y:250,w:170,h:50,t:"expired",s:"stops working"},{id:"other",x:240,y:250,w:170,h:50,t:"other STS calls",s:"SAML · web identity"},{id:"chain",x:460,y:250,w:165,h:50,t:"role chaining",s:"capped at 1 h",k:"bad"}],
+  wires:[["caller","sts","AssumeRole"],["sts","trust","checks"],["sts","creds","returns"],["creds","dur"],["creds","api","signs"],["api","exp","later"],["dur","chain"]]},
+ steps:[
+ {at:"caller",t:"The caller asks for the role",d:"A user, app or service wants to act as a role. It calls <b>AWS STS</b> (Security Token Service) with <code>sts:AssumeRole</code> and the role's ARN.",kv:[["API","sts:AssumeRole",1],["Input","role ARN"]]},
+ {at:"sts",on:["sts","trust"],t:"STS checks the trust policy",d:"STS is AWS's token endpoint, like <code>/oauth/token</code>. It checks the role's <b>trust policy</b>: is this caller allowed? The caller also needs its own permission to call <code>sts:AssumeRole</code>.",kv:[["Check 1","trust policy names the caller",1],["Check 2","caller may call AssumeRole"]]},
+ {at:"creds",t:"STS returns temporary credentials",d:"Three values come back: an <b>access key ID</b>, a <b>secret access key</b> and a <b>session token</b>. Together they are temporary credentials.",kv:[["AccessKeyId","ASIA…",1],["SecretAccessKey","…"],["SessionToken","…"]]},
+ {at:"dur",t:"They expire",d:"Default lifetime: <b>1 hour</b>. Minimum: 15 minutes. Maximum: the role's <b>maximum session duration</b>, which you set from <b>1 to 12 hours</b>.",kv:[["Default","1 h",1],["Range","15 min – role max"],["Role max","1–12 h"]]},
+ {at:"chain",bad:true,t:"Role chaining is capped",d:"<b>Role chaining</b> means using one role's credentials to assume another role. A chained session lasts <b>1 hour at most</b>, whatever the role's maximum says.",kv:[["Chained session","max 1 h",1]]},
+ {at:"api",t:"Calls act as the role",d:"Requests signed with these credentials get the <b>role's</b> permissions. The caller's own permissions don't add on: it swaps hats.",kv:[["Permissions","the role's only",1]]},
+ {at:"exp",t:"Expiry is the safety net",d:"When the credentials expire they stop working. There's no long-lived key to rotate or leak. To cut off sessions early, the console's <b>Revoke active sessions</b> adds a deny for tokens issued before that moment.",kv:[["After expiry","denied",1]]},
+ {at:"other",t:"Other ways to get temporary credentials",d:"<b>AssumeRoleWithSAML</b>: a company login using SAML 2.0 (a standard for single sign-on). <b>AssumeRoleWithWebIdentity</b>: a login from an OpenID Connect provider such as Google; for mobile apps AWS recommends Amazon Cognito (SEC bible). <b>GetSessionToken</b>: temporary credentials for an IAM user, often to prove MFA; 15 min to 36 h, default 12 h (root: 1 h max).",kv:[["SAML","AssumeRoleWithSAML"],["OIDC","AssumeRoleWithWebIdentity"],["MFA for a user","GetSessionToken",1]]}],
+ scope:"🆕 STS has <b>Regional</b> endpoints (<code>sts.us-east-1.amazonaws.com</code>) and a legacy global one (<code>sts.amazonaws.com</code>). Current AWS SDKs and AWS CLI v2 use the <b>Regional</b> endpoint by default. The roles themselves stay Global.",
+ mn:"<b>“Short-Term Sticker”</b>: STS hands you a visitor sticker that fades after an hour."},
+
+{type:"stepper",nav:"Cross-account",title:"Cross-account access",sub:"Two ways for Account A to use something in Account B, and the vendor trap.",
+ svg:{w:640,h:320,zones:[[10,40,295,130,"Account A"],[10,195,295,115,"Vendor account"],[335,40,295,270,"Account B"]],
+  nodes:[{id:"dev",x:28,y:85,w:200,h:50,t:"developer user",s:"may call AssumeRole"},{id:"vendor",x:28,y:240,w:200,h:50,t:"vendor app",s:"passes an ExternalId"},
+   {id:"role",x:355,y:80,w:255,h:50,t:"role ReadReports",s:"trust policy: Account A",k:"acc"},{id:"bkt",x:355,y:180,w:125,h:50,t:"bucket",s:"bucket policy"},{id:"ext",x:495,y:245,w:120,h:50,t:"ExternalId",s:"trust condition",k:"teal"}],
+  wires:[["dev","role","AssumeRole"],["role","bkt","reads"],["dev","bkt","pattern 2"],["vendor","ext"],["ext","role"]]},
+ steps:[
+ {at:"dev",on:["dev","role","bkt"],t:"Two accounts, no access yet",d:"The developer's user lives in Account A. The data lives in Account B. By default, identities in A can do <b>nothing</b> in B.",kv:[["A → B","denied by default",1]]},
+ {at:"role",t:"Pattern 1, step 1: B trusts A",d:"In B, create a role whose <b>trust policy</b> names Account A (or one role in A) as the Principal. Give the role permission policies for the data.",kv:[["Trust Principal","arn:aws:iam::111111111111:root",1]]},
+ {at:"dev",t:"Pattern 1, step 2: A allows the call",d:"In A, give the developer an identity policy that allows <code>sts:AssumeRole</code> on B's role ARN. <b>Both sides must agree</b>: B trusts, A allows.",kv:[["A's policy","Allow sts:AssumeRole",1],["Resource","B's role ARN"]]},
+ {at:"bkt",on:["role","bkt"],t:"Pattern 1, step 3: work inside B",d:"The developer assumes the role and now acts <b>inside B</b> with the role's permissions. For that session, A's own permissions don't apply.",kv:[["Acting as","B's role",1]]},
+ {at:"bkt",on:["dev","bkt"],t:"Pattern 2: a resource-based policy",d:"For services with resource-based policies (like S3), B can name Account A as the Principal in the bucket policy instead. A's user still needs an identity policy allowing the action. No hat swap: the user keeps its own identity and permissions.",kv:[["Needs","bucket policy in B + identity policy in A",1]]},
+ {at:"ext",on:["vendor","ext","role"],t:"The vendor trap: confused deputy",d:"A vendor's app assumes roles in many customers' accounts. Another customer could trick the vendor into using <i>your</i> role ARN. Fix: the trust policy requires <code>sts:ExternalId</code> to equal a secret ID unique to you, which the vendor passes on every call.",kv:[["Condition","sts:ExternalId = your ID",1],["Stops","confused deputy"]]}],
+ scope:"Cross-account access always involves <b>two accounts</b>: a trust policy or resource policy in the account that <b>owns the resource</b>, plus an Allow in the <b>caller's</b> account.",
+ mn:"<b>“Extra ID at the door”</b>: the door to your account asks the vendor for an extra ID card before it opens."},
+
+{type:"lesson",nav:"Boundaries",title:"Permissions boundaries",sub:"A ceiling, not a gift.",
+ steps:[
+ ["Context","You want developers to create roles for their own apps, but never a role more powerful than you would allow."],
+ ["What","A <b>permissions boundary</b> is a managed policy that you set as the <b>maximum</b> permissions a user or role can ever have. On its own it grants <b>nothing</b>."],
+ ["How it combines","An action is allowed only if <b>both</b> the identity's policies <b>and</b> the boundary allow it. Effective permissions are the <b>overlap</b>."],
+ ["Web dev picture","Like a Content-Security-Policy header: it never adds a script to your page; it only caps which scripts may run."],
+ ["Delegation","Let developers call <code>iam:CreateRole</code> only with the condition <code>iam:PermissionsBoundary</code> = your boundary. Every role they create is capped, so they can't escalate."],
+ ["Rules","Boundaries attach to <b>users and roles</b> only, never groups. A boundary must be a <b>managed</b> policy (AWS or customer managed), not inline."]],
+ svgRaw:`<svg viewBox="0 0 640 230" role="img" aria-label="Permissions boundary overlap"><rect x="40" y="20" width="330" height="150" rx="16" style="fill:var(--teal-soft);stroke:var(--teal);stroke-width:2"/><rect x="250" y="20" width="350" height="150" rx="16" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2;fill-opacity:.7"/><rect x="250" y="20" width="120" height="150" style="fill:var(--ok-soft);stroke:var(--ok);stroke-width:2.5"/><text class="zl" x="56" y="46">identity policy allows</text><text x="56" y="100" style="font:600 14px var(--mono);fill:var(--ink)">iam:*</text><text class="zl" x="386" y="46">boundary allows</text><text x="420" y="100" style="font:600 14px var(--mono);fill:var(--ink)">sts:*</text><text class="zl" x="262" y="46">both</text><text x="272" y="100" style="font:600 14px var(--mono);fill:var(--ok)">s3:*</text><text x="262" y="150" style="font:600 11px var(--mono);fill:var(--ok)">effective</text><text x="40" y="200" style="font:500 12px var(--mono);fill:var(--muted)">s3:* allowed · iam:* denied (outside boundary) · sts:* denied (no identity Allow)</text></svg>`,
+ scope:"A boundary attaches to <b>one IAM user or role</b> (never a group) in <b>one account</b>.",
+ mn:"<b>“Bound-airy fence, empty gift box”</b>: an airy fence around the yard and an empty gift box inside. It limits; it gives nothing."},
+
+{type:"lesson",nav:"Organizations",title:"AWS Organizations",sub:"Many accounts, managed as one.",
+ steps:[
+ ["Context","Companies run many AWS accounts (dev, test, prod, one per team) so a mistake in one can't hurt the others. Managing each one by hand doesn't scale."],
+ ["What","<b>AWS Organizations</b> groups accounts under one <b>management account</b>. Every other account is a <b>member account</b>. Think of a monorepo with many workspaces."],
+ ["OUs","Accounts sit in <b>organizational units (OUs)</b>: folders under the organization's <b>root</b>. OUs nest up to <b>5 levels</b> deep. Each account is in exactly one place (the root or one OU)."],
+ ["Billing","<b>Consolidated billing</b>: one bill, paid by the management account. Usage across accounts is combined, so you reach volume pricing tiers sooner."],
+ ["Feature sets","<b>All features</b> (the default) turns on central policies such as the guardrails in the next chapter. <b>Consolidated billing only</b> does just the bill."],
+ ["New accounts","Accounts you <b>create</b> from the organization get a role named <b>OrganizationAccountAccessRole</b> that admins in the management account can assume. Accounts you <b>invite</b> don't get it; you create it yourself."],
+ ["Helpful extras","<b>Delegated administrator</b>: let a member account manage a service for the whole organization, so people stay out of the management account. <b>aws:PrincipalOrgID</b>: a condition that allows every account in your organization in a resource-based policy, without listing them."],
+ ["🆕 Root access, centrally","Since November 2024, the management account (or a delegated admin) can <b>remove root passwords</b> from member accounts and run root-only tasks there through short root sessions (<code>sts:AssumeRoot</code>)."]],
+ svg:{w:640,h:270,nodes:[{id:"mgmt",x:225,y:8,w:190,h:46,t:"management account",s:"pays the bill",k:"acc"},{id:"root",x:255,y:82,w:130,h:40,t:"root"},{id:"ouP",x:60,y:145,w:170,h:44,t:"OU: Prod",k:"teal"},{id:"ouD",x:410,y:145,w:170,h:44,t:"OU: Dev",k:"teal"},
+  {id:"a1",x:15,y:218,w:120,h:40,t:"acct Shop"},{id:"a2",x:155,y:218,w:120,h:40,t:"acct Pay"},{id:"a3",x:410,y:218,w:170,h:40,t:"acct Sandbox"}],
+  wires:[["mgmt","root","manages"],["root","ouP"],["root","ouD"],["ouP","a1"],["ouP","a2"],["ouD","a3"]]},
+ scope:"An organization is <b>Global</b>. It has exactly <b>one management account</b>, and an account belongs to <b>one organization</b> at a time.",
+ mn:"<b>“Organ-eye-zation”</b>: a giant eye on top of a pipe organ, watching every account pipe."},
+
+{type:"stepper",nav:"SCPs & RCPs",title:"SCPs and RCPs: guardrails for whole accounts",sub:"Caps for principals (SCPs) and caps for resources (RCPs).",
+ svg:{w:640,h:300,nodes:[{id:"root",x:20,y:15,w:205,h:50,t:"root",s:"SCP: FullAWSAccess"},{id:"ou",x:20,y:120,w:205,h:50,t:"OU: Prod",s:"SCP: deny other Regions",k:"acc"},{id:"acct",x:20,y:230,w:205,h:50,t:"member account",s:"gets the overlap of all",k:"teal"},
+  {id:"mgmt",x:265,y:15,w:180,h:50,t:"management acct",s:"✗ SCPs don't apply"},{id:"slr",x:265,y:120,w:180,h:50,t:"service-linked role",s:"✗ SCPs don't apply"},{id:"user",x:265,y:230,w:180,h:50,t:"IAM role",s:"still needs an Allow"},
+  {id:"rcp",x:480,y:15,w:145,h:50,t:"RCP",s:"cap on resources",k:"acc"},{id:"bkt",x:480,y:230,w:145,h:50,t:"bucket",s:"outsiders blocked"}],
+  wires:[["root","ou","inherits"],["ou","acct","inherits"],["acct","user","caps"],["rcp","bkt","caps"]]},
+ steps:[
+ {at:"user",on:["acct","user"],t:"An SCP is a cap for principals",d:"A <b>service control policy (SCP)</b> sets the <b>maximum</b> permissions for IAM users and roles in member accounts. It works like a permissions boundary, but for a whole account or OU at once.",kv:[["Caps","users and roles in member accounts",1]]},
+ {at:"ou",on:["root","ou","acct"],t:"Attach and inherit",d:"You attach SCPs to the <b>root</b>, an <b>OU</b> or an <b>account</b>. They <b>inherit downward</b>: an account gets only what every SCP above it allows.",kv:[["Attach to","root · OU · account",1],["Inheritance","down the tree"]]},
+ {at:"root",t:"FullAWSAccess by default",d:"When SCPs are on, <b>FullAWSAccess</b> is attached everywhere, so nothing is blocked yet. <b>Deny-list style</b>: keep it and add Deny SCPs. <b>Allow-list style</b>: replace it with SCPs that allow only certain services.",kv:[["Default","FullAWSAccess",1]]},
+ {at:"user",t:"SCPs never grant",d:"An SCP <b>grants nothing</b>. Users and roles still need IAM policies that allow the action. An SCP even limits the <b>root user</b> of a member account.",kv:[["Grants?","no",1],["Limits member root?","yes"]]},
+ {at:"mgmt",on:["mgmt","slr"],t:"What SCPs don't touch",d:"SCPs don't affect the <b>management account</b> (none of its users or roles), and they don't affect <b>service-linked roles</b>. So keep workloads out of the management account.",kv:[["Management account","not affected",1],["Service-linked roles","not affected"]]},
+ {at:"ou",t:"🆕 Recent changes to SCPs",d:"Since September 2025, SCPs support the <b>full IAM policy language</b>: conditions in Allow statements, <code>NotAction</code> with Allow, and specific resource ARNs. Current limits: up to <b>10 SCPs</b> attached per root, OU or account, and <b>10,240 characters</b> per SCP. Older study guides say 5 and 5,120.",kv:[["Per target","10 SCPs",1],["Size","10,240 chars"]]},
+ {at:"rcp",on:["rcp","bkt"],t:"🆕 RCPs cap resources",d:"A <b>resource control policy (RCP)</b>, launched November 2024, sets the <b>maximum</b> permissions on <b>resources</b> in member accounts, <b>whoever calls</b>, including principals from outside your organization. Example: “nobody outside our organization may read any of our buckets.”",kv:[["Caps","resources",1],["Even for","outside callers"]]},
+ {at:"rcp",t:"RCP rules",d:"<b>RCPFullAWSAccess</b> is attached automatically and can't be detached. RCPs work with a list of supported services (S3 and STS among them). Like SCPs, they <b>grant nothing</b> and don't affect the management account or service-linked roles. Up to <b>5 RCPs</b> per root, OU or account.",kv:[["Default","RCPFullAWSAccess",1],["Per target","5"]]}],
+ scope:"SCPs and RCPs attach to the <b>root, an OU or an account</b> of an organization, and apply to <b>member accounts only</b>.",
+ mn:"<b>“Scary Cap”</b> (SCP) sits on people's heads; <b>“Red Cap”</b> (RCP) sits on the treasure chests."},
+
+{type:"stepper",nav:"Evaluation",title:"Policy evaluation: allow or deny?",sub:"Walk one request through every check, in AWS's order.",
+ svg:{w:640,h:380,nodes:[{id:"req",x:30,y:10,w:300,h:36,t:"request arrives"},{id:"d1",x:30,y:56,w:300,h:36,t:"1 explicit Deny anywhere?",k:"bad"},{id:"d2",x:30,y:102,w:300,h:36,t:"2 RCPs allow it?"},{id:"d3",x:30,y:148,w:300,h:36,t:"3 SCPs allow it?"},
+  {id:"d4",x:30,y:194,w:300,h:36,t:"4 resource policy allows?"},{id:"d5",x:30,y:240,w:300,h:36,t:"5 identity policy allows?"},{id:"d6",x:30,y:286,w:300,h:36,t:"6 boundary allows?"},{id:"d7",x:30,y:332,w:300,h:36,t:"7 session policy allows?"},
+  {id:"deny",x:410,y:140,w:200,h:56,t:"DENY",s:"explicit or implicit",k:"bad"},{id:"allow",x:410,y:332,w:200,h:36,t:"ALLOW",k:"ok"}],
+  wires:[["req","d1"],["d1","d2","no"],["d2","d3","yes"],["d3","d4","yes"],["d4","d5"],["d5","d6","yes"],["d6","d7","yes"],["d7","allow","yes","ok"],
+   ["d1","deny","yes","bad"],["d2","deny","","bad"],["d3","deny","","bad"],["d5","deny","","bad"],["d6","deny","","bad"]]},
+ steps:[
+ {at:"req",t:"Start: implicit deny",d:"Every request starts <b>denied</b>. Something must allow it, and nothing may deny it.",kv:[["Starting point","implicit deny",1]]},
+ {at:"d1",bad:true,t:"1. Any explicit Deny?",d:"AWS checks <b>every</b> applicable policy (RCPs, SCPs, resource-based, identity-based, boundaries, session policies). If even one statement says <b>Deny</b> for this request, the answer is <b>DENY</b>. Nothing overrides it.",kv:[["Explicit Deny found","final DENY",1]]},
+ {at:"d2",t:"2. Do the RCPs allow it?",d:"If the organization's RCPs don't allow the action on this resource, the answer is DENY.",kv:[["No Allow in RCPs","DENY",1]]},
+ {at:"d3",t:"3. Do the SCPs allow it?",d:"If the SCPs on the caller's account don't allow it, the answer is DENY.",kv:[["No Allow in SCPs","DENY",1]]},
+ {at:"d4",t:"4. Does a resource-based policy allow it?",d:"In the <b>same account</b>, an Allow from <b>either</b> the resource-based policy <b>or</b> the identity-based policy is enough. <b>Cross-account</b>, you need an Allow on <b>both</b> sides.",kv:[["Same account","identity OR resource Allow",1],["Cross-account","identity AND resource Allow"]]},
+ {at:"d5",t:"5. Does an identity-based policy allow it?",d:"No Allow from the identity's policies (and none from a resource policy) means DENY.",kv:[["No Allow anywhere","implicit DENY",1]]},
+ {at:"d6",t:"6. Does the boundary allow it?",d:"If the user or role has a permissions boundary that doesn't allow the action, DENY.",kv:[["Outside boundary","DENY",1]]},
+ {at:"d7",t:"7. Does the session policy allow it?",d:"A <b>session policy</b> is an optional policy you pass when you assume a role, to narrow that one session further. If one was passed and doesn't allow the action, DENY.",kv:[["Session policy","narrows one session",1]]},
+ {at:"allow",t:"ALLOW",d:"Passed every check: the request is allowed. Effective permissions are the <b>overlap</b> of everything that applies.",kv:[["Result","ALLOW",1]]},
+ {at:"d1",bad:true,on:["d1","deny"],t:"Example",d:"A user has <b>AdministratorAccess</b>, but an SCP on their OU denies <code>s3:DeleteObject</code>. Step 1 finds the explicit Deny, so the result is DENY, even for an admin.",kv:[["Identity","Allow *"],["SCP","Deny s3:DeleteObject",1],["Result","DENY"]]}],
+ mn:"<b>“Deny Dynamite”</b>: one stick of Deny dynamite blows up any number of Allows."},
+
+{type:"lesson",nav:"Identity Center",title:"IAM Identity Center",sub:"One sign-in for every account.",
+ steps:[
+ ["Context","With 20 accounts, creating IAM users in each one is chaos: 20 passwords per person, and leavers you forget to remove. People want one login."],
+ ["What","<b>IAM Identity Center</b> (formerly AWS Single Sign-On) gives your workforce one sign-in portal for every account in the organization, and for business apps. Like “Sign in with Google” across many sites."],
+ ["Identity source","Where the users come from: the built-in <b>Identity Center directory</b>, <b>Active Directory</b>, or an <b>external identity provider</b> such as Okta or Microsoft Entra ID, connected with SAML 2.0 (SCIM keeps users in sync)."],
+ ["Permission sets","A <b>permission set</b> is a template of policies. You assign “group + permission set + account”, and Identity Center creates a matching IAM role in that account."],
+ ["Flow","The user signs in once. The portal lists their accounts and roles. One click gives them temporary credentials. No IAM users and no long-lived keys."],
+ ["Where you set it up","You enable it from the organization's <b>management account</b>, and can hand day-to-day admin to a delegated administrator account."]],
+ svg:{w:640,h:250,nodes:[{id:"src",x:10,y:12,w:150,h:50,t:"identity source",s:"directory / Okta"},{id:"user",x:10,y:110,w:150,h:50,t:"workforce user",s:"one sign-in"},{id:"ic",x:205,y:110,w:175,h:50,t:"Identity Center",s:"portal · home Region",k:"teal"},{id:"ps",x:205,y:195,w:175,h:46,t:"permission set",s:"policy template",k:"acc"},
+  {id:"rA",x:430,y:25,w:200,h:44,t:"role in acct Shop"},{id:"rB",x:430,y:113,w:200,h:44,t:"role in acct Pay"},{id:"rC",x:430,y:200,w:200,h:44,t:"role in acct Sandbox"}],
+  wires:[["src","user","users from"],["user","ic","signs in"],["ps","ic"],["ic","rA"],["ic","rB","creates role"],["ic","rC"]]},
+ scope:"An organization instance of Identity Center has one <b>home (primary) Region</b>, chosen when you enable it. 🆕 It can now be <b>replicated to more Regions</b> (not when Active Directory is the identity source). The permissions it creates are IAM roles, so they're Global inside each account.",
+ mn:"<b>“Identity Center stage”</b>: one stage door, and behind it a hallway of doors, one to every account."},
+
+{type:"compare",nav:"All policy types",title:"Every policy type, side by side",sub:"★ marks rows the exam loves.",cols:["Attaches to","Grants?","Lives where"],rows:[
+ ["AWS managed",0,"Users, groups, roles","Yes","Written by AWS; can't edit"],
+ ["Customer managed",0,"Users, groups, roles","Yes","Your account; up to 5 versions"],
+ ["Inline",0,"One user, group or role","Yes","Inside that identity; deleted with it"],
+ ["Resource-based",1,"A resource (e.g. bucket policy)","Yes, can name other accounts","On the resource; has a Principal"],
+ ["Trust policy",1,"A role","Says who may assume","On the role (a resource-based policy)"],
+ ["Permissions boundary",1,"Users and roles (not groups)","<b>No</b>, caps only","One account; managed policy only"],
+ ["SCP",1,"Root, OU, account","<b>No</b>, caps principals","Organization; not the management account"],
+ ["RCP",1,"Root, OU, account","<b>No</b>, caps resources","Organization; not the management account"],
+ ["Session policy",0,"One assumed-role session","<b>No</b>, narrows only","Passed in the AssumeRole call"]]},
+
+{type:"tree",nav:"Which tool?",title:"Pick the right IAM tool",sub:"Answer the questions; get the tool with the reason.",root:{q:"What do you want to control?",opts:[
+ ["What one person or app may do",{q:"Who is it?",opts:[["Code on an EC2 instance",{a:"An IAM role via an instance profile",why:"Temporary credentials rotate automatically. Never store access keys on the instance."}],["Staff across many accounts",{a:"IAM Identity Center + permission sets",why:"One sign-in, roles created in each account, no IAM users."}],["A partner's AWS account",{a:"A cross-account role (with ExternalId for a vendor)",why:"Their account assumes your role; ExternalId stops the confused deputy."}]]}],
+ ["The most someone can ever get",{q:"How wide?",opts:[["One user or role",{a:"Permissions boundary",why:"Caps that identity; grants nothing. Use with iam:PermissionsBoundary to delegate role creation safely."}],["Every principal in an account or OU",{a:"SCP",why:"Caps users and roles in member accounts, including member root. Not the management account."}],["Every resource, even against outside callers",{a:"RCP",why:"Caps access to resources in member accounts, whoever calls."}]]}],
+ ["Who may access one resource",{a:"A resource-based policy",why:"Its Principal element can name other accounts; add aws:PrincipalOrgID to allow your whole organization."}]]}},
+
+{type:"numbers",nav:"The numbers",title:"The numbers wall",sub:"Guess, then tap to flip.",cards:[
+ ["Global","scope","Where IAM lives","Users, groups, roles and policies have no Region.","They belong to one account."],
+ ["2","keys","Access keys per user","Two, so you can rotate: create the new one, switch, delete the old.",""],
+ ["10","groups","Groups per user","A user can be in up to 10 groups. Groups can't nest.",""],
+ ["5,000","users","IAM users per account","Prefer Identity Center for people.",""],
+ ["1 h","default","AssumeRole default","3,600 seconds. Minimum 15 minutes.",""],
+ ["12 h","max","Role max session","The role's maximum session duration: 1 to 12 hours.","Role chaining: 1 hour max."],
+ ["36 h","max","GetSessionToken max","15 min to 36 h, default 12 h.","Root user: 1 hour max."],
+ ["20","per role","Managed policies per role","Default 20, can be raised to 25.","Per user: 10 (up to 20). Per group: 10."],
+ ["1,000","roles","Roles per account","Default 1,000; can be raised to 10,000.",""],
+ ["6,144","chars","Managed policy size","Customer managed policy, whitespace not counted.","Inline totals: user 2,048 · group 5,120 · role 10,240."],
+ ["5","versions","Managed policy versions","A customer managed policy keeps up to 5 versions for rollback.",""],
+ ["1","role","Roles per instance profile","One role per instance profile, one profile per instance.",""],
+ ["10","accounts","Default accounts per org","An adjustable quota; ask for more.",""],
+ ["5","levels","OU nesting depth","OUs can be nested five levels deep under the root.",""],
+ ["10","SCPs","SCPs per root/OU/account","🆕 Up to 10, each up to 10,240 characters.","RCPs: 5 per target, 5,120 characters."]]},
+
+{type:"deep",nav:"Nano facts",title:"Nano facts",sub:"Every small rule, grouped. Open what you need.",groups:[
+ {h:"Root user",items:["One per account; full access; IAM policies in the account can't limit it. An SCP can limit a member account's root.","Protect it with MFA; don't create root access keys.","Root-only tasks include: change account email, name or root password; close the account; change the Support plan.","🆕 (Nov 2024) Organizations can centrally remove root credentials from member accounts and run root-only tasks with short root sessions (sts:AssumeRoot)."]},
+ {h:"Users, groups, credentials",items:["IAM users: long-lived identity with an optional console password and up to 2 access keys.","Groups hold users only; no nesting; a user can be in up to 10 groups; a group can't be a Principal.","Password policy: set once for the account (length, complexity, expiry, reuse).","MFA options: authenticator app, hardware security key (passkey), hardware TOTP token.","Credential report: an account-wide CSV of every user and the status of their passwords, keys and MFA.","Last accessed information (Access Advisor): which services an identity actually used, and when. Use it to trim permissions toward least privilege."]},
+ {h:"Policies",items:["Everything is implicitly denied until something allows it.","Statement elements: Effect, Action, Resource, Condition (plus Principal in resource-based policies, and optional Sid as a label).","NotAction / NotResource: match everything except what's listed.","Policy variables: ${aws:username} lets one policy give each user their own folder, e.g. arn:aws:s3:::home/${aws:username}/*.","Useful condition keys: aws:SourceIp, aws:RequestedRegion, aws:MultiFactorAuthPresent, aws:PrincipalOrgID, aws:SecureTransport (HTTPS only), sts:ExternalId.","AWS managed policies can't be edited; copy one into a customer managed policy to change it."]},
+ {h:"Roles & STS",items:["A role has a trust policy (who may assume) and permission policies (what it may do). No password, no keys.","Assuming a role replaces your permissions for that session; with a resource-based policy you keep your own.","AssumeRole: 15 min to the role's max (1–12 h), default 1 h. Role chaining: 1 h max.","Session policy: optional, passed at AssumeRole time, can only narrow the session.","iam:PassRole is needed to hand a role to a service (e.g. attach it to an EC2 instance).","Service-linked roles are created by a service; you can't change their permissions; SCPs and RCPs don't affect them.","Revoke active sessions: adds a Deny for credentials issued before now.","🆕 Current SDKs and CLI v2 call Regional STS endpoints by default; the global endpoint is legacy."]},
+ {h:"Organizations",items:["One management account; it pays (consolidated billing) and isn't affected by SCPs or RCPs.","OUs nest up to 5 levels under the root.","Created accounts get OrganizationAccountAccessRole; invited accounts don't (create it yourself).","All features mode is needed for SCPs, RCPs and other organization policies; consolidated billing only mode is just the bill.","Delegated administrator: a member account that manages a service for the whole organization.","Other organization policies (they manage settings, not permissions): tag policies, backup policies, AI services opt-out, and 🆕 declarative policies (Dec 2024) that enforce service settings.","AWS Control Tower sets up a multi-account landing zone with ready-made guardrails (built on Organizations and SCPs)."]},
+ {h:"Checking tools",items:["IAM Access Analyzer: finds resources shared with outside accounts (external access), unused roles, keys and permissions (unused access), checks your policy grammar (validation) and can generate a least-privilege policy from logged activity.","Policy simulator: tests what a policy allows before you attach it."]}]},
+
+{type:"traps",nav:"Trap cards",title:"Trap cards",sub:"Decide true or false, then tap.",cards:[
+ ["Scope","You must create IAM users in each Region you use.","<b>False.</b> IAM is Global. One user works in every Region of the account."],
+ ["Groups","A group can contain another group.","<b>False.</b> Groups contain users only."],
+ ["Groups","You can name an IAM group as the Principal in a bucket policy.","<b>False.</b> A group isn't an identity and can't be a Principal."],
+ ["Boundary","A permissions boundary that allows s3:* gives the user S3 access.","<b>False.</b> A boundary only caps. The user still needs an identity policy that allows s3:*."],
+ ["Boundary","You can attach a permissions boundary to a group.","<b>False.</b> Users and roles only."],
+ ["SCP","An SCP that allows s3:* lets every user in the OU use S3.","<b>False.</b> SCPs never grant. Users still need IAM policies."],
+ ["SCP","SCPs restrict users and roles in the management account.","<b>False.</b> The management account isn't affected by SCPs."],
+ ["SCP","An SCP can restrict the root user of a member account.","<b>True.</b> SCPs apply to every principal in member accounts, root included."],
+ ["Evaluation","An Allow in an identity policy beats a Deny in an SCP.","<b>False.</b> An explicit Deny anywhere always wins."],
+ ["Roles","An IAM role has long-lived access keys like a user.","<b>False.</b> A role has no keys; assuming it gives temporary credentials."],
+ ["STS","Role chaining can give a 12-hour session.","<b>False.</b> Chained sessions last 1 hour at most."],
+ ["Cross-account","For cross-account access, an Allow in the resource's bucket policy alone is enough.","<b>False.</b> Cross-account needs an Allow on both sides: the resource policy and the caller's identity policy."],
+ ["Organizations","Invited accounts automatically get OrganizationAccountAccessRole.","<b>False.</b> Only accounts created from the organization get it."]]},
+
+{type:"triggers",nav:"Exam triggers",title:"Exam triggers",sub:"When the question says this, think that.",items:[
+ ["“Application on EC2 needs to call AWS APIs”","IAM role attached through an instance profile (no access keys)"],
+ ["“Third party / vendor needs access to our account”","Cross-account role with an ExternalId condition"],
+ ["“Developers may create roles but must not escalate privileges”","Permissions boundary + iam:PermissionsBoundary condition"],
+ ["“Prevent all accounts in an OU from using a service or Region”","SCP (deny, e.g. with aws:RequestedRegion)"],
+ ["“Nobody outside our organization may access our resources”","RCP (or aws:PrincipalOrgID in resource policies)"],
+ ["“Single sign-on to many AWS accounts with our corporate directory”","IAM Identity Center + permission sets"],
+ ["“Users from a SAML identity provider need AWS credentials”","Identity Center, or AssumeRoleWithSAML to an IAM role"],
+ ["“Require MFA for sensitive API calls”","Condition aws:MultiFactorAuthPresent (GetSessionToken for CLI)"],
+ ["“Find resources shared with external accounts”","IAM Access Analyzer"],
+ ["“Find unused permissions to reach least privilege”","Last accessed information / Access Analyzer unused access"],
+ ["“Allow every account in our organization in a bucket policy”","Condition aws:PrincipalOrgID"],
+ ["“Temporary credentials”","STS (AssumeRole and friends)"]]}
+],
+quiz:[
+ {q:"What is the scope of IAM users, groups, roles and policies?",o:["Global, within one account","One Region","One Availability Zone","One VPC"],a:0,e:"IAM has no Regions. Its identities belong to one account and work in all of that account's Regions.",
+  r:{q:"You create an IAM role while the console shows us-east-1. Where can that role be used?",o:["In every Region of that account","Only in us-east-1","Only in the AZ you chose","In every account in the organization"],a:0,e:"IAM is Global, so the Region shown in the console doesn't matter."}},
+ {q:"Who is the root user of an AWS account?",o:["The identity created with the account's sign-up email, with full access","The first IAM user you create","An AWS employee who manages your account","Any user in a group named Admins"],a:0,e:"Root is the sign-up email login. It can do everything in the account.",
+  r:{q:"Which identity has full access to an account by default and can't be limited by IAM policies inside that account?",o:["The root user","An IAM user with AdministratorAccess","An IAM group named Admins","Any IAM role"],a:0,e:"IAM policies can't limit root. Only an SCP (for member accounts) can."}},
+ {q:"Which task requires signing in as the root user?",o:["Closing the AWS account","Creating an IAM user","Attaching a policy to a group","Calling sts:AssumeRole"],a:0,e:"Closing the account is a root-only task.",
+  r:{q:"Which of these can only the root user do?",o:["Change the AWS Support plan","Create an IAM role","Create access keys for an IAM user","Read a policy document"],a:0,e:"Changing the Support plan is a root-only task."}},
+ {q:"What is the best first step to protect the root user?",o:["Turn on MFA and stop using root for daily work","Share its password only with the team lead","Create two access keys for root","Attach a Deny policy to root"],a:0,e:"MFA adds a second proof at sign-in. Daily work uses other identities.",
+  r:{q:"A new account was just created. What should you do with the root user?",o:["Enable MFA on it and use other identities for everyday tasks","Create access keys for it so scripts can run","Delete it","Add it to an IAM group"],a:0,e:"You can't delete root; you lock it down with MFA and avoid using it."}},
+ {q:"How many access keys can one IAM user have at a time?",o:["2","1","5","Unlimited"],a:0,e:"Two lets you rotate: create the new key, switch, then delete the old one.",
+  r:{q:"A user wants to rotate their access key without downtime. What's the most keys they can hold at once?",o:["2","1","3","10"],a:0,e:"The limit is 2 keys per user, which is exactly enough for rotation."}},
+ {q:"Can an IAM group contain another group?",o:["No, groups contain users only","Yes, up to 5 levels","Yes, with no limit","Only inside AWS Organizations"],a:0,e:"Groups can't be nested.",
+  r:{q:"You try to put the group Interns inside the group Developers. What happens?",o:["It isn't possible: groups can't be nested","Interns inherit Developers' permissions","Developers inherit Interns' permissions","It works only with inline policies"],a:0,e:"A group can hold users only."}},
+ {q:"Can an IAM group be named as the Principal in a resource-based policy?",o:["No, a group isn't an identity that can be a Principal","Yes, always","Only in inline policies","Only for cross-account access"],a:0,e:"Groups only collect users for permissions. Name the users or roles instead.",
+  r:{q:"A bucket policy should allow the group DataTeam. What's true?",o:["You can't name a group as a Principal; name the users or a role instead","Put the group's ARN in the Principal element","Groups are allowed only with a Condition","Use the group name without an ARN"],a:0,e:"A group is not a Principal."}},
+ {q:"What can a new IAM user with no policies do?",o:["Nothing: every request is implicitly denied","Read-only access to everything","Full access","Manage only their own password and keys, by default"],a:0,e:"IAM denies everything unless a policy allows it.",
+  r:{q:"You create an IAM user and attach nothing to it or its groups. What happens when it calls s3:ListBucket?",o:["Denied, because nothing allows it","Allowed, because users get read access","Allowed, because S3 is public by default","Denied only outside us-east-1"],a:0,e:"Default is implicit deny."}},
+ {q:"Which policy element names the API calls a statement covers?",o:["Action","Effect","Resource","Condition"],a:0,e:"Action lists calls like s3:GetObject.",
+  r:{q:"In a policy statement, which element holds the ARN of the thing being accessed?",o:["Resource","Action","Effect","Principal"],a:0,e:"Resource names things by ARN; Action names API calls."}},
+ {q:"Which policies contain a Principal element?",o:["Resource-based policies, including role trust policies","Identity-based policies","Permissions boundaries","Every policy"],a:0,e:"Identity-based policies don't need one: the attached identity is the principal.",
+  r:{q:"Why does a policy attached to an IAM user have no Principal element?",o:["The user it's attached to is the principal","Principal is only allowed in SCPs","Principal is optional decoration","Users can't be principals"],a:0,e:"Principal appears in resource-based policies, like a bucket policy or trust policy."}},
+ {q:"A permission must belong to exactly one user and be deleted with that user. Which policy type fits?",o:["Inline policy","AWS managed policy","Customer managed policy","Permissions boundary"],a:0,e:"Inline policies are 1-to-1 with their identity.",
+  r:{q:"What happens to an inline policy when you delete the user it's embedded in?",o:["It's deleted too","It moves to the account's policy list","It's attached to the user's groups","It becomes a customer managed policy"],a:0,e:"Inline policies live and die with their identity."}},
+ {q:"Can you edit an AWS managed policy?",o:["No; copy it into a customer managed policy and edit that","Yes, any time","Only as root","Only in us-east-1"],a:0,e:"AWS writes and updates AWS managed policies.",
+  r:{q:"You need ReadOnlyAccess minus one service. What do you do?",o:["Copy it into a customer managed policy and change the copy","Edit ReadOnlyAccess directly","Ask AWS Support to edit it","Add an inline policy to ReadOnlyAccess"],a:0,e:"AWS managed policies can't be changed."}},
+ {q:"How many versions does a customer managed policy keep?",o:["5","1","10","Unlimited"],a:0,e:"Up to 5, so you can roll back to an earlier one.",
+  r:{q:"You edit a customer managed policy for the sixth time. What must happen first?",o:["Delete an older version, because only 5 are kept","Nothing, versions are unlimited","Create a new policy","Detach the policy"],a:0,e:"The limit is 5 versions per managed policy."}},
+ {q:"What does an IAM role have instead of a password or access keys?",o:["Temporary credentials issued when it's assumed","A shared password","Permanent access keys","An MFA device only"],a:0,e:"Assuming a role returns credentials that expire.",
+  r:{q:"Why are roles safer than IAM users for applications?",o:["They give temporary credentials that expire, so no long-lived keys can leak","They have stronger passwords","They can't be used from code","They skip policy evaluation"],a:0,e:"No long-lived secret exists to leak."}},
+ {q:"What does a role's trust policy define?",o:["Who may assume the role","What the role may do","The maximum permissions of the role","Which Regions the role works in"],a:0,e:"Permission policies define what it may do.",
+  r:{q:"Which part of a role says what the role may do once assumed?",o:["Its permission policies","Its trust policy","Its instance profile","Its session token"],a:0,e:"Trust = who may assume; permissions = what it may do."}},
+ {q:"How many roles can an instance profile hold?",o:["1","2","5","10"],a:0,e:"One role per instance profile.",
+  r:{q:"An EC2 instance needs permissions from two roles. What's true?",o:["An instance profile holds one role, so combine the permissions in one role","Attach two instance profiles","Put both roles in one instance profile","Use an IAM group instead"],a:0,e:"One instance profile, one role."}},
+ {q:"What is a service-linked role?",o:["A role created by an AWS service, with predefined permissions you can't edit","A role you create for any service","A role that links two accounts","A group for services"],a:0,e:"The service owns its permissions.",
+  r:{q:"You want to remove one permission from a service-linked role. What's true?",o:["You can't edit its permissions; the service defines them","Edit its trust policy","Attach a boundary to it","Remove it with an inline Deny on the service"],a:0,e:"Service-linked role permissions are fixed by the service."}},
+ {q:"What permission does a user need to attach a role to an EC2 instance?",o:["iam:PassRole on that role","sts:AssumeRole","iam:CreateRole","iam:AttachGroupPolicy"],a:0,e:"Passing a role to a service needs iam:PassRole.",
+  r:{q:"Which permission stops a user from handing a service a role more powerful than they should use?",o:["iam:PassRole, limited to specific role ARNs","sts:GetSessionToken","iam:ListRoles","sts:ExternalId"],a:0,e:"Limit iam:PassRole to the roles they may pass."}},
+ {q:"What is the default lifetime of credentials from sts:AssumeRole?",o:["1 hour","15 minutes","12 hours","36 hours"],a:0,e:"3,600 seconds by default.",
+  r:{q:"A script calls AssumeRole without setting a duration. When do the credentials expire?",o:["After 1 hour","After 15 minutes","After 12 hours","Never"],a:0,e:"Default is 1 hour."}},
+ {q:"What range can a role's maximum session duration be set to?",o:["1 to 12 hours","15 minutes to 1 hour","1 to 36 hours","Any length"],a:0,e:"AssumeRole can then ask for 15 minutes up to that maximum.",
+  r:{q:"Analysts want 10-hour sessions when they assume a role. Is that possible?",o:["Yes, set the role's maximum session duration to 10 hours or more (max 12)","No, roles are capped at 1 hour","Only with role chaining","Only for IAM users"],a:0,e:"The maximum session duration can be 1–12 hours."}},
+ {q:"What is the longest session when one role assumes another (role chaining)?",o:["1 hour","12 hours","36 hours","15 minutes"],a:0,e:"Chained sessions are capped at 1 hour.",
+  r:{q:"Role A assumes role B, whose maximum session duration is 8 hours. How long can the B session last?",o:["1 hour","8 hours","12 hours","9 hours"],a:0,e:"Role chaining caps the session at 1 hour."}},
+ {q:"Which three values does STS return when you assume a role?",o:["Access key ID, secret access key and session token","Username, password and MFA code","An SSH key pair and a certificate","A role ARN only"],a:0,e:"Together they are temporary credentials.",
+  r:{q:"Which value is present in temporary credentials but not in an IAM user's long-lived access key?",o:["A session token","A secret access key","An access key ID","An account ID"],a:0,e:"The session token marks temporary credentials."}},
+ {q:"Which STS endpoint do current AWS SDKs and AWS CLI v2 use by default?",o:["The Regional endpoint for the configured Region","Only the global endpoint","An endpoint per Availability Zone","No endpoint; STS is offline"],a:0,e:"Regional endpoints are the current default; the global one is legacy.",
+  r:{q:"Which STS endpoint is the legacy one?",o:["sts.amazonaws.com (global)","sts.us-east-1.amazonaws.com","sts.eu-west-1.amazonaws.com","Every Regional endpoint"],a:0,e:"The global endpoint is legacy; Regional endpoints are the default now."}},
+ {q:"What does a permissions boundary grant on its own?",o:["Nothing; it only sets the maximum","Everything it lists","Read-only access","Access for the user's groups"],a:0,e:"Effective permissions are the overlap of identity policies and the boundary.",
+  r:{q:"A role's only policy is a permissions boundary that allows s3:*. Can the role read S3?",o:["No, a boundary only limits and never grants","Yes, the boundary allows it","Only with MFA","Only in the same Region"],a:0,e:"It needs an identity policy that allows the action too."}},
+ {q:"Which identities can have a permissions boundary?",o:["IAM users and roles","IAM groups","Accounts and OUs","Resources such as buckets"],a:0,e:"Not groups. Accounts and OUs get SCPs instead.",
+  r:{q:"You want to cap the permissions of every member of a group with a boundary. What's true?",o:["Boundaries can't attach to groups; attach one to each user (or use roles)","Attach the boundary to the group","Use an inline boundary on the group","Boundaries apply to groups automatically"],a:0,e:"Boundaries attach to users and roles only."}},
+ {q:"A user's identity policy allows s3:* and iam:*. Their boundary allows s3:* and sts:*. What can they do?",o:["s3:* only","s3:*, iam:* and sts:*","iam:* only","Nothing"],a:0,e:"Only the overlap is allowed.",
+  r:{q:"Identity policy: allows iam:*. Boundary: allows s3:*. What is allowed?",o:["Nothing","iam:* only","s3:* only","Both"],a:0,e:"There is no overlap, so nothing is allowed."}},
+ {q:"In AWS Organizations, which account pays the consolidated bill?",o:["The management account","Every member account pays its own","The newest member account","AWS picks one at random"],a:0,e:"Consolidated billing sends one bill to the management account.",
+  r:{q:"What is the role of the management account in an organization?",o:["It creates and manages the organization and pays the consolidated bill","It's a member account with no special powers","It hosts every workload","It can't invite accounts"],a:0,e:"There's exactly one management account."}},
+ {q:"How deep can OUs be nested under the root?",o:["5 levels","2 levels","10 levels","Unlimited"],a:0,e:"Five levels deep under the root.",
+  r:{q:"You plan root → Company → Region → Team → Env → App → Stage OUs (6 levels of OUs). What's the problem?",o:["OUs nest only 5 levels deep","Nothing","OUs can't nest at all","Only 2 levels are allowed"],a:0,e:"The limit is five levels of OUs under the root."}},
+ {q:"Which role appears automatically in accounts created from your organization?",o:["OrganizationAccountAccessRole","AWSServiceRoleForOrganizations only","AdministratorAccess","OrgRootRole"],a:0,e:"Admins in the management account can assume it.",
+  r:{q:"You invited an existing account into your organization. Does it get OrganizationAccountAccessRole?",o:["No, you create it yourself","Yes, automatically","Only if it has no IAM users","Only after 24 hours"],a:0,e:"Only accounts created from the organization get it automatically."}},
+ {q:"Do SCPs restrict users and roles in the management account?",o:["No","Yes","Only the root user","Only if attached to the root"],a:0,e:"SCPs affect member accounts only.",
+  r:{q:"An SCP attached to the organization's root denies all S3 deletes. Who can still delete S3 objects?",o:["Users and roles in the management account (if their IAM policies allow it)","Nobody","Only member account root users","Every member account user"],a:0,e:"The management account isn't affected by SCPs."}},
+ {q:"An SCP allows s3:* for an OU. A user in a member account has no IAM policies. Can they read S3?",o:["No, SCPs never grant permissions","Yes, the SCP allows it","Only the root user can","Yes, but only in one Region"],a:0,e:"SCPs only cap. IAM still has to allow.",
+  r:{q:"What does an SCP do on its own?",o:["Sets the maximum permissions for principals in member accounts; grants nothing","Grants permissions to every user","Replaces IAM policies","Applies to the management account only"],a:0,e:"SCPs are caps, like boundaries for accounts."}},
+ {q:"Which SCP is attached everywhere by default when SCPs are turned on?",o:["FullAWSAccess","DenyAll","ReadOnlyAccess","None"],a:0,e:"So nothing breaks until you add your own SCPs.",
+  r:{q:"You remove FullAWSAccess from an OU and attach an SCP that allows only S3. What can member accounts in that OU use?",o:["Only S3 (and only what their IAM policies also allow)","Everything","Nothing at all","Everything except S3"],a:0,e:"That's the allow-list style."}},
+ {q:"What does a resource control policy (RCP) limit?",o:["The maximum permissions on resources in member accounts, whoever calls","What users in member accounts may do","The management account's resources","The number of accounts in an OU"],a:0,e:"RCPs cap resources, even against principals outside your organization.",
+  r:{q:"Which policy type can stop principals outside your organization from accessing resources across all member accounts?",o:["RCP","Permissions boundary","SCP","Inline policy"],a:0,e:"SCPs cap your own principals; RCPs cap your resources."}},
+ {q:"An identity policy allows s3:DeleteObject and an SCP on the account's OU denies it. What happens?",o:["Denied: an explicit Deny always wins","Allowed: the identity policy is closer","Allowed only for the root user","Allowed if a bucket policy also allows it"],a:0,e:"Step 1 of evaluation finds the explicit Deny.",
+  r:{q:"A user has AdministratorAccess. A Deny for ec2:TerminateInstances is in an SCP on their OU. Can they terminate instances?",o:["No","Yes, AdministratorAccess wins","Yes, after 1 hour","Only with MFA"],a:0,e:"Explicit Deny beats any Allow."}},
+ {q:"In the same account, a bucket policy allows a user to read it, but the user's identity policy says nothing. Can the user read it (with no boundary, SCP or Deny involved)?",o:["Yes, an Allow on either side is enough in the same account","No, both sides must allow","Only the root user can","Only if it's in us-east-1"],a:0,e:"Same account: identity OR resource Allow.",
+  r:{q:"Same setup, but the user is in another account. The bucket policy allows them; their own identity policy says nothing. Can they read?",o:["No, cross-account needs an Allow on both sides","Yes, the bucket policy is enough","Yes, if the bucket is public","Only through an SCP"],a:0,e:"Cross-account: identity AND resource Allow."}},
+ {q:"In IAM Identity Center, what turns into an IAM role inside each assigned account?",o:["A permission set","An identity source","An OU","A group in the directory"],a:0,e:"Assign group + permission set + account, and a role is created there.",
+  r:{q:"What is a permission set?",o:["A template of policies that Identity Center deploys as a role in each assigned account","A set of IAM users","A list of SCPs","A password policy"],a:0,e:"It's the template behind the roles."}},
+ {q:"Where does an organization instance of IAM Identity Center live?",o:["In one home (primary) Region, optionally replicated to more Regions","In every Region automatically","In one Availability Zone","In each member account separately"],a:0,e:"You choose the home Region when you enable it; replication to more Regions is now possible.",
+  r:{q:"When you enable an organization instance of IAM Identity Center, what Region choice do you make?",o:["You pick one home Region (and can add replica Regions later)","None: it's Global like IAM","One Region per member account","An Availability Zone"],a:0,e:"Unlike IAM, Identity Center has a home Region."}},
+ {q:"An application on an EC2 instance must read from S3. What's the most secure way to give it access?",o:["Attach an IAM role through an instance profile","Store an IAM user's access keys on the instance","Use the root user's keys","Make the bucket public"],a:0,e:"The role gives rotating temporary credentials; no keys to leak.",
+  r:{q:"A developer pasted access keys into an app's config file on an EC2 instance. What should replace them?",o:["An IAM role attached through an instance profile","A second pair of access keys","An inline policy on the bucket","The root user's MFA"],a:0,e:"Never store long-lived keys on instances."}},
+ {q:"A monitoring vendor needs read access to your account. You must stop other customers of that vendor from tricking it into using your role. What do you add?",o:["An sts:ExternalId condition in the role's trust policy","An SCP on the vendor's account","A permissions boundary on your bucket","An IAM user with keys for the vendor"],a:0,e:"This is the confused deputy problem; ExternalId solves it.",
+  r:{q:"What problem does the sts:ExternalId condition solve in a vendor's cross-account role?",o:["The confused deputy problem","Role chaining limits","Expired credentials","MFA enforcement"],a:0,e:"It ties the vendor's call to your unique ID."}},
+ {q:"Developers must create roles for their apps but never create a role more powerful than a set limit. What do you use?",o:["A permissions boundary, required with an iam:PermissionsBoundary condition on iam:CreateRole","An SCP on the management account","Give them AdministratorAccess","A session policy"],a:0,e:"Every role they create is capped by your boundary.",
+  r:{q:"How do you safely delegate role creation to a team?",o:["Allow iam:CreateRole only when the new role has your permissions boundary attached","Give them the root password","Allow iam:* with no conditions","Use an inline policy on a group"],a:0,e:"The iam:PermissionsBoundary condition enforces the boundary."}},
+ {q:"No account in the Prod OU may use any Region outside Europe. What's the simplest control?",o:["An SCP on the Prod OU that denies requests when aws:RequestedRegion isn't a European Region","A permissions boundary on every user","An inline policy on each group","A trust policy on each role"],a:0,e:"One SCP caps every principal in every account of the OU.",
+  r:{q:"You must block a whole OU from using one AWS service, including admins in those accounts. What do you use?",o:["An SCP that denies that service, attached to the OU","A permissions boundary","IAM Access Analyzer","A resource-based policy"],a:0,e:"SCPs cap every principal in member accounts, even admins and root."}},
+ {q:"Staff need one sign-in for 30 AWS accounts using the company's existing identity provider. What fits best?",o:["IAM Identity Center with permission sets","An IAM user per person in every account","A shared root login","A role chain through all 30 accounts"],a:0,e:"One portal, roles in each account, temporary credentials.",
+  r:{q:"Which service gives workforce users single sign-on to many AWS accounts in an organization?",o:["IAM Identity Center","AWS STS GetSessionToken","IAM Access Analyzer","Permissions boundaries"],a:0,e:"Formerly called AWS Single Sign-On."}},
+ {q:"Security wants a guarantee: no principal outside the organization can access resources in any member account. Which single control fits?",o:["An RCP attached to the organization's root","An SCP attached to the root","A permissions boundary on every role","An inline policy on every user"],a:0,e:"SCPs can't cap outside principals; RCPs cap the resources.",
+  r:{q:"Why can't an SCP alone stop an outside account from reading your bucket?",o:["SCPs only cap principals in your member accounts, not outside callers","SCPs only work in the management account","SCPs can't mention S3","SCPs expire after 1 hour"],a:0,e:"That's the gap RCPs fill."}}
+],
+checked:"Dec 2026",
+sources:[["IAM quotas","https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_iam-quotas.html"],["Policy evaluation logic","https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic_policy-eval-denyallow.html"],["Using IAM roles","https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use.html"],["STS AssumeRole","https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html"],["STS Regional endpoints","https://docs.aws.amazon.com/sdkref/latest/guide/feature-sts-regionalized-endpoints.html"],["Centralize root access","https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-enable-root-access.html"],["SCPs","https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html"],["SCP full IAM language (2025)","https://aws.amazon.com/about-aws/whats-new/2025/09/aws-organizations-iam-language-service-control-policies"],["RCPs","https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_rcps.html"],["Organizations quotas","https://docs.aws.amazon.com/organizations/latest/userguide/orgs_reference_limits.html"],["OrganizationAccountAccessRole","https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_accounts_access.html"],["IAM Identity Center multi-Region","https://docs.aws.amazon.com/singlesignon/latest/userguide/multi-region-iam-identity-center.html"]]
+};
+window.BANK=[];</script>
+<script>
+/* Bible engine: renders window.D (topic data) and window.BANK (bank questions for this topic). */
+(function(){
+const D=window.D,BANK=window.BANK||[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const main=$("main"),rail=$("rail");
+document.title=D.short+" Bible";
+rail.innerHTML=`<a class="home" href="index.html">← All bibles</a><div class="brand">${esc(D.short)} <span>Bible</span></div>`;
+let html=`<header class="hero"><div class="eyebrow">SAA-C03 field guide · ${esc(D.title)}</div><h1>${D.h1}</h1><p>${D.intro}</p>${D.hooks?`<div class="tags">${D.hooks.map(h=>`<span class="tag">${h}</span>`).join("")}</div>`:""}</header>`;
+let n=0;
+const chs=D.chapters.concat([{type:"quiz",title:"Boss quiz",sub:""}]);
+chs.forEach((c,i)=>{n++;const id="c"+n,num=String(n).padStart(2,"0");
+  rail.insertAdjacentHTML("beforeend",`<a href="#${id}"><b>${num}</b>${esc(c.nav||c.title)}</a>`);
+  html+=`<section class="ch t-${c.type}" id="${id}"><div class="num">CHAPTER ${num}</div><h2>${c.title}</h2>${c.sub?`<p class="sub">${c.sub}</p>`:""}<div class="cb" data-i="${i}"></div>${c.scope?`<div class="callout scope"><span class="sl">📍 Where it lives</span>${c.scope}</div>`:""}${c.mn?`<div class="mnem"><span class="ml">🎈 Memory picture</span>${c.mn}</div>`:""}${c.callout?`<div class="callout">${c.callout}</div>`:""}${c.after||""}</section>`;});
+main.innerHTML=html;
+const links=[...rail.querySelectorAll("a[href^='#']")];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle("cur",a.getAttribute("href")==="#"+e.target.id));}),{rootMargin:"-40% 0px -55% 0px"});
+document.querySelectorAll("section.ch").forEach(s=>io.observe(s));
+
+/* Line diagram from {w,h,zones,nodes,wires}. Wires: [fromId,toId,label?,kind?] drawn as arrows clipped to the boxes. Returns the open <svg> (caller closes it). */
+let SV=0;
+function drawSvg(S,label){const uid="ah"+(++SV)+Math.random().toString(36).slice(2,5),R={},ctr={},dot={};
+  S.nodes.forEach(nd=>{R[nd.id]=nd;ctr[nd.id]=[nd.x+nd.w/2,nd.y+nd.h/2];dot[nd.id]=[nd.x+nd.w-14,nd.y+nd.h/2];});
+  const edge=(nd,dx,dy)=>{const hw=nd.w/2+3,hh=nd.h/2+3,t=Math.min(dx?hw/Math.abs(dx):1e9,dy?hh/Math.abs(dy):1e9),c=ctr[nd.id];return [c[0]+dx*t,c[1]+dy*t];};
+  let svg=`<svg viewBox="0 0 ${S.w} ${S.h}" role="img" aria-label="${esc(label||"diagram")}"><defs><marker id="${uid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahd" d="M0,0 L10,5 L0,10 z"/></marker></defs>`;
+  (S.zones||[]).forEach(z=>svg+=`<rect class="zone" x="${z[0]}" y="${z[1]}" width="${z[2]}" height="${z[3]}" rx="12"/><text class="zl" x="${z[0]+10}" y="${z[1]+18}">${esc(z[4])}</text>`);
+  (S.wires||[]).forEach(w=>{if(typeof w==="string"){svg+=`<path class="wire" d="${w}"/>`;return;}
+    const a=R[w[0]],b=R[w[1]];if(!a||!b)return;const dx=ctr[b.id][0]-ctr[a.id][0],dy=ctr[b.id][1]-ctr[a.id][1],p=edge(a,dx,dy),q=edge(b,-dx,-dy);
+    svg+=`<path class="wire a ${w[3]||""}" d="M${p[0].toFixed(1)},${p[1].toFixed(1)} L${q[0].toFixed(1)},${q[1].toFixed(1)}" marker-end="url(#${uid})"/>`;
+    if(w[2]){const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,hz=Math.abs(dx)>=Math.abs(dy);svg+=`<text class="wl" x="${(hz?mx:mx+6).toFixed(0)}" y="${(hz?my-5:my+3).toFixed(0)}"${hz?' text-anchor="middle"':""}>${esc(w[2])}</text>`;}});
+  S.nodes.forEach(nd=>svg+=`<g class="node${nd.k?" k-"+nd.k:""}" data-id="${nd.id}"><rect x="${nd.x}" y="${nd.y}" width="${nd.w}" height="${nd.h}" rx="9"/><text x="${nd.x+10}" y="${nd.y+(nd.s?20:nd.h/2+4)}">${esc(nd.t)}</text>${nd.s?`<text class="s" x="${nd.x+10}" y="${nd.y+37}">${esc(nd.s)}</text>`:""}</g>`);
+  return {svg,ctr,dot};}
+
+const T={
+story(c,el){el.innerHTML=`<div class="story">${c.panels.map(p=>`<div class="panel"><div class="em">${p[0]}</div><b>${p[1]}</b>${p[2]}</div>`).join("")}</div>${c.svg?`<div class="jsvg lsvg">${drawSvg(c.svg,c.title).svg}</svg></div>`:""}${c.body||""}`;},
+html(c,el){el.innerHTML=c.body;},
+lesson(c,el){const sv=c.svgRaw||(c.svg?drawSvg(c.svg,c.title).svg+"</svg>":"");const li=s=>`<li><span class="lt">${s[0]}</span>${s[1]}</li>`;
+  el.innerHTML=`<ol class="lsteps">${li(c.steps[0])}</ol>${sv?`<div class="jsvg lsvg">${sv}</div>`:""}<ol class="lsteps">${c.steps.slice(1).map(li).join("")}</ol>${c.body||""}`;},
+stepper(c,el){const G=drawSvg(c.svg,c.title),ctr=G.ctr,dot=G.dot;
+  const svg=G.svg+`<g class="pkt"><circle r="8" cx="0" cy="0"/></g></svg>`;
+  el.innerHTML=`<div class="jgrid"><div><div class="jsvg">${svg}</div><div class="row" style="margin-top:10px"><button class="btn sp" type="button">← Back</button><button class="btn pri sn" type="button">Next step →</button><button class="btn sr" type="button">Restart</button></div></div><div><div class="kv"></div><div class="jtext"><div class="stepn"></div><h4></h4><div class="jd"></div></div></div></div>`;
+  let k=0;const pk=el.querySelector(".pkt");
+  function go(i){k=Math.max(0,Math.min(c.steps.length-1,i));const s=c.steps[k];
+    if(s.at&&ctr[s.at]){pk.style.opacity=1;pk.style.transform=`translate(${dot[s.at][0]}px,${dot[s.at][1]}px)`;}else pk.style.opacity=0;
+    pk.classList.toggle("bad",!!s.bad);
+    el.querySelectorAll(".node").forEach(g=>g.classList.toggle("on",(s.on||[s.at]).includes(g.dataset.id)));
+    el.querySelector(".kv").innerHTML=s.kv?`<div class="hdr">${s.kv.map(r=>`<div class="r"><div class="k">${esc(r[0])}</div><div class="v${r[2]?" chg":""}">${r[1]}</div></div>`).join("")}</div>`:"";
+    el.querySelector(".stepn").textContent=`STEP ${k+1} OF ${c.steps.length}`;el.querySelector("h4").innerHTML=s.t;el.querySelector(".jd").innerHTML=s.d;
+    el.querySelector(".sp").disabled=k===0;el.querySelector(".sn").disabled=k===c.steps.length-1;}
+  el.querySelector(".sp").onclick=()=>go(k-1);el.querySelector(".sn").onclick=()=>go(k+1);el.querySelector(".sr").onclick=()=>go(0);go(0);},
+numbers(c,el){el.innerHTML=`<div class="nums">${c.cards.map(n=>`<button type="button" class="flip" aria-label="${esc(n[2])}: tap to flip"><div class="in"><div class="fa"><span class="lab">${n[2]}</span><span class="hint">tap to flip</span><span class="big">${n[0]}</span><span class="hint">${n[1]}</span></div><div class="ba">${n[3]}${n[4]?`<i>${n[4]}</i>`:""}</div></div></button>`).join("")}</div>`;
+  el.querySelectorAll(".flip").forEach(f=>f.onclick=()=>f.classList.toggle("f"));},
+tree(c,el){let path=[];function node(){let nd=c.root;path.forEach(i=>nd=nd.opts[i][1]);return nd;}
+  function draw(){const nd=node();let crumbs="";let cur=c.root;path.forEach(i=>{crumbs+=`<span class="crumb">${cur.q} → <b>${cur.opts[i][0]}</b></span>`;cur=cur.opts[i][1];});
+    el.innerHTML=`<div class="tree">${crumbs?`<div class="crumbs">${crumbs}</div>`:""}${nd.a?`<div class="leaf"><div class="src">Answer</div><div class="big2">${nd.a}</div><p>${nd.why||""}</p></div>`:`<div class="tq">${nd.q}</div><div class="row">${nd.opts.map((o,i)=>`<button class="btn" type="button" data-i="${i}">${o[0]}</button>`).join("")}</div>`}<div class="row" style="margin-top:12px">${path.length?`<button class="btn" type="button" data-b="1">← Back</button><button class="btn" type="button" data-r="1">Start over</button>`:""}</div></div>`;
+    el.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{path.push(+b.dataset.i);draw();});
+    const bb=el.querySelector("[data-b]");if(bb)bb.onclick=()=>{path.pop();draw();};const rr=el.querySelector("[data-r]");if(rr)rr.onclick=()=>{path=[];draw();};}
+  draw();},
+compare(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn ox" type="button" aria-pressed="false">Show ★ rows only</button></div><div class="tw"><table class="cmp"><thead><tr><th>Feature</th>${c.cols.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${c.rows.map(r=>`<tr class="${r[1]?"ex":""}"><td>${r[0]}</td>${r.slice(2).map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const b=el.querySelector(".ox");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);el.querySelector(".cmp").classList.toggle("only",on);};},
+deep(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn oa" type="button">Open all</button><button class="btn ca" type="button">Close all</button></div><div class="deep">${c.groups.map(g=>`<details><summary>${g.h}<span class="cnt">${g.items.length} facts</span></summary><ul>${g.items.map(x=>`<li>${x}</li>`).join("")}</ul></details>`).join("")}</div>`;
+  el.querySelector(".oa").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=true);el.querySelector(".ca").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=false);},
+traps(c,el){el.innerHTML=`<div class="traps">${c.cards.map(t=>`<button type="button" class="trap"><span class="t1">${t[0]} · true or false?</span><div class="q">${t[1]}</div><span class="tap">tap to reveal</span><div class="a">${t[2]}</div></button>`).join("")}</div>`;
+  el.querySelectorAll(".trap").forEach(b=>b.onclick=()=>b.classList.toggle("open"));},
+triggers(c,el){el.innerHTML=`<div class="trg">${c.items.map(g=>`<details><summary>${g[0]}</summary><p>→ ${g[1]}</p></details>`).join("")}</div>`;},
+quiz(c,el){quiz(el);}
+};
+document.querySelectorAll(".cb").forEach(el=>{const c=chs[+el.dataset.i];T[c.type](c,el);});
+
+/* ---- quiz (question-bank pattern) + reworded retries ----
+   st[id] = {p, ok} for the first try; st[id].r = {p, ok} for the reworded retry (question field r).
+   Accuracy counts first tries; "Missed" counts misses not yet fixed by a correct reworded retry. */
+function quiz(el){
+  const sec=el.closest("section");sec.classList.add("qz");
+  const QB=[];(D.quiz||[]).forEach(q=>QB.push(Object.assign({c:"X"},q)));BANK.forEach(q=>QB.push({c:"B",q:q.q,o:q.o,a:q.a,e:q.e,n:q.n,r:q.r}));
+  QB.forEach((q,i)=>q.id=i);
+  const QC={X:"Bible questions",B:"From your question bank"};
+  const hasBank=BANK.length>0;
+  sec.querySelector(".sub")?.remove();
+  el.innerHTML=`<p class="sub">${hasBank?`${QB.length} questions: ${(D.quiz||[]).length} new ones from this bible, plus all ${BANK.length} from your question bank's "${esc(D.title)}" topic (each shows its bank Q#).`:`${QB.length} questions written for this bible, facts first, then scenarios.`} Miss one and you can retry it in new wording. Progress saves in this browser.</p>
+  <div class="qstats"><div class="qs"><b class="qTotal">0</b><span>Questions</span></div><div class="qs"><b class="qDone">0</b><span>Answered</span></div><div class="qs"><b class="qPct">–</b><span>First-try accuracy</span></div><div class="qs"><b class="qMiss">0</b><span>Missed, not fixed</span></div></div>
+  <div class="bar"><i class="qBar"></i></div>
+  <div class="qctl"><select class="qCat" aria-label="Source"${hasBank?"":" hidden"}><option value="all">All questions (${QB.length})</option><option value="X">Bible questions (${(D.quiz||[]).length})</option><option value="B">From your bank (${BANK.length})</option></select>
+  <select class="qMode" aria-label="Mode"><option value="all">All questions</option><option value="new">Unanswered only</option><option value="miss">Missed only (reworded)</option></select>
+  <button class="btn qShuf" type="button">Shuffle: off</button><button class="btn qReset" type="button">Reset ${D.code} progress</button>
+  <form class="qjump"><input type="number" min="1" inputmode="numeric" placeholder="Go to Q#" aria-label="Go to question number"><button class="btn" type="submit">Go</button></form></div>
+  <div class="qcard"></div><p class="src">Keys (while the quiz is on screen): 1–4 or A–D to answer · ← → to move · Enter for next</p>
+  ${D.sources?`<p class="src" style="margin-top:22px">Sources: ${D.sources.map(s=>`<a href="${s[1]}">${esc(s[0])}</a>`).join(" · ")}. Checked ${D.checked||"Nov 2026"}.</p>`:""}`;
+  const q$=s=>el.querySelector(s);
+  const KEY="bible-"+D.code+"-v1";let st={};try{st=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+  const perm={},alt={};const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const fixed=id=>!!(st[id]&&st[id].r&&st[id].r.ok);
+  const missed=id=>!!(st[id]&&!st[id].ok);
+  /* The card a question shows right now: the original, or its reworded twin. */
+  function view(q){const useAlt=q.r&&missed(q.id)&&(alt[q.id]||q$(".qMode").value==="miss");
+    if(!useAlt)return {alt:false,q,s:st[q.id],pk:q.id};
+    return {alt:true,q:{id:q.id,c:q.c,n:q.n,q:q.r.q,o:q.r.o,a:q.r.a,e:q.r.e||q.e},s:st[q.id].r,pk:"r"+q.id};}
+  const ord=V=>perm[V.pk]||(perm[V.pk]=sh(V.q.o.map((_,i)=>i)));
+  let deck=[],pos=0,shuf=false;
+  function build(){const c=q$(".qCat").value,m=q$(".qMode").value;deck=QB.filter(q=>(c==="all"||q.c===c)&&(m==="all"||(m==="new"&&!st[q.id])||(m==="miss"&&missed(q.id)&&!fixed(q.id))));if(shuf)deck=sh(deck);pos=0;}
+  function stats(){const ans=QB.filter(q=>st[q.id]),ok=ans.filter(q=>st[q.id].ok).length,unfixed=ans.filter(q=>!st[q.id].ok&&!fixed(q.id)).length;q$(".qTotal").textContent=QB.length;q$(".qDone").textContent=ans.length;q$(".qPct").textContent=ans.length?Math.round(ok/ans.length*100)+"%":"–";q$(".qMiss").textContent=unfixed;q$(".qBar").style.width=(ans.length/QB.length*100)+"%";}
+  function render(){stats();const box=q$(".qcard");if(!deck.length){box.innerHTML=`<p>${q$(".qMode").value==="miss"?"No unfixed misses. Nice work.":"No questions match this filter."}</p>`;return;}
+    const base=deck[pos],V=view(base),q=V.q,s=V.s,L="ABCD";
+    let retry="";
+    if(!V.alt&&s&&!s.ok&&base.r)retry=fixed(base.id)?`<span class="fixed">✓ Fixed on a reworded retry</span>`:`<button type="button" class="btn rtry">🔁 Retry in new wording</button>`;
+    if(V.alt&&s&&!s.ok)retry=`<button type="button" class="btn rtry2">🔁 Try the reworded one again</button><button type="button" class="btn rorig">See the original</button>`;
+    if(V.alt&&s&&s.ok)retry=`<span class="fixed">✓ Fixed: you got it in new wording</span><button type="button" class="btn rorig">See the original</button>`;
+    if(V.alt&&!s)retry=`<button type="button" class="btn rorig">See the original</button>`;
+    box.innerHTML=`<div class="qhead"><span class="qtag${V.alt?" alt":""}">${V.alt?"🔁 Reworded retry":QC[q.c]}${q.n?` · bank Q${q.n}`:""}</span><span class="qpos">Q${q.id+1} · ${pos+1} / ${deck.length}</span></div><div class="q">${esc(q.q)}</div>
+    <div class="opts">${ord(V).map((oi,k)=>{let cl="";if(s){if(oi===q.a)cl=" ok";else if(oi===s.p)cl=" no";}return `<button type="button" class="btn opt${cl}" data-o="${oi}"${s?" disabled":""}><span class="L">${L[k]}</span><span>${esc(q.o[oi])}</span></button>`;}).join("")}</div>
+    ${s?`<div class="why ${s.ok?"ok":"no"}"><b>${s.ok?"✓ Correct.":"✗ Not quite."}</b> ${esc(q.e)}</div>`:""}
+    ${retry?`<div class="retry">${retry}</div>`:""}
+    <div class="qnav"><button class="btn qp" type="button"${pos===0?" disabled":""}>← Prev</button><button class="btn pri qn" type="button"${pos===deck.length-1?" disabled":""}>Next →</button></div>`;
+    box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(+b.dataset.o));window.Tutor&&Tutor.attach(box,q,s);box.querySelector(".qp").onclick=()=>go(-1);box.querySelector(".qn").onclick=()=>go(1);
+    const r1=box.querySelector(".rtry");if(r1)r1.onclick=()=>{alt[base.id]=true;render();};
+    const r2=box.querySelector(".rtry2");if(r2)r2.onclick=()=>{delete st[base.id].r;delete perm["r"+base.id];save();render();};
+    const ro=box.querySelector(".rorig");if(ro)ro.onclick=()=>{alt[base.id]=false;if(q$(".qMode").value==="miss"){q$(".qMode").value="all";const id=base.id;build();pos=Math.max(0,deck.findIndex(x=>x.id===id));}render();};}
+  function pick(oi){const base=deck[pos];if(!base)return;const V=view(base);if(V.s)return;const rec={p:oi,ok:oi===V.q.a};
+    if(V.alt)st[base.id].r=rec;else st[base.id]=rec;save();render();}
+  function go(d){const k=pos+d;if(k<0||k>=deck.length)return;pos=k;render();try{history.replaceState(null,"","#q="+(deck[pos].id+1));}catch(e){}}
+  function jump(v){v=parseInt(v,10);if(!(v>=1&&v<=QB.length))return false;let i=deck.findIndex(q=>q.id===v-1);if(i<0){q$(".qCat").value="all";q$(".qMode").value="all";build();i=deck.findIndex(q=>q.id===v-1);}pos=i;render();try{history.replaceState(null,"","#q="+v);}catch(e){}return true;}
+  q$(".qCat").onchange=q$(".qMode").onchange=()=>{build();render();};
+  q$(".qShuf").onclick=()=>{shuf=!shuf;q$(".qShuf").textContent="Shuffle: "+(shuf?"on":"off");build();render();};
+  q$(".qReset").onclick=()=>{if(!confirm("Reset all "+D.code+" quiz answers? Your other bibles keep their progress."))return;st={};save();for(const k in perm)delete perm[k];for(const k in alt)delete alt[k];build();render();};
+  q$(".qjump").onsubmit=e=>{e.preventDefault();const inp=q$(".qjump input");if(jump(inp.value)){inp.value="";q$(".qcard").scrollIntoView({block:"nearest"});}};
+  let vis=false;new IntersectionObserver(es=>es.forEach(e=>vis=e.isIntersecting),{threshold:.2}).observe(sec);
+  document.addEventListener("keydown",e=>{if(!vis||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;const base=deck[pos];if(!base)return;const V=view(base);const k=e.key.toUpperCase();
+    let idx="1234".indexOf(k);if(idx<0)idx="ABCD".indexOf(k);
+    if(k.length===1&&idx>=0){const oi=ord(V)[idx];if(oi!==undefined){pick(oi);e.preventDefault();}}
+    else if(e.key==="ArrowRight"||(e.key==="Enter"&&V.s)){go(1);e.preventDefault();}else if(e.key==="ArrowLeft"){go(-1);e.preventDefault();}});
+  build();const m=(location.hash+"&"+location.search).match(/(?:^|[#?&])(?:q|page)=(\d+)/i);if(m&&jump(m[1]))setTimeout(()=>sec.scrollIntoView(),60);else render();
+}
+})();
+</script>
+</body>
+</html>
