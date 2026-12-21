@@ -1,0 +1,997 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DynamoDB Bible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky chapter rail (left on desktop, top strip on phones) + one long field guide of interactive chapters. */
+:root{
+  --bg:#f4f1ec; --paper:#fffdf9; --ink:#1b1d22; --muted:#61656e; --line:#ddd6cb; --accent:#e0531f; --accent-soft:#fbe6dc;
+  --teal:#11706a; --teal-soft:#dcf0ee; --bad:#c0392b; --bad-soft:#f8e0dc; --ok:#23784a; --ok-soft:#dff2e6; --code:#f0ece5; --hl:#ffe58f;
+  --display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body)}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1260px;margin:0 auto;gap:28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+nav.rail{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;padding-block:28px;display:flex;flex-direction:column;gap:2px;max-height:100vh;overflow:auto}
+nav.rail .brand{font:800 1.5rem/1 var(--display);margin-bottom:14px}
+nav.rail .brand span{color:var(--accent)}
+nav.rail a{font:500 .9rem var(--body);color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px;display:flex;gap:8px}
+nav.rail a b{font:600 .74rem var(--mono);color:var(--accent);min-width:20px;padding-top:2px}
+nav.rail a:hover,nav.rail a.cur{background:var(--paper);color:var(--ink)}
+main{padding-block:28px 80px;min-width:0}
+.hero{padding:6px 0 18px}
+.hero .eyebrow{font:600 .78rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.hero h1{font:800 clamp(2.4rem,6vw,4.2rem)/.95 var(--display);margin:8px 0 12px;letter-spacing:-.02em;text-wrap:balance}
+.hero p{max-width:62ch;color:var(--muted);font-size:1.08rem;margin:0}
+.hero .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tag{font:600 .76rem var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:5px 10px}
+section.ch{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px 28px;margin-top:22px;scroll-margin-top:16px}
+.ch .num{font:600 .78rem var(--mono);color:var(--accent);letter-spacing:.08em}
+.ch h2{font:800 1.9rem/1.1 var(--display);margin:4px 0 6px;letter-spacing:-.01em;text-wrap:balance}
+.ch .sub{color:var(--muted);margin:0 0 18px;max-width:66ch}
+h3{font:600 1.05rem var(--body);margin:20px 0 6px}
+p{max-width:70ch}
+code{font:.86em var(--mono);background:var(--code);padding:1px 5px;border-radius:4px}
+pre{font:13px/1.55 var(--mono);background:var(--code);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:8px 0}
+.btn{font:600 .88rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0}
+.new{display:inline-block;font:600 .7rem var(--mono);background:var(--teal);color:var(--paper);border-radius:6px;padding:2px 7px;vertical-align:2px}
+/* story */
+.story{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.panel .em{font-size:1.8rem;line-height:1}
+.panel b{display:block;margin:6px 0 2px}
+/* journey */
+.jgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.jsvg{border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
+.jsvg svg{display:block;width:100%;height:auto}
+.node rect{fill:var(--paper);stroke:var(--line);stroke-width:1.6;transition:stroke .3s,fill .3s}
+.node text{fill:var(--ink);font:600 12px var(--mono)}
+.node .s{font:400 10.5px var(--mono);fill:var(--muted)}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.zone{fill:none;stroke:var(--line);stroke-dasharray:5 4}
+.zl{font:600 11px var(--mono);fill:var(--muted)}
+.wire{stroke:var(--line);stroke-width:2;fill:none}
+#pkt{transition:transform .8s cubic-bezier(.5,0,.3,1)}
+#pkt circle{fill:var(--accent)}
+#pkt.bad circle{fill:var(--bad)}
+.hdr{font:13px/1.5 var(--mono);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.hdr .r{display:grid;grid-template-columns:88px 1fr;border-bottom:1px solid var(--line)}
+.hdr .r:last-child{border-bottom:0}
+.hdr .k{background:var(--code);padding:6px 10px;color:var(--muted)}
+.hdr .v{padding:6px 10px;transition:background .4s}
+.hdr .v.chg{background:var(--hl)}
+.ttab{width:100%;border-collapse:collapse;font:12.5px var(--mono);margin-top:10px}
+.ttab th,.ttab td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.ttab th{background:var(--code);color:var(--muted);font-weight:600}
+.jtext{margin-top:12px;min-height:110px}
+.jtext .stepn{font:600 .74rem var(--mono);color:var(--accent)}
+.jtext h4{margin:2px 0 4px;font:700 1.15rem var(--display)}
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;cursor:pointer;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flip.f .in{transform:rotateY(180deg)}
+.flip .fa,.flip .ba{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column}
+.flip .fa{background:var(--bg)}
+.flip .fa .big{font:800 2.1rem/1 var(--display);color:var(--accent);margin-top:auto}
+.flip .fa .lab{font:600 .82rem var(--body)}
+.flip .fa .hint{font:.7rem var(--mono);color:var(--muted)}
+.flip .ba{background:var(--ink);color:var(--paper);transform:rotateY(180deg);font-size:.86rem;line-height:1.45;overflow:auto}
+.flip .ba i{display:block;font-style:normal;color:var(--hl);font-weight:600;margin-top:6px}
+:root[data-theme="dark"] .flip .ba i{color:#ffd76a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .flip .ba i{color:#8a5a00}}
+/* sim */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim input[type=range]{width:100%;accent-color:var(--accent)}
+.gauge{height:26px;border-radius:99px;background:var(--code);overflow:hidden;border:1px solid var(--line);margin-top:8px}
+.gauge i{display:block;height:100%;background:var(--ok);transition:width .3s,background .3s}
+.gauge.over i{background:var(--bad)}
+.big2{font:800 2rem/1.1 var(--display)}
+.status{border-radius:12px;padding:12px 14px;margin-top:12px;font-weight:600}
+.status.ok{background:var(--ok-soft);color:var(--ok)}
+.status.bad{background:var(--bad-soft);color:var(--bad)}
+/* ha */
+.ha svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.az rect.box{fill:var(--paper);stroke:var(--line);stroke-width:1.6}
+.az.down rect.box{fill:var(--bad-soft);stroke:var(--bad)}
+.az text{font:600 12px var(--mono);fill:var(--ink)}
+.natb rect{fill:var(--accent);stroke:none}
+.natb text{fill:#fff;font:600 11px var(--mono)}
+.natb.dead rect{fill:var(--muted)}
+.ec{fill:var(--paper);stroke:var(--ink);stroke-width:1.2}
+.lk{stroke-width:2.4;fill:none;stroke-dasharray:6 5}
+.lk.good{stroke:var(--teal)}
+.lk.cross{stroke:var(--bad)}
+.lk.dead{stroke:var(--muted);opacity:.35}
+.lk.anim{animation:d 1s linear infinite}
+@keyframes d{to{stroke-dashoffset:-22}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.kpi .l{font:600 .72rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.kpi .v{font:800 1.35rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.inline-in{font:inherit;width:110px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+/* compare */
+.cmp{width:100%;border-collapse:collapse;font-size:.92rem}
+.cmp th,.cmp td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+.cmp th{font:600 .74rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.cmp td:first-child{font-weight:600;width:22%}
+.cmp tr.ex td:first-child::after{content:" ★";color:var(--accent)}
+.cmp.only tr:not(.ex){display:none}
+.tw{overflow-x:auto}
+/* lab */
+.lab ol{list-style:none;padding:0;margin:0;counter-reset:s}
+.lab li{counter-increment:s;border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 52px;margin-bottom:10px;position:relative;background:var(--bg)}
+.lab li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:600 .82rem/26px var(--mono);text-align:center}
+.lab li.done{opacity:.6}
+.lab li.done::before{content:"✓";background:var(--ok-soft);color:var(--ok)}
+.lab .cb{position:absolute;right:12px;top:10px}
+.copy{font:600 .72rem var(--mono);border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:6px;padding:3px 8px;cursor:pointer;float:right}
+/* traps */
+.traps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.trap{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg);text-align:left;font:inherit;color:inherit;cursor:pointer}
+.trap .t1{font:600 .72rem var(--mono);color:var(--bad);text-transform:uppercase;letter-spacing:.06em}
+.trap .q{font-weight:600;margin:4px 0}
+.trap .a{display:none;border-top:1px dashed var(--line);margin-top:8px;padding-top:8px;font-size:.92rem}
+.trap .a b{color:var(--ok)}
+.trap.open .a{display:block}
+.trap .tap{font:.72rem var(--mono);color:var(--muted)}
+.trap.open .tap{display:none}
+/* metrics */
+.mx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
+.sym{display:flex;flex-direction:column;gap:6px}
+.sym button{text-align:left}
+.mcard{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);min-height:180px}
+.mcard .mn{font:600 1.15rem var(--mono);color:var(--teal)}
+/* triggers */
+.trg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.trg details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.trg summary{cursor:pointer;font-weight:600}
+.trg details p{margin:6px 0 0;color:var(--teal);font-weight:600}
+/* quiz */
+.bar{height:8px;background:var(--code);border-radius:99px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+/* bank-style quiz */
+.qstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.qs{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.qs b{display:block;font:800 1.5rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.qs span{font:600 .7rem var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.qctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.qctl select,.qjump input{font:500 .9rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.qctl select{flex:1 1 220px;min-width:0}
+.qjump{display:flex;gap:6px}
+.qjump input{width:110px}
+.qcard{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--bg)}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.qtag{font:600 .76rem var(--body);background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:4px 10px}
+.qpos{font:600 .78rem var(--mono);color:var(--muted)}
+.qz .q{font:600 1.1rem var(--body);margin:12px 0 14px}
+.qz .opts{display:grid;gap:8px}
+.qz .opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--paper);font-weight:500}
+.qz .opt .L{flex:none;width:26px;height:26px;border-radius:7px;background:var(--code);font:600 .8rem/26px var(--mono);text-align:center}
+.qz .opt:disabled{opacity:1;cursor:default}
+.qz .opt.ok{background:var(--ok-soft);border-color:var(--ok)}
+.qz .opt.no{background:var(--bad-soft);border-color:var(--bad)}
+.qz .why{margin-top:12px;font-size:.95rem;border-radius:10px;padding:10px 12px}
+.qz .why.ok{background:var(--ok-soft)}.qz .why.no{background:var(--bad-soft)}
+.qnav{display:flex;justify-content:space-between;margin-top:16px}
+@media (max-width:600px){.qstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.src{font-size:.82rem;color:var(--muted)}
+.src a{color:var(--teal)}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:0}nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);flex-direction:row;overflow-x:auto;padding-block:10px;max-height:none;border-bottom:1px solid var(--line)}nav.rail .brand{display:none}nav.rail a{white-space:nowrap}.jgrid,.sim,.mx{grid-template-columns:minmax(0,1fr)}section.ch{padding:20px 16px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#pkt,.flip .in{transition:none}.lk.anim{animation:none}}
+
+nav.rail .home{font:600 .8rem var(--mono);color:var(--teal);margin-bottom:10px;padding:0 10px}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.pkt{transition:transform .8s cubic-bezier(.5,0,.3,1),opacity .3s}
+.pkt circle{fill:var(--accent)}.pkt.bad circle{fill:var(--bad)}
+.kv{margin-bottom:10px}
+.jd{line-height:1.55}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim label select,.sim label input.wide{display:block;margin-top:4px;width:100%;max-width:320px}
+.inline-sel{font:inherit;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.kpis.co{margin-top:0}
+.tree{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.tq{font:700 1.15rem var(--display);margin-bottom:10px}
+.crumbs{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;font-size:.88rem;color:var(--muted)}
+.leaf .big2{color:var(--teal);font-size:1.6rem}
+.deep details{border:1px solid var(--line);border-radius:12px;background:var(--bg);margin-bottom:8px}
+.deep summary{cursor:pointer;padding:12px 14px;font-weight:600;display:flex;justify-content:space-between;gap:10px}
+.deep .cnt{font:600 .72rem var(--mono);color:var(--muted);white-space:nowrap}
+.deep ul{margin:0;padding:0 18px 12px 34px}
+.deep li{margin:5px 0}
+.qz .sub{margin-bottom:14px}
+table.mini{border-collapse:collapse;font-size:.9rem;margin:8px 0}table.mini td,table.mini th{border:1px solid var(--line);padding:5px 9px;text-align:left}
+.kpis.co .v{font:700 1.05rem/1.35 var(--mono);overflow-wrap:anywhere}
+.kpi.w{grid-column:1/-1}.kpi.w .v{font-size:.92rem}
+/*MEM-CSS*/
+.memf{border:1px dashed var(--accent);border-radius:12px;background:var(--paper);padding:9px 13px;margin:8px 0;font-size:.93rem;line-height:1.5}
+.memf p{margin:0;max-width:none}.memf p+p{margin-top:4px}
+.memf .mk{font:600 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--teal);margin-right:4px}
+.memf .mk.mm{color:var(--accent)}
+li .memf{margin:6px 0 2px}
+.memgrp{margin-top:12px;display:grid;gap:2px}
+.t-mem h3{margin:22px 0 6px;font:700 1.1rem var(--display)}
+.t-mem.cov .memf p+p{filter:blur(6px);cursor:pointer;user-select:none}
+.t-mem.cov .memf.rev p+p{filter:none}
+</style>
+<style>
+/* Additions for the new bibles: lesson chapters, scope + mnemonic callouts, arrow diagrams, reworded retries. */
+.callout.scope{border-left-color:var(--teal);background:var(--teal-soft)}
+.callout.scope .sl{display:block;font:600 .72rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--teal);margin-bottom:2px}
+.mnem{border:1px dashed var(--accent);border-radius:12px;padding:10px 14px;margin:12px 0;background:var(--bg)}
+.mnem .ml{display:block;font:600 .72rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.lsvg{max-width:760px;margin:12px 0 14px}
+.lsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.lsteps li{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg);max-width:78ch}
+.lsteps .lt{display:block;font:600 .7rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.lsteps pre{margin:8px 0 2px;font-size:12px}
+.wire.a{stroke:var(--muted);stroke-width:1.5}
+.wire.a.bad{stroke:var(--bad);stroke-dasharray:5 4}
+.wire.a.ok{stroke:var(--teal)}
+.ahd{fill:var(--muted)}
+.wl{font:500 10px var(--mono);fill:var(--muted)}
+.node.k-acc rect{fill:var(--accent-soft);stroke:var(--accent)}
+.node.k-ok rect{fill:var(--ok-soft);stroke:var(--ok)}
+.node.k-bad rect{fill:var(--bad-soft);stroke:var(--bad)}
+.node.k-teal rect{fill:var(--teal-soft);stroke:var(--teal)}
+.node.on rect{stroke:var(--accent);stroke-width:3}
+.retry{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fixed{font:600 .8rem var(--mono);color:var(--ok)}
+.qtag.alt{background:var(--teal-soft);color:var(--teal)}
+</style>
+<script src="explain/tutor.js"></script><script src="explain/practice.js"></script><script src="explain/ddb.js"></script>
+</head>
+<body>
+<div class="shell"><nav class="rail" id="rail" aria-label="Chapters"></nav><main id="main"></main></div>
+<script id="bible-data">window.D={
+code:"DDB",short:"DynamoDB",title:"DynamoDB, Caches & Purpose-Built Databases",
+tagline:"DynamoDB tables, keys, 400 KB items, capacity modes, RCU/WCU math, hot partitions, GSI vs LSI, DAX, Streams, global tables, TTL, transactions, backups and PITR, ElastiCache Valkey/Redis OSS vs Memcached, caching strategies, DocumentDB, Neptune, Keyspaces, Timestream, QLDB, MemoryDB, which database",
+h1:"Which database fits the job, and how do you keep it fast?",
+intro:"Not every app needs SQL. This bible builds Amazon DynamoDB one tiny step at a time (keys, capacity, indexes, caching, streams, global tables), then the in-memory caches, then one chapter for each purpose-built database AWS offers. Every chapter says where each thing lives.",
+hooks:["DynamoDB = Regional, 3 AZs, serverless","400 KB max item","RCU 4 KB · WCU 1 KB","GSI any time · LSI at creation only"],
+chapters:[
+{type:"story",nav:"Why DynamoDB",title:"Why DynamoDB exists, in four panels",sub:"The problem first.",panels:[
+ ["🐢","Relational DBs hit a ceiling","RDS runs on one primary server. Huge traffic means a bigger instance, read replicas and a lot of tuning."],
+ ["⚡","Most lookups are simple","Many apps fetch one thing by its ID: a session, a basket, a user profile. Like <i>GET /users/42</i>, millions of times a second."],
+ ["🧩","No joins needed","If you always look things up by key, you don't need SQL joins. You need a huge, fast hash map that never runs out of room."],
+ ["🦖","Amazon DynamoDB","A <i>serverless</i> NoSQL database for key-value and document data. No servers to manage, single-digit millisecond reads at any scale."]],
+ svg:{w:640,h:150,nodes:[{id:"app",x:10,y:50,w:140,h:50,t:"your app",s:"SDK · HTTPS"},{id:"api",x:185,y:50,w:160,h:50,t:"DynamoDB API",s:"Regional endpoint",k:"teal"},{id:"tbl",x:380,y:50,w:110,h:50,t:"table",s:"one Region",k:"acc"},{id:"az1",x:530,y:8,w:100,h:36,t:"AZ 1"},{id:"az2",x:530,y:57,w:100,h:36,t:"AZ 2"},{id:"az3",x:530,y:106,w:100,h:36,t:"AZ 3"}],
+  wires:[["app","api","request"],["api","tbl"],["tbl","az1"],["tbl","az2","copies"],["tbl","az3"]]},
+ scope:"DynamoDB is <b>Regional</b>. A table lives in <b>one Region</b> of <b>one account</b>, and DynamoDB keeps its data in <b>3 AZs</b> of that Region for you. It is <b>not inside your VPC</b>: there are no servers or subnets to pick. You reach it through its Regional endpoint, or privately through a VPC endpoint (chapter “Security”).",
+ mn:"<b>“Dino in three caves”</b>: one DINOSAUR family per town (one Region), with copies hiding in THREE caves (3 AZs).",
+ callout:"<b>Web dev picture:</b> DynamoDB is like a giant managed hash map behind an HTTPS API. You send a key, you get a JSON-like item back."},
+
+{type:"lesson",nav:"Tables & items",title:"Tables, items and attributes",sub:"The building blocks, and the 400 KB rule.",
+ steps:[
+ ["Context","In RDS you design tables with fixed columns first. DynamoDB is <b>NoSQL</b>: there is no fixed schema, except the key (next chapter)."],
+ ["What","A <b>table</b> holds <b>items</b> (like rows). Each item is a set of <b>attributes</b> (name-value pairs, like JSON fields). Two items in the same table can have different attributes."],
+ ["Data types","Scalars: String, Number, Binary, Boolean, Null. Documents: List and Map (nested JSON, up to 32 levels deep). Sets: String Set, Number Set, Binary Set."],
+ ["The size rule","One item can be at most <b>400 KB</b>, and the attribute <b>names</b> count toward it, not just the values. For bigger things, put the file in S3 and keep its object key in the item."],
+ ["No table limit","A table itself has no practical size limit: any number of items, any number of bytes. You never resize it."],
+ ["How you call it","You use API calls over HTTPS: <code>PutItem</code>, <code>GetItem</code>, <code>UpdateItem</code>, <code>DeleteItem</code>, <code>Query</code>, <code>Scan</code>. There is also PartiQL, a SQL-like syntax for the same calls."]],
+ svg:{w:640,h:220,zones:[[10,10,620,200,"table: Users"]],nodes:[{id:"i1",x:30,y:45,w:270,h:50,t:"item userId=42",s:"name · email · plan"},{id:"i2",x:30,y:140,w:270,h:50,t:"item userId=77",s:"name · avatarKey (no email)"},{id:"lim",x:350,y:45,w:260,h:50,t:"max 400 KB per item",s:"names + values count",k:"acc"},{id:"s3",x:350,y:140,w:260,h:50,t:"big file → S3",s:"item keeps the object key"}],
+  wires:[["i1","lim","each item"],["i2","s3","avatarKey"]]},
+ scope:"A table belongs to <b>one account</b> and <b>one Region</b>. Items live inside their table. Table names are unique per account per Region, so <code>Users</code> can exist in two Regions as two separate tables.",
+ mn:"<b>“400 dinosaurs in a box”</b>: each item is a box, and only 400 tiny dinosaurs fit inside, name tags included."},
+
+{type:"lesson",nav:"Keys",title:"Partition key and sort key",sub:"The primary key decides where an item lives.",
+ steps:[
+ ["Context","Every item needs a unique ID, like the primary key of a SQL table. In DynamoDB the key also decides <b>where</b> the item is stored."],
+ ["Partition key","A <b>simple primary key</b> is just a <b>partition key</b>. DynamoDB hashes its value to pick a <b>partition</b> (a storage slice it manages for you). The value must be unique per item. Example: <code>userId</code>."],
+ ["Composite key","A <b>composite primary key</b> is a <b>partition key + sort key</b>. Many items can share a partition key; the <b>pair</b> must be unique. Items with the same partition key are stored together, sorted by the sort key. Example: <code>customerId</code> + <code>orderDate</code>."],
+ ["Query vs Scan","<b>Query</b> finds items by one partition key value, optionally with a sort key condition (between, begins_with, greater than). Fast and cheap. <b>Scan</b> reads the <b>whole table</b> and filters afterwards. Slow and costly. Each call returns at most <b>1 MB</b>; you page with <code>LastEvaluatedKey</code>."],
+ ["Good partition keys","Pick a partition key with <b>many distinct values</b> that are used <b>evenly</b> (userId, deviceId, orderId). Avoid keys with few values, like status or country."],
+ ["Web dev picture","Partition key ≈ the shard key of a sharded database. Sort key ≈ an ORDER BY index inside each shard."]],
+ svg:{w:640,h:230,nodes:[{id:"item",x:10,y:85,w:150,h:50,t:"PutItem",s:"customerId=C7"},{id:"hash",x:205,y:85,w:150,h:50,t:"hash(PK)",s:"picks a partition",k:"acc"},{id:"p1",x:410,y:10,w:220,h:50,t:"partition 1",s:"C2, C9 …"},{id:"p2",x:410,y:90,w:220,h:50,t:"partition 2",s:"C7: sorted by orderDate",k:"teal"},{id:"p3",x:410,y:170,w:220,h:50,t:"partition 3",s:"C4, C5 …"}],
+  wires:[["item","hash"],["hash","p1"],["hash","p2","C7"],["hash","p3"]]},
+ scope:"Partitions live inside the table, in its Region, spread over the Region's AZs. DynamoDB creates and splits them for you; you never see or manage them.",
+ mn:"<b>“Party key and Sorting Hat”</b>: the PARTY KEY decides which party room you go to; inside, the SORTING HAT lines the guests up in order."},
+
+{type:"lesson",nav:"Consistency",title:"Eventually vs strongly consistent reads",sub:"Fresh data costs more.",
+ steps:[
+ ["Context","Every write is stored in 3 AZs. A read right after a write might reach a copy that hasn't caught up yet."],
+ ["Eventually consistent","The <b>default</b>. The read might return slightly old data. All copies usually agree within a second. It costs <b>half</b> as much read capacity."],
+ ["Strongly consistent","Set <code>ConsistentRead=true</code>. The read returns the <b>latest successful write</b>. It costs the full read unit and can have higher latency."],
+ ["Where strong works","Strong reads work on the <b>table</b> and on <b>LSIs</b>. They do <b>not</b> work on <b>GSIs</b> or on DynamoDB Streams (both taught later)."],
+ ["Transactional reads","<code>TransactGetItems</code> reads several items as one all-or-nothing snapshot. It costs <b>2×</b> a strongly consistent read."],
+ ["Web dev picture","Eventual = reading from a read replica that may lag. Strong = reading from the primary."]],
+ svg:{w:640,h:190,nodes:[{id:"w",x:10,y:65,w:150,h:50,t:"write",s:"PutItem",k:"acc"},{id:"c1",x:220,y:10,w:130,h:40,t:"copy AZ 1",k:"ok"},{id:"c2",x:220,y:70,w:130,h:40,t:"copy AZ 2",k:"ok"},{id:"c3",x:220,y:130,w:130,h:40,t:"copy AZ 3 (lag)",k:"bad"},{id:"st",x:420,y:15,w:210,h:50,t:"strong read",s:"latest write · full cost",k:"teal"},{id:"ev",x:420,y:120,w:210,h:50,t:"eventual read",s:"may be stale · ½ cost"}],
+  wires:[["w","c1"],["w","c2"],["w","c3"],["st","c1","latest"],["ev","c3","maybe"]]},
+ scope:"Consistency is chosen <b>per read request</b>, not per table. It is about the copies <b>inside one Region</b>. (Across Regions, see “Global tables”.)",
+ mn:"<b>“Strongman vs Eventual Snail”</b>: the STRONGMAN always grabs today's newspaper (latest write) and pays full price; the EVENTUAL SNAIL may bring yesterday's, at half price."},
+
+{type:"lesson",nav:"Capacity modes",title:"On-demand vs provisioned capacity",sub:"Two ways to pay for reads and writes.",
+ steps:[
+ ["Context","DynamoDB charges for storage and for every read and write. You choose how reads and writes are billed with the table's <b>capacity mode</b>."],
+ ["On-demand","Pay <b>per request</b> (read request units and write request units). No planning. The table scales with traffic. Best for <b>new, spiky or unpredictable</b> workloads, and tables that sit idle."],
+ ["🆕 On-demand today","In November 2024 AWS cut on-demand prices by <b>50%</b>, and AWS now recommends on-demand for most workloads. Older guides say “on-demand is the expensive choice”. You can also set an optional <b>maximum throughput</b> per on-demand table to cap cost."],
+ ["Provisioned","You set <b>read capacity units (RCU)</b> and <b>write capacity units (WCU)</b> per second. Cheaper for <b>steady, predictable</b> traffic, and you can buy reserved capacity for more discount. Go over and requests are <b>throttled</b>."],
+ ["Auto scaling","For provisioned tables, <b>auto scaling</b> moves RCU and WCU between a min and a max to hold a target utilisation (for example 70%). It uses Amazon CloudWatch (AWS's metrics and alarms service) alarms, so it reacts in minutes, not instantly."],
+ ["Switching","You can switch provisioned → on-demand up to <b>4 times per 24 hours</b> (🆕 older guides say once per day), and on-demand → provisioned at any time."]],
+ svg:{w:640,h:200,nodes:[{id:"od",x:10,y:15,w:290,h:50,t:"on-demand",s:"pay per request · no planning",k:"teal"},{id:"pr",x:340,y:15,w:290,h:50,t:"provisioned",s:"set RCU + WCU per second",k:"acc"},{id:"od2",x:10,y:130,w:290,h:50,t:"spiky or unknown traffic",s:"new apps · idle tables"},{id:"as",x:340,y:130,w:290,h:50,t:"auto scaling",s:"target % between min and max"}],
+  wires:[["od","od2","best for"],["pr","as","add"]]},
+ scope:"Capacity mode is set <b>per table</b> (its GSIs follow the table's mode). Throughput quotas are <b>per Region per account</b>: by default 40,000 read and 40,000 write units per table.",
+ mn:"<b>“On-demand taxi vs provisioned rental car”</b>: the TAXI (on-demand) charges per ride; the RENTAL CAR (provisioned) is cheaper per day if you drive every day, and AUTO SCALING swaps it for a bigger car when friends join."},
+
+{type:"stepper",nav:"Capacity math",title:"RCU and WCU math",sub:"Step through the exam's favourite calculation.",
+ svg:{w:640,h:310,nodes:[{id:"size",x:20,y:20,w:170,h:50,t:"item size",s:"e.g. 6 KB"},{id:"round",x:235,y:20,w:200,h:50,t:"round up",s:"reads 4 KB · writes 1 KB",k:"acc"},{id:"units",x:480,y:20,w:150,h:50,t:"units per op",s:"8 KB ÷ 4 = 2"},
+  {id:"strong",x:20,y:130,w:170,h:50,t:"strong read",s:"× 1",k:"teal"},{id:"ev",x:235,y:130,w:200,h:50,t:"eventual read",s:"× ½",k:"ok"},{id:"tx",x:480,y:130,w:150,h:50,t:"transactional",s:"× 2",k:"bad"},
+  {id:"wr",x:20,y:240,w:170,h:50,t:"write",s:"1 KB = 1 WCU"},{id:"per",x:235,y:240,w:200,h:50,t:"× requests/s",s:"= capacity units",k:"acc"},{id:"wtx",x:480,y:240,w:150,h:50,t:"transact write",s:"× 2",k:"bad"}],
+  wires:[["size","round"],["round","units"],["units","tx"],["round","ev"],["size","strong"],["ev","per"],["wr","per"],["wtx","per"]]},
+ steps:[
+ {at:"size",t:"Start with the item size",d:"Capacity is counted in fixed-size blocks. First, find how big one item is.",kv:[["Example item","6 KB",1]]},
+ {at:"round",t:"Round up to the block size",d:"Reads count in <b>4 KB</b> blocks; writes count in <b>1 KB</b> blocks. Always round <b>up</b>: a 6 KB read counts as 8 KB, a 2.5 KB write as 3 KB.",kv:[["Read block","4 KB",1],["Write block","1 KB",1]]},
+ {at:"strong",t:"1 RCU = 1 strong read per second",d:"One <b>RCU</b> gives one strongly consistent read per second of an item up to 4 KB. 10 strong reads/s of 6 KB items: 6 → 8 KB = 2 units each, × 10 = <b>20 RCU</b>.",kv:[["Per read","2 RCU"],["× 10 reads/s","20 RCU",1]]},
+ {at:"ev",t:"Eventually consistent: half",d:"One RCU gives <b>two</b> eventually consistent reads per second. Same example: 20 ÷ 2 = <b>10 RCU</b>.",kv:[["Eventual","10 RCU",1]]},
+ {at:"tx",t:"Transactional reads: double",d:"A transactional read costs <b>2×</b> a strong read. Same example: 20 × 2 = <b>40 RCU</b>.",kv:[["Transactional","40 RCU",1]]},
+ {at:"wr",t:"1 WCU = 1 write per second",d:"One <b>WCU</b> gives one write per second of an item up to 1 KB. 5 writes/s of 2.5 KB items: 2.5 → 3 KB = 3 units each, × 5 = <b>15 WCU</b>. Writes have no eventual discount.",kv:[["Per write","3 WCU"],["× 5 writes/s","15 WCU",1]]},
+ {at:"wtx",t:"Transactional writes: double",d:"A transactional write costs <b>2×</b>: one write to prepare and one to commit. Same example: 15 × 2 = <b>30 WCU</b>.",kv:[["Transactional","30 WCU",1]]},
+ {at:"per",t:"On-demand uses the same units",d:"On-demand tables count <b>read request units</b> and <b>write request units</b> with exactly the same sizes and multipliers. The difference: you pay per request instead of reserving per-second capacity.",kv:[["Same math","yes",1],["Billing","per request"]]}],
+ scope:"Capacity units are set <b>per table</b> and, separately, <b>per GSI</b> (a GSI has its own RCU and WCU in provisioned mode).",
+ mn:"<b>“Four-legged Raccoon, one-legged Walrus”</b>: the RACCOON (RCU) carries FOUR KB (4 KB) on four legs, twice as much if it's lazy-eventual (2 eventual reads); the WALRUS (WCU) hops ONE KB (1 KB) at a time; and in a TRANSACTION both carry DOUBLE (2×)."},
+
+{type:"lesson",nav:"Hot partitions",title:"Throttling and hot partitions",sub:"When one key gets all the traffic.",
+ steps:[
+ ["Context","As a table grows, DynamoDB splits it into more partitions. Each partition serves only part of the key space."],
+ ["Partition limit","Each partition can serve at most <b>3,000 read units</b> and <b>1,000 write units</b> per second."],
+ ["Throttling","When requests go over the available capacity, DynamoDB rejects them with a <code>ProvisionedThroughputExceededException</code> or <code>ThrottlingException</code> (HTTP 400). AWS SDKs retry automatically with <b>exponential backoff</b>."],
+ ["Hot partition","A <b>hot partition</b> (hot key) is one key value getting most of the traffic: a viral post, or a key like <code>status=open</code>. That one partition throttles even while the table has spare capacity overall."],
+ ["Fixes","Use a <b>high-cardinality</b> partition key. Use <b>write sharding</b>: add a suffix (for example 1–10) to a busy key to spread writes over many partitions. Put <b>DAX</b> (a cache, chapter “DAX”) in front of hot reads."],
+ ["Built-in help","<b>Adaptive capacity</b> automatically gives busy partitions more of the table's capacity and splits very busy ones (on-demand and provisioned). <b>Burst capacity</b>: provisioned tables keep up to <b>300 seconds</b> of unused capacity for short spikes."]],
+ svg:{w:640,h:230,nodes:[{id:"app",x:10,y:85,w:150,h:50,t:"traffic",s:"90% on one key"},{id:"p1",x:240,y:10,w:180,h:50,t:"partition A",s:"HOT · throttled",k:"bad"},{id:"p2",x:240,y:90,w:180,h:50,t:"partition B",s:"idle"},{id:"p3",x:240,y:170,w:180,h:50,t:"partition C",s:"idle"},{id:"lim",x:470,y:10,w:160,h:50,t:"limit / partition",s:"3,000 RCU · 1,000 WCU",k:"acc"},{id:"shard",x:470,y:130,w:160,h:50,t:"write sharding",s:"key + suffix 1–10",k:"ok"}],
+  wires:[["app","p1","most"],["app","p2"],["app","p3"],["p1","lim","capped at"],["shard","p2","spreads"]]},
+ scope:"The 3,000 / 1,000 limit is <b>per partition</b>, inside one table. Table-level quotas (40,000 units by default) are <b>per table per Region</b>.",
+ mn:"<b>“Hot lava party”</b>: one PARTY room (partition) is full of HOT LAVA (hot key) and the bouncer THROTTLES the door at THREE THOUSAND readers and ONE THOUSAND writers."},
+
+{type:"lesson",nav:"GSI vs LSI",title:"Secondary indexes: GSI and LSI",sub:"Query by something other than the primary key.",
+ steps:[
+ ["Context","Query only works on the primary key. But you may also need “orders by status” or “a customer's orders by total”. Scanning the whole table for that is slow and costly."],
+ ["What","A <b>secondary index</b> is a copy of some attributes, stored with a <b>different key</b>, that you can Query. Like <code>CREATE INDEX</code> on another column in SQL. DynamoDB keeps it updated for you."],
+ ["GSI","A <b>global secondary index</b> has a <b>different partition key</b> (and optional sort key). Create it <b>any time</b>. It has its <b>own throughput</b> (own RCU/WCU in provisioned mode). Reads are <b>eventually consistent only</b>. Up to <b>20 GSIs</b> per table (default quota, can be raised)."],
+ ["LSI","A <b>local secondary index</b> keeps the <b>same partition key</b> with a <b>different sort key</b>. Create it <b>only when you create the table</b>; you can't add or remove it later. It <b>shares the table's throughput</b>. Strong or eventual reads. Up to <b>5 LSIs</b> per table (hard limit)."],
+ ["LSI size cap","With an LSI, all items that share one partition key value (an <b>item collection</b>) can be at most <b>10 GB</b>."],
+ ["Projections","You choose which attributes each index copies: <code>KEYS_ONLY</code>, <code>INCLUDE</code> (named ones) or <code>ALL</code>. More attributes = more storage and write cost."],
+ ["GSI back-pressure","If a GSI doesn't have enough write capacity, writes to the <b>base table</b> get throttled too. Give GSIs at least as much WCU as the table's writes need."]],
+ svg:{w:640,h:240,nodes:[{id:"tbl",x:220,y:95,w:200,h:50,t:"table Orders",s:"PK customerId · SK date",k:"acc"},{id:"gsi",x:10,y:10,w:190,h:50,t:"GSI",s:"PK status · SK date",k:"teal"},{id:"gsi2",x:10,y:180,w:190,h:50,t:"GSI rules",s:"any time · eventual only"},{id:"lsi",x:440,y:10,w:190,h:50,t:"LSI",s:"PK customerId · SK total",k:"teal"},{id:"lsi2",x:440,y:180,w:190,h:50,t:"LSI rules",s:"at creation · strong OK"}],
+  wires:[["tbl","gsi","new key"],["tbl","lsi","same PK"],["gsi","gsi2"],["lsi","lsi2"]]},
+ scope:"Both index types belong to <b>one table</b> in <b>one Region</b>. A GSI spans <b>all</b> the table's partitions (that's why it's “global”); an LSI stays <b>inside each partition key value</b> (“local”).",
+ mn:"<b>“Global Geese, Local Elsie”</b>: GLOBAL GEESE (GSI) can fly in any time with a brand-new key, but only bring yesterday's news (eventual). LOCAL ELSIE (LSI) was born with the house (table creation only), shares its key and its wallet (throughput), and only FIVE Elsies fit."},
+
+{type:"lesson",nav:"DAX",title:"DAX: DynamoDB Accelerator",sub:"A microsecond cache made for DynamoDB.",
+ steps:[
+ ["Context","DynamoDB reads take single-digit milliseconds. Some apps need <b>microseconds</b>, or read the same hot items again and again."],
+ ["What","<b>DynamoDB Accelerator (DAX)</b> is a managed in-memory cache built only for DynamoDB. Reads from the cache take <b>microseconds</b>."],
+ ["No code rewrite","DAX speaks the DynamoDB API. You swap the SDK client for the <b>DAX client</b> and point it at the cluster endpoint. Your app logic stays the same."],
+ ["Reads","<b>Eventually consistent</b> reads come from the cache: an <b>item cache</b> (GetItem, BatchGetItem) and a <b>query cache</b> (Query, Scan). Default item TTL: <b>5 minutes</b>. <b>Strongly consistent</b> reads pass straight through to DynamoDB and are not cached."],
+ ["Writes","DAX is <b>write-through</b>: a write goes to DynamoDB first, then into the cache. It succeeds only if both work."],
+ ["Cluster","A DAX cluster has <b>1 primary</b> node and <b>0–10 read replicas</b>. AWS recommends at least <b>3 nodes</b> in different AZs for production."],
+ ["DAX vs ElastiCache","DAX: DynamoDB only, no cache code to write. ElastiCache (chapter “ElastiCache”): any data source, any computed result, but you write the caching logic."]],
+ svg:{w:640,h:220,zones:[[10,10,420,200,"your VPC"]],nodes:[{id:"app",x:30,y:85,w:150,h:50,t:"app on EC2",s:"DAX client"},{id:"dax",x:230,y:85,w:180,h:50,t:"DAX cluster",s:"µs reads · 3+ nodes",k:"acc"},{id:"ddb",x:470,y:85,w:160,h:50,t:"DynamoDB",s:"table",k:"teal"}],
+  wires:[["app","dax","Get / Put"],["dax","ddb","miss · write-through"]]},
+ scope:"A DAX cluster runs <b>inside your VPC</b>, in subnets you choose (a subnet group), protected by <b>Security Groups</b>. It is <b>Regional</b>: one cluster serves tables in its own Region.",
+ mn:"<b>“Ducks on a speed track”</b>: DUCKS (DAX) sit right next to the DINOSAURS (DynamoDB) and quack back answers in MICRO-seconds, but only for DINO questions."},
+
+{type:"lesson",nav:"Streams",title:"DynamoDB Streams and Kinesis Data Streams",sub:"React to every change.",
+ steps:[
+ ["Context","Other parts of your app want to react when data changes: send a welcome email for a new user, update a search index, keep an audit copy."],
+ ["What","<b>DynamoDB Streams</b> is an ordered log of item-level changes (insert, modify, remove). Each record is kept for <b>24 hours</b>. Each change appears <b>once</b>, in the order it happened for that item."],
+ ["View types","You choose what each record holds: <code>KEYS_ONLY</code>, <code>NEW_IMAGE</code>, <code>OLD_IMAGE</code> or <code>NEW_AND_OLD_IMAGES</code>."],
+ ["Lambda trigger","<b>AWS Lambda</b> (AWS's serverless functions; full detail in the SLS bible) can read the stream and run your code for each batch of changes. Like a database trigger or a webhook on every change."],
+ ["Kinesis option","Instead, DynamoDB can send changes to <b>Amazon Kinesis Data Streams</b> (a managed streaming data service; DEC bible). Retention up to <b>1 year</b>, more consumers (5 per shard, 20 with enhanced fan-out), and analytics tools like Firehose and Flink. Records can occasionally be <b>duplicated</b>; order comes from a timestamp."],
+ ["Readers","DynamoDB Streams supports up to <b>2</b> simultaneous readers per shard. Need many consumers or long retention? Pick Kinesis Data Streams."]],
+ svg:{w:640,h:220,nodes:[{id:"tbl",x:10,y:85,w:140,h:50,t:"table",s:"item changes",k:"acc"},{id:"ds",x:200,y:20,w:200,h:50,t:"DynamoDB Streams",s:"24 h · in order · no dups",k:"teal"},{id:"kds",x:200,y:150,w:200,h:50,t:"Kinesis Data Streams",s:"up to 1 year · fan-out"},{id:"lam",x:460,y:20,w:170,h:50,t:"Lambda trigger",s:"email · search index",k:"ok"},{id:"an",x:460,y:150,w:170,h:50,t:"analytics",s:"Firehose · Flink"}],
+  wires:[["tbl","ds"],["tbl","kds"],["ds","lam","polls"],["kds","an"]]},
+ scope:"A stream belongs to <b>one table</b> in <b>one Region</b>. You can turn on both DynamoDB Streams and Kinesis Data Streams for the same table.",
+ mn:"<b>“A 24-hour river”</b>: a STREAM (DynamoDB Streams) runs past the dino cave and dries up after ONE DAY (24 h); the KNEES river (Kinesis) keeps flowing for a YEAR (1 year)."},
+
+{type:"lesson",nav:"Global tables",title:"Global tables",sub:"One table, many Regions, writes everywhere.",
+ steps:[
+ ["Context","Users all over the world. One Region means far-away users wait longer, and a Regional outage takes the app down."],
+ ["What","A <b>global table</b> is a set of <b>replica tables</b> in 2 or more Regions (at most one per Region), with the same name and key schema. DynamoDB copies every change to the other replicas."],
+ ["Multi-active","Every replica accepts <b>reads and writes</b> (multi-active). Compare Aurora Global Database, which has <b>one</b> writer Region."],
+ ["MREC (default)","<b>Multi-Region eventual consistency</b>: writes are copied <b>asynchronously</b>. If two Regions update the same item at the same time, <b>last writer wins</b>. A Regional failure can lose the newest writes (RPO above zero)."],
+ ["🆕 MRSC","<b>Multi-Region strong consistency</b>, generally available since June 2025: a write is copied to at least one other Region <b>before</b> it succeeds. Strongly consistent reads work in <b>any</b> Region, and <b>RPO is zero</b>. It uses exactly <b>3 Regions</b> (3 replicas, or 2 replicas + a <b>witness</b>). Writes are slower. Older guides say global tables are eventually consistent only."],
+ ["Rules","You pick the mode when you create the global table and can't change it later. Transactions are all-or-nothing only in the Region where they run. Global tables have a <b>99.999%</b> availability SLA. 🆕 November 2024: replicated writes became up to 67% cheaper."]],
+ svg:{w:640,h:210,nodes:[{id:"r1",x:10,y:20,w:180,h:50,t:"us-east-1",s:"replica · read/write",k:"acc"},{id:"r2",x:230,y:150,w:180,h:50,t:"eu-west-1",s:"replica · read/write",k:"acc"},{id:"r3",x:450,y:20,w:180,h:50,t:"ap-northeast-1",s:"replica · read/write",k:"acc"}],
+  wires:[["r1","r2","replicate"],["r2","r3","replicate"],["r1","r3","replicate"]]},
+ scope:"A global table spans <b>several Regions</b> of one account. Each replica is a normal <b>Regional</b> table, and still stores its data in 3 AZs of its own Region.",
+ mn:"<b>“Globetrotting dinosaurs”</b>: GLOBETROTTER DINOSAURS (global tables) write postcards from every city (multi-active); with MREC the LAST postcard WINS, and with MRSC THREE cities (3 Regions) must agree before the stamp."},
+
+{type:"lesson",nav:"TTL & classes",title:"TTL and table classes",sub:"Delete old items for free, and store cold tables for less.",
+ steps:[
+ ["Context","Sessions, logs and temporary tokens pile up. Deleting them yourself costs write capacity and code."],
+ ["What is TTL","<b>Time to Live (TTL)</b>: you turn it on per table and name an attribute that holds an expiry time as a <b>Number in Unix epoch seconds</b>."],
+ ["How it deletes","After the time passes, DynamoDB deletes the item, usually <b>within a few days</b>, and it uses <b>no write capacity</b>. Until then the item can still appear in reads, so filter out expired items."],
+ ["TTL and Streams","TTL deletes appear in DynamoDB Streams as <b>service deletes</b>. A Lambda function can catch them and archive the items to S3."],
+ ["Table classes","<b>Standard</b> (default) is for most tables. <b>Standard-IA</b> (Infrequent Access) has much cheaper storage (up to 60% less) but pricier reads and writes. Use it when <b>storage is the main cost</b>: old orders, logs, past game data."],
+ ["Class rules","The table's indexes use the same class. You can change a table's class later; it's not a permanent choice."]],
+ svg:{w:640,h:210,nodes:[{id:"item",x:10,y:20,w:200,h:50,t:"item",s:"expiresAt = 1767225600"},{id:"ttl",x:250,y:20,w:170,h:50,t:"TTL process",s:"within a few days",k:"acc"},{id:"del",x:460,y:20,w:170,h:50,t:"deleted free",s:"no WCU used",k:"ok"},{id:"str",x:460,y:140,w:170,h:50,t:"Streams record",s:"service delete"},{id:"std",x:10,y:140,w:200,h:50,t:"Standard class",s:"default · busy tables",k:"teal"},{id:"ia",x:250,y:140,w:170,h:50,t:"Standard-IA",s:"cheap storage"}],
+  wires:[["item","ttl","expired"],["ttl","del"],["del","str"],["std","ia","switch"]]},
+ scope:"TTL and the table class are both settings of <b>one table</b>. In a global table, a TTL delete is copied to every replica.",
+ mn:"<b>“Tattle-tale timer”</b>: a TATTLE-TALE (TTL) reads the EPOCH clock (epoch seconds) and quietly sweeps expired boxes away FOR FREE (no WCU), but takes a FEW DAYS to get around to it."},
+
+{type:"lesson",nav:"Transactions",title:"Transactions and batches",sub:"All or nothing, across items and tables.",
+ steps:[
+ ["Context","Placing an order: take one off the stock count, create the order, add loyalty points. If any step fails, none should happen."],
+ ["What","<code>TransactWriteItems</code> and <code>TransactGetItems</code> give <b>ACID</b> all-or-nothing operations across many items and <b>several tables</b>."],
+ ["Limits","Up to <b>100 items</b> and <b>4 MB</b> per transaction. All tables in <b>one account and one Region</b>. Two actions can't touch the same item."],
+ ["Cost","Transactions cost <b>2×</b> capacity, because DynamoDB prepares and then commits each item."],
+ ["Conditions","A <b>condition expression</b> makes a write happen only if a rule is true (for example <code>stock &gt; 0</code>). With a version number attribute, this is <b>optimistic locking</b>: like an ETag check that rejects stale updates."],
+ ["Batches are not transactions","<code>BatchWriteItem</code> (up to <b>25</b> puts or deletes, 16 MB) and <code>BatchGetItem</code> (up to <b>100</b> items, 16 MB) just save round trips. Some items can fail while others succeed."]],
+ svg:{w:640,h:210,nodes:[{id:"app",x:10,y:80,w:150,h:50,t:"place order",s:"TransactWriteItems"},{id:"a",x:230,y:10,w:190,h:50,t:"Stock −1",s:"condition: stock > 0"},{id:"b",x:230,y:80,w:190,h:50,t:"Orders + new item"},{id:"c",x:230,y:150,w:190,h:50,t:"Customer points +10"},{id:"res",x:480,y:80,w:150,h:50,t:"all or nothing",s:"2× capacity",k:"acc"}],
+  wires:[["app","a"],["app","b"],["app","c"],["a","res"],["b","res","commit"],["c","res"]]},
+ scope:"A transaction stays inside <b>one account and one Region</b>. In a global table, other Regions may briefly see part of it while it replicates.",
+ mn:"<b>“The all-or-nothing train”</b>: a TRANSACTION TRAIN has up to ONE HUNDRED carriages (100 items), carries FOUR tonnes (4 MB), and either the whole train arrives or none of it leaves; tickets cost DOUBLE (2×)."},
+
+{type:"lesson",nav:"Backups",title:"Backups, PITR and export to S3",sub:"Every way to get your data back, or out.",
+ steps:[
+ ["Context","Someone runs a bad script and overwrites half a table. You need yesterday's data back."],
+ ["On-demand backups","Take a <b>full backup</b> any time, with no effect on performance. It is kept <b>until you delete it</b>. AWS Backup can also schedule backups and copy them to other Regions and accounts."],
+ ["PITR","<b>Point-in-time recovery (PITR)</b> keeps continuous backups. You can restore to <b>any second</b> within the recovery period."],
+ ["🆕 Recovery period","Since January 2025 the PITR recovery period is <b>configurable from 1 to 35 days</b> per table (default <b>35</b>). Older guides say it's fixed at 35 days. A shorter period doesn't lower the price."],
+ ["Restores","Every restore (from a backup or PITR) creates a <b>new table</b>; it never overwrites the old one. You then point your app at the new table."],
+ ["Export to S3","<b>Export to S3</b> needs PITR turned on and uses <b>no read capacity</b>. Full or incremental exports. Then query the files with <b>Amazon Athena</b> (runs SQL on files in S3; full detail in a later bible). <b>Import from S3</b> loads files into a <b>new</b> table."]],
+ svg:{w:640,h:220,nodes:[{id:"tbl",x:10,y:85,w:140,h:50,t:"table",k:"acc"},{id:"od",x:200,y:10,w:200,h:50,t:"on-demand backup",s:"kept until deleted"},{id:"pitr",x:200,y:85,w:200,h:50,t:"PITR",s:"any second, 1–35 days",k:"teal"},{id:"exp",x:200,y:160,w:200,h:50,t:"export to S3",s:"no read capacity used"},{id:"new",x:460,y:45,w:170,h:50,t:"NEW table",s:"restores never overwrite",k:"ok"},{id:"s3",x:460,y:160,w:170,h:50,t:"S3 bucket",s:"query with Athena"}],
+  wires:[["tbl","od"],["tbl","pitr"],["tbl","exp"],["od","new","restore"],["pitr","new","restore"],["exp","s3"]]},
+ scope:"Backups and PITR belong to <b>one table</b> in <b>one Region</b>. You can restore into the same Region or another Region. PITR is not copied between global table replicas; turn it on in each Region.",
+ mn:"<b>“Peter the time-travel parrot”</b>: PETER (PITR) remembers every second for up to THIRTY-FIVE days (35-day max, default) and you can now tell him to remember just ONE (1-day min); whatever he recalls, he builds a NEW cage (new table)."},
+
+{type:"lesson",nav:"Security",title:"Encryption, access and private networking",sub:"Who can reach the table, and how.",
+ steps:[
+ ["Context","DynamoDB has a public Regional endpoint. You still control who may call it, how the data is encrypted and which network path is used."],
+ ["Encryption at rest","<b>Always on</b>; you can't turn it off. You pick the key: an <b>AWS owned key</b> (default, free), an <b>AWS managed key</b> (<code>aws/dynamodb</code> in KMS) or a <b>customer managed key</b> in KMS. Data in transit uses HTTPS."],
+ ["IAM","Access is IAM policies, as usual. For per-user rows, the condition <code>dynamodb:LeadingKeys</code> lets each user touch only items whose partition key equals their own ID (fine-grained access)."],
+ ["🆕 Resource-based policies","Since March 2024 a table or its stream can have a <b>resource-based policy</b>, so another account can be allowed directly, like an S3 bucket policy."],
+ ["Gateway endpoint","EC2 instances in a <b>private subnet</b> reach DynamoDB through a <b>gateway VPC endpoint</b>: a route table entry, <b>free</b>, no NAT gateway needed. You can add an endpoint policy."],
+ ["🆕 Interface endpoint","DynamoDB also supports <b>interface endpoints</b> (AWS PrivateLink, March 2024). They have private IPs, so <b>on-premises</b> networks (over VPN or Direct Connect) can use them. They cost money; the gateway endpoint doesn't."],
+ ["Deletion protection","Turn on <b>deletion protection</b> and nobody can delete the table until it's turned off again."]],
+ svg:{w:640,h:230,zones:[[10,10,330,210,"VPC"]],nodes:[{id:"ec2",x:30,y:40,w:180,h:50,t:"EC2 (private)",s:"no internet route"},{id:"gw",x:30,y:150,w:180,h:50,t:"gateway endpoint",s:"route table · free",k:"ok"},{id:"ddb",x:420,y:40,w:210,h:50,t:"DynamoDB",s:"encrypted at rest always",k:"acc"},{id:"kms",x:420,y:150,w:210,h:50,t:"key choice",s:"AWS owned · managed · CMK"}],
+  wires:[["ec2","gw"],["gw","ddb","private path"],["kms","ddb"]]},
+ scope:"A gateway endpoint belongs to <b>one VPC</b> in <b>one Region</b> and works through that VPC's <b>route tables</b>. An interface endpoint is an ENI in <b>one subnet</b> (one AZ) per subnet you pick.",
+ mn:"<b>“The dino's free garden gate”</b>: the GATEWAY (gateway endpoint) to the dino park is FREE and opened from your own garden (VPC route table); the INTERFACE door (interface endpoint) costs a fee but neighbours from OFF-SITE (on-premises) can use it."},
+
+{type:"lesson",nav:"ElastiCache",title:"ElastiCache: Valkey, Redis OSS and Memcached",sub:"Managed in-memory caches for any database.",
+ steps:[
+ ["Context","Your RDS database answers the same expensive query thousands of times a second. Keeping recent answers in memory takes that load off the database."],
+ ["What","<b>Amazon ElastiCache</b> is a managed in-memory cache with <b>sub-millisecond</b> latency. It runs <b>in your VPC</b>. It speaks the Valkey, Redis OSS or Memcached protocols. Unlike DAX, <b>your code</b> decides what to cache."],
+ ["🆕 Valkey","<b>Valkey</b> is an open-source fork of Redis. ElastiCache added it in October 2024, about 33% cheaper (serverless) and 20% cheaper (nodes) than the other engines. Older guides say “ElastiCache for Redis”; AWS now says <b>Redis OSS</b>."],
+ ["Valkey / Redis OSS","Rich data types (lists, hashes, <b>sorted sets</b> for leaderboards, geospatial), <b>pub/sub</b>, <b>replication</b> (a primary plus read replicas), <b>Multi-AZ</b> with automatic failover, <b>backups</b> (snapshots), cluster mode for sharding, and Global Datastore for cross-Region copies."],
+ ["Memcached","Simple key-value only. <b>Multi-threaded</b> (uses many CPU cores). Scales by adding nodes (sharding). <b>No replication</b>, no automatic failover, no pub/sub, and on node-based clusters <b>no backups</b>: if a node fails, its data is gone."],
+ ["ElastiCache Serverless","No node sizes to pick. It scales automatically and keeps data in several AZs. You pay for data stored and for requests (ECPUs). Available for all three engines."],
+ ["Common uses","Database query cache, <b>session store</b> (so any web server can serve any user), leaderboards with sorted sets, rate limiting."]],
+ svg:{w:640,h:230,nodes:[{id:"app",x:10,y:90,w:150,h:50,t:"web servers",s:"stateless"},{id:"ec",x:210,y:90,w:200,h:50,t:"ElastiCache",s:"in your VPC · sub-ms",k:"acc"},{id:"db",x:460,y:90,w:170,h:50,t:"RDS / any DB",s:"fewer reads"},{id:"vk",x:210,y:10,w:200,h:50,t:"Valkey / Redis OSS",s:"replicas · failover",k:"teal"},{id:"mc",x:210,y:170,w:200,h:50,t:"Memcached",s:"multi-threaded · simple"}],
+  wires:[["app","ec"],["ec","db","on miss"],["vk","ec","engine"],["mc","ec","engine"]]},
+ scope:"A node-based ElastiCache cluster runs in <b>your VPC</b>, in a <b>subnet group</b> (subnets in one or more AZs), protected by <b>Security Groups</b>. It is <b>Regional</b>; Global Datastore (Valkey/Redis OSS) copies it to other Regions.",
+ mn:"<b>“Valkyrie, Red Disco and the Memo Cashier”</b>: the VALKYRIE (Valkey) and the RED DISCO (Redis OSS) keep TWIN dancers (replicas) and SORTED scoreboards (sorted sets); the MEMO CASHIER (Memcached) works MANY tills at once (multi-threaded) but keeps NO copy (no replication, no backups)."},
+
+{type:"stepper",nav:"Caching strategies",title:"Caching strategies: lazy loading vs write-through",sub:"Step through how data gets into the cache.",
+ svg:{w:640,h:250,nodes:[{id:"app",x:10,y:100,w:150,h:50,t:"app",s:"reads & writes",k:"acc"},{id:"cache",x:240,y:20,w:180,h:50,t:"cache",s:"ElastiCache",k:"teal"},{id:"db",x:240,y:180,w:180,h:50,t:"database",s:"source of truth"},{id:"ttl",x:480,y:20,w:150,h:50,t:"TTL",s:"expire stale keys"},{id:"evict",x:480,y:180,w:150,h:50,t:"eviction",s:"LRU when full",k:"bad"}],
+  wires:[["app","cache","1 GET"],["app","db","2 on miss"],["cache","ttl"],["db","evict"]]},
+ steps:[
+ {at:"app",t:"The problem",d:"The app runs the same database query over and over. The database is the <b>source of truth</b>; the cache holds copies of hot answers in memory.",kv:[["Goal","fewer DB reads",1]]},
+ {at:"cache",on:["app","cache"],t:"Lazy loading: cache hit",d:"<b>Lazy loading</b> (cache-aside): the app asks the cache first. If the key is there (a <b>hit</b>), it returns at once. The database isn't touched.",kv:[["Hit","1 trip",1]]},
+ {at:"db",on:["app","db","cache"],t:"Lazy loading: cache miss",d:"On a <b>miss</b>, the app reads the database, <b>writes the answer into the cache</b>, then returns it. That is 3 trips, so a miss is slower.",kv:[["Miss","3 trips",1]]},
+ {at:"cache",t:"Lazy loading: pros and cons",d:"Pros: only data someone asked for is cached; a failed cache node just means more misses. Cons: data can be <b>stale</b> (the DB changed, the cache didn't), and every miss pays a penalty.",kv:[["Pro","only requested data"],["Con","stale data, miss penalty",1]]},
+ {at:"db",t:"Write-through",d:"<b>Write-through</b>: every time the app writes to the database, it also writes the cache. Cached data is <b>never stale</b>. Cons: every write does 2 writes, and the cache fills with data nobody reads. Combine it with lazy loading so missing keys still load.",kv:[["Pro","never stale",1],["Con","write penalty, churn"]]},
+ {at:"ttl",t:"Add a TTL",d:"Give every key a <b>TTL</b> (time to live) so stale entries expire by themselves. Lazy loading + TTL is the most common pattern.",kv:[["Best practice","lazy loading + TTL",1]]},
+ {at:"evict",t:"Eviction",d:"When memory is full, the cache removes keys, usually the <b>least recently used (LRU)</b>. Many evictions mean the cache is too small: scale up or out.",kv:[["Policy","LRU",1]]},
+ {at:"cache",t:"Session store",d:"Keep user login sessions in ElastiCache instead of on each web server. Any server behind the load balancer can then serve any user: the web tier becomes <b>stateless</b>.",kv:[["Use","session store",1]]}],
+ scope:"A caching strategy is not a setting on the cache: it lives in <b>your application code</b>. The cache itself (ElastiCache) lives in <b>your VPC</b>, next to the app servers.",
+ mn:"<b>“Lazy Lounger vs Write-Through Window”</b>: the LAZY LOUNGER (lazy loading) only fetches things when someone shouts for them; the WRITE-THROUGH WINDOW (write-through) copies every letter as it's posted; and a TATTLE timer (TTL) throws old letters away."},
+
+{type:"lesson",nav:"DocumentDB",title:"Amazon DocumentDB (MongoDB compatible)",sub:"JSON documents, managed like Aurora.",
+ steps:[
+ ["Context","Many apps already use <b>MongoDB</b>: JSON documents with a flexible schema and rich queries. Running MongoDB yourself means patching, backups and failover."],
+ ["What","<b>Amazon DocumentDB (with MongoDB compatibility)</b> is a managed document database. Your MongoDB drivers and tools keep working."],
+ ["Architecture","Built like Aurora: one <b>primary</b> instance for writes, up to <b>15 read replicas</b>, and a shared storage volume with <b>6 copies across 3 AZs</b> that grows automatically."],
+ ["Scaling more","<b>Elastic Clusters</b> shard data for millions of writes per second. <b>Global clusters</b> copy data to other Regions for disaster recovery and local reads."],
+ ["When","JSON documents, content catalogs, user profiles, and <b>migrating MongoDB</b> to AWS."]],
+ svg:{w:640,h:200,nodes:[{id:"app",x:10,y:75,w:160,h:50,t:"MongoDB app",s:"same drivers"},{id:"prim",x:220,y:20,w:180,h:50,t:"primary",s:"writes",k:"acc"},{id:"rep",x:220,y:130,w:180,h:50,t:"up to 15 replicas",s:"reads"},{id:"vol",x:450,y:75,w:180,h:50,t:"cluster volume",s:"6 copies · 3 AZs",k:"teal"}],
+  wires:[["app","prim"],["app","rep"],["prim","vol"],["rep","vol"]]},
+ scope:"DocumentDB instances run <b>in your VPC</b>, in subnets across AZs. A cluster is <b>Regional</b>; a global cluster adds other Regions.",
+ mn:"<b>“Doctor Mongoose”</b>: DOCTOR DOCUMENT (DocumentDB) is a MONGOOSE (MongoDB) in a white coat, keeping SIX charts (6 copies) in THREE hospitals (3 AZs)."},
+
+{type:"lesson",nav:"Neptune",title:"Amazon Neptune (graph)",sub:"When the relationships are the data.",
+ steps:[
+ ["Context","“Friends of friends who bought this”, or “is this card linked to a known fraud ring?”. In SQL these need many slow joins."],
+ ["What","<b>Amazon Neptune</b> is a managed <b>graph database</b>. Data is <b>nodes</b> (people, cards, devices) and <b>edges</b> (relationships). Following edges is fast, however deep you go."],
+ ["Query languages","<b>Gremlin</b> and <b>openCypher</b> (property graphs), and <b>SPARQL</b> (RDF graphs)."],
+ ["Architecture","A primary plus up to <b>15 read replicas</b>, storage copied across 3 AZs. Neptune Serverless scales automatically; Neptune Analytics runs graph algorithms in memory."],
+ ["When","Social networks, recommendation engines, <b>fraud detection</b>, knowledge graphs, network and IT relationships."]],
+ svg:{w:640,h:200,nodes:[{id:"a",x:20,y:20,w:130,h:40,t:"Alice"},{id:"b",x:20,y:140,w:130,h:40,t:"Bob"},{id:"c",x:250,y:80,w:140,h:40,t:"card 1234",k:"bad"},{id:"d",x:480,y:20,w:150,h:40,t:"shop X"},{id:"e",x:480,y:140,w:150,h:40,t:"device D9"}],
+  wires:[["a","b","friend"],["a","c","owns"],["b","c","used"],["c","d","paid"],["c","e","from"]]},
+ scope:"Neptune instances run <b>in your VPC</b>. A cluster is <b>Regional</b>; a Neptune global database can add other Regions.",
+ mn:"<b>“Neptune's net”</b>: the sea god NEPTUNE throws a NET (graph) where every knot is a person and every string is a friendship (nodes and edges)."},
+
+{type:"lesson",nav:"Keyspaces",title:"Amazon Keyspaces (Apache Cassandra)",sub:"Serverless Cassandra.",
+ steps:[
+ ["Context","<b>Apache Cassandra</b> is an open-source wide-column database used for huge write volumes. Running Cassandra clusters yourself is hard work."],
+ ["What","<b>Amazon Keyspaces (for Apache Cassandra)</b> is a <b>serverless</b>, Cassandra-compatible database. You use the <b>Cassandra Query Language (CQL)</b> and existing Cassandra drivers."],
+ ["How","No servers. Tables scale automatically, with on-demand or provisioned capacity, like DynamoDB. Data is stored <b>3 times across 3 AZs</b>. It also has PITR and multi-Region replication."],
+ ["When","Moving Cassandra workloads to AWS without running servers: IoT data, device logs, high-write apps."]],
+ svg:{w:640,h:180,nodes:[{id:"app",x:10,y:65,w:170,h:50,t:"Cassandra app",s:"CQL drivers"},{id:"ks",x:230,y:65,w:180,h:50,t:"Keyspaces",s:"serverless",k:"acc"},{id:"az",x:460,y:65,w:170,h:50,t:"3 copies",s:"across 3 AZs",k:"teal"}],
+  wires:[["app","ks","CQL"],["ks","az"]]},
+ scope:"Keyspaces is <b>Regional</b> and serverless: it is not inside your VPC (reach it privately with an interface VPC endpoint). Multi-Region replication adds other Regions.",
+ mn:"<b>“Keys in space, Cassandra's prophecy”</b>: an astronaut throws KEYS into SPACE (Keyspaces), and the prophet CASSANDRA (Apache Cassandra) reads them aloud in her own language (CQL)."},
+
+{type:"lesson",nav:"Timestream",title:"Amazon Timestream (time series)",sub:"Data that is mostly a value plus a timestamp.",
+ steps:[
+ ["Context","IoT sensors, server metrics and app telemetry send a value with a timestamp, again and again. You query by time ranges: “average temperature per minute, last hour”."],
+ ["What","<b>Amazon Timestream</b> is AWS's family of managed <b>time-series</b> databases, built for fast writes and time-window queries."],
+ ["🆕 Two flavours","<b>Timestream for InfluxDB</b> (launched 2024) runs managed InfluxDB, a popular open-source time-series engine. <b>Timestream for LiveAnalytics</b>, the original serverless version, is <b>closed to new customers since June 20, 2025</b>; existing users can keep it. AWS points new workloads to Timestream for InfluxDB."],
+ ["Older guides","Older guides describe only the serverless version, with a fast memory store for recent data and a cheaper magnetic store for history. On the exam, “time series” still means <b>Timestream</b>."],
+ ["When","IoT sensor data, DevOps metrics, real-time dashboards (for example Grafana)."]],
+ svg:{w:640,h:200,nodes:[{id:"sens",x:10,y:75,w:150,h:50,t:"IoT sensors",s:"value + timestamp"},{id:"infl",x:210,y:20,w:220,h:50,t:"Timestream InfluxDB",s:"new workloads",k:"ok"},{id:"live",x:210,y:130,w:220,h:50,t:"LiveAnalytics",s:"no new customers 🆕",k:"bad"},{id:"dash",x:480,y:20,w:150,h:50,t:"dashboards",s:"Grafana"}],
+  wires:[["sens","infl"],["sens","live"],["infl","dash"]]},
+ scope:"Timestream is <b>Regional</b>. Timestream for InfluxDB instances run <b>in your VPC</b> (subnets, Security Groups); LiveAnalytics is serverless with a Regional endpoint.",
+ mn:"<b>“A stream of clocks”</b>: a TIME STREAM (Timestream) carries floating CLOCKS (timestamps), and the INFLUENCER (InfluxDB) now runs the riverboat for every new passenger."},
+
+{type:"lesson",nav:"QLDB",title:"Amazon QLDB (ledger), now retired",sub:"Know it for old questions; know the replacement for new ones.",
+ steps:[
+ ["Context","Some systems need a history that <b>nobody can change</b> without it being noticed: financial records, supply chains, vehicle registrations."],
+ ["What it was","<b>Amazon QLDB</b> (Quantum Ledger Database) was a ledger database: an <b>append-only journal</b>, each entry chained to the previous one with a cryptographic hash (SHA-256), so any change could be <b>proven</b>. One trusted owner (centralized), unlike a blockchain."],
+ ["🆕 End of support","AWS ended QLDB support on <b>July 31, 2025</b>. You can no longer use it. Older guides and practice exams still list QLDB as the answer for an “immutable, cryptographically verifiable” history."],
+ ["The replacement","AWS's migration guidance: move ledgers to <b>Amazon Aurora PostgreSQL</b>, keeping history with audit tables and triggers (the data can be stored as JSON)."],
+ ["Exam tip","If an old-style question says “immutable, verifiable transaction history, central authority”, it wants QLDB. For many parties who don't trust each other (decentralized), the answer was Amazon Managed Blockchain."]],
+ svg:{w:640,h:200,nodes:[{id:"b1",x:10,y:20,w:150,h:50,t:"entry 1",s:"hash a1f…"},{id:"b2",x:240,y:20,w:150,h:50,t:"entry 2",s:"hash of 1 + data"},{id:"b3",x:470,y:20,w:160,h:50,t:"entry 3",s:"hash of 2 + data"},{id:"q",x:10,y:140,w:230,h:50,t:"QLDB",s:"end of support 31 Jul 2025",k:"bad"},{id:"apg",x:350,y:140,w:280,h:50,t:"Aurora PostgreSQL",s:"AWS migration target",k:"ok"}],
+  wires:[["b1","b2"],["b2","b3"],["q","apg","migrate"]]},
+ scope:"QLDB was a <b>Regional</b>, serverless service. Its replacement, Aurora PostgreSQL, runs in <b>your VPC</b> like any Aurora cluster.",
+ mn:"<b>“The retired Quill”</b>: the QUILL (QLDB) that wrote in permanent ink RETIRED in JULY 2025 (Jul 31, 2025) and handed its pen to the AURORA POST office (Aurora PostgreSQL)."},
+
+{type:"lesson",nav:"MemoryDB",title:"Amazon MemoryDB",sub:"In-memory speed, but durable: a database, not a cache.",
+ steps:[
+ ["Context","A cache can lose data when a node fails; that's fine because the real data is in a database. But some apps want Redis-style speed <b>as their main database</b>."],
+ ["What","<b>Amazon MemoryDB</b> is a <b>durable in-memory database</b>, compatible with <b>Valkey and Redis OSS</b>. All data is in memory, and every write is also saved to a <b>Multi-AZ transaction log</b>."],
+ ["Speed","<b>Microsecond</b> reads and <b>single-digit millisecond</b> writes (writes wait for the log)."],
+ ["vs ElastiCache","ElastiCache = a <b>cache</b> in front of another database; data can be lost. MemoryDB = the <b>primary database</b>; data survives failures."],
+ ["🆕 Valkey","MemoryDB added Valkey in October 2024, about 30% cheaper than MemoryDB on Redis OSS."]],
+ svg:{w:640,h:200,nodes:[{id:"app",x:10,y:75,w:150,h:50,t:"app",s:"Valkey / Redis API"},{id:"mdb",x:220,y:75,w:180,h:50,t:"MemoryDB",s:"µs reads · ms writes",k:"acc"},{id:"log",x:460,y:20,w:170,h:50,t:"transaction log",s:"Multi-AZ, durable",k:"ok"},{id:"ec",x:460,y:130,w:170,h:50,t:"vs ElastiCache",s:"a cache, can lose data"}],
+  wires:[["app","mdb"],["mdb","log","every write"],["mdb","ec","compare"]]},
+ scope:"A MemoryDB cluster runs <b>in your VPC</b> (subnet group, Security Groups), with nodes and its transaction log spread over <b>multiple AZs</b> of one Region.",
+ mn:"<b>“The memory diary”</b>: a MEMORY DIARY (MemoryDB) remembers everything instantly AND writes every line in ink across several AZ notebooks (Multi-AZ transaction log), so nothing is forgotten (durable)."},
+
+{type:"compare",nav:"X vs Y",title:"DynamoDB and cache options, side by side",sub:"★ marks rows the exam loves.",cols:["First","Second"],rows:[
+ ["GSI vs LSI: when created",1,"GSI: any time","LSI: only at table creation"],
+ ["GSI vs LSI: key",1,"GSI: new partition key (+ sort key)","LSI: same partition key, new sort key"],
+ ["GSI vs LSI: reads",1,"GSI: eventually consistent only","LSI: strong or eventual"],
+ ["GSI vs LSI: limit and capacity",0,"GSI: 20 per table, own throughput","LSI: 5 per table, shares the table's"],
+ ["On-demand vs provisioned",1,"On-demand: pay per request, unpredictable traffic","Provisioned: RCU/WCU + auto scaling, steady traffic"],
+ ["Eventual vs strong read",1,"Eventual: default, ½ RCU, maybe stale","Strong: latest write, 1 RCU, not on GSIs"],
+ ["Streams vs Kinesis Data Streams",1,"DynamoDB Streams: 24 h, no duplicates, 2 readers","Kinesis: up to 1 year, many consumers"],
+ ["MREC vs MRSC global tables",1,"MREC: async, last writer wins, RPO above 0","MRSC 🆕: 3 Regions, strong reads anywhere, RPO 0"],
+ ["DAX vs ElastiCache",1,"DAX: DynamoDB only, no code change, µs","ElastiCache: any source, you write cache logic"],
+ ["Redis OSS/Valkey vs Memcached",1,"Valkey/Redis OSS: replicas, Multi-AZ, backups, pub/sub, sorted sets","Memcached: simple, multi-threaded, no replication"],
+ ["Lazy loading vs write-through",1,"Lazy: cache on miss, can be stale","Write-through: update on write, never stale"],
+ ["ElastiCache vs MemoryDB",1,"ElastiCache: cache, data can be lost","MemoryDB: durable primary database"],
+ ["On-demand backup vs PITR",0,"On-demand: full copy, kept until deleted","PITR: any second, 1–35 days 🆕"]]},
+
+{type:"compare",nav:"All databases",title:"Every AWS database, side by side",sub:"★ marks rows the exam loves.",cols:["Data model","Compatible with","Pick it for"],rows:[
+ ["RDS / Aurora",1,"Relational (SQL)","MySQL, PostgreSQL and others","Joins, transactions, existing SQL apps"],
+ ["DynamoDB",1,"Key-value and document","Its own API (and PartiQL)","Serverless, any scale, ms latency"],
+ ["ElastiCache",1,"In-memory key-value","Valkey, Redis OSS, Memcached","Caching, sessions, leaderboards"],
+ ["MemoryDB",1,"In-memory, durable","Valkey, Redis OSS","Redis-speed primary database"],
+ ["DocumentDB",1,"Document (JSON)","MongoDB","MongoDB workloads, catalogs, profiles"],
+ ["Neptune",1,"Graph","Gremlin, openCypher, SPARQL","Fraud, social networks, recommendations"],
+ ["Keyspaces",1,"Wide-column","Apache Cassandra (CQL)","Serverless Cassandra"],
+ ["Timestream",1,"Time series","InfluxDB (🆕 for new workloads)","IoT and metrics over time"],
+ ["QLDB 🆕 retired",0,"Ledger (append-only)","—","Was: verifiable history; now Aurora PostgreSQL"]]},
+
+{type:"tree",nav:"Which database?",title:"Pick the right database",sub:"Answer the questions; get the database with the reason.",root:{q:"What does the data look like?",opts:[
+ ["Tables with relations and SQL joins",{a:"Amazon RDS or Aurora",why:"Relational engines with transactions and joins (RDS bible)."}],
+ ["Lookups by key, any scale",{q:"What matters most?",opts:[
+  ["Serverless, millisecond latency, huge scale",{a:"DynamoDB",why:"Key-value/document, serverless, scales without servers; add DAX for microseconds."}],
+  ["Microsecond reads of DynamoDB data, no code change",{a:"DAX",why:"A write-through cache that speaks the DynamoDB API."}],
+  ["A cache in front of RDS or any source",{a:"ElastiCache (Valkey / Redis OSS / Memcached)",why:"Sub-millisecond cache; your code decides what to cache (lazy loading, write-through)."}],
+  ["Redis-speed data that must never be lost",{a:"MemoryDB",why:"Durable in-memory database with a Multi-AZ transaction log."}]]}],
+ ["JSON documents from a MongoDB app",{a:"DocumentDB",why:"MongoDB compatible, managed, storage like Aurora."}],
+ ["Relationships between things (friends, fraud rings)",{a:"Neptune",why:"Graph database: nodes and edges, Gremlin / openCypher / SPARQL."}],
+ ["An existing Apache Cassandra workload",{a:"Keyspaces",why:"Serverless and Cassandra compatible; keep using CQL."}],
+ ["Measurements over time (IoT, metrics)",{a:"Timestream (for InfluxDB for new workloads)",why:"Built for time-series writes and time-window queries."}],
+ ["Immutable, verifiable history",{a:"Old exam answer: QLDB. Today: Aurora PostgreSQL",why:"QLDB reached end of support on July 31, 2025; AWS guides customers to Aurora PostgreSQL."}]]}},
+
+{type:"numbers",nav:"The numbers",title:"The numbers wall",sub:"Guess, then tap to flip.",cards:[
+ ["Regional","scope","Where a DynamoDB table lives","One Region, one account, data in 3 AZs.","Not in your VPC; use VPC endpoints for private access."],
+ ["400","KB","Max item size","Attribute names count too.","Bigger data: store in S3, keep the key."],
+ ["4","KB","Read unit size","1 RCU = 1 strong or 2 eventual reads/s up to 4 KB.","Transactional read: 2 RCU."],
+ ["1","KB","Write unit size","1 WCU = 1 write/s up to 1 KB.","Transactional write: 2 WCU."],
+ ["3,000 / 1,000","units/s","Per-partition limit","3,000 read units and 1,000 write units per second per partition.","Hot keys hit this first."],
+ ["20","GSIs","GSIs per table","Default quota; can be raised.","Create any time."],
+ ["5","LSIs","LSIs per table","Hard limit; only at table creation.","Item collection max 10 GB."],
+ ["1","MB","Query / Scan page","Each call returns up to 1 MB; page with LastEvaluatedKey.",""],
+ ["100","items","Transaction size","Up to 100 items and 4 MB per transaction.","Costs 2× capacity."],
+ ["25 / 100","items","Batch limits","BatchWriteItem: 25 puts/deletes. BatchGetItem: 100 items.","Both: 16 MB max. Not atomic."],
+ ["24","hours","DynamoDB Streams retention","Kinesis Data Streams for DynamoDB: up to 1 year.","2 readers per stream shard."],
+ ["1–35","days","PITR recovery period","🆕 Configurable since Jan 2025; default 35.","Restores create a new table."],
+ ["5","minutes","DAX item cache TTL","Default; you can change it.","1 primary + up to 10 read replicas."],
+ ["300","seconds","Burst capacity","Provisioned tables bank up to 5 minutes of unused capacity.",""],
+ ["40,000","units/s","Default table throughput quota","Per table per Region, read and write; adjustable.","Account (provisioned): 80,000."],
+ ["2,500","tables","Tables per Region","🆕 Default per account per Region (older guides: 256).","Up to 10,000 on request."],
+ ["3","Regions","MRSC global table","🆕 3 replicas, or 2 replicas + 1 witness.","MREC: 2 or more Regions."],
+ ["15","replicas","DocumentDB / Neptune replicas","Up to 15 read replicas each, Aurora-style.","DocumentDB storage: 6 copies in 3 AZs."]]},
+
+{type:"deep",nav:"Nano facts",title:"Nano facts",sub:"Every small rule, grouped. Open what you need.",groups:[
+ {h:"DynamoDB basics",items:["DynamoDB is serverless and Regional; data is kept across 3 AZs automatically.","Partition key max 2,048 bytes; sort key max 1,024 bytes.","Nested attributes (List, Map) go up to 32 levels deep.","Empty strings are allowed except in key attributes.","PartiQL lets you write SQL-like SELECT, INSERT, UPDATE and DELETE against DynamoDB.","Scan reads the whole table; a parallel Scan splits it into segments for speed, but still costs the full read."]},
+ {h:"Capacity",items:["Reads round up to 4 KB, writes to 1 KB.","Conditional writes that fail still consume write capacity.","Provisioned → on-demand switch: up to 4 times per 24 hours; on-demand → provisioned: any time.","🆕 A new on-demand table can instantly handle 4,000 writes and 12,000 reads per second (warm throughput); you can pre-warm higher for a launch.","Reserved capacity gives a discount for provisioned capacity bought for 1 or 3 years.","Auto scaling uses Application Auto Scaling with a target utilisation."]},
+ {h:"Indexes",items:["GSI writes are asynchronous; GSI reads are eventually consistent only.","A GSI's key values don't need to be unique.","A GSI with too little write capacity throttles writes on the base table.","LSIs share the partition key, so they share the table's throughput.","Up to 100 projected attributes (INCLUDE) across all of a table's indexes."]},
+ {h:"Streams, TTL, global tables",items:["Stream view types: KEYS_ONLY, NEW_IMAGE, OLD_IMAGE, NEW_AND_OLD_IMAGES.","TTL attribute must be a Number in epoch seconds; other types are ignored.","TTL deletes cost no WCU in the Region where they expire; copies to global table replicas do cost replicated writes.","Global tables: settings like capacity mode and GSIs sync across replicas; PITR, tags and deletion protection don't.","Writes to global table replicas bypass DAX, so a DAX cache can serve stale data until its TTL expires."]},
+ {h:"Caches",items:["ElastiCache is not reachable from the internet; it lives in your VPC.","ElastiCache Valkey/Redis OSS: up to 5 read replicas per shard; Multi-AZ automatic failover.","Valkey/Redis OSS AUTH or role-based access control (users and ACLs) controls who may run commands.","Memcached has no replication; a node failure loses that node's data.","🆕 The newest Valkey versions on ElastiCache add an optional durability mode, but for a durable in-memory primary database the exam answer is MemoryDB.","DAX: strongly consistent reads and table management calls (CreateTable) go straight to DynamoDB."]},
+ {h:"Purpose-built",items:["DocumentDB: MongoDB compatible; Aurora-like storage; Elastic Clusters for sharding.","Neptune: graph; Gremlin, openCypher, SPARQL; up to 15 read replicas.","Keyspaces: serverless Cassandra; CQL; 3 copies across 3 AZs.","🆕 Timestream for LiveAnalytics closed to new customers on June 20, 2025; use Timestream for InfluxDB.","🆕 QLDB end of support: July 31, 2025; AWS guidance is to migrate to Aurora PostgreSQL.","MemoryDB: durable, Valkey/Redis OSS compatible, Multi-AZ transaction log."]}]},
+
+{type:"traps",nav:"Trap cards",title:"Trap cards",sub:"Decide true or false, then tap.",cards:[
+ ["Scope","You must launch DynamoDB tables inside a VPC subnet.","<b>False.</b> DynamoDB is a Regional, serverless service outside your VPC. Use a VPC endpoint for private access."],
+ ["Items","A DynamoDB item can be up to 400 MB.","<b>False.</b> 400 <b>KB</b>, including attribute names. Store large files in S3."],
+ ["Indexes","You can add an LSI to an existing table.","<b>False.</b> LSIs are created only with the table. Add a GSI instead."],
+ ["Indexes","A GSI supports strongly consistent reads.","<b>False.</b> GSI reads are eventually consistent only."],
+ ["Capacity","Eventually consistent reads cost the same as strongly consistent reads.","<b>False.</b> They cost half: 1 RCU covers 2 eventually consistent reads of up to 4 KB."],
+ ["Capacity","On-demand tables can never be throttled.","<b>False.</b> Hot partitions (3,000 RCU / 1,000 WCU each) and table quotas can still throttle them."],
+ ["DAX","DAX caches strongly consistent reads.","<b>False.</b> Strongly consistent reads pass through to DynamoDB and aren't cached."],
+ ["DAX","Using DAX means rewriting your data access code.","<b>False.</b> You swap in the DAX client; the API calls stay the same."],
+ ["Streams","DynamoDB Streams keeps records for 7 days.","<b>False.</b> 24 hours. Kinesis Data Streams can keep up to 1 year."],
+ ["Global tables","Global tables with MREC resolve write conflicts with last writer wins.","<b>True.</b> Concurrent updates to the same item: the latest write wins."],
+ ["PITR","Restoring with PITR overwrites the existing table.","<b>False.</b> Every restore creates a new table."],
+ ["TTL","TTL deletes an item at the exact second it expires.","<b>False.</b> Expired items are usually deleted within a few days; filter them out of reads."],
+ ["Caches","Memcached supports replication and Multi-AZ failover.","<b>False.</b> Only Valkey and Redis OSS do. Memcached is simple and multi-threaded."],
+ ["QLDB","QLDB is still the AWS service to choose for a new ledger in 2026.","<b>False.</b> QLDB reached end of support on July 31, 2025. AWS guides customers to Aurora PostgreSQL."]]},
+
+{type:"triggers",nav:"Exam triggers",title:"Exam triggers",sub:"When the question says this, think that.",items:[
+ ["“Serverless key-value database, single-digit millisecond latency at any scale”","DynamoDB"],
+ ["“Microsecond read latency for DynamoDB without changing app code”","DAX"],
+ ["“Unpredictable or spiky traffic, no capacity planning”","DynamoDB on-demand capacity"],
+ ["“Query by an attribute that isn't the key, table already exists”","Add a GSI"],
+ ["“Run code when an item changes”","DynamoDB Streams + Lambda trigger"],
+ ["“Multi-Region, multi-active, low-latency writes everywhere”","DynamoDB global tables"],
+ ["“Zero RPO across Regions with strongly consistent reads”","🆕 Global tables with multi-Region strong consistency (MRSC)"],
+ ["“Delete expired sessions automatically at no cost”","DynamoDB TTL"],
+ ["“Restore the table to 5 minutes before the bad script ran”","PITR (restores to a new table)"],
+ ["“EC2 in a private subnet must reach DynamoDB without NAT, for free”","Gateway VPC endpoint"],
+ ["“Cache with replication, failover, sorted-set leaderboards or pub/sub”","ElastiCache for Valkey or Redis OSS"],
+ ["“Simplest multi-threaded cache, data loss acceptable”","ElastiCache for Memcached"],
+ ["“Store user sessions so web servers are stateless”","ElastiCache (or DynamoDB)"],
+ ["“Durable Redis-compatible primary database”","MemoryDB"],
+ ["“MongoDB compatible” / “graph relationships” / “Cassandra” / “time series”","DocumentDB / Neptune / Keyspaces / Timestream"]]}
+],
+mem:[
+ {ch:"Why DynamoDB",f:"DynamoDB Scope (serverless NoSQL; Regional; one account; data kept across 3 AZs; not inside your VPC)",m:"DINOSAURS (DynamoDB) need no zookeeper (serverless), live in ONE town (Regional), hide copies in THREE caves (3 AZs), and never move into your GARDEN (not in your VPC)."},
+ {ch:"Tables & items",at:"One item can be at most",f:"DynamoDB Max Item Size (400 KB)",m:"FOUR HUNDRED (400 KB) tiny DINOSAURS (DynamoDB) fit inside one item box."},
+ {ch:"Tables & items",at:"A table holds items (like rows)",f:"Table, Item, Attribute (table = collection; item = row; attribute = name-value pair; no fixed schema except the key)",m:"A DINO TABLE holds BOXES (items) full of LABELLED toys (attributes), and no two boxes need the same toys (no fixed schema), only the same NAME TAG (key)."},
+ {ch:"Tables & items",at:"A table itself has no practical size limit",f:"Table Size (no practical limit on items or bytes)",m:"The dino park has NO FENCE (no table size limit): add as many boxes as you like."},
+ {ch:"Keys",at:"A simple primary key is just",f:"Partition Key (simple primary key; hashed to pick the partition; must be unique alone)",m:"The PARTY KEY (partition key) is HASHED like a raffle ticket to choose the PARTY room (partition), and no two guests share a ticket (unique)."},
+ {ch:"Keys",at:"A composite primary key is",f:"Composite Key (partition key + sort key; the pair must be unique; items with the same partition key stored together, sorted)",m:"PARTY KEY + SORTING HAT (composite key): many guests share a party room, but the HAT lines them up in order and each PAIR is unique."},
+ {ch:"Keys",at:"Query finds items by one partition key",f:"Query vs Scan (Query = one partition key value, fast; Scan = whole table, slow and costly; 1 MB per call)",m:"QUERY is a QUICK knock on ONE party door; SCAN SEARCHES the whole mansion (whole table); each trip carries ONE MEGABYTE bag (1 MB)."},
+ {ch:"Keys",at:"Pick a partition key with many distinct",f:"Good Partition Key (high cardinality, even access; avoid status or country)",m:"Give every guest their OWN party key (high cardinality); a key that says just OPEN or CLOSED (status) makes one room explode."},
+ {ch:"Consistency",at:"The default. The read might return",f:"Eventually Consistent Read (default; may be stale; usually consistent within a second; ½ the read cost)",m:"The EVENTUAL SNAIL (eventual read) is the DEFAULT messenger: may bring yesterday's paper (stale), usually catches up in a SECOND, and costs HALF (½ RCU)."},
+ {ch:"Consistency",at:"Strong reads work on the table",f:"Strongly Consistent Read (ConsistentRead=true; latest write; full cost; table and LSIs only, not GSIs or Streams)",m:"The STRONGMAN (strong read) fetches today's paper at FULL price, but only from the HOUSE and LOCAL ELSIE (table, LSIs), never from the GLOBAL GEESE (GSIs)."},
+ {ch:"Capacity modes",at:"Pay per request (read request units",f:"On-demand Capacity (pay per request; no planning; new, spiky or unpredictable traffic)",m:"The ON-DEMAND TAXI (on-demand) charges per RIDE (per request) and shows up however many people arrive (spiky traffic)."},
+ {ch:"Capacity modes",at:"In November 2024 AWS cut",f:"🆕 On-demand Price Cut (Nov 2024: 50% lower; now AWS's recommended default for most workloads)",m:"In NOVEMBER (Nov 2024) the TAXI slashed fares by HALF (50%), so most riders now take it by DEFAULT (recommended)."},
+ {ch:"Capacity modes",at:"You set read capacity units",f:"Provisioned Capacity + Auto Scaling (set RCU/WCU per second; steady traffic; throttled above; auto scaling holds a target utilisation via CloudWatch)",m:"The PROVISIONED RENTAL CAR (provisioned) is cheaper for daily commutes (steady traffic); overfill it and you get THROTTLED, and AUTO SCALING swaps in a bigger car using CLOUD-WATCHING sensors (CloudWatch)."},
+ {ch:"Capacity modes",at:"You can switch provisioned",f:"🆕 Switching Modes (provisioned → on-demand up to 4 times per 24 h; on-demand → provisioned any time)",m:"You can trade the RENTAL CAR for a TAXI FOUR times a day (4 per 24 h), but swap back from TAXI to CAR whenever you like (any time)."},
+ {ch:"Capacity math",f:"RCU (1 RCU = 1 strongly consistent read/s or 2 eventually consistent reads/s, item up to 4 KB; reads round up to 4 KB)",m:"The four-legged RACCOON (RCU) carries FOUR KB (4 KB) per second once if STRONG (1 strong read) or TWICE if lazy-EVENTUAL (2 eventual reads), and always rounds its load UP to the next FOUR."},
+ {ch:"Capacity math",f:"WCU (1 WCU = 1 write/s, item up to 1 KB; writes round up to 1 KB; no eventual discount)",m:"The one-legged WALRUS (WCU) hops ONE KB (1 KB) per second, rounds every load UP to whole KBs, and gets NO discount (no eventual writes)."},
+ {ch:"Capacity math",f:"Transactional Cost (transactional read = 2 RCU per 4 KB; transactional write = 2 WCU per 1 KB)",m:"On the TRANSACTION TRAIN (transactions), RACCOON and WALRUS both pay a DOUBLE ticket (2×) because they PREPARE and COMMIT."},
+ {ch:"Hot partitions",at:"Each partition can serve at most",f:"Per-partition Limit (3,000 read units/s and 1,000 write units/s per partition)",m:"Each PARTY room (partition) lets in THREE THOUSAND readers (3,000 RCU) but only ONE THOUSAND writers (1,000 WCU) per second."},
+ {ch:"Hot partitions",at:"A hot partition (hot key) is one",f:"Hot Partition (one key gets most traffic → throttling while the table has spare capacity; fix with high-cardinality keys, write sharding, DAX)",m:"HOT LAVA in one room (hot partition): the bouncer THROTTLES it while other rooms are empty; spread guests with random ROOM SUFFIXES (write sharding) or send DUCKS (DAX) to answer readers."},
+ {ch:"Hot partitions",at:"Burst capacity: provisioned tables",f:"Throttling Helpers (SDK retries with exponential backoff; adaptive capacity; burst capacity up to 300 seconds of unused capacity)",m:"A BURST piggy bank saves up to THREE HUNDRED seconds (300 s) of unused tickets, ADAPTIVE ushers move seats to busy rooms, and the SDK KNOCKS again, slower each time (exponential backoff)."},
+ {ch:"GSI vs LSI",at:"A global secondary index has",f:"GSI (different partition key; create any time; own throughput; eventually consistent only; 20 per table default, adjustable)",m:"GLOBAL GEESE (GSI) fly in ANY TIME (create any time) with a NEW key, carry their OWN wallet (own throughput), only bring yesterday's news (eventual), and a flock holds TWENTY (20, can grow)."},
+ {ch:"GSI vs LSI",at:"A local secondary index keeps",f:"LSI (same partition key, different sort key; only at table creation; shares the table's throughput; strong or eventual; 5 per table, hard limit)",m:"LOCAL ELSIE (LSI) is BORN with the house (table creation only), keeps the FAMILY key (same partition key), shares the family WALLET (throughput), can read today's paper (strong OK), and only FIVE Elsies (5, hard limit) fit."},
+ {ch:"GSI vs LSI",at:"With an LSI, all items that share",f:"LSI Item Collection Limit (10 GB per partition key value)",m:"Each Elsie family's CLOSET (item collection) holds just TEN GIGS (10 GB)."},
+ {ch:"GSI vs LSI",at:"If a GSI doesn't have enough write",f:"GSI Back-pressure (an under-provisioned GSI throttles writes to the base table)",m:"If the GEESE run out of WING power (GSI WCU), the whole HOUSE door jams (base table writes throttled)."},
+ {ch:"DAX",at:"DynamoDB Accelerator (DAX) is a managed",f:"DAX (in-memory cache for DynamoDB only; microsecond reads; same API, swap in the DAX client)",m:"DUCKS (DAX) quack DINO answers in MICRO-seconds (µs), and they speak DINO language (same API), so you just hire the DUCK interpreter (DAX client)."},
+ {ch:"DAX",at:"Eventually consistent reads come from",f:"DAX Reads & Writes (eventual reads cached, item TTL 5 min default; strong reads pass through uncached; write-through)",m:"DUCKS remember eventual answers for FIVE minutes (5-min TTL), let STRONGMAN walk straight past to the DINOSAURS (strong reads not cached), and copy every letter they post (write-through)."},
+ {ch:"DAX",f:"DAX Scope (cluster in your VPC subnets with Security Groups; 1 primary + 0–10 read replicas; 3+ nodes across AZs for production)",m:"The DUCK pond sits in your GARDEN (VPC) behind GUARDS (Security Groups): ONE lead duck plus up to TEN ducklings (0–10 replicas), at least THREE ducks across ponds (3 nodes, AZs) for safety."},
+ {ch:"Streams",at:"DynamoDB Streams is an ordered log",f:"DynamoDB Streams (ordered item-level change log; 24 h retention; no duplicates; 2 readers per shard; Lambda trigger)",m:"The STREAM river (DynamoDB Streams) floats every change past in ORDER, dries up after ONE DAY (24 h), never repeats a boat (no duplicates), lets TWO fishers (2 readers) cast at once, and a LAMB (Lambda) jumps in for each batch."},
+ {ch:"Streams",at:"Instead, DynamoDB can send changes",f:"Kinesis Data Streams for DynamoDB (retention up to 1 year; more consumers; possible duplicates; timestamp ordering)",m:"The KNEES river (Kinesis) flows for a whole YEAR (1 year), lets many fishers cast (more consumers), but sometimes floats the same boat twice (duplicates)."},
+ {ch:"Global tables",at:"A global table is a set of replica",f:"Global Tables (replica tables in 2+ Regions, one per Region; multi-active reads and writes; 99.999% SLA)",m:"GLOBETROTTER DINOSAURS (global tables) keep ONE nest per city (one replica per Region), and EVERY nest takes letters in and out (multi-active), with FIVE NINES of reliability (99.999%)."},
+ {ch:"Global tables",at:"Multi-Region eventual consistency",f:"MREC (default; async replication; last writer wins; RPO above zero)",m:"In MREC mode the dinosaurs send postcards SLOWLY (async), and the LAST postcard WINS (last writer wins)."},
+ {ch:"Global tables",at:"Multi-Region strong consistency",f:"🆕 MRSC (GA June 2025; write copied to another Region before success; strong reads in any Region; RPO 0; exactly 3 Regions: 3 replicas or 2 + witness; mode fixed at creation)",m:"Since JUNE (Jun 2025) STRONG dinosaurs (MRSC) wait for a SECOND city's stamp before saying done, so NOTHING is lost (RPO 0); always THREE cities (3 Regions), one may be just a WITNESS."},
+ {ch:"TTL & classes",at:"you turn it on per table and name",f:"TTL (Number attribute in epoch seconds; deleted within a few days; no WCU; shows in Streams as a service delete)",m:"The TATTLE-TALE (TTL) reads the EPOCH clock (epoch seconds), sweeps expired boxes FOR FREE (no WCU) within a FEW DAYS, and shouts “SERVICE DELETE!” down the stream."},
+ {ch:"TTL & classes",at:"Standard (default) is for most",f:"Table Classes (Standard = default; Standard-IA = cheaper storage, pricier reads/writes, for storage-heavy tables)",m:"STANDARD dinos live in the busy town (default); IDLE ALLIGATORS (Standard-IA) rent a cheap warehouse (cheaper storage) but pay extra each time someone visits (pricier reads/writes)."},
+ {ch:"Transactions",at:"Up to 100 items and 4 MB",f:"Transactions (ACID across tables; up to 100 items and 4 MB; one account and Region; 2× capacity)",m:"The TRANSACTION TRAIN carries up to ONE HUNDRED carriages (100 items) and FOUR tonnes (4 MB), stays in ONE country (one account and Region), and every ticket costs DOUBLE (2×)."},
+ {ch:"Transactions",at:"BatchWriteItem (up to 25 puts",f:"Batch Limits (BatchWriteItem 25 items; BatchGetItem 100 items; 16 MB; not atomic)",m:"A BATCH van takes TWENTY-FIVE parcels out (25 writes) and brings ONE HUNDRED back (100 gets), SIXTEEN MB max (16 MB), and some parcels may get lost (not atomic)."},
+ {ch:"Transactions",at:"A condition expression makes a write",f:"Conditional Writes (write only if a condition is true; version attribute = optimistic locking)",m:"A CONDITION bouncer (condition expression) checks your VERSION wristband (optimistic locking) before letting the write in."},
+ {ch:"Backups",at:"Take a full backup any time",f:"On-demand Backups (full backup any time; no performance impact; kept until deleted; AWS Backup for schedules and cross-Region/account copies)",m:"An ON-DEMAND PHOTO (backup) of the whole park, snapped any time without slowing anyone, stays in the album until you tear it out (kept until deleted)."},
+ {ch:"Backups",at:"Since January 2025 the PITR",f:"🆕 PITR (restore to any second; recovery period configurable 1–35 days, default 35, since Jan 2025)",m:"PETER the parrot (PITR) remembers any SECOND for up to THIRTY-FIVE days (35, default), and since JANUARY (Jan 2025) you can tell him to remember as little as ONE (1 day)."},
+ {ch:"Backups",at:"Every restore (from a backup or PITR)",f:"Restores (always create a new table; never overwrite)",m:"PETER never repaints the old cage: every RESTORE builds a brand-NEW cage (new table) right next to it."},
+ {ch:"Backups",at:"Export to S3 needs PITR",f:"Export to S3 (needs PITR; no read capacity used; full or incremental; query with Athena; import creates a new table)",m:"Peter the parrot (PITR) must be on duty before EXPORT trucks leave for the S3 SHED, using NO reader tickets (no RCU), and ATHENA the scholar reads the boxes with SQL."},
+ {ch:"Security",at:"Always on; you can't turn it off",f:"DynamoDB Encryption at Rest (always on; AWS owned key default, AWS managed key, or customer managed KMS key)",m:"Every dino box is ALWAYS LOCKED (always encrypted); pick the padlock: the PARK's (AWS owned), the PARK OFFICE's labelled one (AWS managed aws/dynamodb) or YOUR OWN (customer managed KMS)."},
+ {ch:"Security",at:"the condition dynamodb:LeadingKeys",f:"Fine-grained Access (dynamodb:LeadingKeys condition: users access only items whose partition key = their ID)",m:"The LEADING KEYS rule (dynamodb:LeadingKeys) lets each visitor open only the box with THEIR OWN name tag (partition key = user ID)."},
+ {ch:"Security",at:"reach DynamoDB through a gateway VPC",f:"VPC Access to DynamoDB (gateway endpoint = route table, free, no NAT; 🆕 interface endpoint = PrivateLink, private IPs, paid, works from on-premises)",m:"The FREE garden GATEWAY (gateway endpoint) is just a path on your ROUTE map (route table); the paid INTERFACE door (interface endpoint) has its own street address (private IP) so OFF-SITE neighbours (on-premises) can come too."},
+ {ch:"ElastiCache",at:"Amazon ElastiCache is a managed in-memory",f:"ElastiCache (managed in-memory cache; sub-millisecond; in your VPC; engines Valkey, Redis OSS, Memcached; your code decides what to cache)",m:"ELASTIC CASH (ElastiCache) is a rubber-band wallet in your GARDEN (VPC) that hands out answers in under a MILLI-second, run by a VALKYRIE, a RED DISCO or a MEMO CASHIER (Valkey, Redis OSS, Memcached)."},
+ {ch:"ElastiCache",at:"Valkey is an open-source fork",f:"🆕 ElastiCache for Valkey (Oct 2024; open-source Redis fork; serverless ~33% and nodes ~20% cheaper; “Redis” now called Redis OSS)",m:"In OCTOBER (Oct 2024) the VALKYRIE (Valkey) forked from the RED DISCO (Redis) and charges a THIRD less on serverless (33%) and a FIFTH less on nodes (20%)."},
+ {ch:"ElastiCache",at:"Rich data types (lists, hashes",f:"Valkey / Redis OSS Features (replication, Multi-AZ automatic failover, backups, pub/sub, sorted sets, cluster mode, Global Datastore)",m:"The RED DISCO (Redis OSS) has TWIN dancers (replication), a backup DJ in another room (Multi-AZ failover), PHOTOS of the night (backups), a MEGAPHONE (pub/sub) and a SORTED scoreboard (sorted sets)."},
+ {ch:"ElastiCache",at:"Simple key-value only. Multi-threaded",f:"Memcached (simple key-value; multi-threaded; scale by adding nodes; no replication, no failover, no pub/sub, no node backups)",m:"The MEMO CASHIER (Memcached) works MANY tills at once (multi-threaded) and adds more cashiers to scale, but keeps NO carbon copies (no replication, no backups)."},
+ {ch:"ElastiCache",at:"No node sizes to pick",f:"ElastiCache Serverless (no node sizing; auto scaling; data in multiple AZs; pay for data stored + ECPUs)",m:"SERVERLESS ELASTIC CASH needs NO wallet size (no node sizing), stretches by itself (auto scaling), and keeps copies in several AZ pockets (multiple AZs)."},
+ {ch:"Caching strategies",f:"Lazy Loading (cache-aside; load into cache on a miss; only requested data cached; can be stale; miss = 3 trips)",m:"The LAZY LOUNGER (lazy loading) fetches only when shouted at (on a miss), making THREE trips (3 trips), so his notes can get OLD (stale)."},
+ {ch:"Caching strategies",f:"Write-through (update the cache on every DB write; never stale; write penalty; unused data fills the cache)",m:"The WRITE-THROUGH WINDOW copies every letter as it's POSTED (on write), so it's never OLD (never stale), but every post is written TWICE (write penalty) and the window fills with letters nobody reads."},
+ {ch:"Caching strategies",f:"Cache TTL & Eviction (TTL expires stale keys; LRU eviction when memory is full; sessions in ElastiCache make web servers stateless)",m:"A TATTLE timer (TTL) tosses old notes, the LEAST-RECENTLY-USED note falls out when the box is full (LRU), and SESSION notes in the cache let every web server greet every user (stateless)."},
+ {ch:"DocumentDB",at:"Amazon DocumentDB (with MongoDB",f:"DocumentDB (MongoDB compatible document DB; primary + up to 15 replicas; 6 copies across 3 AZs)",m:"DOCTOR MONGOOSE (DocumentDB, MongoDB) keeps SIX charts (6 copies) in THREE hospitals (3 AZs) with FIFTEEN interns reading them (15 replicas)."},
+ {ch:"Neptune",at:"Amazon Neptune is a managed graph",f:"Neptune (graph DB: nodes and edges; Gremlin, openCypher, SPARQL; fraud, social, recommendations)",m:"NEPTUNE's NET (graph) ties PEOPLE knots with FRIEND strings (nodes, edges), and he shouts GREMLIN, CYPHER and SPARKLE spells (Gremlin, openCypher, SPARQL) to catch FRAUD fish."},
+ {ch:"Keyspaces",at:"is a serverless, Cassandra-compatible",f:"Keyspaces (serverless Apache Cassandra compatible; CQL; 3 copies across 3 AZs)",m:"KEYS in SPACE (Keyspaces) float with no rocket to maintain (serverless), CASSANDRA reads them in CQL, and each key has THREE copies in THREE orbits (3 AZs)."},
+ {ch:"Timestream",at:"Timestream for LiveAnalytics, the original",f:"🆕 Timestream (time-series DB; LiveAnalytics closed to new customers June 20, 2025; new workloads use Timestream for InfluxDB)",m:"The TIME STREAM (Timestream) closed its old LIVE dock to new boats in JUNE (Jun 20, 2025), and the INFLUENCER (InfluxDB) now captains every new trip."},
+ {ch:"QLDB",at:"AWS ended QLDB support on",f:"🆕 QLDB (ledger DB: append-only, cryptographically verifiable journal; end of support July 31, 2025; migrate to Aurora PostgreSQL)",m:"The QUILL (QLDB) wrote in unchangeable ink (immutable, verifiable), then RETIRED in JULY (Jul 31, 2025) and passed its pen to the AURORA POST office (Aurora PostgreSQL)."},
+ {ch:"MemoryDB",at:"Amazon MemoryDB is a durable",f:"MemoryDB (durable in-memory DB; Valkey/Redis OSS compatible; Multi-AZ transaction log; µs reads, single-digit ms writes)",m:"The MEMORY DIARY (MemoryDB) recalls in MICRO-seconds (µs reads) but writes every line in ink across several AZ notebooks (Multi-AZ transaction log), so writes take a few MILLI-seconds."},
+ {ch:"MemoryDB",at:"ElastiCache = a cache in front",f:"ElastiCache vs MemoryDB (ElastiCache = cache, data can be lost; MemoryDB = durable primary database)",m:"ELASTIC CASH can drop coins (cache, data loss OK); the MEMORY DIARY never forgets (durable primary database)."},
+ {ch:"The numbers",at:"Default table throughput quota",f:"Throughput Quotas (40,000 read and 40,000 write units per table per Region default; 80,000 per account provisioned; adjustable)",m:"Each DINO table may FORTY-THOUSAND-step (40,000 units) per second, and the whole PARK EIGHTY thousand (80,000 per account)."},
+ {ch:"The numbers",at:"Tables per Region",f:"🆕 Tables per Region (2,500 default per account per Region; up to 10,000; older guides say 256)",m:"TWENTY-FIVE HUNDRED dino tables (2,500) per town, up to TEN THOUSAND (10,000) on request; the old map said just TWO-FIVE-SIX (256)."}
+],
+quiz:[
+ {q:"What is the scope of a DynamoDB table?",o:["One Region in one account, with data kept across 3 AZs","One Availability Zone","Global across all Regions by default","One VPC subnet"],a:0,e:"A table is Regional; DynamoDB keeps its data in 3 AZs of that Region.",
+  r:{q:"You create a DynamoDB table in eu-west-1. Where is its data stored?",o:["In 3 AZs of eu-west-1","In one AZ you choose","In every Region","In the subnets of your default VPC"],a:0,e:"Regional service; data spread across 3 AZs automatically."}},
+ {q:"What is the maximum size of one DynamoDB item?",o:["400 KB","4 KB","1 MB","400 MB"],a:0,e:"400 KB, counting attribute names and values.",
+  r:{q:"An app wants to store 2 MB product images in DynamoDB items. What's the best design?",o:["Store images in S3 and keep the object key in the item","Split each image into 2 items of 1 MB","Raise the item size limit with a quota request","Use a Number attribute for the image"],a:0,e:"Items max out at 400 KB; large files belong in S3."}},
+ {q:"Does the attribute name count toward the 400 KB item limit?",o:["Yes, names and values both count","No, only values count","Only for key attributes","Only in Standard-IA tables"],a:0,e:"Item size = attribute name lengths + value lengths.",
+  r:{q:"To fit more data into a large item, which change helps?",o:["Use shorter attribute names, since names count toward 400 KB","Use a Number type for every attribute","Turn on Standard-IA","Add a GSI"],a:0,e:"Attribute names count toward the item size."}},
+ {q:"In a table with a composite primary key, what must be unique?",o:["The combination of partition key and sort key","The partition key alone","The sort key alone","Every attribute"],a:0,e:"Many items can share a partition key; the pair must be unique.",
+  r:{q:"A table uses customerId (partition key) and orderDate (sort key). Can two items have customerId C7?",o:["Yes, if their orderDate values differ","No, partition keys are always unique","Only if they are in different partitions","Only with a GSI"],a:0,e:"With a composite key, uniqueness is for the pair."}},
+ {q:"What does DynamoDB use the partition key value for?",o:["It hashes it to decide which partition stores the item","It sorts items alphabetically by it across the table","It encrypts the item with it","It picks the AZ for the item"],a:0,e:"The hash of the partition key chooses the partition.",
+  r:{q:"Why is a partition key with only 3 possible values a bad choice?",o:["All traffic lands on very few partitions, causing hot partitions","DynamoDB rejects keys with fewer than 10 values","It breaks encryption","It disables Query"],a:0,e:"Low cardinality concentrates traffic on few partitions."}},
+ {q:"Which operation reads the whole table and filters afterwards?",o:["Scan","Query","GetItem","TransactGetItems"],a:0,e:"Scan reads every item; Query uses a partition key value.",
+  r:{q:"Which call finds all orders for one customerId efficiently?",o:["Query on the partition key","Scan with a filter","BatchWriteItem","DescribeTable"],a:0,e:"Query targets one partition key value; Scan reads everything."}},
+ {q:"What is the default read consistency in DynamoDB?",o:["Eventually consistent","Strongly consistent","Transactional","Linearizable across Regions"],a:0,e:"Eventual is the default; set ConsistentRead=true for strong.",
+  r:{q:"A GetItem call doesn't set ConsistentRead. What kind of read is it?",o:["Eventually consistent, at half the read cost","Strongly consistent","Transactional","Cached by DAX automatically"],a:0,e:"Default is eventually consistent."}},
+ {q:"Where can you NOT use strongly consistent reads?",o:["On a global secondary index","On the base table","On a local secondary index","With GetItem"],a:0,e:"GSIs support eventually consistent reads only.",
+  r:{q:"An app needs the latest data right after a write, and queries by a non-key attribute through an index. Which index type supports that?",o:["An LSI, which supports strongly consistent reads","A GSI with ConsistentRead=true","Any index, if DAX is in front","Neither index type"],a:0,e:"LSIs support strong reads; GSIs don't."}},
+ {q:"One RCU provides what?",o:["1 strongly consistent or 2 eventually consistent reads per second, up to 4 KB","1 read per second up to 1 KB","2 strongly consistent reads per second up to 4 KB","1 read per second of any size"],a:0,e:"The read unit is 4 KB; eventual reads cost half.",
+  r:{q:"How many eventually consistent reads per second of a 4 KB item does 1 RCU allow?",o:["2","1","4","8"],a:0,e:"Eventual reads cost half a unit."}},
+ {q:"One WCU provides what?",o:["1 write per second for an item up to 1 KB","1 write per second up to 4 KB","2 writes per second up to 1 KB","1 write per minute up to 1 KB"],a:0,e:"Writes count in 1 KB blocks.",
+  r:{q:"Which unit size do DynamoDB writes round up to?",o:["1 KB","4 KB","400 KB","1 MB"],a:0,e:"Writes round up to the next 1 KB."}},
+ {q:"How many RCU do 10 strongly consistent reads per second of 6 KB items need?",o:["20","10","15","60"],a:0,e:"6 KB rounds to 8 KB = 2 RCU each; × 10 = 20.",
+  r:{q:"An app does 10 eventually consistent reads per second of 6 KB items. How many RCU?",o:["10","20","5","30"],a:0,e:"8 KB = 2 units, × 10 = 20 strong, ÷ 2 for eventual = 10."}},
+ {q:"How many WCU do 5 writes per second of 2.5 KB items need?",o:["15","5","13","10"],a:0,e:"2.5 KB rounds up to 3 KB = 3 WCU each; × 5 = 15.",
+  r:{q:"An app writes 4 items per second, each 1.5 KB. How many WCU?",o:["8","6","4","2"],a:0,e:"1.5 KB rounds to 2 KB = 2 WCU each; × 4 = 8."}},
+ {q:"How do transactional reads and writes affect capacity?",o:["They cost 2× the normal units","They cost half","They are free","They cost 4× for reads only"],a:0,e:"Prepare + commit means double units.",
+  r:{q:"A strongly consistent read of a 4 KB item costs 1 RCU. What does a transactional read of the same item cost?",o:["2 RCU","1 RCU","0.5 RCU","4 RCU"],a:0,e:"Transactional = 2× strong."}},
+ {q:"Which capacity mode suits a new app with unpredictable, spiky traffic?",o:["On-demand","Provisioned without auto scaling","Reserved capacity","Standard-IA table class"],a:0,e:"On-demand needs no planning and charges per request.",
+  r:{q:"A table is busy for 1 hour a week and idle otherwise. Which mode avoids paying for idle capacity?",o:["On-demand","Provisioned with high RCU","Provisioned with reserved capacity","DAX"],a:0,e:"On-demand charges only for requests made."}},
+ {q:"What does DynamoDB auto scaling do?",o:["Adjusts provisioned RCU/WCU between a min and max to hold a target utilisation","Switches the table to on-demand at night","Adds new GSIs automatically","Copies the table to more Regions"],a:0,e:"It applies to provisioned mode, using CloudWatch alarms.",
+  r:{q:"A provisioned table's traffic grows steadily during the day. Which feature raises its capacity automatically?",o:["Auto scaling with a target utilisation","TTL","DynamoDB Streams","PITR"],a:0,e:"Auto scaling adjusts provisioned throughput."}},
+ {q:"What happened to DynamoDB on-demand pricing in November 2024?",o:["It was cut by 50%","It doubled","On-demand was retired","It became free for small tables"],a:0,e:"A 50% cut; AWS now recommends on-demand for most workloads.",
+  r:{q:"Older guides say on-demand is always much more expensive. What changed?",o:["A 50% on-demand price cut in Nov 2024","Provisioned mode was removed","On-demand now requires reserved capacity","RCU size grew to 8 KB"],a:0,e:"The Nov 2024 price cut made on-demand the usual default."}},
+ {q:"What is the maximum throughput of one partition?",o:["3,000 read units and 1,000 write units per second","1,000 read and 3,000 write units per second","40,000 read and write units","Unlimited"],a:0,e:"Per partition: 3,000 RCU and 1,000 WCU.",
+  r:{q:"A table has plenty of capacity, yet writes to one very popular key are throttled. Why?",o:["That key's partition hit its 1,000 write units per second limit","The table is in the wrong Region","TTL is deleting items","The item is over 400 KB"],a:0,e:"Hot partitions hit the per-partition limit."}},
+ {q:"What is write sharding?",o:["Adding a suffix to a busy partition key to spread writes over many partitions","Copying a table to other Regions","Splitting an item into 400 KB chunks","Moving writes to DAX"],a:0,e:"It turns one hot key into many keys.",
+  r:{q:"Votes for one popular candidate overload a single partition key. What design fixes this?",o:["Append a random suffix (e.g. 1–10) to the key and sum the shards when reading","Use a Scan instead of Query","Switch to Standard-IA","Use strongly consistent reads"],a:0,e:"Write sharding spreads one hot key's writes."}},
+ {q:"When can you create a local secondary index (LSI)?",o:["Only when you create the table","Any time","Only after enabling Streams","Only on on-demand tables"],a:0,e:"LSIs must be defined at table creation.",
+  r:{q:"A table already exists and you need a new sort order for the same partition key. What can you add now?",o:["A GSI (an LSI can't be added later)","An LSI","A second sort key","A new primary key"],a:0,e:"Only GSIs can be added to existing tables."}},
+ {q:"Which key does a GSI use?",o:["A different partition key and optional sort key","The same partition key with a different sort key only","Only the table's primary key","No key"],a:0,e:"A GSI can have any partition key.",
+  r:{q:"You need to Query orders by status across all customers. Which index fits?",o:["A GSI with status as its partition key","An LSI with status as its sort key","A Scan with a filter","DAX"],a:0,e:"A new partition key needs a GSI."}},
+ {q:"How many GSIs and LSIs can a table have by default?",o:["20 GSIs and 5 LSIs","5 GSIs and 20 LSIs","10 of each","Unlimited GSIs and 1 LSI"],a:0,e:"20 GSIs (adjustable) and 5 LSIs (hard limit).",
+  r:{q:"Which limit can you raise with a quota request?",o:["The number of GSIs per table (default 20)","The number of LSIs per table (5)","The 400 KB item size","The 24-hour Streams retention"],a:0,e:"GSIs per table is adjustable; LSIs per table is not."}},
+ {q:"What is DAX?",o:["An in-memory cache for DynamoDB with microsecond reads","A backup tool for DynamoDB","A streaming service for item changes","A query language for DynamoDB"],a:0,e:"DynamoDB Accelerator.",
+  r:{q:"A gaming app reads the same DynamoDB items constantly and needs microsecond latency without changing its logic. What do you add?",o:["DAX","ElastiCache for Memcached with custom code","A GSI","Global tables"],a:0,e:"DAX: API compatible, microsecond reads."}},
+ {q:"How does DAX handle strongly consistent reads?",o:["It passes them to DynamoDB and doesn't cache them","It serves them from the item cache","It rejects them","It turns them into eventual reads"],a:0,e:"Only eventually consistent reads are served from the cache.",
+  r:{q:"An app behind DAX sets ConsistentRead=true. What happens?",o:["The read goes straight to DynamoDB; the result isn't cached","DAX returns the cached item","DAX throws an error","DAX waits 5 minutes"],a:0,e:"Strong reads pass through DAX."}},
+ {q:"Where does a DAX cluster run?",o:["Inside your VPC, protected by Security Groups","On the DynamoDB public endpoint","At edge locations","In the client's browser"],a:0,e:"DAX nodes live in your VPC's subnets.",
+  r:{q:"An app in another VPC can't reach a DAX cluster. Why might that be?",o:["DAX runs inside one VPC; the app needs network access to it","DAX only works in us-east-1","DAX needs a public IP","DAX only accepts writes"],a:0,e:"DAX is VPC-based."}},
+ {q:"How long does DynamoDB Streams keep each record?",o:["24 hours","7 days","1 year","Forever"],a:0,e:"24 hours. Kinesis Data Streams can keep up to 1 year.",
+  r:{q:"Change records must be kept for 30 days and read by many consumers. What fits?",o:["Kinesis Data Streams for DynamoDB","DynamoDB Streams","TTL","DAX"],a:0,e:"Streams keeps only 24 h and allows 2 readers per shard."}},
+ {q:"Which service runs code automatically for each batch of DynamoDB Streams records?",o:["AWS Lambda (a trigger)","Amazon S3","DAX","Auto scaling"],a:0,e:"Lambda polls the stream and invokes your function.",
+  r:{q:"Send a welcome email whenever a new user item is inserted. What's the simplest design?",o:["DynamoDB Streams + a Lambda function","A Scan every minute","A GSI on email","TTL"],a:0,e:"Streams + Lambda reacts to each change."}},
+ {q:"How do MREC global tables resolve concurrent writes to the same item?",o:["Last writer wins","First writer wins","The writes are merged","The write is rejected in both Regions"],a:0,e:"MREC uses last-writer-wins.",
+  r:{q:"Two Regions update the same item a moment apart in a default global table. Which value remains?",o:["The most recent write","The first write","Both, as two versions","Neither; both fail"],a:0,e:"Last writer wins in MREC (the default)."}},
+ {q:"What does multi-Region strong consistency (MRSC) give a global table?",o:["Strongly consistent reads in any Region and an RPO of zero","Cheaper storage","Writes only in one Region","Automatic LSIs"],a:0,e:"🆕 GA June 2025; uses 3 Regions.",
+  r:{q:"A payments app needs zero data loss if a Region fails and the latest data from any Region. Which option fits?",o:["A global table with MRSC","A global table with MREC","PITR","DAX in each Region"],a:0,e:"MRSC: RPO 0 and strong reads across Regions."}},
+ {q:"How many Regions does an MRSC global table use?",o:["Exactly 3 (3 replicas, or 2 replicas + a witness)","Exactly 2","Any number from 2 to 10","1"],a:0,e:"MRSC needs three participating Regions.",
+  r:{q:"What is a witness in an MRSC global table?",o:["A third Region that helps confirm writes without holding a full readable replica","A backup vault","A read replica of a GSI","A CloudWatch alarm"],a:0,e:"3 Regions: 3 replicas, or 2 replicas + 1 witness."}},
+ {q:"How fast does TTL delete expired items?",o:["Usually within a few days, using no write capacity","At the exact second, using WCU","Only when you run a Scan","After 35 days"],a:0,e:"Deletion is background work, typically within a few days.",
+  r:{q:"Queries still return sessions that expired an hour ago, though TTL is on. What should you do?",o:["Filter out expired items in reads; TTL deletes them within a few days","Turn TTL off and on","Switch to strong reads","Add an LSI"],a:0,e:"TTL isn't instant; filter expired items."}},
+ {q:"What format must a TTL attribute use?",o:["A Number in Unix epoch seconds","An ISO date string","Milliseconds as a String","A Boolean"],a:0,e:"Other types are ignored by TTL.",
+  r:{q:"TTL is enabled but nothing is ever deleted. The attribute holds \"2026-12-31\". Why?",o:["TTL needs a Number in epoch seconds; strings are ignored","TTL only works on GSIs","TTL needs DAX","TTL waits 35 days"],a:0,e:"Use epoch seconds as a Number."}},
+ {q:"How many items can one DynamoDB transaction include?",o:["Up to 100 items (4 MB)","Up to 25 items","Up to 10 items","Unlimited"],a:0,e:"100 items and 4 MB per transaction.",
+  r:{q:"Which DynamoDB call groups up to 100 writes as all-or-nothing?",o:["TransactWriteItems","BatchWriteItem","PutItem","UpdateTable"],a:0,e:"BatchWriteItem (25) is not atomic; transactions are."}},
+ {q:"What is true about PITR restores?",o:["They create a new table","They overwrite the existing table","They need the table to be deleted first","They only restore to midnight"],a:0,e:"Every restore makes a new table.",
+  r:{q:"After a PITR restore to 10:05, what must the app do?",o:["Point to the newly created table","Nothing; the old table is rolled back","Delete the GSIs","Turn off TTL"],a:0,e:"Restores never overwrite."}},
+ {q:"What recovery period can DynamoDB PITR keep?",o:["Configurable from 1 to 35 days (default 35)","Fixed 7 days","Fixed 90 days","Up to 1 year"],a:0,e:"🆕 Configurable since Jan 2025.",
+  r:{q:"A team wants only 7 days of continuous backups on one table. Is that possible?",o:["Yes, PITR's recovery period can be set from 1 to 35 days","No, PITR is always 35 days","Only with AWS Backup","Only on global tables"],a:0,e:"Older guides say 35 days fixed; now configurable."}},
+ {q:"How can EC2 instances in a private subnet reach DynamoDB without a NAT gateway, at no extra cost?",o:["A gateway VPC endpoint","An internet gateway","A DAX cluster","A Transit Gateway"],a:0,e:"Gateway endpoints for DynamoDB are free route-table entries.",
+  r:{q:"On-premises servers connected by Direct Connect must reach DynamoDB over private IPs. What do you use?",o:["An interface VPC endpoint (PrivateLink) for DynamoDB","A gateway endpoint","DAX","A NAT gateway"],a:0,e:"Gateway endpoints only work from inside the VPC; interface endpoints have private IPs."}},
+ {q:"Which ElastiCache engine is multi-threaded but has no replication?",o:["Memcached","Valkey","Redis OSS","MemoryDB"],a:0,e:"Memcached is simple and multi-threaded.",
+  r:{q:"Which ElastiCache engine supports replication, Multi-AZ failover and backups?",o:["Valkey or Redis OSS","Memcached","Both equally","Neither"],a:0,e:"Memcached has none of these on node-based clusters."}},
+ {q:"Which ElastiCache engine fits a real-time leaderboard?",o:["Valkey or Redis OSS (sorted sets)","Memcached","DAX","Keyspaces"],a:0,e:"Sorted sets keep members ranked by score.",
+  r:{q:"A chat app needs publish/subscribe messaging in its cache layer. Which engine?",o:["Valkey or Redis OSS","Memcached","DocumentDB","Timestream"],a:0,e:"Pub/sub is a Valkey/Redis OSS feature."}},
+ {q:"In lazy loading, when does data enter the cache?",o:["After a cache miss, when the app reads the database","On every database write","Only at startup","Never; it's read-only"],a:0,e:"Lazy loading = cache on miss.",
+  r:{q:"Which strategy keeps the cache never stale but adds a penalty to every write?",o:["Write-through","Lazy loading","TTL only","Eviction"],a:0,e:"Write-through updates the cache on each DB write."}},
+ {q:"What is MemoryDB?",o:["A durable, Valkey/Redis OSS compatible in-memory database","A cache that can lose data","A graph database","A ledger database"],a:0,e:"It stores every write in a Multi-AZ transaction log.",
+  r:{q:"An app wants Redis-speed data as its main database and can't lose writes. Which service?",o:["MemoryDB","ElastiCache for Memcached","DAX","Timestream"],a:0,e:"MemoryDB is durable; ElastiCache is a cache."}},
+ {q:"A company runs MongoDB and wants a managed AWS service with the same drivers. Which one?",o:["Amazon DocumentDB","Amazon Neptune","Amazon Keyspaces","Amazon Timestream"],a:0,e:"DocumentDB is MongoDB compatible.",
+  r:{q:"Which AWS database stores JSON documents and works with MongoDB drivers?",o:["DocumentDB","QLDB","MemoryDB","Neptune"],a:0,e:"DocumentDB (with MongoDB compatibility)."}},
+ {q:"A bank wants to detect fraud rings by following links between cards, devices and people. Which database?",o:["Amazon Neptune","Amazon DynamoDB","Amazon Timestream","Amazon Keyspaces"],a:0,e:"Graph relationships → Neptune.",
+  r:{q:"A social app needs “friends of friends” queries many levels deep. Which service fits?",o:["Neptune (graph)","DocumentDB","ElastiCache","Keyspaces"],a:0,e:"Graph traversals are Neptune's job."}},
+ {q:"A team wants to move an Apache Cassandra workload to AWS without managing servers. Which service?",o:["Amazon Keyspaces","Amazon Neptune","Amazon DocumentDB","Amazon MemoryDB"],a:0,e:"Keyspaces is serverless and Cassandra compatible (CQL).",
+  r:{q:"Which AWS database lets you keep using CQL queries?",o:["Keyspaces","DynamoDB","Timestream","Neptune"],a:0,e:"CQL = Cassandra Query Language."}},
+ {q:"Thousands of IoT sensors send readings with timestamps; you query averages per minute. Which database family?",o:["Amazon Timestream","Amazon Neptune","Amazon QLDB","Amazon DocumentDB"],a:0,e:"Time-series data → Timestream (for InfluxDB for new workloads).",
+  r:{q:"A new customer in 2026 wants a managed time-series database. Which Timestream option can they start with?",o:["Timestream for InfluxDB","Timestream for LiveAnalytics","QLDB","Keyspaces"],a:0,e:"🆕 LiveAnalytics closed to new customers on June 20, 2025."}},
+ {q:"What is the status of Amazon QLDB today?",o:["It reached end of support on July 31, 2025; AWS guides customers to Aurora PostgreSQL","It's the recommended ledger for new apps","It was renamed to DocumentDB","It became part of DynamoDB"],a:0,e:"🆕 QLDB is retired.",
+  r:{q:"An older practice question asks for an immutable, cryptographically verifiable history owned by one company. Which answer was it written for, and what replaces it now?",o:["QLDB; now Aurora PostgreSQL with audit history","Neptune; now Keyspaces","DynamoDB; now DAX","Timestream; now MemoryDB"],a:0,e:"QLDB ended support July 31, 2025."}}
+],
+checked:"Dec 2026",
+sources:[
+ ["DynamoDB service quotas","https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/ServiceQuotas.html"],
+ ["DynamoDB constraints (item size, transactions, DAX)","https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Constraints.html"],
+ ["Read/write capacity unit consumption","https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/read-write-operations.html"],
+ ["Partition key design (3,000 / 1,000 per partition)","https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-design.html"],
+ ["On-demand price cut (Nov 2024)","https://aws.amazon.com/about-aws/whats-new/2024/11/amazon-dynamo-db-reduces-prices-on-demand-throughput-global-tables"],
+ ["DAX: how it works","https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.concepts.html"],
+ ["Streams vs Kinesis Data Streams","https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/streamsmain.html"],
+ ["How global tables work (MREC / MRSC)","https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/V2globaltables_HowItWorks.html"],
+ ["MRSC generally available (Jun 2025)","https://aws.amazon.com/about-aws/whats-new/2025/06/amazon-dynamo-db-global-tables-multi-region-strong-consistency-generally-available"],
+ ["Configurable PITR periods (Jan 2025)","https://aws.amazon.com/about-aws/whats-new/2025/01/amazon-dynamodb-configurable-point-in-time-recovery-periods"],
+
+
+
+ ["ElastiCache engine comparison","https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/SelectEngine.html"],
+ ["ElastiCache for Valkey (Oct 2024)","https://aws.amazon.com/about-aws/whats-new/2024/10/amazon-elasticache-valkey"],
+ ["Timestream for LiveAnalytics availability change","https://docs.aws.amazon.com/timestream/latest/developerguide/AmazonTimestreamForLiveAnalytics-availability-change.html"],
+ ["Migrate QLDB to Aurora PostgreSQL","https://aws.amazon.com/blogs/database/migrate-an-amazon-qldb-ledger-to-amazon-aurora-postgresql/"]
+]};
+window.BANK=[];</script>
+<script>
+/* Bible engine: renders window.D (topic data) and window.BANK (bank questions for this topic). */
+(function(){
+const D=window.D,BANK=window.BANK||[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const main=$("main"),rail=$("rail");
+document.title=D.short+" Bible";
+rail.innerHTML=`<a class="home" href="index.html">← All bibles</a><div class="brand">${esc(D.short)} <span>Bible</span></div>`;
+let html=`<header class="hero"><div class="eyebrow">SAA-C03 field guide · ${esc(D.title)}</div><h1>${D.h1}</h1><p>${D.intro}</p>${D.hooks?`<div class="tags">${D.hooks.map(h=>`<span class="tag">${h}</span>`).join("")}</div>`:""}</header>`;
+let n=0;
+const chs=D.chapters.concat(D.mem&&D.mem.length?[{type:"mem",nav:"Memory sheet",title:"Memory sheet: every fact + mnemonic",sub:"Every exam fact in this bible with its mnemonic, in the order taught. Cover the mnemonics to test yourself; tap one to peek."}]:[]).concat([{type:"quiz",title:"Boss quiz",sub:""}]);
+chs.forEach((c,i)=>{n++;const id="c"+n,num=String(n).padStart(2,"0");
+  rail.insertAdjacentHTML("beforeend",`<a href="#${id}"><b>${num}</b>${esc(c.nav||c.title)}</a>`);
+  html+=`<section class="ch t-${c.type}" id="${id}"><div class="num">CHAPTER ${num}</div><h2>${c.title}</h2>${c.sub?`<p class="sub">${c.sub}</p>`:""}<div class="cb" data-i="${i}"></div>${c.scope?`<div class="callout scope"><span class="sl">📍 Where it lives</span>${c.scope}</div>`:""}${c.mn?`<div class="mnem"><span class="ml">🎈 Memory picture</span>${c.mn}</div>`:""}${c.callout?`<div class="callout">${c.callout}</div>`:""}${c.after||""}</section>`;});
+main.innerHTML=html;
+const links=[...rail.querySelectorAll("a[href^='#']")];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle("cur",a.getAttribute("href")==="#"+e.target.id));}),{rootMargin:"-40% 0px -55% 0px"});
+document.querySelectorAll("section.ch").forEach(s=>io.observe(s));
+
+/* Line diagram from {w,h,zones,nodes,wires}. Wires: [fromId,toId,label?,kind?] drawn as arrows clipped to the boxes. Returns the open <svg> (caller closes it). */
+let SV=0;
+function drawSvg(S,label){const uid="ah"+(++SV)+Math.random().toString(36).slice(2,5),R={},ctr={},dot={};
+  S.nodes.forEach(nd=>{R[nd.id]=nd;ctr[nd.id]=[nd.x+nd.w/2,nd.y+nd.h/2];dot[nd.id]=[nd.x+nd.w-14,nd.y+nd.h/2];});
+  const edge=(nd,dx,dy)=>{const hw=nd.w/2+3,hh=nd.h/2+3,t=Math.min(dx?hw/Math.abs(dx):1e9,dy?hh/Math.abs(dy):1e9),c=ctr[nd.id];return [c[0]+dx*t,c[1]+dy*t];};
+  let svg=`<svg viewBox="0 0 ${S.w} ${S.h}" role="img" aria-label="${esc(label||"diagram")}"><defs><marker id="${uid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahd" d="M0,0 L10,5 L0,10 z"/></marker></defs>`;
+  (S.zones||[]).forEach(z=>svg+=`<rect class="zone" x="${z[0]}" y="${z[1]}" width="${z[2]}" height="${z[3]}" rx="12"/><text class="zl" x="${z[0]+10}" y="${z[1]+18}">${esc(z[4])}</text>`);
+  (S.wires||[]).forEach(w=>{if(typeof w==="string"){svg+=`<path class="wire" d="${w}"/>`;return;}
+    const a=R[w[0]],b=R[w[1]];if(!a||!b)return;const dx=ctr[b.id][0]-ctr[a.id][0],dy=ctr[b.id][1]-ctr[a.id][1],p=edge(a,dx,dy),q=edge(b,-dx,-dy);
+    svg+=`<path class="wire a ${w[3]||""}" d="M${p[0].toFixed(1)},${p[1].toFixed(1)} L${q[0].toFixed(1)},${q[1].toFixed(1)}" marker-end="url(#${uid})"/>`;
+    if(w[2]){const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,hz=Math.abs(dx)>=Math.abs(dy);svg+=`<text class="wl" x="${(hz?mx:mx+6).toFixed(0)}" y="${(hz?my-5:my+3).toFixed(0)}"${hz?' text-anchor="middle"':""}>${esc(w[2])}</text>`;}});
+  S.nodes.forEach(nd=>svg+=`<g class="node${nd.k?" k-"+nd.k:""}" data-id="${nd.id}"><rect x="${nd.x}" y="${nd.y}" width="${nd.w}" height="${nd.h}" rx="9"/><text x="${nd.x+10}" y="${nd.y+(nd.s?20:nd.h/2+4)}">${esc(nd.t)}</text>${nd.s?`<text class="s" x="${nd.x+10}" y="${nd.y+37}">${esc(nd.s)}</text>`:""}</g>`);
+  return {svg,ctr,dot};}
+
+const T={
+story(c,el){el.innerHTML=`<div class="story">${c.panels.map(p=>`<div class="panel"><div class="em">${p[0]}</div><b>${p[1]}</b>${p[2]}</div>`).join("")}</div>${c.svg?`<div class="jsvg lsvg">${drawSvg(c.svg,c.title).svg}</svg></div>`:""}${c.body||""}`;},
+html(c,el){el.innerHTML=c.body;},
+lesson(c,el){const sv=c.svgRaw||(c.svg?drawSvg(c.svg,c.title).svg+"</svg>":"");const li=s=>`<li><span class="lt">${s[0]}</span>${s[1]}</li>`;
+  el.innerHTML=`<ol class="lsteps">${li(c.steps[0])}</ol>${sv?`<div class="jsvg lsvg">${sv}</div>`:""}<ol class="lsteps">${c.steps.slice(1).map(li).join("")}</ol>${c.body||""}`;},
+stepper(c,el){const G=drawSvg(c.svg,c.title),ctr=G.ctr,dot=G.dot;
+  const svg=G.svg+`<g class="pkt"><circle r="8" cx="0" cy="0"/></g></svg>`;
+  el.innerHTML=`<div class="jgrid"><div><div class="jsvg">${svg}</div><div class="row" style="margin-top:10px"><button class="btn sp" type="button">← Back</button><button class="btn pri sn" type="button">Next step →</button><button class="btn sr" type="button">Restart</button></div></div><div><div class="kv"></div><div class="jtext"><div class="stepn"></div><h4></h4><div class="jd"></div></div></div></div>`;
+  let k=0;const pk=el.querySelector(".pkt");
+  function go(i){k=Math.max(0,Math.min(c.steps.length-1,i));const s=c.steps[k];
+    if(s.at&&ctr[s.at]){pk.style.opacity=1;pk.style.transform=`translate(${dot[s.at][0]}px,${dot[s.at][1]}px)`;}else pk.style.opacity=0;
+    pk.classList.toggle("bad",!!s.bad);
+    el.querySelectorAll(".node").forEach(g=>g.classList.toggle("on",(s.on||[s.at]).includes(g.dataset.id)));
+    el.querySelector(".kv").innerHTML=s.kv?`<div class="hdr">${s.kv.map(r=>`<div class="r"><div class="k">${esc(r[0])}</div><div class="v${r[2]?" chg":""}">${r[1]}</div></div>`).join("")}</div>`:"";
+    el.querySelector(".stepn").textContent=`STEP ${k+1} OF ${c.steps.length}`;el.querySelector("h4").innerHTML=s.t;el.querySelector(".jd").innerHTML=s.d;
+    el.querySelector(".sp").disabled=k===0;el.querySelector(".sn").disabled=k===c.steps.length-1;}
+  el.querySelector(".sp").onclick=()=>go(k-1);el.querySelector(".sn").onclick=()=>go(k+1);el.querySelector(".sr").onclick=()=>go(0);go(0);},
+numbers(c,el){el.innerHTML=`<div class="nums">${c.cards.map(n=>`<button type="button" class="flip" aria-label="${esc(n[2])}: tap to flip"><div class="in"><div class="fa"><span class="lab">${n[2]}</span><span class="hint">tap to flip</span><span class="big">${n[0]}</span><span class="hint">${n[1]}</span></div><div class="ba">${n[3]}${n[4]?`<i>${n[4]}</i>`:""}</div></div></button>`).join("")}</div>`;
+  el.querySelectorAll(".flip").forEach(f=>f.onclick=()=>f.classList.toggle("f"));},
+tree(c,el){let path=[];function node(){let nd=c.root;path.forEach(i=>nd=nd.opts[i][1]);return nd;}
+  function draw(){const nd=node();let crumbs="";let cur=c.root;path.forEach(i=>{crumbs+=`<span class="crumb">${cur.q} → <b>${cur.opts[i][0]}</b></span>`;cur=cur.opts[i][1];});
+    el.innerHTML=`<div class="tree">${crumbs?`<div class="crumbs">${crumbs}</div>`:""}${nd.a?`<div class="leaf"><div class="src">Answer</div><div class="big2">${nd.a}</div><p>${nd.why||""}</p></div>`:`<div class="tq">${nd.q}</div><div class="row">${nd.opts.map((o,i)=>`<button class="btn" type="button" data-i="${i}">${o[0]}</button>`).join("")}</div>`}<div class="row" style="margin-top:12px">${path.length?`<button class="btn" type="button" data-b="1">← Back</button><button class="btn" type="button" data-r="1">Start over</button>`:""}</div></div>`;
+    el.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{path.push(+b.dataset.i);draw();});
+    const bb=el.querySelector("[data-b]");if(bb)bb.onclick=()=>{path.pop();draw();};const rr=el.querySelector("[data-r]");if(rr)rr.onclick=()=>{path=[];draw();};}
+  draw();},
+compare(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn ox" type="button" aria-pressed="false">Show ★ rows only</button></div><div class="tw"><table class="cmp"><thead><tr><th>Feature</th>${c.cols.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${c.rows.map(r=>`<tr class="${r[1]?"ex":""}"><td>${r[0]}</td>${r.slice(2).map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const b=el.querySelector(".ox");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);el.querySelector(".cmp").classList.toggle("only",on);};},
+deep(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn oa" type="button">Open all</button><button class="btn ca" type="button">Close all</button></div><div class="deep">${c.groups.map(g=>`<details><summary>${g.h}<span class="cnt">${g.items.length} facts</span></summary><ul>${g.items.map(x=>`<li>${x}</li>`).join("")}</ul></details>`).join("")}</div>`;
+  el.querySelector(".oa").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=true);el.querySelector(".ca").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=false);},
+traps(c,el){el.innerHTML=`<div class="traps">${c.cards.map(t=>`<button type="button" class="trap"><span class="t1">${t[0]} · true or false?</span><div class="q">${t[1]}</div><span class="tap">tap to reveal</span><div class="a">${t[2]}</div></button>`).join("")}</div>`;
+  el.querySelectorAll(".trap").forEach(b=>b.onclick=()=>b.classList.toggle("open"));},
+triggers(c,el){el.innerHTML=`<div class="trg">${c.items.map(g=>`<details><summary>${g[0]}</summary><p>→ ${g[1]}</p></details>`).join("")}</div>`;},
+mem(c,el){const g={};D.mem.forEach(x=>(g[x.ch]=g[x.ch]||[]).push(x));
+  el.innerHTML=`<div class="row" style="margin-bottom:6px"><button class="btn mcov" type="button" aria-pressed="false">Cover the mnemonics (self-test)</button></div>`+Object.keys(g).map(k=>`<h3>${k}</h3>${g[k].map(memHTML).join("")}`).join("");
+  const sec=el.closest("section"),b=el.querySelector(".mcov");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);sec.classList.toggle("cov",on);};
+  el.querySelectorAll(".memf").forEach(m=>m.onclick=()=>{if(sec.classList.contains("cov"))m.classList.toggle("rev");});},
+quiz(c,el){quiz(el);}
+};
+/*MEM-ENGINE*/
+const memHTML=x=>`<div class="memf"><p><span class="mk">Knowledge fact to remember:</span> ${x.f}</p><p><span class="mk mm">Mnemonic:</span> ${x.m}</p></div>`;
+function placeMem(){if(!D.mem)return;const secs=[...document.querySelectorAll("section.ch")];
+  const norm=s=>String(s).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().toLowerCase();
+  const findSec=ch=>secs.find(s=>{const cb=s.querySelector(".cb");const c=cb&&chs[+cb.dataset.i];return c&&c.type!=="mem"&&(norm(c.nav||"")===norm(ch)||norm(c.title)===norm(ch));});
+  D.mem.forEach(x=>{const sec=findSec(x.ch);if(!sec)return;const cb=sec.querySelector(".cb");let el=null;
+    if(x.at){const t=norm(x.at);el=[...cb.querySelectorAll("li,.flip,.panel,.trap,tbody tr,.trg details")].find(e=>norm(e.textContent).includes(t));}
+    const h=memHTML(x);
+    if(el&&el.tagName==="LI"){el.insertAdjacentHTML("beforeend",h);return;}
+    const anchor=el?(el.closest(".nums,.story,.traps,.trg,.tw")||el):cb;
+    let box=anchor.nextElementSibling;
+    if(!box||!box.classList.contains("memgrp")){anchor.insertAdjacentHTML("afterend",'<div class="memgrp"></div>');box=anchor.nextElementSibling;}
+    box.insertAdjacentHTML("beforeend",h);});}
+document.querySelectorAll(".cb").forEach(el=>{const c=chs[+el.dataset.i];T[c.type](c,el);});
+placeMem();
+
+/* ---- quiz (question-bank pattern) + reworded retries ----
+   st[id] = {p, ok} for the first try; st[id].r = {p, ok} for the reworded retry (question field r).
+   Accuracy counts first tries; "Missed" counts misses not yet fixed by a correct reworded retry. */
+function quiz(el){
+  const sec=el.closest("section");sec.classList.add("qz");
+  const QB=[];(D.quiz||[]).forEach(q=>QB.push(Object.assign({c:"X"},q)));BANK.forEach(q=>QB.push({c:"B",q:q.q,o:q.o,a:q.a,e:q.e,n:q.n,r:q.r}));
+  QB.forEach((q,i)=>q.id=i);
+  const QC={X:"Bible questions",B:"From your question bank"};
+  const hasBank=BANK.length>0;
+  sec.querySelector(".sub")?.remove();
+  el.innerHTML=`<p class="sub">${hasBank?`${QB.length} questions: ${(D.quiz||[]).length} new ones from this bible, plus all ${BANK.length} from your question bank's "${esc(D.title)}" topic (each shows its bank Q#).`:`${QB.length} questions written for this bible, facts first, then scenarios.`} Miss one and you can retry it in new wording. Progress saves in this browser.</p>
+  <div class="qstats"><div class="qs"><b class="qTotal">0</b><span>Questions</span></div><div class="qs"><b class="qDone">0</b><span>Answered</span></div><div class="qs"><b class="qPct">–</b><span>First-try accuracy</span></div><div class="qs"><b class="qMiss">0</b><span>Missed, not fixed</span></div></div>
+  <div class="bar"><i class="qBar"></i></div>
+  <div class="qctl"><select class="qCat" aria-label="Source"${hasBank?"":" hidden"}><option value="all">All questions (${QB.length})</option><option value="X">Bible questions (${(D.quiz||[]).length})</option><option value="B">From your bank (${BANK.length})</option></select>
+  <select class="qMode" aria-label="Mode"><option value="all">All questions</option><option value="new">Unanswered only</option><option value="miss">Missed only (reworded)</option></select>
+  <button class="btn qShuf" type="button">Shuffle: off</button><button class="btn qReset" type="button">Reset ${D.code} progress</button>
+  <form class="qjump"><input type="number" min="1" inputmode="numeric" placeholder="Go to Q#" aria-label="Go to question number"><button class="btn" type="submit">Go</button></form></div>
+  <div class="qcard"></div><p class="src">Keys (while the quiz is on screen): 1–4 or A–D to answer · ← → to move · Enter for next</p>
+  ${D.sources?`<p class="src" style="margin-top:22px">Sources: ${D.sources.map(s=>`<a href="${s[1]}">${esc(s[0])}</a>`).join(" · ")}. Checked ${D.checked||"Nov 2026"}.</p>`:""}`;
+  const q$=s=>el.querySelector(s);
+  const KEY="bible-"+D.code+"-v1";let st={};try{st=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+  const perm={},alt={};const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const fixed=id=>!!(st[id]&&st[id].r&&st[id].r.ok);
+  const missed=id=>!!(st[id]&&!st[id].ok);
+  /* The card a question shows right now: the original, or its reworded twin. */
+  function view(q){const useAlt=q.r&&missed(q.id)&&(alt[q.id]||q$(".qMode").value==="miss");
+    if(!useAlt)return {alt:false,q,s:st[q.id],pk:q.id};
+    return {alt:true,q:{id:q.id,c:q.c,n:q.n,q:q.r.q,o:q.r.o,a:q.r.a,e:q.r.e||q.e},s:st[q.id].r,pk:"r"+q.id};}
+  const ord=V=>perm[V.pk]||(perm[V.pk]=sh(V.q.o.map((_,i)=>i)));
+  let deck=[],pos=0,shuf=false;
+  function build(){const c=q$(".qCat").value,m=q$(".qMode").value;deck=QB.filter(q=>(c==="all"||q.c===c)&&(m==="all"||(m==="new"&&!st[q.id])||(m==="miss"&&missed(q.id)&&!fixed(q.id))));if(shuf)deck=sh(deck);pos=0;}
+  function stats(){const ans=QB.filter(q=>st[q.id]),ok=ans.filter(q=>st[q.id].ok).length,unfixed=ans.filter(q=>!st[q.id].ok&&!fixed(q.id)).length;q$(".qTotal").textContent=QB.length;q$(".qDone").textContent=ans.length;q$(".qPct").textContent=ans.length?Math.round(ok/ans.length*100)+"%":"–";q$(".qMiss").textContent=unfixed;q$(".qBar").style.width=(ans.length/QB.length*100)+"%";}
+  function render(){stats();const box=q$(".qcard");if(!deck.length){box.innerHTML=`<p>${q$(".qMode").value==="miss"?"No unfixed misses. Nice work.":"No questions match this filter."}</p>`;return;}
+    const base=deck[pos],V=view(base),q=V.q,s=V.s,L="ABCD";
+    let retry="";
+    if(!V.alt&&s&&!s.ok&&base.r)retry=fixed(base.id)?`<span class="fixed">✓ Fixed on a reworded retry</span>`:`<button type="button" class="btn rtry">🔁 Retry in new wording</button>`;
+    if(V.alt&&s&&!s.ok)retry=`<button type="button" class="btn rtry2">🔁 Try the reworded one again</button><button type="button" class="btn rorig">See the original</button>`;
+    if(V.alt&&s&&s.ok)retry=`<span class="fixed">✓ Fixed: you got it in new wording</span><button type="button" class="btn rorig">See the original</button>`;
+    if(V.alt&&!s)retry=`<button type="button" class="btn rorig">See the original</button>`;
+    box.innerHTML=`<div class="qhead"><span class="qtag${V.alt?" alt":""}">${V.alt?"🔁 Reworded retry":QC[q.c]}${q.n?` · bank Q${q.n}`:""}</span><span class="qpos">Q${q.id+1} · ${pos+1} / ${deck.length}</span></div><div class="q">${esc(q.q)}</div>
+    <div class="opts">${ord(V).map((oi,k)=>{let cl="";if(s){if(oi===q.a)cl=" ok";else if(oi===s.p)cl=" no";}return `<button type="button" class="btn opt${cl}" data-o="${oi}"${s?" disabled":""}><span class="L">${L[k]}</span><span>${esc(q.o[oi])}</span></button>`;}).join("")}</div>
+    ${s?`<div class="why ${s.ok?"ok":"no"}"><b>${s.ok?"✓ Correct.":"✗ Not quite."}</b> ${esc(q.e)}</div>`:""}
+    ${retry?`<div class="retry">${retry}</div>`:""}
+    <div class="qnav"><button class="btn qp" type="button"${pos===0?" disabled":""}>← Prev</button><button class="btn pri qn" type="button"${pos===deck.length-1?" disabled":""}>Next →</button></div>`;
+    box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(+b.dataset.o));window.Tutor&&Tutor.attach(box,q,s);box.querySelector(".qp").onclick=()=>go(-1);box.querySelector(".qn").onclick=()=>go(1);
+    const r1=box.querySelector(".rtry");if(r1)r1.onclick=()=>{alt[base.id]=true;render();};
+    const r2=box.querySelector(".rtry2");if(r2)r2.onclick=()=>{delete st[base.id].r;delete perm["r"+base.id];save();render();};
+    const ro=box.querySelector(".rorig");if(ro)ro.onclick=()=>{alt[base.id]=false;if(q$(".qMode").value==="miss"){q$(".qMode").value="all";const id=base.id;build();pos=Math.max(0,deck.findIndex(x=>x.id===id));}render();};}
+  function pick(oi){const base=deck[pos];if(!base)return;const V=view(base);if(V.s)return;const rec={p:oi,ok:oi===V.q.a};
+    if(V.alt)st[base.id].r=rec;else st[base.id]=rec;save();render();}
+  function go(d){const k=pos+d;if(k<0||k>=deck.length)return;pos=k;render();try{history.replaceState(null,"","#q="+(deck[pos].id+1));}catch(e){}}
+  function jump(v){v=parseInt(v,10);if(!(v>=1&&v<=QB.length))return false;let i=deck.findIndex(q=>q.id===v-1);if(i<0){q$(".qCat").value="all";q$(".qMode").value="all";build();i=deck.findIndex(q=>q.id===v-1);}pos=i;render();try{history.replaceState(null,"","#q="+v);}catch(e){}return true;}
+  q$(".qCat").onchange=q$(".qMode").onchange=()=>{build();render();};
+  q$(".qShuf").onclick=()=>{shuf=!shuf;q$(".qShuf").textContent="Shuffle: "+(shuf?"on":"off");build();render();};
+  q$(".qReset").onclick=()=>{if(!confirm("Reset all "+D.code+" quiz answers? Your other bibles keep their progress."))return;st={};save();for(const k in perm)delete perm[k];for(const k in alt)delete alt[k];build();render();};
+  q$(".qjump").onsubmit=e=>{e.preventDefault();const inp=q$(".qjump input");if(jump(inp.value)){inp.value="";q$(".qcard").scrollIntoView({block:"nearest"});}};
+  let vis=false;new IntersectionObserver(es=>es.forEach(e=>vis=e.isIntersecting),{threshold:.2}).observe(sec);
+  document.addEventListener("keydown",e=>{if(!vis||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;const base=deck[pos];if(!base)return;const V=view(base);const k=e.key.toUpperCase();
+    let idx="1234".indexOf(k);if(idx<0)idx="ABCD".indexOf(k);
+    if(k.length===1&&idx>=0){const oi=ord(V)[idx];if(oi!==undefined){pick(oi);e.preventDefault();}}
+    else if(e.key==="ArrowRight"||(e.key==="Enter"&&V.s)){go(1);e.preventDefault();}else if(e.key==="ArrowLeft"){go(-1);e.preventDefault();}});
+  build();const m=(location.hash+"&"+location.search).match(/(?:^|[#?&])(?:q|page)=(\d+)/i);if(m&&jump(m[1]))setTimeout(()=>sec.scrollIntoView(),60);else render();
+}
+})();
+</script>
+</body>
+</html>
