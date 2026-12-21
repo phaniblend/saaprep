@@ -1,0 +1,905 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RDS Bible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky chapter rail (left on desktop, top strip on phones) + one long field guide of interactive chapters. */
+:root{
+  --bg:#f4f1ec; --paper:#fffdf9; --ink:#1b1d22; --muted:#61656e; --line:#ddd6cb; --accent:#e0531f; --accent-soft:#fbe6dc;
+  --teal:#11706a; --teal-soft:#dcf0ee; --bad:#c0392b; --bad-soft:#f8e0dc; --ok:#23784a; --ok-soft:#dff2e6; --code:#f0ece5; --hl:#ffe58f;
+  --display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body)}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1260px;margin:0 auto;gap:28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+nav.rail{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;padding-block:28px;display:flex;flex-direction:column;gap:2px;max-height:100vh;overflow:auto}
+nav.rail .brand{font:800 1.5rem/1 var(--display);margin-bottom:14px}
+nav.rail .brand span{color:var(--accent)}
+nav.rail a{font:500 .9rem var(--body);color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px;display:flex;gap:8px}
+nav.rail a b{font:600 .74rem var(--mono);color:var(--accent);min-width:20px;padding-top:2px}
+nav.rail a:hover,nav.rail a.cur{background:var(--paper);color:var(--ink)}
+main{padding-block:28px 80px;min-width:0}
+.hero{padding:6px 0 18px}
+.hero .eyebrow{font:600 .78rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.hero h1{font:800 clamp(2.4rem,6vw,4.2rem)/.95 var(--display);margin:8px 0 12px;letter-spacing:-.02em;text-wrap:balance}
+.hero p{max-width:62ch;color:var(--muted);font-size:1.08rem;margin:0}
+.hero .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tag{font:600 .76rem var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:5px 10px}
+section.ch{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px 28px;margin-top:22px;scroll-margin-top:16px}
+.ch .num{font:600 .78rem var(--mono);color:var(--accent);letter-spacing:.08em}
+.ch h2{font:800 1.9rem/1.1 var(--display);margin:4px 0 6px;letter-spacing:-.01em;text-wrap:balance}
+.ch .sub{color:var(--muted);margin:0 0 18px;max-width:66ch}
+h3{font:600 1.05rem var(--body);margin:20px 0 6px}
+p{max-width:70ch}
+code{font:.86em var(--mono);background:var(--code);padding:1px 5px;border-radius:4px}
+pre{font:13px/1.55 var(--mono);background:var(--code);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:8px 0}
+.btn{font:600 .88rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0}
+.new{display:inline-block;font:600 .7rem var(--mono);background:var(--teal);color:var(--paper);border-radius:6px;padding:2px 7px;vertical-align:2px}
+/* story */
+.story{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.panel .em{font-size:1.8rem;line-height:1}
+.panel b{display:block;margin:6px 0 2px}
+/* journey */
+.jgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.jsvg{border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
+.jsvg svg{display:block;width:100%;height:auto}
+.node rect{fill:var(--paper);stroke:var(--line);stroke-width:1.6;transition:stroke .3s,fill .3s}
+.node text{fill:var(--ink);font:600 12px var(--mono)}
+.node .s{font:400 10.5px var(--mono);fill:var(--muted)}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.zone{fill:none;stroke:var(--line);stroke-dasharray:5 4}
+.zl{font:600 11px var(--mono);fill:var(--muted)}
+.wire{stroke:var(--line);stroke-width:2;fill:none}
+#pkt{transition:transform .8s cubic-bezier(.5,0,.3,1)}
+#pkt circle{fill:var(--accent)}
+#pkt.bad circle{fill:var(--bad)}
+.hdr{font:13px/1.5 var(--mono);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.hdr .r{display:grid;grid-template-columns:88px 1fr;border-bottom:1px solid var(--line)}
+.hdr .r:last-child{border-bottom:0}
+.hdr .k{background:var(--code);padding:6px 10px;color:var(--muted)}
+.hdr .v{padding:6px 10px;transition:background .4s}
+.hdr .v.chg{background:var(--hl)}
+.ttab{width:100%;border-collapse:collapse;font:12.5px var(--mono);margin-top:10px}
+.ttab th,.ttab td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.ttab th{background:var(--code);color:var(--muted);font-weight:600}
+.jtext{margin-top:12px;min-height:110px}
+.jtext .stepn{font:600 .74rem var(--mono);color:var(--accent)}
+.jtext h4{margin:2px 0 4px;font:700 1.15rem var(--display)}
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;cursor:pointer;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flip.f .in{transform:rotateY(180deg)}
+.flip .fa,.flip .ba{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column}
+.flip .fa{background:var(--bg)}
+.flip .fa .big{font:800 2.1rem/1 var(--display);color:var(--accent);margin-top:auto}
+.flip .fa .lab{font:600 .82rem var(--body)}
+.flip .fa .hint{font:.7rem var(--mono);color:var(--muted)}
+.flip .ba{background:var(--ink);color:var(--paper);transform:rotateY(180deg);font-size:.86rem;line-height:1.45;overflow:auto}
+.flip .ba i{display:block;font-style:normal;color:var(--hl);font-weight:600;margin-top:6px}
+:root[data-theme="dark"] .flip .ba i{color:#ffd76a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .flip .ba i{color:#8a5a00}}
+/* sim */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim input[type=range]{width:100%;accent-color:var(--accent)}
+.gauge{height:26px;border-radius:99px;background:var(--code);overflow:hidden;border:1px solid var(--line);margin-top:8px}
+.gauge i{display:block;height:100%;background:var(--ok);transition:width .3s,background .3s}
+.gauge.over i{background:var(--bad)}
+.big2{font:800 2rem/1.1 var(--display)}
+.status{border-radius:12px;padding:12px 14px;margin-top:12px;font-weight:600}
+.status.ok{background:var(--ok-soft);color:var(--ok)}
+.status.bad{background:var(--bad-soft);color:var(--bad)}
+/* ha */
+.ha svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.az rect.box{fill:var(--paper);stroke:var(--line);stroke-width:1.6}
+.az.down rect.box{fill:var(--bad-soft);stroke:var(--bad)}
+.az text{font:600 12px var(--mono);fill:var(--ink)}
+.natb rect{fill:var(--accent);stroke:none}
+.natb text{fill:#fff;font:600 11px var(--mono)}
+.natb.dead rect{fill:var(--muted)}
+.ec{fill:var(--paper);stroke:var(--ink);stroke-width:1.2}
+.lk{stroke-width:2.4;fill:none;stroke-dasharray:6 5}
+.lk.good{stroke:var(--teal)}
+.lk.cross{stroke:var(--bad)}
+.lk.dead{stroke:var(--muted);opacity:.35}
+.lk.anim{animation:d 1s linear infinite}
+@keyframes d{to{stroke-dashoffset:-22}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.kpi .l{font:600 .72rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.kpi .v{font:800 1.35rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.inline-in{font:inherit;width:110px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+/* compare */
+.cmp{width:100%;border-collapse:collapse;font-size:.92rem}
+.cmp th,.cmp td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+.cmp th{font:600 .74rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.cmp td:first-child{font-weight:600;width:22%}
+.cmp tr.ex td:first-child::after{content:" ★";color:var(--accent)}
+.cmp.only tr:not(.ex){display:none}
+.tw{overflow-x:auto}
+/* lab */
+.lab ol{list-style:none;padding:0;margin:0;counter-reset:s}
+.lab li{counter-increment:s;border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 52px;margin-bottom:10px;position:relative;background:var(--bg)}
+.lab li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:600 .82rem/26px var(--mono);text-align:center}
+.lab li.done{opacity:.6}
+.lab li.done::before{content:"✓";background:var(--ok-soft);color:var(--ok)}
+.lab .cb{position:absolute;right:12px;top:10px}
+.copy{font:600 .72rem var(--mono);border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:6px;padding:3px 8px;cursor:pointer;float:right}
+/* traps */
+.traps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.trap{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg);text-align:left;font:inherit;color:inherit;cursor:pointer}
+.trap .t1{font:600 .72rem var(--mono);color:var(--bad);text-transform:uppercase;letter-spacing:.06em}
+.trap .q{font-weight:600;margin:4px 0}
+.trap .a{display:none;border-top:1px dashed var(--line);margin-top:8px;padding-top:8px;font-size:.92rem}
+.trap .a b{color:var(--ok)}
+.trap.open .a{display:block}
+.trap .tap{font:.72rem var(--mono);color:var(--muted)}
+.trap.open .tap{display:none}
+/* metrics */
+.mx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
+.sym{display:flex;flex-direction:column;gap:6px}
+.sym button{text-align:left}
+.mcard{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);min-height:180px}
+.mcard .mn{font:600 1.15rem var(--mono);color:var(--teal)}
+/* triggers */
+.trg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.trg details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.trg summary{cursor:pointer;font-weight:600}
+.trg details p{margin:6px 0 0;color:var(--teal);font-weight:600}
+/* quiz */
+.bar{height:8px;background:var(--code);border-radius:99px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+/* bank-style quiz */
+.qstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.qs{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.qs b{display:block;font:800 1.5rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.qs span{font:600 .7rem var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.qctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.qctl select,.qjump input{font:500 .9rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.qctl select{flex:1 1 220px;min-width:0}
+.qjump{display:flex;gap:6px}
+.qjump input{width:110px}
+.qcard{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--bg)}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.qtag{font:600 .76rem var(--body);background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:4px 10px}
+.qpos{font:600 .78rem var(--mono);color:var(--muted)}
+.qz .q{font:600 1.1rem var(--body);margin:12px 0 14px}
+.qz .opts{display:grid;gap:8px}
+.qz .opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--paper);font-weight:500}
+.qz .opt .L{flex:none;width:26px;height:26px;border-radius:7px;background:var(--code);font:600 .8rem/26px var(--mono);text-align:center}
+.qz .opt:disabled{opacity:1;cursor:default}
+.qz .opt.ok{background:var(--ok-soft);border-color:var(--ok)}
+.qz .opt.no{background:var(--bad-soft);border-color:var(--bad)}
+.qz .why{margin-top:12px;font-size:.95rem;border-radius:10px;padding:10px 12px}
+.qz .why.ok{background:var(--ok-soft)}.qz .why.no{background:var(--bad-soft)}
+.qnav{display:flex;justify-content:space-between;margin-top:16px}
+@media (max-width:600px){.qstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.src{font-size:.82rem;color:var(--muted)}
+.src a{color:var(--teal)}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:0}nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);flex-direction:row;overflow-x:auto;padding-block:10px;max-height:none;border-bottom:1px solid var(--line)}nav.rail .brand{display:none}nav.rail a{white-space:nowrap}.jgrid,.sim,.mx{grid-template-columns:minmax(0,1fr)}section.ch{padding:20px 16px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#pkt,.flip .in{transition:none}.lk.anim{animation:none}}
+
+nav.rail .home{font:600 .8rem var(--mono);color:var(--teal);margin-bottom:10px;padding:0 10px}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.pkt{transition:transform .8s cubic-bezier(.5,0,.3,1),opacity .3s}
+.pkt circle{fill:var(--accent)}.pkt.bad circle{fill:var(--bad)}
+.kv{margin-bottom:10px}
+.jd{line-height:1.55}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim label select,.sim label input.wide{display:block;margin-top:4px;width:100%;max-width:320px}
+.inline-sel{font:inherit;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.kpis.co{margin-top:0}
+.tree{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.tq{font:700 1.15rem var(--display);margin-bottom:10px}
+.crumbs{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;font-size:.88rem;color:var(--muted)}
+.leaf .big2{color:var(--teal);font-size:1.6rem}
+.deep details{border:1px solid var(--line);border-radius:12px;background:var(--bg);margin-bottom:8px}
+.deep summary{cursor:pointer;padding:12px 14px;font-weight:600;display:flex;justify-content:space-between;gap:10px}
+.deep .cnt{font:600 .72rem var(--mono);color:var(--muted);white-space:nowrap}
+.deep ul{margin:0;padding:0 18px 12px 34px}
+.deep li{margin:5px 0}
+.qz .sub{margin-bottom:14px}
+table.mini{border-collapse:collapse;font-size:.9rem;margin:8px 0}table.mini td,table.mini th{border:1px solid var(--line);padding:5px 9px;text-align:left}
+.kpis.co .v{font:700 1.05rem/1.35 var(--mono);overflow-wrap:anywhere}
+.kpi.w{grid-column:1/-1}.kpi.w .v{font-size:.92rem}
+/*MEM-CSS*/
+.memf{border:1px dashed var(--accent);border-radius:12px;background:var(--paper);padding:9px 13px;margin:8px 0;font-size:.93rem;line-height:1.5}
+.memf p{margin:0;max-width:none}.memf p+p{margin-top:4px}
+.memf .mk{font:600 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--teal);margin-right:4px}
+.memf .mk.mm{color:var(--accent)}
+li .memf{margin:6px 0 2px}
+.memgrp{margin-top:12px;display:grid;gap:2px}
+.t-mem h3{margin:22px 0 6px;font:700 1.1rem var(--display)}
+.t-mem.cov .memf p+p{filter:blur(6px);cursor:pointer;user-select:none}
+.t-mem.cov .memf.rev p+p{filter:none}
+</style>
+<style>
+/* Additions for the new bibles: lesson chapters, scope + mnemonic callouts, arrow diagrams, reworded retries. */
+.callout.scope{border-left-color:var(--teal);background:var(--teal-soft)}
+.callout.scope .sl{display:block;font:600 .72rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--teal);margin-bottom:2px}
+.mnem{border:1px dashed var(--accent);border-radius:12px;padding:10px 14px;margin:12px 0;background:var(--bg)}
+.mnem .ml{display:block;font:600 .72rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.lsvg{max-width:760px;margin:12px 0 14px}
+.lsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.lsteps li{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg);max-width:78ch}
+.lsteps .lt{display:block;font:600 .7rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.lsteps pre{margin:8px 0 2px;font-size:12px}
+.wire.a{stroke:var(--muted);stroke-width:1.5}
+.wire.a.bad{stroke:var(--bad);stroke-dasharray:5 4}
+.wire.a.ok{stroke:var(--teal)}
+.ahd{fill:var(--muted)}
+.wl{font:500 10px var(--mono);fill:var(--muted)}
+.node.k-acc rect{fill:var(--accent-soft);stroke:var(--accent)}
+.node.k-ok rect{fill:var(--ok-soft);stroke:var(--ok)}
+.node.k-bad rect{fill:var(--bad-soft);stroke:var(--bad)}
+.node.k-teal rect{fill:var(--teal-soft);stroke:var(--teal)}
+.node.on rect{stroke:var(--accent);stroke-width:3}
+.retry{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fixed{font:600 .8rem var(--mono);color:var(--ok)}
+.qtag.alt{background:var(--teal-soft);color:var(--teal)}
+</style>
+<script src="explain/tutor.js"></script><script src="explain/practice.js"></script><script src="explain/rds.js"></script>
+</head>
+<body>
+<div class="shell"><nav class="rail" id="rail" aria-label="Chapters"></nav><main id="main"></main></div>
+<script id="bible-data">window.D={
+code:"RDS",short:"RDS",title:"RDS & Aurora",
+tagline:"Engines, managed vs you, RDS Custom, storage & autoscaling, subnet groups, encryption, IAM DB auth, Multi-AZ instance vs cluster, read replicas, backups & PITR, snapshots, RDS Proxy, Blue/Green, monitoring, Aurora storage, endpoints, Backtrack, cloning, I/O-Optimized, Serverless v2, Global Database, DSQL",
+h1:"Who keeps your database alive at 3 a.m.?",
+intro:"Amazon RDS runs relational databases for you. This bible builds it one tiny step at a time: what AWS manages, where the database lives in your VPC, how it is locked down, the three ways to copy it (Multi-AZ, Multi-AZ cluster, read replicas), backups and restores, then Amazon Aurora, AWS's cloud-native engine. Every chapter says where each thing lives.",
+hooks:["Multi-AZ = sync, no reads","replicas = async, up to 15","6 copies · 3 AZs · 15 replicas","restore = a NEW instance"],
+chapters:[
+{type:"story",nav:"Why RDS",title:"Why RDS exists, in four panels",sub:"The problem first.",panels:[
+ ["🖥️","A database on EC2","You can install MySQL on an EC2 instance yourself. Then <i>you</i> patch the OS, patch the engine, take backups, build replication and handle failover."],
+ ["😰","Night shifts","The disk fills up at 3 a.m. The AZ goes down. A patch breaks the engine. Every one of those is your pager going off."],
+ ["🔌","What developers want","A connection string. Give me a host name, a port, a user and a password, and keep it running."],
+ ["🗄️","Amazon RDS","<i>Relational Database Service</i>: AWS runs the database server, the OS, patches, backups and failover. You get an endpoint and write SQL."]],
+ svg:{w:640,h:170,nodes:[{id:"app",x:10,y:60,w:140,h:50,t:"your app",s:"SQL over TCP"},{id:"ep",x:190,y:60,w:150,h:50,t:"endpoint",s:"DNS name + port",k:"teal"},{id:"db",x:380,y:60,w:120,h:50,t:"DB instance",s:"one AZ",k:"acc"},{id:"s3",x:530,y:10,w:100,h:50,t:"backups",s:"S3 (AWS)"},{id:"vol",x:530,y:110,w:100,h:50,t:"storage",s:"EBS volume"}],
+  wires:[["app","ep","connect"],["ep","db"],["db","s3"],["db","vol"]]},
+ scope:"RDS is a <b>Regional</b> service. Each DB instance runs in <b>one AZ</b>, inside a subnet of <b>your VPC</b>. Multi-AZ adds a copy in another AZ (later chapters).",
+ mn:"<b>“RED DUCKS”</b> (RDS): a flock of red ducks paddles in a pond that AWS cleans, heats and guards; you only feed it SQL questions.",
+ callout:"<b>Web dev picture:</b> like a managed Postgres from your hosting platform: you get a <code>DATABASE_URL</code>, they keep the server patched and backed up."},
+
+{type:"lesson",nav:"Engines & managed",title:"Engines, and who manages what",sub:"What RDS is, and what is still your job.",
+ steps:[
+ ["Context","A relational database stores tables with rows, joins and transactions, and you talk to it in SQL. RDS runs the familiar engines for you."],
+ ["Six engines","RDS supports <b>MySQL</b>, <b>PostgreSQL</b>, <b>MariaDB</b>, <b>Oracle</b>, <b>Microsoft SQL Server</b> and <b>IBM Db2</b>. Db2 is the newest; older study guides list only five. <b>Amazon Aurora</b> (MySQL- and PostgreSQL-compatible) is also part of the RDS family."],
+ ["AWS manages","The hardware, the <b>operating system</b>, installing and <b>patching</b> the engine, <b>automated backups</b>, Multi-AZ <b>failover</b>, storage scaling and basic monitoring."],
+ ["You manage","Your <b>schema</b>, queries, <b>indexes</b>, database users, engine settings (in a <b>parameter group</b>), the instance size, the <b>security groups</b>, and when to scale."],
+ ["No OS access","You get a database endpoint, <b>not SSH</b>. You can't log in to the host or install software on it."],
+ ["RDS Custom","<b>RDS Custom</b> (for <b>Oracle</b> and <b>SQL Server</b>) is the exception: you get <b>OS and database admin access</b> for apps that need special agents or settings, while AWS still automates backups and more."],
+ ["Instance classes","You pick a <b>DB instance class</b>, like EC2 types with a <code>db.</code> prefix: <code>db.m</code> general purpose, <code>db.r</code> memory optimized, <code>db.t</code> burstable. Changing the class is a modify that restarts the database."],
+ ["Stop and start","You can <b>stop</b> an instance to save money for up to <b>7 days</b>; then RDS starts it again by itself. While stopped you still pay for <b>storage</b> and backups, not instance hours."]],
+ svg:{w:640,h:230,nodes:[{id:"aws",x:20,y:20,w:270,h:50,t:"AWS manages",s:"hardware · OS · patches · backups",k:"teal"},{id:"fo",x:20,y:150,w:270,h:50,t:"failover + scaling",s:"Multi-AZ · storage autoscaling",k:"teal"},
+  {id:"you",x:350,y:20,w:270,h:50,t:"you manage",s:"schema · indexes · users · SGs",k:"acc"},{id:"cust",x:350,y:150,w:270,h:50,t:"RDS Custom",s:"Oracle / SQL Server + OS access",k:"ok"}],
+  wires:[["aws","fo"],["you","cust","need the OS?"]]},
+ scope:"RDS is <b>Regional</b>. A DB instance lives in <b>one AZ</b>. Its identifier must be unique <b>per account, per Region</b>.",
+ mn:"<b>“RED DUCKS with a butler”</b>: the AWS butler mops the pond (OS, patches, backups); you only choose what the ducks say (schema and SQL). Want the butler's keys? Buy the CUSTOM car (RDS Custom)."},
+
+{type:"lesson",nav:"Storage",title:"Storage: types, size and autoscaling",sub:"The disk under the database.",
+ steps:[
+ ["Context","A DB instance keeps its data on <b>EBS</b> volumes that RDS manages for you. You choose the type and size."],
+ ["gp3","<b>General Purpose SSD (gp3)</b>: the usual choice. You can set IOPS and throughput separately from the size, as with EBS gp3."],
+ ["io2","<b>Provisioned IOPS SSD (io2 Block Express</b>, older io1): for I/O-heavy production databases that need <b>consistent low latency</b> and high IOPS."],
+ ["🆕 Magnetic retired","Old <b>magnetic</b> storage is deprecated as of April 30, 2026. Older study guides still list it."],
+ ["Maximum size","Up to <b>64 TiB</b> for MySQL, MariaDB, PostgreSQL and Db2. 🆕 Since December 2025, Oracle and SQL Server can reach <b>256 TiB</b> by adding extra storage volumes."],
+ ["Storage autoscaling","Set a <b>maximum storage threshold</b> and RDS grows the disk for you, with <b>no downtime</b>, when free space is <b>10% or less</b> for at least <b>5 minutes</b>. Each step adds the larger of 10 GiB, 10% of the size, or the predicted growth."],
+ ["Grow only","Storage can <b>never shrink</b>, by hand or by autoscaling. To get a smaller disk, move the data to a new instance (for example with a blue/green deployment)."]],
+ svg:{w:640,h:200,nodes:[{id:"db",x:20,y:75,w:150,h:50,t:"DB instance",s:"one AZ",k:"acc"},{id:"gp3",x:240,y:15,w:170,h:50,t:"gp3",s:"general purpose"},{id:"io2",x:240,y:135,w:170,h:50,t:"io2 Block Express",s:"steady high IOPS",k:"teal"},
+  {id:"as",x:470,y:75,w:160,h:50,t:"autoscaling",s:"free ≤ 10% → grow",k:"ok"}],
+  wires:[["db","gp3"],["db","io2"],["gp3","as"],["io2","as"]]},
+ scope:"Storage belongs to <b>one DB instance</b> in <b>its AZ</b>, like an EBS volume. A Multi-AZ standby or a replica has <b>its own</b> storage copy.",
+ mn:"<b>“Stretchy jeans”</b>: autoscaling storage only ever lets out the waistband (grows), never takes it in."},
+
+{type:"lesson",nav:"Network",title:"Where the database lives in your VPC",sub:"Subnet groups, security groups and endpoints.",
+ steps:[
+ ["Context","A database should sit in <b>private subnets</b>, reachable only by your app servers, never by the whole internet."],
+ ["DB subnet group","A <b>DB subnet group</b> is a named list of subnets in one VPC that RDS may use. It must cover <b>at least 2 AZs</b>, even for a Single-AZ instance, so RDS can place a standby or move the instance later."],
+ ["Security groups","Attach a <b>VPC security group</b> to the DB instance. Allow the engine port (MySQL 3306, PostgreSQL 5432) <b>from the app tier's security group</b>, not from 0.0.0.0/0."],
+ ["Publicly accessible","The <b>Publicly accessible</b> setting decides whether the instance gets a public IP. Leave it <b>No</b> for production. Even with Yes, the subnet route and the security group must still allow the traffic."],
+ ["Endpoint","Apps connect to the instance's <b>endpoint</b>, a DNS name like <code>mydb.abc123.eu-west-1.rds.amazonaws.com</code>, plus the port. Always use the name, never the IP: failover changes what the name points to."]],
+ svg:{w:640,h:250,zones:[[10,10,620,230,"VPC (one Region)"]],nodes:[{id:"app",x:40,y:45,w:180,h:50,t:"app servers",s:"SG: app-sg"},{id:"db",x:280,y:45,w:180,h:50,t:"DB instance",s:"SG allows app-sg:5432",k:"acc"},
+  {id:"sa",x:40,y:160,w:180,h:50,t:"private subnet",s:"AZ a"},{id:"sb",x:405,y:160,w:180,h:50,t:"private subnet",s:"AZ b"},{id:"grp",x:250,y:160,w:125,h:50,t:"subnet group",s:"≥ 2 AZs",k:"teal"}],
+  wires:[["app","db","5432"],["grp","sa"],["grp","sb"]]},
+ scope:"A DB subnet group belongs to <b>one VPC</b> and spans <b>2 or more AZs</b>. The security group works at the DB instance's <b>network interface</b>. The endpoint is a <b>DNS name</b> in the Region.",
+ mn:"<b>“The SUB-NET GROUP choir”</b> needs singers from at least TWO towns (2 AZs) before it may perform, and the SECURITY GUARDS only let the app's band through the stage door."},
+
+{type:"lesson",nav:"Encryption",title:"Encryption at rest and in transit",sub:"KMS on the disk, TLS on the wire.",
+ steps:[
+ ["Context","Compliance rules ask for data to be encrypted on disk (at rest) and on the network (in transit)."],
+ ["At rest with KMS","RDS encrypts with an <b>AWS KMS</b> key (AES-256): the AWS managed key <code>aws/rds</code> or your own customer managed key. It covers the storage, <b>automated backups, snapshots, read replicas and logs</b>."],
+ ["Only at creation","You turn encryption on <b>when you create</b> the instance. You <b>can't</b> modify an existing instance to encrypt it, and you can't turn encryption <b>off</b>."],
+ ["Encrypt an existing DB","The classic exam path: take a <b>snapshot</b>, <b>copy the snapshot with encryption on</b> (choose a KMS key), <b>restore</b> a new instance from the encrypted copy, then point the app at it. 🆕 Current AWS docs also list: restore with a KMS key directly, an encrypted read replica in the same Region that you promote, or a blue/green deployment."],
+ ["Replica and copy rules","A replica of an encrypted instance must be encrypted. KMS keys are <b>Regional</b>, so a cross-Region replica or snapshot copy needs a <b>key in the destination Region</b>. A snapshot encrypted with the AWS managed key <b>can't be shared</b>; use a customer managed key and share the key too."],
+ ["🆕 Aurora default","Since February 18, 2026, every new <b>Aurora</b> cluster is encrypted by default (an AWS owned key) unless you pick a KMS key. Older guides say Aurora encryption is optional."],
+ ["In transit","Connect with <b>SSL/TLS</b> using the RDS certificate bundle. Force it with a parameter: <code>rds.force_ssl</code> (PostgreSQL, SQL Server) or <code>require_secure_transport</code> (MySQL, MariaDB)."]],
+ svg:{w:640,h:230,nodes:[{id:"old",x:10,y:20,w:150,h:50,t:"unencrypted DB",s:"can't modify",k:"bad"},{id:"snap",x:180,y:20,w:130,h:50,t:"snapshot"},{id:"copy",x:330,y:20,w:140,h:50,t:"encrypted copy",s:"pick KMS key",k:"teal"},{id:"new",x:490,y:20,w:140,h:50,t:"new DB",s:"encrypted",k:"ok"},
+  {id:"kms",x:330,y:150,w:140,h:50,t:"KMS key",s:"Regional",k:"acc"},{id:"tls",x:10,y:150,w:150,h:50,t:"app → TLS",s:"in transit"}],
+  wires:[["old","snap","1"],["snap","copy","2 copy"],["copy","new","3 restore"],["kms","copy"],["tls","old"]]},
+ scope:"KMS keys are <b>Regional</b>. Encryption is set <b>per DB instance</b> (per cluster for Aurora) and is inherited by its <b>snapshots, backups and replicas</b>.",
+ mn:"<b>“KISS ME only at the wedding”</b>: KMS (KISS ME) must happen at creation (the wedding); later you need a SNAPSHOT photo, a COPY with the lock, and a brand-new couple (restore)."},
+
+{type:"lesson",nav:"Logins & secrets",title:"IAM database authentication and Secrets Manager",sub:"Logging in without a password in your code.",
+ steps:[
+ ["Context","A database password in a config file can leak through git, logs or a screenshot. Two AWS features help."],
+ ["Normal logins","Every instance has a <b>master user</b> you set at creation, and you add database users with passwords, as on any server."],
+ ["IAM DB authentication","For <b>MySQL, MariaDB and PostgreSQL</b> (and Aurora MySQL/PostgreSQL). Your app, using its <b>IAM role</b>, asks RDS for an <b>authentication token</b> and sends it as the password. Each token lives <b>15 minutes</b> and needs an <b>SSL/TLS</b> connection."],
+ ["How it is allowed","An IAM policy grants the action <code>rds-db:connect</code> on a specific database user. EC2 instances and Lambda functions use their roles, so no password is stored anywhere."],
+ ["Secrets Manager","<b>AWS Secrets Manager</b> (stores secrets and can rotate them on a schedule) can hold the <b>master password</b> for you: RDS creates the secret and rotates it automatically."],
+ ["Two different doors","IAM policies on <code>rds:*</code> actions control the <b>RDS API</b> (create, delete, modify instances). Database logins (passwords or IAM tokens) control <b>SQL access</b>. They are separate."]],
+ svg:{w:640,h:180,nodes:[{id:"app",x:10,y:65,w:150,h:50,t:"app (IAM role)",s:"EC2 or Lambda",k:"teal"},{id:"tok",x:220,y:10,w:180,h:50,t:"auth token",s:"lives 15 minutes",k:"acc"},{id:"db",x:470,y:65,w:160,h:50,t:"DB instance",s:"MySQL/MariaDB/PG"},
+  {id:"sm",x:220,y:120,w:180,h:50,t:"Secrets Manager",s:"rotates master pwd"}],
+  wires:[["app","tok","generate"],["tok","db","as password + TLS"],["sm","db","rotate"]]},
+ scope:"IAM is <b>global</b>; the token is for <b>one DB endpoint and user</b> and expires after <b>15 minutes</b>. A Secrets Manager secret lives in <b>one Region</b>.",
+ mn:"<b>“The I-AM TICKET”</b>: an I-AM ticket (IAM token) gets you into the club, but it melts after FIFTEEN minutes, so nobody keeps a key in a drawer."},
+
+{type:"stepper",nav:"Multi-AZ",title:"Multi-AZ DB instance: a standby in another AZ",sub:"Step through a write, then a failure.",
+ svg:{w:640,h:300,zones:[[10,110,300,180,"AZ a"],[330,110,300,180,"AZ b"]],nodes:[{id:"app",x:20,y:20,w:160,h:50,t:"app",s:"uses the endpoint"},{id:"dns",x:240,y:20,w:180,h:50,t:"endpoint (DNS)",s:"CNAME → primary",k:"teal"},
+  {id:"pri",x:40,y:140,w:240,h:50,t:"primary",s:"reads + writes",k:"acc"},{id:"stb",x:360,y:140,w:240,h:50,t:"standby",s:"no traffic, sync copy"},
+  {id:"bk",x:360,y:225,w:240,h:50,t:"backups taken here",s:"no I/O pause on primary",k:"ok"}],
+  wires:[["app","dns"],["dns","pri","normal"],["pri","stb","synchronous"],["stb","bk"]]},
+ steps:[
+ {at:"stb",on:["pri","stb"],t:"What Multi-AZ adds",d:"With <b>Multi-AZ</b>, RDS keeps a <b>standby</b> DB instance in <b>another AZ</b> of the same Region. You don't connect to it; it waits.",kv:[["Standby","other AZ, same Region",1],["Purpose","high availability"]]},
+ {at:"pri",on:["pri","stb"],t:"Synchronous writes",d:"Each write is copied to the standby <b>synchronously</b>: the commit waits until the standby has it. So a failover loses <b>no committed data</b>, but writes are a little slower.",kv:[["Replication","synchronous",1],["Data loss on failover","none"]]},
+ {at:"stb",bad:true,t:"The standby can't serve reads",d:"The standby is <b>not readable</b>. Multi-AZ is for <b>availability</b>, not for scaling reads. For read scaling use read replicas or a Multi-AZ DB cluster.",kv:[["Reads on standby","no",1],["Read scaling","use replicas"]]},
+ {at:"pri",bad:true,t:"Something breaks",d:"Failover starts on its own when the <b>AZ</b> or <b>host</b> fails, the <b>storage</b> fails, the primary stops responding, or during <b>OS patching</b>. You can force one with <b>Reboot with failover</b>.",kv:[["Trigger","AZ · host · storage · patch",1],["Manual test","reboot with failover"]]},
+ {at:"dns",on:["dns","stb"],t:"DNS flips to the standby",d:"RDS points the endpoint's <b>DNS record (CNAME)</b> at the standby, which becomes the new primary. Failover typically takes <b>60–120 seconds</b>. The app reconnects to the <b>same endpoint</b>; keep its DNS cache short (60 s or less).",kv:[["Failover time","60–120 s",1],["Endpoint","unchanged"]]},
+ {at:"bk",on:["stb","bk"],t:"Backups come from the standby",d:"Automated backups are taken from the standby, so the primary has no I/O pause during backups.",kv:[["Backup source","standby",1]]},
+ {at:"app",t:"Turning it on",d:"Choose Multi-AZ at creation, or <b>modify</b> a Single-AZ instance later: RDS builds the standby in the background. You pay for <b>both</b> instances.",kv:[["Convert later","modify",1],["Cost","two instances"]]}],
+ scope:"Primary and standby are in <b>two AZs of one Region</b>, behind <b>one endpoint</b>. Multi-AZ never crosses Regions.",
+ mn:"<b>“Twins on one phone number”</b>: the twins share one phone number (endpoint); when one faints, the phone simply rings at the other twin's house."},
+
+{type:"lesson",nav:"Multi-AZ cluster",title:"Multi-AZ DB cluster: two readable standbys",sub:"Faster failover, and the standbys work too.",
+ steps:[
+ ["Context","A Multi-AZ instance wastes its standby: it can't serve reads. A <b>Multi-AZ DB cluster</b> fixes that."],
+ ["What","One <b>writer</b> and <b>two reader</b> DB instances, in <b>three different AZs</b> of one Region. The readers are failover targets <b>and</b> serve read traffic."],
+ ["Semisynchronous","A commit waits for <b>at least one</b> of the two readers to confirm it has the change. That gives lower write latency than a Multi-AZ instance."],
+ ["Failover","If the writer fails, RDS promotes the reader with the newest data. Failover typically takes <b>under 35 seconds</b>."],
+ ["Endpoints","A <b>writer endpoint</b> for reads and writes and a <b>reader endpoint</b> for read-only queries, plus one endpoint per instance."],
+ ["Limits","Only for <b>RDS for MySQL and RDS for PostgreSQL</b>, on certain instance classes. It is <b>not</b> Aurora, even though both say “cluster”."]],
+ svg:{w:640,h:220,zones:[[10,90,200,120,"AZ a"],[220,90,200,120,"AZ b"],[430,90,200,120,"AZ c"]],nodes:[{id:"we",x:30,y:15,w:180,h:50,t:"writer endpoint",k:"teal"},{id:"re",x:430,y:15,w:180,h:50,t:"reader endpoint",k:"teal"},
+  {id:"w",x:30,y:130,w:160,h:50,t:"writer",s:"reads + writes",k:"acc"},{id:"r1",x:240,y:130,w:160,h:50,t:"reader 1",s:"readable standby",k:"ok"},{id:"r2",x:450,y:130,w:160,h:50,t:"reader 2",s:"readable standby",k:"ok"}],
+  wires:[["we","w"],["re","r2"],["w","r1","semisync"]]},
+ scope:"A Multi-AZ DB cluster lives in <b>one Region</b>, spread over <b>3 AZs</b> (1 writer + 2 readers).",
+ mn:"<b>“The TRIPLETS”</b>: one triplet writes the diary, two triplets read it aloud to visitors, and any reader can grab the pen in half a minute."},
+
+{type:"stepper",nav:"Read replicas",title:"Read replicas: copies for reading",sub:"Step through creating, using and promoting a replica.",
+ svg:{w:640,h:300,zones:[[10,10,400,280,"Region A"],[430,10,200,280,"Region B"]],nodes:[{id:"src",x:30,y:40,w:170,h:50,t:"source DB",s:"reads + writes",k:"acc"},{id:"r1",x:230,y:20,w:170,h:50,t:"replica 1",s:"own endpoint",k:"ok"},
+  {id:"r2",x:230,y:150,w:170,h:50,t:"replica 2",s:"another AZ",k:"ok"},{id:"rep",x:30,y:150,w:170,h:50,t:"reports app",s:"read-only queries"},{id:"xr",x:445,y:95,w:170,h:50,t:"cross-Region",s:"replica in Region B",k:"teal"},
+  {id:"pro",x:445,y:200,w:170,h:50,t:"promoted DB",s:"standalone, writable"},{id:"cap",x:30,y:225,w:370,h:50,t:"up to 15 per source",s:"MySQL · MariaDB · PostgreSQL · Oracle · SQL Server"}],
+  wires:[["src","r1","async"],["src","r2","async"],["rep","r2","SELECT"],["src","xr","async"],["xr","pro","promote"]]},
+ steps:[
+ {at:"r1",on:["src","r1"],t:"What a read replica is",d:"A <b>read replica</b> is a <b>read-only copy</b> of a DB instance, kept up to date with <b>asynchronous</b> replication. Use it to <b>scale reads</b>: reports, dashboards, analytics.",kv:[["Replication","asynchronous",1],["Purpose","read scaling"]]},
+ {at:"src",t:"How it is made",d:"RDS takes a snapshot of the source, builds the replica from it, then streams changes. Turn on <b>automated backups</b> on the source first.",kv:[["Needs","automated backups on source",1]]},
+ {at:"rep",on:["rep","r2"],t:"Your app must route reads",d:"Each replica has its <b>own endpoint</b>. RDS doesn't split traffic for you: send writes to the source and SELECTs to replicas in your code (Aurora has a reader endpoint that does this; see later).",kv:[["Endpoint","one per replica",1],["Routing","your app"]]},
+ {at:"r2",bad:true,t:"Replica lag",d:"Because replication is async, a replica can be <b>seconds behind</b>. A user may not see their own write at once. Watch the <code>ReplicaLag</code> metric.",kv:[["Reads may be","stale",1]]},
+ {at:"cap",t:"How many replicas",d:"Up to <b>15</b> per source for <b>MySQL, MariaDB, PostgreSQL, Oracle and SQL Server</b> (for Oracle and SQL Server AWS advises keeping to about 5 to limit lag). <b>Db2</b>: up to <b>3</b>. 🆕 Older guides say 5 for Oracle and SQL Server.",kv:[["Most engines","15",1],["Db2","3"]]},
+ {at:"r1",t:"Replica of a replica",d:"MySQL and MariaDB (and some PostgreSQL versions) can make a replica from a replica. Oracle, SQL Server and Db2 can't. RDS doesn't add replicas automatically.",kv:[["Chains","MySQL/MariaDB",1],["Auto scaling of replicas","no (RDS)"]]},
+ {at:"xr",on:["src","xr"],t:"Cross-Region replicas",d:"A replica can live in <b>another Region</b>: local reads for distant users and a <b>disaster recovery</b> copy. Replication inside one Region has no transfer charge; across Regions you pay for the data transfer.",kv:[["Same Region","no transfer fee",1],["Cross-Region","transfer fee"]]},
+ {at:"pro",on:["xr","pro"],t:"Promote a replica",d:"<b>Promoting</b> turns a replica into a <b>standalone, writable</b> DB instance and stops replication. It's a manual DR step, not an automatic failover.",kv:[["Promote","manual, one-way",1]]},
+ {at:"r2",t:"Replicas can be Multi-AZ",d:"A replica can itself be <b>Multi-AZ</b>, so a promoted DR copy is already highly available. Oracle (mounted) and Db2 (standby) replicas can also be kept in a no-reads mode just for cross-Region DR.",kv:[["Replica + Multi-AZ","allowed",1]]}],
+ scope:"A read replica can be in the <b>same AZ</b>, <b>another AZ</b> or <b>another Region</b>. It has its <b>own endpoint</b> and its own storage.",
+ mn:"<b>“Readers copy LATE”</b>: the readers in the back row copy the board a little late (async), and any of them can be sent to open a new school (promote)."},
+
+{type:"stepper",nav:"Backups",title:"Backups, snapshots and restores",sub:"Step through what RDS saves and how you get it back.",
+ svg:{w:640,h:310,nodes:[{id:"db",x:240,y:20,w:170,h:50,t:"DB instance",s:"backup window",k:"acc"},{id:"day",x:20,y:20,w:170,h:50,t:"daily snapshot",s:"automated"},{id:"log",x:460,y:20,w:165,h:50,t:"transaction logs",s:"every 5 minutes"},
+  {id:"s3",x:240,y:120,w:170,h:50,t:"S3 (AWS-managed)",s:"0–35 days kept",k:"teal"},{id:"pitr",x:460,y:120,w:165,h:50,t:"restore to time",s:"any second",k:"ok"},
+  {id:"man",x:20,y:230,w:170,h:50,t:"manual snapshot",s:"kept until deleted"},{id:"new",x:460,y:230,w:165,h:50,t:"NEW DB instance",s:"new endpoint",k:"acc"},
+  {id:"xr",x:20,y:120,w:170,h:50,t:"other Region",s:"copy / replicate"}],
+  wires:[["db","day"],["db","log"],["day","s3"],["log","s3"],["s3","pitr"],["pitr","new","creates"],["man","xr","copy"]]},
+ steps:[
+ {at:"day",on:["db","day"],t:"Automated backups",d:"Each day, in a <b>backup window</b> you choose, RDS takes a <b>snapshot</b> of the whole instance. The first is full; later ones are incremental.",kv:[["When","daily backup window",1]]},
+ {at:"log",on:["db","log"],t:"Transaction logs every 5 minutes",d:"RDS also uploads <b>transaction logs</b> to S3 <b>every 5 minutes</b>. Snapshot + logs = you can rebuild the database at any second.",kv:[["Log upload","every 5 min",1]]},
+ {at:"s3",t:"Retention: 0–35 days",d:"Keep automated backups for <b>1 to 35 days</b>. Setting <b>0</b> turns them off (and you can't have read replicas). Backups live in S3 that AWS manages; you get free backup storage up to the size of your DB storage in that Region.",kv:[["Retention","0–35 days",1],["0 means","backups off"]]},
+ {at:"pitr",on:["s3","pitr"],t:"Point-in-time restore (PITR)",d:"Pick any second in the retention period. The <b>latest restorable time</b> is usually within the <b>last 5 minutes</b>.",kv:[["Granularity","any second",1],["Latest","≈ last 5 min"]]},
+ {at:"new",on:["pitr","new"],bad:true,t:"A restore makes a NEW instance",d:"Restoring (from PITR or a snapshot) <b>always creates a new DB instance</b> with a <b>new endpoint</b>; the old one is untouched. Point your app at the new endpoint, and check its parameter group and security group.",kv:[["Result","new instance + endpoint",1],["Overwrite in place?","never"]]},
+ {at:"man",on:["db","man"],t:"Manual snapshots",d:"You take <b>manual snapshots</b> whenever you like. They are kept <b>until you delete them</b>, even after the instance is gone. Quota: 100 manual snapshots per Region (can be raised).",kv:[["Kept","until you delete",1],["Quota","100 per Region"]]},
+ {at:"db",bad:true,t:"Deleting the instance",d:"Automated backups are <b>deleted with the instance</b> unless you choose <b>Retain automated backups</b>. RDS offers a <b>final snapshot</b>. Turn on <b>deletion protection</b> for production.",kv:[["Automated backups","deleted (unless retained)",1],["Manual snapshots","stay"]]},
+ {at:"xr",on:["man","xr"],t:"Other Regions and accounts",d:"<b>Copy</b> snapshots to another Region, or turn on <b>cross-Region automated backup replication</b> to restore to a point in time there. <b>Share</b> manual snapshots with other accounts (encrypted ones need a customer managed key).",kv:[["DR copy","cross-Region",1],["Share","manual snapshots"]]},
+ {at:"db",t:"The I/O pause",d:"On a <b>Single-AZ</b> instance the snapshot causes a brief I/O pause. Multi-AZ takes it from the standby instead.",kv:[["Single-AZ","brief I/O pause",1],["Multi-AZ","from standby"]]}],
+ scope:"Automated backups and manual snapshots are stored <b>in the Region</b> of the DB (in S3 that AWS manages; not in your buckets) until you copy them to another Region.",
+ mn:"<b>“PETER the time traveller”</b>: PETER (PITR) can jump to any second of the last THIRTY-FIVE days, but he always lands in a NEW house (new instance)."},
+
+{type:"lesson",nav:"RDS Proxy",title:"RDS Proxy: connection pooling as a service",sub:"Protect the database from connection storms.",
+ steps:[
+ ["Context","<b>AWS Lambda</b> (runs your code per request, no servers; SLS bible) can start thousands of copies at once. Each opens its own DB connection, and the database runs out of memory."],
+ ["What","<b>Amazon RDS Proxy</b> is a fully managed database proxy. It keeps a <b>pool</b> of connections to the database and lets many app connections <b>share</b> them (multiplexing), like a pool in your ORM but outside the app."],
+ ["Faster failover","During a failover the proxy <b>keeps the app's connections open</b> and routes to the new primary without waiting for DNS. AWS says this cuts failover time by <b>up to 66%</b> for Aurora Multi-AZ."],
+ ["Security","The proxy can <b>require IAM authentication</b> from clients, and it logs in to the database with credentials from <b>Secrets Manager</b> (or IAM)."],
+ ["Rules","The proxy runs in the <b>same VPC</b> as the database and is <b>never publicly accessible</b>. It works with MySQL, PostgreSQL, MariaDB, SQL Server and Aurora. No code changes: you just use the proxy's endpoint."]],
+ svg:{w:640,h:200,nodes:[{id:"l",x:10,y:75,w:160,h:50,t:"1,000 Lambdas",s:"many short connections"},{id:"px",x:230,y:75,w:170,h:50,t:"RDS Proxy",s:"pool + multiplex",k:"teal"},{id:"db",x:470,y:20,w:160,h:50,t:"primary",s:"few connections",k:"acc"},
+  {id:"sb",x:470,y:130,w:160,h:50,t:"standby",s:"after failover",k:"ok"},{id:"sm",x:230,y:150,w:170,h:44,t:"Secrets Manager"}],
+  wires:[["l","px","IAM auth"],["px","db"],["px","sb","failover"],["sm","px"]]},
+ scope:"A proxy lives in <b>your VPC</b> (same VPC as the DB), in at least <b>2 AZs</b>, and is <b>never public</b>. Quota: 20 proxies per account per Region.",
+ mn:"<b>“ROXY the PROXY doorman”</b>: Roxy lets a thousand guests share a few elevators (connection pool), and when one elevator breaks she walks them to the next one without them noticing."},
+
+{type:"lesson",nav:"Upgrades & monitoring",title:"Maintenance, Blue/Green deployments and monitoring",sub:"Changing a live database safely, and watching it.",
+ steps:[
+ ["Context","Engines need patches and upgrades, and you need to see what the database is doing. RDS gives you scheduled windows, a safe upgrade path and several monitoring tools."],
+ ["Maintenance window","A weekly <b>maintenance window</b> (30 minutes) where RDS applies OS and engine patches. Changes you make can be applied <b>immediately</b> or in the next window. With Multi-AZ, RDS patches the standby first, then fails over."],
+ ["Blue/Green deployments","<b>Blue/Green</b> copies production (blue) into a <b>staging copy (green)</b> kept in sync by replication. Upgrade the engine, change parameters or the instance class in green, test it, then <b>switch over</b>."],
+ ["Switchover","Switchover typically takes <b>under a minute</b>, with <b>no data loss</b>. Green takes over the <b>names and endpoints</b>, so the app needs no changes; the old blue instances are renamed <code>-old1</code>. For RDS MySQL, MariaDB, PostgreSQL and Aurora."],
+ ["RDS events","<b>RDS events</b> report changes such as failover, backup or low storage. An event subscription sends them to <b>Amazon SNS</b> (push notifications to email, SMS or code; DEC bible)."],
+ ["CloudWatch metrics","<b>Amazon CloudWatch</b> (AWS's metrics and alarms service) gets metrics like <code>CPUUtilization</code>, <code>FreeStorageSpace</code>, <code>DatabaseConnections</code> and <code>ReplicaLag</code>."],
+ ["Enhanced Monitoring","<b>Enhanced Monitoring</b> adds <b>OS-level</b> metrics (per-process CPU, memory) from an agent on the host, every 1 to 60 seconds."],
+ ["🆕 Performance Insights","<b>Performance Insights</b> shows <b>database load</b> by SQL statement and wait type: which query is slow. 🆕 In 2026 its console was retired and moved into <b>CloudWatch Database Insights</b>; older guides still say Performance Insights."]],
+ svg:{w:640,h:220,nodes:[{id:"blue",x:20,y:20,w:180,h:50,t:"blue (prod)",s:"mydb",k:"acc"},{id:"green",x:240,y:20,w:180,h:50,t:"green (staging)",s:"upgraded, in sync",k:"ok"},{id:"sw",x:460,y:20,w:165,h:50,t:"switchover",s:"< 1 min, no loss",k:"teal"},
+  {id:"cw",x:20,y:150,w:180,h:50,t:"CloudWatch",s:"metrics + alarms"},{id:"em",x:240,y:150,w:180,h:50,t:"Enhanced Monitoring",s:"OS, 1–60 s"},{id:"pi",x:460,y:150,w:165,h:50,t:"Database Insights",s:"load by SQL 🆕"}],
+  wires:[["blue","green","replicate"],["green","sw"]]},
+ scope:"A maintenance window is set <b>per DB instance</b> (per cluster for Aurora). A blue/green deployment stays in <b>one Region</b> and copies the whole topology, including replicas.",
+ mn:"<b>“BLUE and GREEN stages”</b>: the band rehearses on the GREEN stage while the BLUE stage plays live, then the spotlight swings over in under a minute."},
+
+{type:"lesson",nav:"Aurora basics",title:"Amazon Aurora: the cloud-native engine",sub:"Shared storage, six copies, fifteen replicas.",
+ steps:[
+ ["Context","Plain RDS copies whole disks between instances. AWS rebuilt MySQL and PostgreSQL so that the <b>storage layer</b> itself is distributed."],
+ ["What","<b>Amazon Aurora</b> is <b>MySQL-compatible</b> or <b>PostgreSQL-compatible</b>, so your drivers and SQL work. It runs as a <b>DB cluster</b>: one <b>writer</b> (primary) and up to <b>15 Aurora Replicas</b> (readers)."],
+ ["Cluster volume","All instances share one <b>cluster volume</b>. Aurora writes <b>6 copies</b> of your data across <b>3 AZs</b> in the Region, whatever number of instances you run. Replicas don't copy data; they read the same volume."],
+ ["Grows by itself","The volume <b>grows automatically</b> as data grows; there's no disk size to pick. 🆕 Up to <b>256 TiB</b> since July 2025 (was 128 TiB), on supported versions. Space is freed when you drop data, and you pay only for what you use."],
+ ["Failover","If the writer fails, Aurora <b>promotes a replica</b>. Service is typically back in under 60 seconds, and <b>often under 30 seconds</b>. With no replicas, Aurora must rebuild the writer, which typically takes under 10 minutes."],
+ ["Promotion tiers","Each replica has a priority from <b>tier 0</b> (first choice) to <b>tier 15</b>. Ties go to the largest replica."],
+ ["Backups","Aurora backups are <b>continuous</b> and can't be turned off: retention is <b>1–35 days</b>, with point-in-time restore. <b>Aurora Auto Scaling</b> can add and remove replicas for you."]],
+ svg:{w:640,h:260,zones:[[10,140,200,110,"AZ a"],[220,140,200,110,"AZ b"],[430,140,200,110,"AZ c"]],nodes:[{id:"w",x:30,y:20,w:170,h:50,t:"writer",s:"primary instance",k:"acc"},{id:"r1",x:235,y:20,w:170,h:50,t:"replica",s:"tier 0"},{id:"r2",x:440,y:20,w:170,h:50,t:"replica",s:"up to 15"},
+  {id:"a",x:30,y:175,w:170,h:50,t:"copy 1 + copy 2",k:"teal"},{id:"b",x:240,y:175,w:170,h:50,t:"copy 3 + copy 4",k:"teal"},{id:"c",x:450,y:175,w:170,h:50,t:"copy 5 + copy 6",k:"teal"}],
+  wires:[["w","a","shared volume"],["r1","b"],["r2","c"]]},
+ scope:"An Aurora cluster lives in <b>one Region</b>. Its cluster volume always spans <b>3 AZs</b> with 6 copies, even if you run one instance. Instances can sit in any AZ of that Region.",
+ mn:"<b>“AURORA borealis”</b>: one sky of lights (the shared volume) that every photographer (instance) looks at; nobody needs their own copy of the sky."},
+
+{type:"lesson",nav:"Aurora endpoints",title:"Aurora endpoints",sub:"Which host name to put in your connection string.",
+ steps:[
+ ["Context","An Aurora cluster has many instances, and the writer can change after a failover. Endpoints hide that from your app, like a load balancer's DNS name."],
+ ["Cluster (writer) endpoint","Always points to the <b>current writer</b>. Use it for INSERT, UPDATE, DDL: anything that writes. After a failover it follows the new writer."],
+ ["Reader endpoint","<b>Load-balances connections</b> across the <b>Aurora Replicas</b>. Use it for read-only queries. Plain RDS has nothing like this; there each replica has its own endpoint."],
+ ["Custom endpoints","Your own named group of instances, such as <b>bigger replicas for analytics</b> and smaller ones for the web app. Default quota: 5 per cluster."],
+ ["Instance endpoints","Point to one specific instance, for diagnosis or tuning. Don't build apps on them: they don't follow failovers."],
+ ["Global writer endpoint","An <b>Aurora Global Database</b> also gets a writer endpoint that follows the primary <b>across Regions</b> (chapter on Global Database)."]],
+ svg:{w:640,h:220,nodes:[{id:"ce",x:20,y:20,w:180,h:50,t:"cluster endpoint",s:"writes",k:"acc"},{id:"re",x:230,y:20,w:180,h:50,t:"reader endpoint",s:"balances replicas",k:"teal"},{id:"cu",x:440,y:20,w:180,h:50,t:"custom endpoint",s:"analytics group"},
+  {id:"w",x:20,y:150,w:180,h:50,t:"writer"},{id:"r1",x:230,y:150,w:180,h:50,t:"small replicas",s:"web reads"},{id:"r2",x:440,y:150,w:180,h:50,t:"big replicas",s:"reports"}],
+  wires:[["ce","w"],["re","r1"],["re","r2"],["cu","r2"]]},
+ scope:"Endpoints belong to <b>one Aurora cluster</b> in <b>one Region</b> (except the Global Database writer endpoint, which spans Regions).",
+ mn:"<b>“The WRITER'S desk and the READING room”</b>: the front desk sign always points to whoever holds the pen; the reading-room sign spreads visitors over all the readers."},
+
+{type:"lesson",nav:"Aurora extras",title:"Backtrack, cloning and I/O-Optimized",sub:"Three Aurora-only tricks the exam loves.",
+ steps:[
+ ["Context","Aurora's shared storage makes some things cheap that are slow on plain RDS: rewinding, copying and pricing by I/O."],
+ ["Backtrack","<b>Backtrack</b> rewinds the <b>same cluster</b> to an earlier time in minutes, <b>without restoring</b> a backup or making a new cluster. Great for “someone ran DELETE without WHERE”. Like <code>git reset</code> for the whole database."],
+ ["Backtrack rules","<b>Aurora MySQL only</b>. Window up to <b>72 hours</b>. You must turn it on when you <b>create</b> the cluster (or restore one). It rewinds the <b>whole cluster</b>, not one table, and isn't supported with Global Database."],
+ ["Cloning","An <b>Aurora clone</b> is a new cluster that shares the original's storage pages using <b>copy-on-write</b>: only changed pages are copied. It's fast and cheap even for terabytes. Use it to give a test team fresh production data."],
+ ["I/O-Optimized vs Standard","<b>Aurora Standard</b>: pay for storage plus <b>each I/O request</b>. <b>Aurora I/O-Optimized</b>: higher instance and storage price, but <b>no I/O charges</b>. Choose I/O-Optimized when I/O is <b>25% or more</b> of your Aurora bill."],
+ ["Switching","Move to I/O-Optimized <b>once every 30 days</b>; move back to Standard at any time."]],
+ svg:{w:640,h:200,nodes:[{id:"now",x:20,y:20,w:170,h:50,t:"cluster now",s:"bad DELETE ran",k:"bad"},{id:"bt",x:240,y:20,w:170,h:50,t:"Backtrack",s:"rewind ≤ 72 h",k:"teal"},{id:"ok",x:460,y:20,w:165,h:50,t:"same cluster",s:"10 minutes ago",k:"ok"},
+  {id:"prod",x:20,y:135,w:170,h:50,t:"prod cluster",k:"acc"},{id:"cl",x:240,y:135,w:170,h:50,t:"clone",s:"copy-on-write"},{id:"io",x:460,y:135,w:165,h:50,t:"I/O-Optimized",s:"I/O ≥ 25% of bill"}],
+  wires:[["now","bt"],["bt","ok"],["prod","cl","clone"]]},
+ scope:"Backtrack and cloning work on <b>one cluster in one Region</b>. The storage configuration (Standard or I/O-Optimized) is set <b>per cluster</b>.",
+ mn:"<b>“The BACK-TRUCK”</b>: a reversing truck (Backtrack) beeps the whole MySQL street back up to SEVENTY-TWO hours; the CLONE twin borrows your wardrobe and only buys new clothes when it changes outfits (copy-on-write)."},
+
+{type:"lesson",nav:"Serverless v2",title:"Aurora Serverless v2",sub:"Capacity that follows the load.",
+ steps:[
+ ["Context","Some apps are busy at 9 a.m. and idle at night. A fixed instance size wastes money at night or chokes in the morning."],
+ ["What","<b>Aurora Serverless v2</b> is an Aurora instance class (<code>db.serverless</code>) whose capacity <b>scales up and down</b> by itself, in fine steps, while connections stay open."],
+ ["ACUs","Capacity is measured in <b>Aurora Capacity Units (ACUs)</b>. Each ACU is about <b>2 GiB of memory</b> with matching CPU and networking. It scales in steps of <b>0.5 ACU</b>. You pay per ACU-second."],
+ ["🆕 Range 0–256","You set a minimum and maximum. 🆕 The maximum rose from <b>128 to 256 ACUs</b> (Oct 2024), and the minimum can be <b>0 ACUs</b> (late 2024): the instance <b>auto-pauses</b> when idle and you pay nothing for compute. Older guides say 0.5–128."],
+ ["Auto-pause","With minimum 0, an instance pauses after no user connections for a time you set (<b>5 minutes</b> by default, up to 1 day). The next connection wakes it in about <b>15 seconds</b> (30+ seconds after a day asleep). Good for dev/test, not for strict latency."],
+ ["Mix and match","One cluster can mix <b>provisioned</b> and <b>Serverless v2</b> instances, for example a provisioned writer with serverless readers. It supports Multi-AZ, replicas and Global Database."]],
+ svg:{w:640,h:190,nodes:[{id:"min",x:20,y:70,w:140,h:50,t:"min ACUs",s:"0 = auto-pause 🆕",k:"teal"},{id:"sv",x:220,y:70,w:200,h:50,t:"db.serverless",s:"scales by 0.5 ACU",k:"acc"},{id:"max",x:480,y:70,w:140,h:50,t:"max ACUs",s:"up to 256 🆕",k:"ok"}],
+  wires:[["min","sv","idle"],["sv","max","busy"]]},
+ scope:"Serverless v2 is an <b>instance class</b> inside an Aurora cluster in <b>one Region</b>. The capacity range is set <b>per cluster</b>.",
+ mn:"<b>“SERVER-LESS ACHOO units”</b>: the database SNEEZES bigger (ACHOO = ACU) when busy, up to TWO-FIFTY-SIX sneezes, and naps at ZERO when nobody visits."},
+
+{type:"lesson",nav:"Global Database",title:"Aurora Global Database (and Aurora DSQL)",sub:"One database across Regions.",
+ steps:[
+ ["Context","Users on several continents want fast reads, and the business wants to survive the loss of a whole Region."],
+ ["What","An <b>Aurora Global Database</b> has one <b>primary Region</b> (the only place writes happen) and up to 🆕 <b>10 secondary Regions</b> (was 5 until May 2025). Each secondary is a read-only Aurora cluster."],
+ ["Fast replication","Aurora replicates at the <b>storage layer</b> over dedicated infrastructure, with lag <b>typically under 1 second</b>, and almost no load on the primary. A secondary cluster can have up to <b>16</b> read-only instances."],
+ ["Write forwarding","With <b>write forwarding</b>, an app in a secondary Region can send writes to its local cluster, which forwards them to the primary. The app doesn't need a second connection."],
+ ["Switchover vs failover","<b>Switchover</b> (planned, healthy primary): moves the primary to another Region with <b>no data loss</b> (RPO 0). <b>Failover</b> (Region outage): promotes a secondary; RPO is <b>typically seconds</b> and RTO is in the order of <b>minutes</b>. Many guides quote “RPO 1 second, RTO under 1 minute”."],
+ ["Global writer endpoint","A <b>global writer endpoint</b> always points to the current primary, even after a switchover or failover."],
+ ["🆕 Aurora DSQL","<b>Aurora DSQL</b> (GA May 2025) is a different, <b>serverless</b>, distributed, PostgreSQL-compatible database where <b>several Regions can all accept writes</b> (active-active). It's new and rarely tested; Global Database is the classic exam answer."]],
+ svg:{w:640,h:220,zones:[[10,10,290,200,"primary Region"],[340,10,290,200,"secondary Region (up to 10)"]],nodes:[{id:"w",x:30,y:45,w:250,h:50,t:"primary cluster",s:"writer + readers",k:"acc"},{id:"gw",x:30,y:140,w:250,h:50,t:"global writer endpoint",k:"teal"},
+  {id:"s",x:360,y:45,w:250,h:50,t:"secondary cluster",s:"read-only, ≤ 16 readers",k:"ok"},{id:"app",x:360,y:140,w:250,h:50,t:"local app",s:"write forwarding"}],
+  wires:[["w","s","storage, < 1 s"],["gw","w"],["app","s"]]},
+ scope:"A Global Database spans <b>Regions</b>: 1 primary Region + up to 10 secondary Regions. Each Region's cluster still spans <b>3 AZs</b> of storage.",
+ mn:"<b>“The GLOBE-TROTTER”</b>: one author writes the book at home, TEN foreign libraries get each page in under ONE second, and in an emergency a library takes over the pen."},
+
+{type:"compare",nav:"Side by side",title:"Multi-AZ vs Multi-AZ cluster vs replicas vs Aurora",sub:"★ marks rows the exam loves.",cols:["Multi-AZ instance","Multi-AZ DB cluster","RDS read replica","Aurora replica"],rows:[
+ ["Main purpose",1,"High availability (DR)","HA + some read scaling","Read scaling (+ DR)","Read scaling + HA"],
+ ["Replication",1,"<b>Synchronous</b>","Semisynchronous","<b>Asynchronous</b>","Shared storage (async to instances)"],
+ ["Can serve reads?",1,"<b>No</b>","Yes (2 readers)","Yes","Yes"],
+ ["How many",1,"1 standby","2 readers","Up to 15 (Db2: 3)","Up to 15"],
+ ["Automatic failover",1,"Yes, 60–120 s (DNS)","Yes, under 35 s","No (manual promote)","Yes, often under 30 s"],
+ ["Across Regions",1,"No","No","Yes (cross-Region replica)","Via Global Database"],
+ ["Endpoint",0,"One (same after failover)","Writer + reader endpoints","One per replica","Cluster + reader + custom"],
+ ["Engines",0,"All RDS engines","RDS MySQL, PostgreSQL","MySQL, MariaDB, PostgreSQL, Oracle, SQL Server, Db2","Aurora MySQL, Aurora PostgreSQL"]]},
+
+{type:"tree",nav:"Which option?",title:"Pick the right database setup",sub:"Answer the questions; get the setup with the reason.",root:{q:"What is the main problem?",opts:[
+ ["Survive an AZ failure",{q:"Must the standby also serve reads, with faster failover?",opts:[["No, just HA",{a:"RDS Multi-AZ DB instance",why:"Synchronous standby in another AZ, automatic DNS failover in 60–120 s; standby can't be read."}],["Yes, on MySQL or PostgreSQL",{a:"RDS Multi-AZ DB cluster (or Aurora)",why:"Two readable standbys in 3 AZs, failover under 35 s."}]]}],
+ ["Too many reads",{q:"Which engine family?",opts:[["Aurora",{a:"Aurora Replicas + reader endpoint",why:"Up to 15 replicas on shared storage; the reader endpoint balances connections."}],["RDS (any engine)",{a:"RDS read replicas",why:"Asynchronous copies, up to 15 (Db2: 3); your app routes reads to each replica endpoint."}]]}],
+ ["Survive a Region failure",{q:"Is it Aurora?",opts:[["Yes",{a:"Aurora Global Database",why:"Storage-level replication under 1 s to up to 10 Regions; RPO seconds, RTO minutes."}],["No, plain RDS",{a:"Cross-Region read replica (or cross-Region backup replication)",why:"Promote the replica in the other Region during a disaster."}]]}],
+ ["Too many connections (Lambda)",{a:"RDS Proxy",why:"Pools and shares connections, keeps them open during failover, can enforce IAM auth."}],
+ ["Unpredictable or idle load",{a:"Aurora Serverless v2",why:"Scales in 0.5 ACU steps up to 256 ACUs, and down to 0 with auto-pause."}],
+ ["Undo a bad change fast",{q:"Aurora MySQL with Backtrack turned on?",opts:[["Yes",{a:"Backtrack",why:"Rewinds the same cluster in minutes, up to 72 hours."}],["No",{a:"Point-in-time restore",why:"Restores to any second in the retention period, into a NEW instance or cluster."}]]}],
+ ["Need OS access to the DB host",{a:"RDS Custom (Oracle / SQL Server)",why:"Gives OS and database admin access; plain RDS never does."}]]}},
+
+{type:"numbers",nav:"The numbers",title:"The numbers wall",sub:"Guess, then tap to flip.",cards:[
+ ["6","engines","RDS engines","MySQL, PostgreSQL, MariaDB, Oracle, SQL Server, Db2.","Plus Aurora (MySQL/PostgreSQL-compatible)."],
+ ["1 AZ","scope","Where one DB instance runs","Inside a subnet of your VPC.","Subnet group must span ≥ 2 AZs."],
+ ["7 days","stopped","Longest an instance stays stopped","Then RDS starts it automatically.","Storage is still billed."],
+ ["64 TiB","storage","Max storage: MySQL, MariaDB, PostgreSQL, Db2","🆕 Oracle & SQL Server: 256 TiB (Dec 2025).",""],
+ ["10%","free","Storage autoscaling trigger","Free space ≤ 10% for 5 minutes.","Storage never shrinks."],
+ ["15 min","token","IAM DB auth token lifetime","MySQL, MariaDB, PostgreSQL.","Needs SSL/TLS."],
+ ["60–120 s","failover","Multi-AZ DB instance failover","DNS CNAME flips to the standby.","Standby can't serve reads."],
+ ["< 35 s","failover","Multi-AZ DB cluster failover","1 writer + 2 readable standbys, 3 AZs.","RDS MySQL & PostgreSQL."],
+ ["15","replicas","Read replicas per source","MySQL, MariaDB, PostgreSQL, Oracle, SQL Server.","Db2: 3."],
+ ["0–35","days","Automated backup retention","0 = off.","Aurora: 1–35 (can't turn off)."],
+ ["5 min","logs","Transaction log upload interval","Latest restorable time ≈ last 5 min.",""],
+ ["100","snapshots","Manual snapshots per Region","Default quota; can be raised.","Kept until you delete them."],
+ ["66%","faster","RDS Proxy failover improvement","Up to 66% less failover time (Aurora Multi-AZ).",""],
+ ["< 1 min","switch","Blue/Green switchover","No data loss; endpoints swap.",""],
+ ["6 / 3","copies / AZs","Aurora cluster volume","6 copies across 3 AZs.","One Region."],
+ ["15","replicas","Aurora Replicas per cluster","Tiers 0–15 decide failover order.",""],
+ ["< 30 s","failover","Aurora failover (often)","Typically under 60 s, often under 30 s.","No replica: up to ~10 min."],
+ ["256 TiB","Aurora","Max Aurora cluster volume","🆕 Since Jul 2025 (was 128 TiB).","Grows automatically."],
+ ["72 h","Backtrack","Max Backtrack window","Aurora MySQL only.","Enable at creation."],
+ ["25%","I/O","When I/O-Optimized pays off","I/O ≥ 25% of Aurora spend.","Switch to it once per 30 days."],
+ ["0–256","ACUs","Serverless v2 capacity range","🆕 0 = auto-pause; 256 since Oct 2024.","1 ACU ≈ 2 GiB memory."],
+ ["10","Regions","Global Database secondary Regions","🆕 Since May 2025 (was 5).","Replication < 1 s."]]},
+
+{type:"deep",nav:"Nano facts",title:"Nano facts",sub:"Every small rule, grouped. Open what you need.",groups:[
+ {h:"Instances & storage",items:["Changing the DB instance class restarts the database; with Multi-AZ the outage is shorter.","Parameter groups hold engine settings; option groups add engine features (for example Oracle options).","A stopped instance keeps its endpoint, parameter group and security group.","You can't stop an instance that has a read replica or is a read replica.","Storage autoscaling won't help a huge one-off data load: at most four storage changes in 24 hours.","When you increase storage by hand, it must be by at least 10%."]},
+ {h:"Network & security",items:["A DB subnet group can hold up to 20 subnets.","Put databases in private subnets; reference the app tier's security group as the source.","IAM DB authentication isn't logged in CloudTrail and needs a little extra DB memory.","Data between a source and its read replicas is encrypted in transit, even across Regions.","You can't restore an encrypted snapshot to an unencrypted instance, or make an unencrypted replica of an encrypted instance.","Oracle and SQL Server can also use Transparent Data Encryption (TDE) inside the engine."]},
+ {h:"High availability",items:["Multi-AZ is not a scaling feature: the standby takes no traffic.","Multi-AZ never crosses Regions; cross-Region DR uses replicas or Global Database.","RDS Multi-AZ DB clusters are not Aurora clusters.","Failover changes the DNS record, so set app DNS caches to 60 seconds or less.","RDS doesn't auto scale read replicas; Aurora Auto Scaling can."]},
+ {h:"Backups",items:["Read replicas need automated backups turned on at the source.","A restored instance gets the default parameter group unless you choose one.","Free backup storage equals your provisioned DB storage in that Region.","You can export snapshot data to Amazon S3 for analytics.","Shared snapshots stay owned (and billed) by the sharing account; copy one to keep it."]},
+ {h:"Aurora",items:["Aurora replicas share the cluster volume, so replica lag is usually very low.","Aurora storage shrinks again when you drop tables (dynamic resizing).","Backtrack can't be added to an existing cluster; restore or create with it on.","A clone can't be backtracked to before the clone was made.","Aurora Global Database secondary clusters can have up to 16 read-only instances.","Secondary Regions in a Global Database don't auto-pause Serverless v2 instances."]}]},
+
+{type:"traps",nav:"Trap cards",title:"Trap cards",sub:"Decide true or false, then tap.",cards:[
+ ["Multi-AZ","The Multi-AZ standby can serve read-only queries to scale reads.","<b>False.</b> A Multi-AZ DB instance standby takes no traffic. Use read replicas, a Multi-AZ DB cluster or Aurora replicas for reads."],
+ ["Multi-AZ","Multi-AZ replication is asynchronous.","<b>False.</b> It's synchronous; read replicas are asynchronous."],
+ ["Replicas","An RDS read replica fails over automatically when the primary dies.","<b>False.</b> You must promote it by hand. Automatic failover is Multi-AZ (or Aurora)."],
+ ["Encryption","You can modify an unencrypted RDS instance to turn on encryption.","<b>False.</b> Create a new encrypted instance: snapshot → encrypted copy → restore (or a replica / blue/green)."],
+ ["Encryption","A cross-Region snapshot copy can keep using the source Region's KMS key.","<b>False.</b> KMS keys are Regional; pick a key in the destination Region."],
+ ["Backups","Restoring to a point in time overwrites the existing instance.","<b>False.</b> Every restore creates a new DB instance with a new endpoint."],
+ ["Backups","Manual snapshots are deleted when you delete the instance.","<b>False.</b> Manual snapshots stay until you delete them; automated backups go unless retained."],
+ ["Access","RDS lets you SSH into the database host.","<b>False.</b> Only RDS Custom (Oracle, SQL Server) gives OS access."],
+ ["Network","A DB subnet group for a Single-AZ instance needs only one AZ.","<b>False.</b> Every DB subnet group must cover at least 2 AZs."],
+ ["Proxy","RDS Proxy can be made publicly accessible for clients on the internet.","<b>False.</b> It's never public; it runs in the database's VPC."],
+ ["Aurora","Aurora keeps 6 copies only if you run 6 instances.","<b>False.</b> The cluster volume always keeps 6 copies across 3 AZs, even with one instance."],
+ ["Aurora","Backtrack works on Aurora PostgreSQL.","<b>False.</b> Backtrack is Aurora MySQL only, up to 72 hours."],
+ ["Serverless","Aurora Serverless v2 can't scale below 0.5 ACU.","<b>False.</b> 🆕 Since late 2024 the minimum can be 0 ACUs with auto-pause."],
+ ["Global","Aurora Global Database lets every Region accept writes directly.","<b>False.</b> Only the primary Region writes; secondaries can forward writes. (Aurora DSQL is the active-active one.)"]]},
+
+{type:"triggers",nav:"Exam triggers",title:"Exam triggers",sub:"When the question says this, think that.",items:[
+ ["“High availability, automatic failover, same Region”","RDS Multi-AZ"],
+ ["“Offload read traffic / reporting queries”","Read replicas (Aurora: reader endpoint)"],
+ ["“Readable standbys, failover under 35 seconds”","RDS Multi-AZ DB cluster"],
+ ["“Disaster recovery in another Region, RPO seconds, RTO minutes”","Aurora Global Database"],
+ ["“Encrypt an existing unencrypted database”","Snapshot → copy with encryption → restore new instance"],
+ ["“No passwords in code, token-based DB login”","IAM database authentication (15-min token)"],
+ ["“Rotate the database password automatically”","AWS Secrets Manager"],
+ ["“Lambda exhausting database connections”","RDS Proxy"],
+ ["“Restore the database to 10 minutes ago”","Point-in-time restore (new instance) or Aurora Backtrack"],
+ ["“Upgrade engine version with minimal downtime”","RDS Blue/Green deployment"],
+ ["“Unpredictable / intermittent workload, pay per use”","Aurora Serverless v2"],
+ ["“Copy production data for testing quickly and cheaply”","Aurora cloning"],
+ ["“I/O charges are a large part of the Aurora bill”","Aurora I/O-Optimized"],
+ ["“Need OS access or custom agents on the DB host”","RDS Custom"],
+ ["“Find the slow SQL query”","Performance Insights / CloudWatch Database Insights"]]}
+],
+mem:[
+ {ch:"Why RDS",f:"RDS Scope (Regional service; each DB instance runs in 1 AZ inside a subnet of your VPC)",m:"The RED DUCKS (RDS) live in ONE country (Region), but each duck sits on ONE pond (1 AZ) inside your own fenced park (VPC subnet)."},
+ {ch:"Engines & managed",at:"RDS supports MySQL",f:"RDS Engines (6: MySQL, PostgreSQL, MariaDB, Oracle, SQL Server, Db2; Aurora is MySQL/PostgreSQL-compatible)",m:"SIX RED DUCKS (6 engines) are called MY-SQUEAL (MySQL), POST-GRESS (PostgreSQL), MARIA (MariaDB), the ORACLE (Oracle), SEQUEL SERVER (SQL Server) and DEBBIE-TWO (Db2), and their cousin AURORA only speaks MySQL and Postgres."},
+ {ch:"Engines & managed",at:"The hardware, the operating system",f:"Managed vs You (AWS: hardware, OS, patching, backups, failover; You: schema, indexes, users, parameters, instance size, security groups)",m:"The AWS BUTLER fixes the HOUSE (hardware/OS), PATCHES the roof and keeps BACKUP keys, while YOU arrange the FURNITURE (schema, indexes, users) and pick the room SIZE."},
+ {ch:"Engines & managed",at:"RDS Custom",f:"RDS Custom (OS and DB admin access; Oracle and SQL Server only; plain RDS = no SSH)",m:"Plain RED DUCKS never hand you the SHED key (no SSH), but the CUSTOM car (RDS Custom) comes with keys, only in ORACLE silver or SEQUEL red (Oracle, SQL Server)."},
+ {ch:"Engines & managed",at:"stop an instance to save money",f:"Stopping an Instance (max 7 days, then auto-start; storage and backups still billed)",m:"A duck can NAP for SEVEN days (7 days stopped) before the alarm wakes it automatically, and the pond RENT (storage) is still due."},
+ {ch:"Storage",at:"General Purpose SSD (gp3)",f:"RDS Storage Types (gp3 general purpose, IOPS set separately; io2 Block Express for steady high IOPS; magnetic deprecated Apr 30 2026)",m:"GEE-P-THREE (gp3) is the everyday bike with gears you set yourself, EYE-OH-TWO (io2) is the racing bike for heavy I/O, and the old MAGNET bike went to the scrapyard in APRIL 2026."},
+ {ch:"Storage",at:"Up to 64 TiB for MySQL",f:"🆕 RDS Max Storage (64 TiB for MySQL/MariaDB/PostgreSQL/Db2; Oracle & SQL Server 256 TiB with extra volumes since Dec 2025)",m:"Most ducks carry a SIXTY-FOUR tub backpack (64 TiB), but since DECEMBER the ORACLE and SEQUEL ducks strap on extra bags to reach TWO-FIFTY-SIX (256 TiB)."},
+ {ch:"Storage",at:"Set a maximum storage threshold",f:"Storage Autoscaling (grows when free space ≤ 10% for ≥ 5 min; up to a maximum threshold you set; no downtime; never shrinks)",m:"STRETCHY JEANS (storage autoscaling) let out the waistband when only TEN percent room is left for FIVE minutes, up to the belt limit you set (max threshold), and NEVER take it in (no shrinking)."},
+ {ch:"Network",at:"It must cover at least 2 AZs",f:"DB Subnet Group (subnets in 1 VPC; must span at least 2 AZs, even for Single-AZ)",m:"The SUB-NET GROUP choir (DB subnet group) may only perform with singers from at least TWO towns (≥ 2 AZs), even when one soloist sings (Single-AZ)."},
+ {ch:"Network",at:"from the app tier's security group",f:"DB Security Group Rule (allow the DB port, e.g. 3306/5432, from the app tier's security group; keep Publicly accessible = No)",m:"The SECURITY GUARDS (security groups) only open door THIRTY-THREE-OH-SIX or FIFTY-FOUR-THIRTY-TWO (3306/5432) for guests wearing the APP band's badge (app SG), and the PUBLIC door stays bricked up (not publicly accessible)."},
+ {ch:"Network",at:"Always use the name, never the IP",f:"DB Endpoint (DNS name + port; always connect by name because failover changes the IP)",m:"Always phone the duck by its NAME (DNS endpoint), never its house number (IP): after a failover the duck moves house but keeps its name."},
+ {ch:"Encryption",at:"RDS encrypts with an AWS KMS key",f:"Encryption at Rest (KMS AES-256; covers storage, automated backups, snapshots, read replicas, logs)",m:"KISS ME (KMS) locks the DISK, the BACKUPS, the SNAPSHOTS, the REPLICAS and the LOGS with one AES padlock."},
+ {ch:"Encryption",at:"You turn encryption on when you create",f:"Encryption Only at Creation (can't modify an existing instance to encrypt; can't turn encryption off)",m:"KISS ME only at the WEDDING (creation): you can't add the kiss after the honeymoon (modify) and you can't take it back (no turning off)."},
+ {ch:"Encryption",at:"The classic exam path",f:"Encrypt an Existing DB (snapshot → copy snapshot with encryption + KMS key → restore new instance → switch app; 🆕 also restore with KMS key, encrypted same-Region replica, or blue/green)",m:"Take a SNAPSHOT photo, make a LOCKED COPY of the photo (copy + encrypt), and build a NEW couple from it (restore), then send the guests to the new address (switch app)."},
+ {ch:"Encryption",at:"KMS keys are Regional",f:"Cross-Region & Sharing Rules (KMS keys are Regional: cross-Region copy/replica needs a destination-Region key; snapshots encrypted with the AWS managed key can't be shared; use a customer managed key)",m:"KISS ME keys never leave their TOWN (Regional), so a trip abroad needs a LOCAL key; and the AWS house key (aws/rds) can't be lent to friends, so share your OWN key (customer managed)."},
+ {ch:"Encryption",at:"Since February 18, 2026",f:"🆕 Aurora Encryption by Default (new Aurora clusters since Feb 18, 2026 are encrypted with an AWS owned key unless you pick a KMS key)",m:"Since FEBRUARY EIGHTEENTH (2026) every new AURORA sky comes pre-LOCKED (encrypted by default) with an AWS padlock unless you bring your own KISS ME key."},
+ {ch:"Encryption",at:"require_secure_transport",f:"Encryption in Transit (SSL/TLS; force with rds.force_ssl for PostgreSQL/SQL Server or require_secure_transport for MySQL/MariaDB)",m:"FORCE the SSL seatbelt (rds.force_ssl) for POST-GRESS and SEQUEL, and REQUIRE a SECURE TRANSPORT van (require_secure_transport) for MY-SQUEAL and MARIA."},
+ {ch:"Logins & secrets",at:"Each token lives 15 minutes",f:"IAM DB Authentication (MySQL, MariaDB, PostgreSQL + Aurora; token from IAM role; token lives 15 minutes; needs SSL/TLS; rds-db:connect)",m:"The I-AM TICKET (IAM token) lets MY-SQUEAL, MARIA and POST-GRESS guests in for FIFTEEN minutes (15 min), only through the SSL tunnel, stamped RDS-DB-CONNECT."},
+ {ch:"Logins & secrets",at:"can hold the master password",f:"Secrets Manager Integration (RDS stores the master password in Secrets Manager and rotates it automatically)",m:"The SECRET KEEPER (Secrets Manager) hides the master password in a vault and CHANGES the lock on a schedule (automatic rotation)."},
+ {ch:"Multi-AZ",f:"RDS Multi-AZ vs. Read Replicas (Multi-AZ = Sync/DR/Auto-Failover; Read Replica = Async/Scaling)",m:"MULTI-AZ twins (Multi-AZ) copy homework INSTANTLY (Synchronous DR) in case one faints (Auto-failover), while READERS (Read Replicas) copy LATE (Asynchronous) just to handle crowds (Read scaling)."},
+ {ch:"Multi-AZ",f:"Multi-AZ DB Instance (1 standby in another AZ, same Region; synchronous; standby not readable; DNS CNAME failover in 60–120 s; same endpoint; backups from standby)",m:"The SLEEPING TWIN (standby) in the next town never talks to visitors (no reads); when the awake twin faints, the PHONE BOOK (DNS) switches to the sleeper in SIXTY to ONE-TWENTY seconds (60–120 s), same phone number."},
+ {ch:"Multi-AZ",f:"Failover Triggers (AZ outage, host failure, storage failure, unresponsive primary, OS patching, instance class change, reboot with failover)",m:"The twins swap when the TOWN floods (AZ), the HOUSE breaks (host), the DISK cracks (storage), the twin FREEZES (unresponsive), or the doctor PATCHES the roof (OS patching)."},
+ {ch:"Multi-AZ cluster",at:"One writer and two reader",f:"Multi-AZ DB Cluster (1 writer + 2 readable standbys in 3 AZs; semisynchronous; failover under 35 s; RDS MySQL & PostgreSQL only; not Aurora)",m:"The TRIPLETS (Multi-AZ DB cluster) live in THREE towns (3 AZs): ONE writes, TWO read aloud, one helper must nod before each line is final (semisync), and a reader grabs the pen in under THIRTY-FIVE seconds (< 35 s)."},
+ {ch:"Read replicas",f:"Read Replica Basics (asynchronous; read-only; own endpoint each; app routes reads; possible lag; needs automated backups on source)",m:"READERS copy the board LATE (async), each sits at their OWN desk (own endpoint), the teacher (your app) must point questions at them, and the class must keep a BACKUP notebook (automated backups) first."},
+ {ch:"Read replicas",f:"Read Replica Count (up to 15 for MySQL, MariaDB, PostgreSQL, Oracle, SQL Server; Db2 up to 3; Oracle/SQL Server advise ~5)",m:"FIFTEEN readers (15) fit in the MY-SQUEAL, MARIA, POST-GRESS, ORACLE and SEQUEL classrooms, but DEBBIE-TWO (Db2) only has THREE chairs (3)."},
+ {ch:"Read replicas",f:"Cross-Region Replicas & Promotion (replica can be in another Region for DR/local reads; promote = standalone writable, manual, one-way; replica can be Multi-AZ)",m:"A READER can move ABROAD (cross-Region) and, in a crisis, be PROMOTED to head teacher of a NEW school (standalone, writable), by hand and with no way back."},
+ {ch:"Read replicas",f:"Replica Chains (replica of a replica: MySQL, MariaDB, some PostgreSQL; not Oracle, SQL Server, Db2; RDS doesn't auto scale replicas)",m:"Only MY-SQUEAL and MARIA readers can TUTOR new readers (replica of a replica); the ORACLE, SEQUEL and DEBBIE classrooms forbid it."},
+ {ch:"Backups",f:"Automated Backups (daily snapshot in the backup window + transaction logs every 5 minutes; retention 0–35 days; 0 = off)",m:"PETER (PITR) takes a DAILY selfie (snapshot) plus a diary line every FIVE minutes (logs), and keeps them ZERO to THIRTY-FIVE days (0–35; zero = no diary)."},
+ {ch:"Backups",f:"Point-in-Time Restore (any second in retention; latest restorable time ≈ last 5 minutes; always creates a NEW instance with a new endpoint)",m:"PETER the time traveller can land on ANY SECOND, up to FIVE minutes ago, but he always lands in a NEW HOUSE (new instance) with a NEW address (new endpoint)."},
+ {ch:"Backups",f:"Manual Snapshots (kept until you delete them, even after the instance is deleted; 100 per Region; can be shared and copied across Regions)",m:"SNAPSHOT photos you take by hand stay in the ALBUM forever (until deleted), even after the duck is gone, ONE HUNDRED per album (100 per Region), and you can MAIL copies abroad."},
+ {ch:"Backups",f:"Deleting an Instance (automated backups deleted unless retained; final snapshot option; deletion protection)",m:"When the duck leaves, its DIARY (automated backups) is shredded unless you tick KEEP, but a FINAL photo (final snapshot) can be taken, and a GUARD dog (deletion protection) can block the exit."},
+ {ch:"Backups",f:"Cross-Region Backup Options (copy snapshots to another Region; cross-Region automated backup replication for PITR there; share manual snapshots across accounts)",m:"PETER mails his photo ALBUM abroad (snapshot copy) and can even keep his DIARY abroad (cross-Region automated backups) to time-travel from there."},
+ {ch:"RDS Proxy",at:"RDS Proxy is a fully managed database proxy",f:"RDS Proxy (connection pooling & multiplexing; for Lambda connection storms; keeps connections during failover, up to 66% faster; IAM auth + Secrets Manager; same VPC, never public)",m:"ROXY the PROXY lets a THOUSAND LAMBS share a few elevators (pooling), walks them to the spare elevator during a breakdown SIXTY-SIX percent faster (66%), checks I-AM tickets, and never opens the street door (never public)."},
+ {ch:"Upgrades & monitoring",at:"A weekly maintenance window",f:"Maintenance Window (weekly, 30 minutes; patches applied; changes now or next window; Multi-AZ patches standby first then fails over)",m:"Once a WEEK for THIRTY minutes (30-min window) the BUTLER fixes the roof, patching the SLEEPING twin first and then swapping twins."},
+ {ch:"Upgrades & monitoring",at:"Switchover typically takes",f:"Blue/Green Deployments (green staging copy kept in sync; test upgrades; switchover typically under 1 minute, no data loss, endpoints swap; RDS MySQL, MariaDB, PostgreSQL + Aurora)",m:"The band rehearses the new song on the GREEN stage while the BLUE stage plays live, then the spotlight swings over in under ONE minute (< 1 min), with no notes lost and the same stage name (endpoints swap)."},
+ {ch:"Upgrades & monitoring",at:"Enhanced Monitoring",f:"Monitoring Tools (RDS events → SNS; CloudWatch metrics; Enhanced Monitoring = OS metrics every 1–60 s; Performance Insights = DB load by SQL, 🆕 now CloudWatch Database Insights)",m:"The EVENT bell SNEEZES (SNS) news, the CLOUD WATCH tower shows the dials, ENHANCED goggles see the engine room every ONE to SIXTY seconds, and the PERFORMANCE detective (now in the CLOUD WATCH office 🆕) names the slow SQL."},
+ {ch:"Aurora basics",at:"Aurora writes 6 copies",f:"Aurora (6 Copies across 3 AZs, up to 15 Read Replicas)",m:"AURORA borealis shines SIX (6 copies) lights across THREE (3 AZs) skies with FIFTEEN (15 replicas) photographers watching."},
+ {ch:"Aurora basics",at:"is MySQL-compatible",f:"Aurora Basics (MySQL- or PostgreSQL-compatible; DB cluster = 1 writer + up to 15 Aurora Replicas sharing one cluster volume)",m:"AURORA speaks only MY-SQUEAL or POST-GRESS, and ONE painter (writer) plus FIFTEEN photographers (replicas) all look at the SAME sky (shared cluster volume)."},
+ {ch:"Aurora basics",at:"The volume grows automatically",f:"🆕 Aurora Storage Size (grows automatically, no size to pick; up to 256 TiB since Jul 2025, was 128 TiB; shrinks when data is dropped)",m:"The AURORA sky STRETCHES by itself up to TWO-FIFTY-SIX tubs (256 TiB) since JULY 2025 (was ONE-TWENTY-EIGHT), and shrinks back when you DROP stars (dropped tables)."},
+ {ch:"Aurora basics",at:"often under 30 seconds",f:"Aurora Failover (replica promoted, often under 30 s, typically under 60 s; no replicas = rebuild writer, under ~10 min; tiers 0–15, lowest first, ties go to the largest)",m:"When the AURORA painter drops the brush, the TIER-ZERO photographer (tier 0 first) grabs it in under THIRTY seconds; with no photographers, a new painter takes up to TEN minutes to arrive."},
+ {ch:"Aurora basics",at:"retention is 1–35 days",f:"Aurora Backups (continuous, can't be turned off; retention 1–35 days; PITR; Aurora Auto Scaling for replicas)",m:"The AURORA diary is ALWAYS on (continuous) for ONE to THIRTY-FIVE days (1–35), and an AUTO SCALING usher adds or removes photographers as the crowd changes."},
+ {ch:"Aurora endpoints",at:"Always points to the current writer",f:"Aurora Endpoints (cluster/writer endpoint = current writer; reader endpoint = load-balances replicas; custom endpoint = chosen subset, 5 per cluster; instance endpoint = one instance)",m:"The WRITER'S DESK sign follows whoever holds the pen (cluster endpoint), the READING ROOM sign spreads visitors over all readers (reader endpoint), and a CUSTOM sign (FIVE allowed) points to the BIG-desk readers for reports."},
+ {ch:"Aurora extras",at:"Aurora MySQL only",f:"Backtrack (Aurora MySQL only; rewind same cluster in minutes, no restore; window up to 72 h; enable at creation; whole cluster)",m:"The BACK-TRUCK (Backtrack) only drives on MY-SQUEAL street (Aurora MySQL), reverses the WHOLE street up to SEVENTY-TWO hours (72 h) without moving house, and must be ordered with the car (at creation)."},
+ {ch:"Aurora extras",at:"copy-on-write",f:"Aurora Cloning (new cluster sharing storage pages via copy-on-write; fast and cheap; for test copies of production)",m:"The CLONE twin borrows your whole WARDROBE (shared pages) and only buys a new shirt when it changes one (copy-on-write), so it's ready in minutes for the TEST party."},
+ {ch:"Aurora extras",at:"25% or more",f:"I/O-Optimized vs Standard (Standard = pay per I/O; I/O-Optimized = higher instance/storage price, no I/O charges; pick it when I/O ≥ 25% of spend; switch to it once per 30 days, back anytime)",m:"EYE-OH OPTIMIZED (I/O-Optimized) is the ALL-YOU-CAN-RIDE pass: worth it when the per-ride tickets (I/O) are a QUARTER or more (25%) of your fare, and you may buy the pass only once a MONTH (30 days)."},
+ {ch:"Serverless v2",at:"Each ACU is about",f:"Serverless v2 ACUs (Aurora Capacity Units; 1 ACU ≈ 2 GiB memory + CPU + network; scales in 0.5 ACU steps; pay per ACU-second)",m:"Each ACHOO (ACU) is a TWO-gig sneeze (≈ 2 GiB memory), and the database sneezes in HALF-sneezes (0.5 ACU steps), paying per sneeze-second."},
+ {ch:"Serverless v2",at:"Range 0–256",f:"🆕 Serverless v2 Range (0–256 ACUs; max 256 since Oct 2024, was 128; min 0 with auto-pause since late 2024, was 0.5)",m:"The SERVER-LESS database sneezes up to TWO-FIFTY-SIX ACHOOS (256 ACUs, was 128) and since late 2024 can drop to ZERO and nap (0 ACU auto-pause)."},
+ {ch:"Serverless v2",at:"With minimum 0, an instance pauses",f:"Auto-Pause (min 0 ACU; pauses after idle time, default 5 min, up to 1 day; resumes in about 15 s, 30+ s after 24 h; no compute charge while paused)",m:"After FIVE quiet minutes the database NAPS (auto-pause), wakes in about FIFTEEN seconds when someone knocks, and grumbles THIRTY seconds after a full DAY'S sleep."},
+ {ch:"Global Database",at:"up to 🆕 10 secondary Regions",f:"🆕 Aurora Global Database (1 primary Region writes + up to 10 secondary read-only Regions since May 2025, was 5; storage replication typically < 1 s; up to 16 readers per secondary)",m:"The GLOBE-TROTTER author writes at HOME (primary Region) while TEN foreign libraries (10 secondaries, was FIVE) receive each page in under ONE second (< 1 s), each with SIXTEEN reading chairs (16 readers)."},
+ {ch:"Global Database",at:"Switchover",f:"Global Switchover vs Failover (switchover = planned, RPO 0; failover = Region outage, RPO typically seconds, RTO minutes; global writer endpoint follows the primary)",m:"A planned SWITCH-OVER hands the pen abroad with NOTHING lost (RPO 0); an emergency FAIL-OVER loses a few SECONDS of pages (RPO seconds) and takes a few MINUTES (RTO); the GLOBAL mailbox (global writer endpoint) always follows the pen."},
+ {ch:"Global Database",at:"write forwarding",f:"Write Forwarding (secondary-Region clusters forward writes to the primary; app keeps one local connection)",m:"A foreign library's FORWARDING clerk (write forwarding) posts your edits home to the author, so you never leave your local library."},
+ {ch:"Global Database",at:"Aurora DSQL",f:"🆕 Aurora DSQL (GA May 2025; serverless, distributed, PostgreSQL-compatible; multi-Region active-active writes)",m:"DIESEL (DSQL) is the new train since MAY 2025 with ENGINES in several Regions that all pull at once (active-active writes), running on POST-GRESS tracks."}
+],
+quiz:[
+ {q:"Which database engines can Amazon RDS run?",o:["MySQL, PostgreSQL, MariaDB, Oracle, SQL Server and Db2","MySQL and PostgreSQL only","Any engine you install on the host","MySQL, PostgreSQL, MongoDB and Cassandra"],a:0,e:"Six engines, plus Aurora (MySQL- and PostgreSQL-compatible).",
+  r:{q:"A team runs IBM Db2 on premises and wants a managed AWS service with the same engine. Is RDS an option?",o:["Yes, RDS for Db2 is one of the six RDS engines","No, RDS supports only open-source engines","Only with RDS Custom","Only on Aurora"],a:0,e:"Db2 is the newest RDS engine."}},
+ {q:"Which task does AWS handle for you in Amazon RDS?",o:["Patching the operating system and database engine","Designing table indexes","Writing the SQL queries","Choosing which security group sources to allow"],a:0,e:"AWS runs the OS, patches, backups and failover; schema, indexes and access rules stay yours.",
+  r:{q:"Queries on an RDS PostgreSQL database are slow because a table has no index. Whose job is the fix?",o:["Yours: indexes and schema are the customer's job","AWS's: RDS tunes indexes automatically","AWS Support must add it","Nobody; RDS doesn't allow indexes"],a:0,e:"AWS manages the platform; you manage the data model."}},
+ {q:"An app needs a monitoring agent installed on the database host's operating system. Which option allows that?",o:["Amazon RDS Custom (Oracle or SQL Server)","Standard Amazon RDS with SSH enabled","An RDS read replica","Amazon RDS Proxy"],a:0,e:"Plain RDS gives no OS access; RDS Custom does.",
+  r:{q:"Can you SSH into the host of a standard RDS MySQL instance?",o:["No; only RDS Custom gives OS access","Yes, with the master user","Yes, through Session Manager","Only in a Multi-AZ deployment"],a:0,e:"Standard RDS exposes only the database endpoint."}},
+ {q:"What happens to an RDS DB instance that has been stopped for 7 days?",o:["RDS starts it again automatically","It is deleted","It stays stopped forever","It is converted to a snapshot"],a:0,e:"Stops are temporary, up to 7 days, so the instance doesn't miss maintenance.",
+  r:{q:"While an RDS instance is stopped, what do you still pay for?",o:["Provisioned storage and backup storage","Instance hours","Nothing at all","Only data transfer"],a:0,e:"Instance hours stop; storage and backups are still billed."}},
+ {q:"What does RDS storage autoscaling do when free space is 10% or less for 5 minutes?",o:["Increases the allocated storage, up to the maximum threshold you set","Deletes old logs","Shrinks other volumes","Fails over to the standby"],a:0,e:"It grows storage with no downtime; it never shrinks it.",
+  r:{q:"After a big cleanup, an RDS instance has 80% free space. Will storage autoscaling reduce the allocated storage?",o:["No; RDS storage can never be reduced","Yes, after 24 hours","Yes, at the next maintenance window","Only on gp3 volumes"],a:0,e:"Storage only grows; to shrink, migrate to a new instance."}},
+ {q:"🆕 What is the maximum storage for an RDS for SQL Server instance using additional storage volumes?",o:["256 TiB","64 TiB","16 TiB","128 TiB"],a:0,e:"Since December 2025, Oracle and SQL Server can add volumes to reach 256 TiB. MySQL, MariaDB, PostgreSQL and Db2 stay at 64 TiB.",
+  r:{q:"What is the maximum storage of an RDS for PostgreSQL DB instance?",o:["64 TiB","256 TiB","16 TiB","Unlimited, it grows automatically"],a:0,e:"64 TiB for PostgreSQL, MySQL, MariaDB and Db2."}},
+ {q:"What must a DB subnet group contain?",o:["Subnets in at least 2 Availability Zones of one VPC","Exactly one public subnet","Subnets in at least 2 Regions","One subnet per DB engine"],a:0,e:"Even a Single-AZ instance needs a subnet group covering 2+ AZs.",
+  r:{q:"Creating a DB subnet group with two subnets in the same AZ fails. Why?",o:["A DB subnet group must span at least two AZs","Subnets must be public","Subnet groups need three subnets","Both subnets must be in different VPCs"],a:0,e:"At least 2 AZs are required."}},
+ {q:"How should you allow EC2 app servers to reach an RDS PostgreSQL instance on port 5432?",o:["Allow 5432 in the DB security group from the app servers' security group","Allow 5432 from 0.0.0.0/0","Set the DB to publicly accessible","Open port 22 on the DB"],a:0,e:"Referencing the app tier's security group is the least-privilege pattern.",
+  r:{q:"Which inbound rule on a database security group is the most secure for a web tier?",o:["Engine port from the web tier's security group","All traffic from the VPC CIDR","Engine port from 0.0.0.0/0","All ports from the web tier's subnet"],a:0,e:"Only the app tier's security group, only the engine port."}},
+ {q:"How do you encrypt an existing unencrypted RDS DB instance (the classic method)?",o:["Snapshot it, copy the snapshot with encryption on, and restore a new instance from the copy","Modify the instance and tick Enable encryption","Turn on encryption in the parameter group","Enable SSL on the endpoint"],a:0,e:"You can't encrypt an instance in place. 🆕 AWS docs also allow restoring with a KMS key, an encrypted same-Region replica, or blue/green.",
+  r:{q:"A security audit finds an unencrypted production RDS database. What is true?",o:["It can't be encrypted in place; you must create a new encrypted instance and migrate","You can turn encryption on with a reboot","Encryption can be added during the next maintenance window","Only its backups can be encrypted"],a:0,e:"Encryption at rest is chosen at creation."}},
+ {q:"What does RDS encryption at rest cover when it is turned on?",o:["Storage, automated backups, snapshots, read replicas and logs","Only the data volume","Only snapshots","Only connections from clients"],a:0,e:"Everything stored at rest is encrypted with the KMS key.",
+  r:{q:"An encrypted RDS instance gets a new read replica in the same Region. Can the replica be unencrypted?",o:["No; replicas of an encrypted instance must be encrypted","Yes, if you choose so","Only for MySQL","Only if it's cross-Region"],a:0,e:"You can't have an unencrypted replica of an encrypted instance."}},
+ {q:"You copy an encrypted RDS snapshot from eu-west-1 to us-east-1. What must you provide?",o:["A KMS key in us-east-1","The same KMS key from eu-west-1","No key; copies are unencrypted","A Secrets Manager secret"],a:0,e:"KMS keys are Regional.",
+  r:{q:"Why can't a snapshot encrypted with the AWS managed key aws/rds be shared with another account?",o:["Only customer managed keys can be shared with other accounts","Encrypted snapshots can never be shared","Sharing needs a Multi-AZ instance","aws/rds keys are global"],a:0,e:"Re-encrypt with a customer managed key and share the key too."}},
+ {q:"🆕 What is the default encryption for a new Aurora cluster created today?",o:["Encrypted at rest by default with an AWS owned key, unless you pick a KMS key","Unencrypted unless you tick encryption","Encrypted only if the cluster is Multi-AZ","Encrypted only with a customer managed key you must create"],a:0,e:"Since February 18, 2026, new Aurora clusters are encrypted by default.",
+  r:{q:"🆕 An Aurora cluster created in 2025 without encryption: did the February 2026 default change encrypt it?",o:["No; existing clusters keep their encryption state","Yes, automatically","Yes, at the next maintenance window","Only its replicas were encrypted"],a:0,e:"Only new clusters are encrypted by default."}},
+ {q:"How long is an IAM database authentication token valid?",o:["15 minutes","1 hour","12 hours","Until the session ends"],a:0,e:"Generate a new token for each new connection; the session itself stays open.",
+  r:{q:"Which engines support IAM database authentication on RDS?",o:["MySQL, MariaDB and PostgreSQL","Oracle and SQL Server","Db2 only","All six engines"],a:0,e:"Plus Aurora MySQL and Aurora PostgreSQL."}},
+ {q:"A company wants the RDS master password rotated automatically without custom code. What should it use?",o:["AWS Secrets Manager integration","A KMS key rotation","A parameter group setting","IAM database authentication"],a:0,e:"RDS can manage the master password in Secrets Manager and rotate it.",
+  r:{q:"Where can RDS store and automatically rotate the master user password?",o:["AWS Secrets Manager","Amazon S3","The DB parameter group","AWS KMS"],a:0,e:"Secrets Manager stores and rotates secrets."}},
+ {q:"How is data copied from the primary to the standby in an RDS Multi-AZ DB instance deployment?",o:["Synchronously","Asynchronously","Once a day by snapshot","Only during failover"],a:0,e:"Synchronous replication means no committed data is lost on failover.",
+  r:{q:"Why does a Multi-AZ DB instance have slightly higher write latency than a Single-AZ one?",o:["Each commit waits for the standby to confirm (synchronous replication)","The standby serves half the reads","Backups run on every write","DNS is resolved on each write"],a:0,e:"Synchronous replication costs a little latency."}},
+ {q:"Can the standby of an RDS Multi-AZ DB instance serve read traffic?",o:["No, it's only a failover target","Yes, through the reader endpoint","Yes, through its own endpoint","Only for Oracle"],a:0,e:"For reads, use read replicas or a Multi-AZ DB cluster.",
+  r:{q:"A team enabled Multi-AZ hoping to halve the load from reporting queries. What happens?",o:["Nothing changes for reads; the standby takes no traffic","Reports go to the standby automatically","Load halves at once","Reads are split by the endpoint"],a:0,e:"Multi-AZ is for availability, not read scaling."}},
+ {q:"How does an application reach the new primary after a Multi-AZ DB instance failover?",o:["RDS updates the endpoint's DNS record to point at the standby; the app reconnects to the same endpoint","The app must switch to a new endpoint","An Elastic IP moves to the standby","A load balancer re-routes traffic"],a:0,e:"Failover typically takes 60–120 seconds.",
+  r:{q:"What is the typical failover time of an RDS Multi-AZ DB instance?",o:["60–120 seconds","Under 1 second","Under 35 seconds","About 10 minutes"],a:0,e:"Multi-AZ DB clusters fail over in under 35 s; Aurora often under 30 s."}},
+ {q:"What does an RDS Multi-AZ DB cluster deployment provide?",o:["One writer and two readable standbys in three AZs","One standby that can't be read","Fifteen read replicas","Copies in three Regions"],a:0,e:"Semisynchronous replication, failover typically under 35 s; RDS MySQL and PostgreSQL.",
+  r:{q:"A MySQL workload needs readable standbys and failover in under 35 seconds, without moving to Aurora. Which option?",o:["RDS Multi-AZ DB cluster","RDS Multi-AZ DB instance","Cross-Region read replica","RDS Proxy"],a:0,e:"Two readable standbys in 3 AZs."}},
+ {q:"How are changes copied to an RDS read replica?",o:["Asynchronously","Synchronously","Through a shared storage volume","Only when you take a snapshot"],a:0,e:"Async replication means replicas can lag behind.",
+  r:{q:"A user updates a profile and immediately reads it from a read replica, but sees old data. Why?",o:["Read replicas use asynchronous replication and can lag","The replica is Multi-AZ","The replica's storage is full","Read replicas cache results for 24 hours"],a:0,e:"Replica lag is normal with async replication."}},
+ {q:"How many read replicas can an RDS for PostgreSQL instance have?",o:["Up to 15","Up to 5","Up to 3","Unlimited"],a:0,e:"15 for MySQL, MariaDB, PostgreSQL, Oracle and SQL Server; Db2 allows 3.",
+  r:{q:"How many replicas can an RDS for Db2 source instance have?",o:["Up to 3","Up to 15","Up to 5","None"],a:0,e:"Db2 is the exception with 3."}},
+ {q:"The primary RDS MySQL instance fails. It has a read replica but no Multi-AZ. What happens?",o:["Nothing automatic; you must promote the replica, which becomes a standalone instance","The replica takes over automatically in 60 seconds","RDS restores the primary from the replica","The replica's endpoint becomes the primary's endpoint"],a:0,e:"Read replicas don't fail over automatically.",
+  r:{q:"What does promoting an RDS read replica do?",o:["Turns it into a standalone, writable DB instance and stops replication","Makes it the Multi-AZ standby","Adds it to the source's endpoint","Doubles its storage"],a:0,e:"Promotion is manual and one-way."}},
+ {q:"What must be turned on at the source before you can create an RDS read replica?",o:["Automated backups","Multi-AZ","IAM database authentication","Enhanced Monitoring"],a:0,e:"A backup retention of 0 also blocks read replicas.",
+  r:{q:"Creating a read replica fails because backup retention is set to 0 days. What fixes it?",o:["Set backup retention to at least 1 day","Enable Multi-AZ","Turn on deletion protection","Use a larger instance class"],a:0,e:"Read replicas need automated backups on the source."}},
+ {q:"What is the automated backup retention range for Amazon RDS?",o:["0 to 35 days","1 to 7 days","1 to 90 days","Forever"],a:0,e:"0 turns automated backups off. Aurora allows 1–35 days.",
+  r:{q:"Compliance needs point-in-time restore for the last 30 days. Can RDS automated backups do it?",o:["Yes; set retention to 30 days (the maximum is 35)","No; the maximum is 7 days","Only with manual snapshots","Only on Aurora"],a:0,e:"Retention can be up to 35 days."}},
+ {q:"How close to the present can you usually restore an RDS instance with point-in-time restore?",o:["Within about the last 5 minutes","Only to the last daily snapshot","Within the last hour","To the exact current second"],a:0,e:"Transaction logs are uploaded to S3 every 5 minutes.",
+  r:{q:"Why is the latest restorable time of an RDS instance usually a few minutes behind now?",o:["Transaction logs are uploaded about every 5 minutes","Snapshots run every 5 minutes","Restores always skip the last hour","Replication lag of the standby"],a:0,e:"PITR uses the snapshot plus uploaded logs."}},
+ {q:"What does restoring an RDS DB instance from a snapshot or to a point in time create?",o:["A new DB instance with a new endpoint","An overwrite of the original instance","A read replica of the original","A new database inside the same instance"],a:0,e:"Update the app's connection string to the new endpoint.",
+  r:{q:"After a point-in-time restore, the app still sees the bad data. What was missed?",o:["The app still points to the old endpoint; the restore made a new instance","The restore needs a reboot","PITR only restores schemas","The restore runs in the next maintenance window"],a:0,e:"Restores never overwrite the source instance."}},
+ {q:"What happens to manual RDS snapshots when you delete the DB instance?",o:["They are kept until you delete them","They are deleted with the instance","They are moved to Glacier","They expire after 35 days"],a:0,e:"Automated backups are deleted unless you choose to retain them; manual snapshots stay.",
+  r:{q:"A database must be kept for 7 years after a project closes and the instance is deleted. What should you keep?",o:["A manual snapshot (or final snapshot), which never expires on its own","Automated backups with 35-day retention","A stopped instance","A read replica"],a:0,e:"Manual snapshots stay until you delete them."}},
+ {q:"How can you make RDS point-in-time restore possible in a second Region?",o:["Turn on cross-Region automated backup replication","Enable Multi-AZ","Use storage autoscaling","Share the snapshot with another account"],a:0,e:"It replicates snapshots and transaction logs to the other Region.",
+  r:{q:"Which RDS feature gives a disaster recovery copy of backups in another Region with point-in-time restore?",o:["Cross-Region automated backup replication","Multi-AZ DB cluster","RDS Proxy","Blue/Green deployment"],a:0,e:"Snapshot copies alone give only fixed points in time."}},
+ {q:"Thousands of Lambda function copies open connections to an RDS database and exhaust its connections. What helps most?",o:["Amazon RDS Proxy","A Multi-AZ deployment","A larger storage volume","Storage autoscaling"],a:0,e:"RDS Proxy pools and shares connections.",
+  r:{q:"Which is true about Amazon RDS Proxy?",o:["It runs in the database's VPC and is never publicly accessible","It can be reached from the internet with a public IP","It replaces Multi-AZ","It stores backups"],a:0,e:"It also cuts failover time by up to 66% and can enforce IAM auth."}},
+ {q:"Which feature lets you upgrade an RDS MySQL major version in a synced staging copy, then switch over in about a minute with no data loss?",o:["RDS Blue/Green Deployments","Read replica promotion","Point-in-time restore","Multi-AZ failover"],a:0,e:"The switchover swaps names and endpoints, so the app needs no changes.",
+  r:{q:"After a Blue/Green switchover, which endpoint does the application use?",o:["The same endpoint as before; green takes over the production names","A new -green endpoint","The old blue endpoint with -old1","A temporary proxy endpoint"],a:0,e:"Blue instances are renamed -old1."}},
+ {q:"Which tool shows operating-system metrics, such as per-process memory, for an RDS instance?",o:["Enhanced Monitoring","Performance Insights","RDS events","AWS CloudTrail"],a:0,e:"Enhanced Monitoring reads OS metrics every 1–60 seconds.",
+  r:{q:"🆕 Which tool shows which SQL statements cause the most database load (now inside CloudWatch Database Insights)?",o:["Performance Insights","Enhanced Monitoring","RDS event subscriptions","VPC Flow Logs"],a:0,e:"Its console moved into CloudWatch Database Insights in 2026."}},
+ {q:"How does Aurora store your data?",o:["In a cluster volume with 6 copies across 3 AZs","On one EBS volume per instance","In 2 copies across 2 Regions","In S3 Standard-IA"],a:0,e:"The 6 copies exist whatever number of instances you run.",
+  r:{q:"An Aurora cluster has only one instance. How many copies of the data exist?",o:["6, across 3 AZs","1","2, across 2 AZs","3, one per AZ"],a:0,e:"Storage redundancy is independent of instance count."}},
+ {q:"How many Aurora Replicas can an Aurora DB cluster have?",o:["Up to 15","Up to 5","Up to 3","Up to 64"],a:0,e:"Promotion tiers 0–15 decide which one becomes the writer.",
+  r:{q:"Which Aurora replica is promoted first during a failover?",o:["The one in the lowest-numbered priority tier (tier 0 first)","The newest replica","The one in the same AZ","A random replica always"],a:0,e:"Ties go to the largest replica."}},
+ {q:"With at least one Aurora Replica, how long does an Aurora failover usually take?",o:["Under 60 seconds, often under 30 seconds","60–120 seconds","About 10 minutes","Several hours"],a:0,e:"Without replicas, Aurora must rebuild the writer (typically under 10 minutes).",
+  r:{q:"An Aurora cluster has no replicas and its writer fails. What happens?",o:["Aurora recreates the writer, typically within 10 minutes","It fails over in 30 seconds","The data is lost","A read replica in another Region takes over"],a:0,e:"Add replicas in other AZs for fast failover."}},
+ {q:"🆕 What is the maximum size of an Aurora cluster volume on supported versions today?",o:["256 TiB","64 TiB","128 TiB","16 TiB"],a:0,e:"Raised from 128 TiB in July 2025.",
+  r:{q:"How do you size the storage of an Aurora cluster?",o:["You don't; the cluster volume grows automatically","You pick gp3 or io2 and a size","You set a maximum storage threshold","You attach EBS volumes"],a:0,e:"Aurora storage grows (and shrinks) with your data."}},
+ {q:"Which Aurora endpoint load-balances read-only connections across the Aurora Replicas?",o:["The reader endpoint","The cluster endpoint","An instance endpoint","The global writer endpoint"],a:0,e:"The cluster endpoint always points to the writer.",
+  r:{q:"Analytics queries must run only on two large Aurora replicas, not on the small ones used by the web app. What do you create?",o:["A custom endpoint containing the two large replicas","A second reader endpoint","An RDS Proxy per replica","A new Aurora cluster"],a:0,e:"Custom endpoints group chosen instances."}},
+ {q:"What does Aurora Backtrack do?",o:["Rewinds the same Aurora MySQL cluster to an earlier time, up to 72 hours, without a restore","Restores a snapshot to a new cluster","Copies the cluster to another Region","Replays writes on a replica"],a:0,e:"It must be turned on at creation and rewinds the whole cluster.",
+  r:{q:"A developer ran DELETE without WHERE on Aurora PostgreSQL 20 minutes ago. Can Backtrack undo it?",o:["No; Backtrack is only for Aurora MySQL, so use point-in-time restore","Yes, up to 72 hours","Yes, up to 24 hours","Only if Multi-AZ is on"],a:0,e:"PITR creates a new cluster to recover from."}},
+ {q:"Which Aurora feature creates a fast, low-cost copy of a production cluster using copy-on-write?",o:["Aurora cloning","Aurora Backtrack","A cross-Region snapshot copy","Aurora Global Database"],a:0,e:"Only changed pages are copied.",
+  r:{q:"A test team needs a fresh copy of a 10 TB Aurora database every morning, quickly and cheaply. What fits best?",o:["Aurora cloning","Restore from a snapshot every morning","A read replica","Export to S3 and re-import"],a:0,e:"Clones share storage until pages change."}},
+ {q:"When should you choose Aurora I/O-Optimized over Aurora Standard?",o:["When I/O costs are 25% or more of your Aurora spending","When the database is smaller than 1 TiB","When you need Backtrack","Whenever you use Serverless v2"],a:0,e:"I/O-Optimized has no per-I/O charges but higher instance and storage prices.",
+  r:{q:"How often can you switch an Aurora cluster from Standard to I/O-Optimized?",o:["Once every 30 days","Any number of times per day","Once a year","Never after creation"],a:0,e:"Switching back to Standard is allowed at any time."}},
+ {q:"🆕 What capacity range can Aurora Serverless v2 use on supported versions?",o:["0 to 256 ACUs","0.5 to 128 ACUs","1 to 64 ACUs","2 to 512 ACUs"],a:0,e:"Max rose to 256 in Oct 2024; min 0 with auto-pause since late 2024.",
+  r:{q:"🆕 An Aurora Serverless v2 dev database sits idle every night. How can compute charges drop to zero?",o:["Set the minimum capacity to 0 ACUs so it auto-pauses","Set the minimum to 0.5 ACUs","Stop the writer each night","Enable I/O-Optimized"],a:0,e:"A paused instance costs nothing for compute; it wakes in about 15 seconds."}},
+ {q:"🆕 How many secondary Regions can an Aurora Global Database have today?",o:["Up to 10","Up to 5","Up to 2","Unlimited"],a:0,e:"Raised from 5 to 10 in May 2025.",
+  r:{q:"What is the typical replication lag from the primary to secondary Regions in Aurora Global Database?",o:["Under 1 second","About 5 minutes","About 1 hour","Zero; it's synchronous"],a:0,e:"Storage-level replication over dedicated infrastructure."}},
+ {q:"An app in a secondary Aurora Global Database Region must occasionally write. What lets it keep one local connection?",o:["Write forwarding","A reader endpoint","Backtrack","RDS Proxy in the primary Region"],a:0,e:"The secondary forwards the writes to the primary.",
+  r:{q:"During a planned Region rotation of an Aurora Global Database, what data loss does a switchover cause?",o:["None (RPO 0)","Up to 5 minutes","Up to 1 second always","All uncommitted backups"],a:0,e:"Failover after an outage can lose a few seconds; switchover loses nothing."}},
+ {q:"A production MySQL database must survive an AZ failure with automatic failover, and reporting queries must not slow it down. What is the simplest RDS design?",o:["Multi-AZ for failover plus a read replica for reports","Two read replicas only","Multi-AZ only, sending reports to the standby","A cross-Region snapshot copy"],a:0,e:"Multi-AZ gives HA; replicas take the reads.",
+  r:{q:"Which pairing correctly matches feature to goal?",o:["Multi-AZ → automatic failover; read replica → read scaling","Multi-AZ → read scaling; read replica → automatic failover","Both → read scaling","Both → cross-Region DR only"],a:0,e:"Sync twins for DR, async readers for crowds."}},
+ {q:"A global app on Aurora MySQL needs reads with low latency on three continents and recovery from a full Region outage within minutes. What fits?",o:["Aurora Global Database","Multi-AZ DB cluster","Aurora Backtrack","RDS Proxy"],a:0,e:"Secondary Regions serve local reads and can be promoted.",
+  r:{q:"A company on RDS PostgreSQL (not Aurora) needs a DR copy in another Region that can become writable. What is the RDS answer?",o:["A cross-Region read replica that you promote","Multi-AZ","A Multi-AZ DB cluster","Aurora Global Database write forwarding"],a:0,e:"Multi-AZ never crosses Regions."}},
+ {q:"A serverless API on Lambda uses Aurora and must survive failovers smoothly without storing DB passwords in code. Which combination fits best?",o:["RDS Proxy with IAM authentication and Secrets Manager","A bigger writer instance","Direct connections with a password in an environment variable","Read replicas with their own endpoints"],a:0,e:"The proxy pools connections, keeps them through failover and handles credentials.",
+  r:{q:"Which design reduces both connection storms and failover time for a Lambda-based app on RDS?",o:["Put RDS Proxy between Lambda and the database","Increase the backup retention","Turn on storage autoscaling","Use Enhanced Monitoring"],a:0,e:"Up to 66% faster failover for Aurora Multi-AZ."}}
+],
+checked:"Dec 2026",
+sources:[["RDS quotas (replicas, snapshots, storage)","https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_Limits.html"],["Read replicas (and Db2 up to 3)","https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html"],["Multi-AZ DB instance failover","https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.Failover.html"],["Multi-AZ DB clusters","https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/multi-az-db-clusters-concepts.html"],["256 TiB for Oracle & SQL Server (Dec 2025)","https://aws.amazon.com/about-aws/whats-new/2025/12/rds-oracle-sql-server-256-tib-storage-support"],["Encrypting RDS resources","https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html"],["Aurora encryption by default (Feb 2026)","https://aws.amazon.com/about-aws/whats-new/2026/02/amazon-aurora-server-side-encryption-at-rest"],["IAM database authentication","https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.html"],["Point-in-time restore","https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIT.html"],["RDS Proxy","https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.html"],["Aurora high availability","https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Concepts.AuroraHighAvailability.html"],["Aurora storage & I/O-Optimized","https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Overview.StorageReliability.html"],["Serverless v2 auto-pause (0 ACUs)","https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2-auto-pause.html"],["Aurora Global Database (10 Regions)","https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database.html"]]
+};
+window.BANK=[];</script>
+<script>
+/* Bible engine: renders window.D (topic data) and window.BANK (bank questions for this topic). */
+(function(){
+const D=window.D,BANK=window.BANK||[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const main=$("main"),rail=$("rail");
+document.title=D.short+" Bible";
+rail.innerHTML=`<a class="home" href="index.html">← All bibles</a><div class="brand">${esc(D.short)} <span>Bible</span></div>`;
+let html=`<header class="hero"><div class="eyebrow">SAA-C03 field guide · ${esc(D.title)}</div><h1>${D.h1}</h1><p>${D.intro}</p>${D.hooks?`<div class="tags">${D.hooks.map(h=>`<span class="tag">${h}</span>`).join("")}</div>`:""}</header>`;
+let n=0;
+const chs=D.chapters.concat(D.mem&&D.mem.length?[{type:"mem",nav:"Memory sheet",title:"Memory sheet: every fact + mnemonic",sub:"Every exam fact in this bible with its mnemonic, in the order taught. Cover the mnemonics to test yourself; tap one to peek."}]:[]).concat([{type:"quiz",title:"Boss quiz",sub:""}]);
+chs.forEach((c,i)=>{n++;const id="c"+n,num=String(n).padStart(2,"0");
+  rail.insertAdjacentHTML("beforeend",`<a href="#${id}"><b>${num}</b>${esc(c.nav||c.title)}</a>`);
+  html+=`<section class="ch t-${c.type}" id="${id}"><div class="num">CHAPTER ${num}</div><h2>${c.title}</h2>${c.sub?`<p class="sub">${c.sub}</p>`:""}<div class="cb" data-i="${i}"></div>${c.scope?`<div class="callout scope"><span class="sl">📍 Where it lives</span>${c.scope}</div>`:""}${c.mn?`<div class="mnem"><span class="ml">🎈 Memory picture</span>${c.mn}</div>`:""}${c.callout?`<div class="callout">${c.callout}</div>`:""}${c.after||""}</section>`;});
+main.innerHTML=html;
+const links=[...rail.querySelectorAll("a[href^='#']")];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle("cur",a.getAttribute("href")==="#"+e.target.id));}),{rootMargin:"-40% 0px -55% 0px"});
+document.querySelectorAll("section.ch").forEach(s=>io.observe(s));
+
+/* Line diagram from {w,h,zones,nodes,wires}. Wires: [fromId,toId,label?,kind?] drawn as arrows clipped to the boxes. Returns the open <svg> (caller closes it). */
+let SV=0;
+function drawSvg(S,label){const uid="ah"+(++SV)+Math.random().toString(36).slice(2,5),R={},ctr={},dot={};
+  S.nodes.forEach(nd=>{R[nd.id]=nd;ctr[nd.id]=[nd.x+nd.w/2,nd.y+nd.h/2];dot[nd.id]=[nd.x+nd.w-14,nd.y+nd.h/2];});
+  const edge=(nd,dx,dy)=>{const hw=nd.w/2+3,hh=nd.h/2+3,t=Math.min(dx?hw/Math.abs(dx):1e9,dy?hh/Math.abs(dy):1e9),c=ctr[nd.id];return [c[0]+dx*t,c[1]+dy*t];};
+  let svg=`<svg viewBox="0 0 ${S.w} ${S.h}" role="img" aria-label="${esc(label||"diagram")}"><defs><marker id="${uid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahd" d="M0,0 L10,5 L0,10 z"/></marker></defs>`;
+  (S.zones||[]).forEach(z=>svg+=`<rect class="zone" x="${z[0]}" y="${z[1]}" width="${z[2]}" height="${z[3]}" rx="12"/><text class="zl" x="${z[0]+10}" y="${z[1]+18}">${esc(z[4])}</text>`);
+  (S.wires||[]).forEach(w=>{if(typeof w==="string"){svg+=`<path class="wire" d="${w}"/>`;return;}
+    const a=R[w[0]],b=R[w[1]];if(!a||!b)return;const dx=ctr[b.id][0]-ctr[a.id][0],dy=ctr[b.id][1]-ctr[a.id][1],p=edge(a,dx,dy),q=edge(b,-dx,-dy);
+    svg+=`<path class="wire a ${w[3]||""}" d="M${p[0].toFixed(1)},${p[1].toFixed(1)} L${q[0].toFixed(1)},${q[1].toFixed(1)}" marker-end="url(#${uid})"/>`;
+    if(w[2]){const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,hz=Math.abs(dx)>=Math.abs(dy);svg+=`<text class="wl" x="${(hz?mx:mx+6).toFixed(0)}" y="${(hz?my-5:my+3).toFixed(0)}"${hz?' text-anchor="middle"':""}>${esc(w[2])}</text>`;}});
+  S.nodes.forEach(nd=>svg+=`<g class="node${nd.k?" k-"+nd.k:""}" data-id="${nd.id}"><rect x="${nd.x}" y="${nd.y}" width="${nd.w}" height="${nd.h}" rx="9"/><text x="${nd.x+10}" y="${nd.y+(nd.s?20:nd.h/2+4)}">${esc(nd.t)}</text>${nd.s?`<text class="s" x="${nd.x+10}" y="${nd.y+37}">${esc(nd.s)}</text>`:""}</g>`);
+  return {svg,ctr,dot};}
+
+const T={
+story(c,el){el.innerHTML=`<div class="story">${c.panels.map(p=>`<div class="panel"><div class="em">${p[0]}</div><b>${p[1]}</b>${p[2]}</div>`).join("")}</div>${c.svg?`<div class="jsvg lsvg">${drawSvg(c.svg,c.title).svg}</svg></div>`:""}${c.body||""}`;},
+html(c,el){el.innerHTML=c.body;},
+lesson(c,el){const sv=c.svgRaw||(c.svg?drawSvg(c.svg,c.title).svg+"</svg>":"");const li=s=>`<li><span class="lt">${s[0]}</span>${s[1]}</li>`;
+  el.innerHTML=`<ol class="lsteps">${li(c.steps[0])}</ol>${sv?`<div class="jsvg lsvg">${sv}</div>`:""}<ol class="lsteps">${c.steps.slice(1).map(li).join("")}</ol>${c.body||""}`;},
+stepper(c,el){const G=drawSvg(c.svg,c.title),ctr=G.ctr,dot=G.dot;
+  const svg=G.svg+`<g class="pkt"><circle r="8" cx="0" cy="0"/></g></svg>`;
+  el.innerHTML=`<div class="jgrid"><div><div class="jsvg">${svg}</div><div class="row" style="margin-top:10px"><button class="btn sp" type="button">← Back</button><button class="btn pri sn" type="button">Next step →</button><button class="btn sr" type="button">Restart</button></div></div><div><div class="kv"></div><div class="jtext"><div class="stepn"></div><h4></h4><div class="jd"></div></div></div></div>`;
+  let k=0;const pk=el.querySelector(".pkt");
+  function go(i){k=Math.max(0,Math.min(c.steps.length-1,i));const s=c.steps[k];
+    if(s.at&&ctr[s.at]){pk.style.opacity=1;pk.style.transform=`translate(${dot[s.at][0]}px,${dot[s.at][1]}px)`;}else pk.style.opacity=0;
+    pk.classList.toggle("bad",!!s.bad);
+    el.querySelectorAll(".node").forEach(g=>g.classList.toggle("on",(s.on||[s.at]).includes(g.dataset.id)));
+    el.querySelector(".kv").innerHTML=s.kv?`<div class="hdr">${s.kv.map(r=>`<div class="r"><div class="k">${esc(r[0])}</div><div class="v${r[2]?" chg":""}">${r[1]}</div></div>`).join("")}</div>`:"";
+    el.querySelector(".stepn").textContent=`STEP ${k+1} OF ${c.steps.length}`;el.querySelector("h4").innerHTML=s.t;el.querySelector(".jd").innerHTML=s.d;
+    el.querySelector(".sp").disabled=k===0;el.querySelector(".sn").disabled=k===c.steps.length-1;}
+  el.querySelector(".sp").onclick=()=>go(k-1);el.querySelector(".sn").onclick=()=>go(k+1);el.querySelector(".sr").onclick=()=>go(0);go(0);},
+numbers(c,el){el.innerHTML=`<div class="nums">${c.cards.map(n=>`<button type="button" class="flip" aria-label="${esc(n[2])}: tap to flip"><div class="in"><div class="fa"><span class="lab">${n[2]}</span><span class="hint">tap to flip</span><span class="big">${n[0]}</span><span class="hint">${n[1]}</span></div><div class="ba">${n[3]}${n[4]?`<i>${n[4]}</i>`:""}</div></div></button>`).join("")}</div>`;
+  el.querySelectorAll(".flip").forEach(f=>f.onclick=()=>f.classList.toggle("f"));},
+tree(c,el){let path=[];function node(){let nd=c.root;path.forEach(i=>nd=nd.opts[i][1]);return nd;}
+  function draw(){const nd=node();let crumbs="";let cur=c.root;path.forEach(i=>{crumbs+=`<span class="crumb">${cur.q} → <b>${cur.opts[i][0]}</b></span>`;cur=cur.opts[i][1];});
+    el.innerHTML=`<div class="tree">${crumbs?`<div class="crumbs">${crumbs}</div>`:""}${nd.a?`<div class="leaf"><div class="src">Answer</div><div class="big2">${nd.a}</div><p>${nd.why||""}</p></div>`:`<div class="tq">${nd.q}</div><div class="row">${nd.opts.map((o,i)=>`<button class="btn" type="button" data-i="${i}">${o[0]}</button>`).join("")}</div>`}<div class="row" style="margin-top:12px">${path.length?`<button class="btn" type="button" data-b="1">← Back</button><button class="btn" type="button" data-r="1">Start over</button>`:""}</div></div>`;
+    el.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{path.push(+b.dataset.i);draw();});
+    const bb=el.querySelector("[data-b]");if(bb)bb.onclick=()=>{path.pop();draw();};const rr=el.querySelector("[data-r]");if(rr)rr.onclick=()=>{path=[];draw();};}
+  draw();},
+compare(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn ox" type="button" aria-pressed="false">Show ★ rows only</button></div><div class="tw"><table class="cmp"><thead><tr><th>Feature</th>${c.cols.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${c.rows.map(r=>`<tr class="${r[1]?"ex":""}"><td>${r[0]}</td>${r.slice(2).map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const b=el.querySelector(".ox");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);el.querySelector(".cmp").classList.toggle("only",on);};},
+deep(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn oa" type="button">Open all</button><button class="btn ca" type="button">Close all</button></div><div class="deep">${c.groups.map(g=>`<details><summary>${g.h}<span class="cnt">${g.items.length} facts</span></summary><ul>${g.items.map(x=>`<li>${x}</li>`).join("")}</ul></details>`).join("")}</div>`;
+  el.querySelector(".oa").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=true);el.querySelector(".ca").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=false);},
+traps(c,el){el.innerHTML=`<div class="traps">${c.cards.map(t=>`<button type="button" class="trap"><span class="t1">${t[0]} · true or false?</span><div class="q">${t[1]}</div><span class="tap">tap to reveal</span><div class="a">${t[2]}</div></button>`).join("")}</div>`;
+  el.querySelectorAll(".trap").forEach(b=>b.onclick=()=>b.classList.toggle("open"));},
+triggers(c,el){el.innerHTML=`<div class="trg">${c.items.map(g=>`<details><summary>${g[0]}</summary><p>→ ${g[1]}</p></details>`).join("")}</div>`;},
+mem(c,el){const g={};D.mem.forEach(x=>(g[x.ch]=g[x.ch]||[]).push(x));
+  el.innerHTML=`<div class="row" style="margin-bottom:6px"><button class="btn mcov" type="button" aria-pressed="false">Cover the mnemonics (self-test)</button></div>`+Object.keys(g).map(k=>`<h3>${k}</h3>${g[k].map(memHTML).join("")}`).join("");
+  const sec=el.closest("section"),b=el.querySelector(".mcov");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);sec.classList.toggle("cov",on);};
+  el.querySelectorAll(".memf").forEach(m=>m.onclick=()=>{if(sec.classList.contains("cov"))m.classList.toggle("rev");});},
+quiz(c,el){quiz(el);}
+};
+/*MEM-ENGINE*/
+const memHTML=x=>`<div class="memf"><p><span class="mk">Knowledge fact to remember:</span> ${x.f}</p><p><span class="mk mm">Mnemonic:</span> ${x.m}</p></div>`;
+function placeMem(){if(!D.mem)return;const secs=[...document.querySelectorAll("section.ch")];
+  const norm=s=>String(s).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().toLowerCase();
+  const findSec=ch=>secs.find(s=>{const cb=s.querySelector(".cb");const c=cb&&chs[+cb.dataset.i];return c&&c.type!=="mem"&&(norm(c.nav||"")===norm(ch)||norm(c.title)===norm(ch));});
+  D.mem.forEach(x=>{const sec=findSec(x.ch);if(!sec)return;const cb=sec.querySelector(".cb");let el=null;
+    if(x.at){const t=norm(x.at);el=[...cb.querySelectorAll("li,.flip,.panel,.trap,tbody tr,.trg details")].find(e=>norm(e.textContent).includes(t));}
+    const h=memHTML(x);
+    if(el&&el.tagName==="LI"){el.insertAdjacentHTML("beforeend",h);return;}
+    const anchor=el?(el.closest(".nums,.story,.traps,.trg,.tw")||el):cb;
+    let box=anchor.nextElementSibling;
+    if(!box||!box.classList.contains("memgrp")){anchor.insertAdjacentHTML("afterend",'<div class="memgrp"></div>');box=anchor.nextElementSibling;}
+    box.insertAdjacentHTML("beforeend",h);});}
+document.querySelectorAll(".cb").forEach(el=>{const c=chs[+el.dataset.i];T[c.type](c,el);});
+placeMem();
+
+/* ---- quiz (question-bank pattern) + reworded retries ----
+   st[id] = {p, ok} for the first try; st[id].r = {p, ok} for the reworded retry (question field r).
+   Accuracy counts first tries; "Missed" counts misses not yet fixed by a correct reworded retry. */
+function quiz(el){
+  const sec=el.closest("section");sec.classList.add("qz");
+  const QB=[];(D.quiz||[]).forEach(q=>QB.push(Object.assign({c:"X"},q)));BANK.forEach(q=>QB.push({c:"B",q:q.q,o:q.o,a:q.a,e:q.e,n:q.n,r:q.r}));
+  QB.forEach((q,i)=>q.id=i);
+  const QC={X:"Bible questions",B:"From your question bank"};
+  const hasBank=BANK.length>0;
+  sec.querySelector(".sub")?.remove();
+  el.innerHTML=`<p class="sub">${hasBank?`${QB.length} questions: ${(D.quiz||[]).length} new ones from this bible, plus all ${BANK.length} from your question bank's "${esc(D.title)}" topic (each shows its bank Q#).`:`${QB.length} questions written for this bible, facts first, then scenarios.`} Miss one and you can retry it in new wording. Progress saves in this browser.</p>
+  <div class="qstats"><div class="qs"><b class="qTotal">0</b><span>Questions</span></div><div class="qs"><b class="qDone">0</b><span>Answered</span></div><div class="qs"><b class="qPct">–</b><span>First-try accuracy</span></div><div class="qs"><b class="qMiss">0</b><span>Missed, not fixed</span></div></div>
+  <div class="bar"><i class="qBar"></i></div>
+  <div class="qctl"><select class="qCat" aria-label="Source"${hasBank?"":" hidden"}><option value="all">All questions (${QB.length})</option><option value="X">Bible questions (${(D.quiz||[]).length})</option><option value="B">From your bank (${BANK.length})</option></select>
+  <select class="qMode" aria-label="Mode"><option value="all">All questions</option><option value="new">Unanswered only</option><option value="miss">Missed only (reworded)</option></select>
+  <button class="btn qShuf" type="button">Shuffle: off</button><button class="btn qReset" type="button">Reset ${D.code} progress</button>
+  <form class="qjump"><input type="number" min="1" inputmode="numeric" placeholder="Go to Q#" aria-label="Go to question number"><button class="btn" type="submit">Go</button></form></div>
+  <div class="qcard"></div><p class="src">Keys (while the quiz is on screen): 1–4 or A–D to answer · ← → to move · Enter for next</p>
+  ${D.sources?`<p class="src" style="margin-top:22px">Sources: ${D.sources.map(s=>`<a href="${s[1]}">${esc(s[0])}</a>`).join(" · ")}. Checked ${D.checked||"Nov 2026"}.</p>`:""}`;
+  const q$=s=>el.querySelector(s);
+  const KEY="bible-"+D.code+"-v1";let st={};try{st=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+  const perm={},alt={};const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const fixed=id=>!!(st[id]&&st[id].r&&st[id].r.ok);
+  const missed=id=>!!(st[id]&&!st[id].ok);
+  /* The card a question shows right now: the original, or its reworded twin. */
+  function view(q){const useAlt=q.r&&missed(q.id)&&(alt[q.id]||q$(".qMode").value==="miss");
+    if(!useAlt)return {alt:false,q,s:st[q.id],pk:q.id};
+    return {alt:true,q:{id:q.id,c:q.c,n:q.n,q:q.r.q,o:q.r.o,a:q.r.a,e:q.r.e||q.e},s:st[q.id].r,pk:"r"+q.id};}
+  const ord=V=>perm[V.pk]||(perm[V.pk]=sh(V.q.o.map((_,i)=>i)));
+  let deck=[],pos=0,shuf=false;
+  function build(){const c=q$(".qCat").value,m=q$(".qMode").value;deck=QB.filter(q=>(c==="all"||q.c===c)&&(m==="all"||(m==="new"&&!st[q.id])||(m==="miss"&&missed(q.id)&&!fixed(q.id))));if(shuf)deck=sh(deck);pos=0;}
+  function stats(){const ans=QB.filter(q=>st[q.id]),ok=ans.filter(q=>st[q.id].ok).length,unfixed=ans.filter(q=>!st[q.id].ok&&!fixed(q.id)).length;q$(".qTotal").textContent=QB.length;q$(".qDone").textContent=ans.length;q$(".qPct").textContent=ans.length?Math.round(ok/ans.length*100)+"%":"–";q$(".qMiss").textContent=unfixed;q$(".qBar").style.width=(ans.length/QB.length*100)+"%";}
+  function render(){stats();const box=q$(".qcard");if(!deck.length){box.innerHTML=`<p>${q$(".qMode").value==="miss"?"No unfixed misses. Nice work.":"No questions match this filter."}</p>`;return;}
+    const base=deck[pos],V=view(base),q=V.q,s=V.s,L="ABCD";
+    let retry="";
+    if(!V.alt&&s&&!s.ok&&base.r)retry=fixed(base.id)?`<span class="fixed">✓ Fixed on a reworded retry</span>`:`<button type="button" class="btn rtry">🔁 Retry in new wording</button>`;
+    if(V.alt&&s&&!s.ok)retry=`<button type="button" class="btn rtry2">🔁 Try the reworded one again</button><button type="button" class="btn rorig">See the original</button>`;
+    if(V.alt&&s&&s.ok)retry=`<span class="fixed">✓ Fixed: you got it in new wording</span><button type="button" class="btn rorig">See the original</button>`;
+    if(V.alt&&!s)retry=`<button type="button" class="btn rorig">See the original</button>`;
+    box.innerHTML=`<div class="qhead"><span class="qtag${V.alt?" alt":""}">${V.alt?"🔁 Reworded retry":QC[q.c]}${q.n?` · bank Q${q.n}`:""}</span><span class="qpos">Q${q.id+1} · ${pos+1} / ${deck.length}</span></div><div class="q">${esc(q.q)}</div>
+    <div class="opts">${ord(V).map((oi,k)=>{let cl="";if(s){if(oi===q.a)cl=" ok";else if(oi===s.p)cl=" no";}return `<button type="button" class="btn opt${cl}" data-o="${oi}"${s?" disabled":""}><span class="L">${L[k]}</span><span>${esc(q.o[oi])}</span></button>`;}).join("")}</div>
+    ${s?`<div class="why ${s.ok?"ok":"no"}"><b>${s.ok?"✓ Correct.":"✗ Not quite."}</b> ${esc(q.e)}</div>`:""}
+    ${retry?`<div class="retry">${retry}</div>`:""}
+    <div class="qnav"><button class="btn qp" type="button"${pos===0?" disabled":""}>← Prev</button><button class="btn pri qn" type="button"${pos===deck.length-1?" disabled":""}>Next →</button></div>`;
+    box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(+b.dataset.o));window.Tutor&&Tutor.attach(box,q,s);box.querySelector(".qp").onclick=()=>go(-1);box.querySelector(".qn").onclick=()=>go(1);
+    const r1=box.querySelector(".rtry");if(r1)r1.onclick=()=>{alt[base.id]=true;render();};
+    const r2=box.querySelector(".rtry2");if(r2)r2.onclick=()=>{delete st[base.id].r;delete perm["r"+base.id];save();render();};
+    const ro=box.querySelector(".rorig");if(ro)ro.onclick=()=>{alt[base.id]=false;if(q$(".qMode").value==="miss"){q$(".qMode").value="all";const id=base.id;build();pos=Math.max(0,deck.findIndex(x=>x.id===id));}render();};}
+  function pick(oi){const base=deck[pos];if(!base)return;const V=view(base);if(V.s)return;const rec={p:oi,ok:oi===V.q.a};
+    if(V.alt)st[base.id].r=rec;else st[base.id]=rec;save();render();}
+  function go(d){const k=pos+d;if(k<0||k>=deck.length)return;pos=k;render();try{history.replaceState(null,"","#q="+(deck[pos].id+1));}catch(e){}}
+  function jump(v){v=parseInt(v,10);if(!(v>=1&&v<=QB.length))return false;let i=deck.findIndex(q=>q.id===v-1);if(i<0){q$(".qCat").value="all";q$(".qMode").value="all";build();i=deck.findIndex(q=>q.id===v-1);}pos=i;render();try{history.replaceState(null,"","#q="+v);}catch(e){}return true;}
+  q$(".qCat").onchange=q$(".qMode").onchange=()=>{build();render();};
+  q$(".qShuf").onclick=()=>{shuf=!shuf;q$(".qShuf").textContent="Shuffle: "+(shuf?"on":"off");build();render();};
+  q$(".qReset").onclick=()=>{if(!confirm("Reset all "+D.code+" quiz answers? Your other bibles keep their progress."))return;st={};save();for(const k in perm)delete perm[k];for(const k in alt)delete alt[k];build();render();};
+  q$(".qjump").onsubmit=e=>{e.preventDefault();const inp=q$(".qjump input");if(jump(inp.value)){inp.value="";q$(".qcard").scrollIntoView({block:"nearest"});}};
+  let vis=false;new IntersectionObserver(es=>es.forEach(e=>vis=e.isIntersecting),{threshold:.2}).observe(sec);
+  document.addEventListener("keydown",e=>{if(!vis||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;const base=deck[pos];if(!base)return;const V=view(base);const k=e.key.toUpperCase();
+    let idx="1234".indexOf(k);if(idx<0)idx="ABCD".indexOf(k);
+    if(k.length===1&&idx>=0){const oi=ord(V)[idx];if(oi!==undefined){pick(oi);e.preventDefault();}}
+    else if(e.key==="ArrowRight"||(e.key==="Enter"&&V.s)){go(1);e.preventDefault();}else if(e.key==="ArrowLeft"){go(-1);e.preventDefault();}});
+  build();const m=(location.hash+"&"+location.search).match(/(?:^|[#?&])(?:q|page)=(\d+)/i);if(m&&jump(m[1]))setTimeout(()=>sec.scrollIntoView(),60);else render();
+}
+})();
+</script>
+</body>
+</html>
