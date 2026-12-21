@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SEC Bible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky chapter rail (left on desktop, top strip on phones) + one long field guide of interactive chapters. */
+:root{
+  --bg:#f4f1ec; --paper:#fffdf9; --ink:#1b1d22; --muted:#61656e; --line:#ddd6cb; --accent:#e0531f; --accent-soft:#fbe6dc;
+  --teal:#11706a; --teal-soft:#dcf0ee; --bad:#c0392b; --bad-soft:#f8e0dc; --ok:#23784a; --ok-soft:#dff2e6; --code:#f0ece5; --hl:#ffe58f;
+  --display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body)}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1260px;margin:0 auto;gap:28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+nav.rail{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;padding-block:28px;display:flex;flex-direction:column;gap:2px;max-height:100vh;overflow:auto}
+nav.rail .brand{font:800 1.5rem/1 var(--display);margin-bottom:14px}
+nav.rail .brand span{color:var(--accent)}
+nav.rail a{font:500 .9rem var(--body);color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px;display:flex;gap:8px}
+nav.rail a b{font:600 .74rem var(--mono);color:var(--accent);min-width:20px;padding-top:2px}
+nav.rail a:hover,nav.rail a.cur{background:var(--paper);color:var(--ink)}
+main{padding-block:28px 80px;min-width:0}
+.hero{padding:6px 0 18px}
+.hero .eyebrow{font:600 .78rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.hero h1{font:800 clamp(2.4rem,6vw,4.2rem)/.95 var(--display);margin:8px 0 12px;letter-spacing:-.02em;text-wrap:balance}
+.hero p{max-width:62ch;color:var(--muted);font-size:1.08rem;margin:0}
+.hero .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tag{font:600 .76rem var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:5px 10px}
+section.ch{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px 28px;margin-top:22px;scroll-margin-top:16px}
+.ch .num{font:600 .78rem var(--mono);color:var(--accent);letter-spacing:.08em}
+.ch h2{font:800 1.9rem/1.1 var(--display);margin:4px 0 6px;letter-spacing:-.01em;text-wrap:balance}
+.ch .sub{color:var(--muted);margin:0 0 18px;max-width:66ch}
+h3{font:600 1.05rem var(--body);margin:20px 0 6px}
+p{max-width:70ch}
+code{font:.86em var(--mono);background:var(--code);padding:1px 5px;border-radius:4px}
+pre{font:13px/1.55 var(--mono);background:var(--code);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:8px 0}
+.btn{font:600 .88rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0}
+.new{display:inline-block;font:600 .7rem var(--mono);background:var(--teal);color:var(--paper);border-radius:6px;padding:2px 7px;vertical-align:2px}
+/* story */
+.story{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.panel .em{font-size:1.8rem;line-height:1}
+.panel b{display:block;margin:6px 0 2px}
+/* journey */
+.jgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.jsvg{border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
+.jsvg svg{display:block;width:100%;height:auto}
+.node rect{fill:var(--paper);stroke:var(--line);stroke-width:1.6;transition:stroke .3s,fill .3s}
+.node text{fill:var(--ink);font:600 12px var(--mono)}
+.node .s{font:400 10.5px var(--mono);fill:var(--muted)}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.zone{fill:none;stroke:var(--line);stroke-dasharray:5 4}
+.zl{font:600 11px var(--mono);fill:var(--muted)}
+.wire{stroke:var(--line);stroke-width:2;fill:none}
+#pkt{transition:transform .8s cubic-bezier(.5,0,.3,1)}
+#pkt circle{fill:var(--accent)}
+#pkt.bad circle{fill:var(--bad)}
+.hdr{font:13px/1.5 var(--mono);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.hdr .r{display:grid;grid-template-columns:88px 1fr;border-bottom:1px solid var(--line)}
+.hdr .r:last-child{border-bottom:0}
+.hdr .k{background:var(--code);padding:6px 10px;color:var(--muted)}
+.hdr .v{padding:6px 10px;transition:background .4s}
+.hdr .v.chg{background:var(--hl)}
+.ttab{width:100%;border-collapse:collapse;font:12.5px var(--mono);margin-top:10px}
+.ttab th,.ttab td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.ttab th{background:var(--code);color:var(--muted);font-weight:600}
+.jtext{margin-top:12px;min-height:110px}
+.jtext .stepn{font:600 .74rem var(--mono);color:var(--accent)}
+.jtext h4{margin:2px 0 4px;font:700 1.15rem var(--display)}
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;cursor:pointer;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flip.f .in{transform:rotateY(180deg)}
+.flip .fa,.flip .ba{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column}
+.flip .fa{background:var(--bg)}
+.flip .fa .big{font:800 2.1rem/1 var(--display);color:var(--accent);margin-top:auto}
+.flip .fa .lab{font:600 .82rem var(--body)}
+.flip .fa .hint{font:.7rem var(--mono);color:var(--muted)}
+.flip .ba{background:var(--ink);color:var(--paper);transform:rotateY(180deg);font-size:.86rem;line-height:1.45;overflow:auto}
+.flip .ba i{display:block;font-style:normal;color:var(--hl);font-weight:600;margin-top:6px}
+:root[data-theme="dark"] .flip .ba i{color:#ffd76a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .flip .ba i{color:#8a5a00}}
+/* sim */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim input[type=range]{width:100%;accent-color:var(--accent)}
+.gauge{height:26px;border-radius:99px;background:var(--code);overflow:hidden;border:1px solid var(--line);margin-top:8px}
+.gauge i{display:block;height:100%;background:var(--ok);transition:width .3s,background .3s}
+.gauge.over i{background:var(--bad)}
+.big2{font:800 2rem/1.1 var(--display)}
+.status{border-radius:12px;padding:12px 14px;margin-top:12px;font-weight:600}
+.status.ok{background:var(--ok-soft);color:var(--ok)}
+.status.bad{background:var(--bad-soft);color:var(--bad)}
+/* ha */
+.ha svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.az rect.box{fill:var(--paper);stroke:var(--line);stroke-width:1.6}
+.az.down rect.box{fill:var(--bad-soft);stroke:var(--bad)}
+.az text{font:600 12px var(--mono);fill:var(--ink)}
+.natb rect{fill:var(--accent);stroke:none}
+.natb text{fill:#fff;font:600 11px var(--mono)}
+.natb.dead rect{fill:var(--muted)}
+.ec{fill:var(--paper);stroke:var(--ink);stroke-width:1.2}
+.lk{stroke-width:2.4;fill:none;stroke-dasharray:6 5}
+.lk.good{stroke:var(--teal)}
+.lk.cross{stroke:var(--bad)}
+.lk.dead{stroke:var(--muted);opacity:.35}
+.lk.anim{animation:d 1s linear infinite}
+@keyframes d{to{stroke-dashoffset:-22}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.kpi .l{font:600 .72rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.kpi .v{font:800 1.35rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.inline-in{font:inherit;width:110px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+/* compare */
+.cmp{width:100%;border-collapse:collapse;font-size:.92rem}
+.cmp th,.cmp td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+.cmp th{font:600 .74rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.cmp td:first-child{font-weight:600;width:22%}
+.cmp tr.ex td:first-child::after{content:" ★";color:var(--accent)}
+.cmp.only tr:not(.ex){display:none}
+.tw{overflow-x:auto}
+/* lab */
+.lab ol{list-style:none;padding:0;margin:0;counter-reset:s}
+.lab li{counter-increment:s;border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 52px;margin-bottom:10px;position:relative;background:var(--bg)}
+.lab li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:600 .82rem/26px var(--mono);text-align:center}
+.lab li.done{opacity:.6}
+.lab li.done::before{content:"✓";background:var(--ok-soft);color:var(--ok)}
+.lab .cb{position:absolute;right:12px;top:10px}
+.copy{font:600 .72rem var(--mono);border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:6px;padding:3px 8px;cursor:pointer;float:right}
+/* traps */
+.traps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.trap{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg);text-align:left;font:inherit;color:inherit;cursor:pointer}
+.trap .t1{font:600 .72rem var(--mono);color:var(--bad);text-transform:uppercase;letter-spacing:.06em}
+.trap .q{font-weight:600;margin:4px 0}
+.trap .a{display:none;border-top:1px dashed var(--line);margin-top:8px;padding-top:8px;font-size:.92rem}
+.trap .a b{color:var(--ok)}
+.trap.open .a{display:block}
+.trap .tap{font:.72rem var(--mono);color:var(--muted)}
+.trap.open .tap{display:none}
+/* metrics */
+.mx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
+.sym{display:flex;flex-direction:column;gap:6px}
+.sym button{text-align:left}
+.mcard{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);min-height:180px}
+.mcard .mn{font:600 1.15rem var(--mono);color:var(--teal)}
+/* triggers */
+.trg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.trg details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.trg summary{cursor:pointer;font-weight:600}
+.trg details p{margin:6px 0 0;color:var(--teal);font-weight:600}
+/* quiz */
+.bar{height:8px;background:var(--code);border-radius:99px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+/* bank-style quiz */
+.qstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.qs{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.qs b{display:block;font:800 1.5rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.qs span{font:600 .7rem var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.qctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.qctl select,.qjump input{font:500 .9rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.qctl select{flex:1 1 220px;min-width:0}
+.qjump{display:flex;gap:6px}
+.qjump input{width:110px}
+.qcard{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--bg)}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.qtag{font:600 .76rem var(--body);background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:4px 10px}
+.qpos{font:600 .78rem var(--mono);color:var(--muted)}
+.qz .q{font:600 1.1rem var(--body);margin:12px 0 14px}
+.qz .opts{display:grid;gap:8px}
+.qz .opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--paper);font-weight:500}
+.qz .opt .L{flex:none;width:26px;height:26px;border-radius:7px;background:var(--code);font:600 .8rem/26px var(--mono);text-align:center}
+.qz .opt:disabled{opacity:1;cursor:default}
+.qz .opt.ok{background:var(--ok-soft);border-color:var(--ok)}
+.qz .opt.no{background:var(--bad-soft);border-color:var(--bad)}
+.qz .why{margin-top:12px;font-size:.95rem;border-radius:10px;padding:10px 12px}
+.qz .why.ok{background:var(--ok-soft)}.qz .why.no{background:var(--bad-soft)}
+.qnav{display:flex;justify-content:space-between;margin-top:16px}
+@media (max-width:600px){.qstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.src{font-size:.82rem;color:var(--muted)}
+.src a{color:var(--teal)}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:0}nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);flex-direction:row;overflow-x:auto;padding-block:10px;max-height:none;border-bottom:1px solid var(--line)}nav.rail .brand{display:none}nav.rail a{white-space:nowrap}.jgrid,.sim,.mx{grid-template-columns:minmax(0,1fr)}section.ch{padding:20px 16px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#pkt,.flip .in{transition:none}.lk.anim{animation:none}}
+
+nav.rail .home{font:600 .8rem var(--mono);color:var(--teal);margin-bottom:10px;padding:0 10px}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.pkt{transition:transform .8s cubic-bezier(.5,0,.3,1),opacity .3s}
+.pkt circle{fill:var(--accent)}.pkt.bad circle{fill:var(--bad)}
+.kv{margin-bottom:10px}
+.jd{line-height:1.55}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim label select,.sim label input.wide{display:block;margin-top:4px;width:100%;max-width:320px}
+.inline-sel{font:inherit;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.kpis.co{margin-top:0}
+.tree{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.tq{font:700 1.15rem var(--display);margin-bottom:10px}
+.crumbs{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;font-size:.88rem;color:var(--muted)}
+.leaf .big2{color:var(--teal);font-size:1.6rem}
+.deep details{border:1px solid var(--line);border-radius:12px;background:var(--bg);margin-bottom:8px}
+.deep summary{cursor:pointer;padding:12px 14px;font-weight:600;display:flex;justify-content:space-between;gap:10px}
+.deep .cnt{font:600 .72rem var(--mono);color:var(--muted);white-space:nowrap}
+.deep ul{margin:0;padding:0 18px 12px 34px}
+.deep li{margin:5px 0}
+.qz .sub{margin-bottom:14px}
+table.mini{border-collapse:collapse;font-size:.9rem;margin:8px 0}table.mini td,table.mini th{border:1px solid var(--line);padding:5px 9px;text-align:left}
+.kpis.co .v{font:700 1.05rem/1.35 var(--mono);overflow-wrap:anywhere}
+.kpi.w{grid-column:1/-1}.kpi.w .v{font-size:.92rem}
+/*MEM-CSS*/
+.memf{border:1px dashed var(--accent);border-radius:12px;background:var(--paper);padding:9px 13px;margin:8px 0;font-size:.93rem;line-height:1.5}
+.memf p{margin:0;max-width:none}.memf p+p{margin-top:4px}
+.memf .mk{font:600 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--teal);margin-right:4px}
+.memf .mk.mm{color:var(--accent)}
+li .memf{margin:6px 0 2px}
+.memgrp{margin-top:12px;display:grid;gap:2px}
+.t-mem h3{margin:22px 0 6px;font:700 1.1rem var(--display)}
+.t-mem.cov .memf p+p{filter:blur(6px);cursor:pointer;user-select:none}
+.t-mem.cov .memf.rev p+p{filter:none}
+</style>
+<style>
+/* Additions for the new bibles: lesson chapters, scope + mnemonic callouts, arrow diagrams, reworded retries. */
+.callout.scope{border-left-color:var(--teal);background:var(--teal-soft)}
+.callout.scope .sl{display:block;font:600 .72rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--teal);margin-bottom:2px}
+.mnem{border:1px dashed var(--accent);border-radius:12px;padding:10px 14px;margin:12px 0;background:var(--bg)}
+.mnem .ml{display:block;font:600 .72rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.lsvg{max-width:760px;margin:12px 0 14px}
+.lsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.lsteps li{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg);max-width:78ch}
+.lsteps .lt{display:block;font:600 .7rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.lsteps pre{margin:8px 0 2px;font-size:12px}
+.wire.a{stroke:var(--muted);stroke-width:1.5}
+.wire.a.bad{stroke:var(--bad);stroke-dasharray:5 4}
+.wire.a.ok{stroke:var(--teal)}
+.ahd{fill:var(--muted)}
+.wl{font:500 10px var(--mono);fill:var(--muted)}
+.node.k-acc rect{fill:var(--accent-soft);stroke:var(--accent)}
+.node.k-ok rect{fill:var(--ok-soft);stroke:var(--ok)}
+.node.k-bad rect{fill:var(--bad-soft);stroke:var(--bad)}
+.node.k-teal rect{fill:var(--teal-soft);stroke:var(--teal)}
+.node.on rect{stroke:var(--accent);stroke-width:3}
+.retry{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fixed{font:600 .8rem var(--mono);color:var(--ok)}
+.qtag.alt{background:var(--teal-soft);color:var(--teal)}
+</style>
+<script src="explain/tutor.js"></script><script src="explain/practice.js"></script><script src="explain/sec.js"></script>
+</head>
+<body>
+<div class="shell"><nav class="rail" id="rail" aria-label="Chapters"></nav><main id="main"></main></div>
+<script id="bible-data">window.D={
+code:"SEC",short:"SEC",title:"Security Services: KMS, Secrets, WAF & Threat Detection",
+tagline:"KMS keys and key policies, envelope encryption, rotation, multi-Region keys, CloudHSM, Secrets Manager vs Parameter Store, ACM, WAF, Shield, Firewall Manager, GuardDuty, Inspector, Macie, Security Hub, Detective, Cognito, Directory Service",
+h1:"Who holds the keys, and who is watching?",
+intro:"IAM decides who may call AWS. This bible covers everything around it: the keys that encrypt your data, the vault for your passwords, the certificate and firewall at your front door, the detectors that read your logs, and the sign-in service for your app's own users. Every chapter says where each thing lives.",
+hooks:["KMS keys are Regional","Encrypt max 4 KB → envelope","rotation = new material, same key","GuardDuty detects, never blocks"],
+chapters:[
+{type:"story",nav:"Why SEC",title:"Why these services exist, in four panels",sub:"The problems first.",panels:[
+ ["🔑","Data must be locked","Disks, buckets and databases hold customer data. Encryption needs keys, and keys need a safe home that is not your code or your config file."],
+ ["🤫","Passwords must not live in code","A database password in a git repo leaks with every clone. Apps should fetch secrets at runtime from a vault, like reading <i>process.env</i> filled by a secure store."],
+ ["🌊","The internet attacks the front door","Floods of traffic, SQL injection and bots hit your load balancer and CDN. You need filters in front of the app, like middleware that runs before every route."],
+ ["🕵️","Someone must watch","Stolen keys, unpatched servers and leaked personal data happen anyway. Managed detectors read the logs and raise <i>findings</i>, like an error tracker for security."]],
+ svg:{w:640,h:225,nodes:[{id:"app",x:245,y:85,w:150,h:50,t:"your app",s:"data · users · APIs",k:"acc"},{id:"keys",x:10,y:10,w:200,h:50,t:"keys",s:"KMS · CloudHSM"},{id:"sec",x:10,y:160,w:200,h:50,t:"secrets",s:"Secrets Manager · SSM"},{id:"edge",x:430,y:10,w:200,h:50,t:"front door",s:"WAF · Shield · ACM"},{id:"watch",x:430,y:160,w:200,h:50,t:"watchers",s:"GuardDuty · Inspector · Macie"},{id:"users",x:245,y:170,w:150,h:46,t:"sign-in",s:"Cognito · AD"}],
+  wires:[["keys","app","encrypts"],["sec","app","injects"],["edge","app","filters"],["watch","app","watches"],["users","app"]]},
+ scope:"Almost every service in this bible is <b>Regional</b>: you create it, or turn it on, <b>per account and per Region</b>. Two big exceptions to remember: anything for <b>CloudFront</b> (certificates, web ACLs) is created in <b>us-east-1</b>, and <b>Shield Standard</b> is on everywhere automatically.",
+ mn:"<b>“KISS ME, WOOF, GUARD”</b>: a vault that opens with a kiss (KMS), a dog at the gate (WAF), and a guard reading the logs all night (GuardDuty).",
+ callout:"<b>Web dev picture:</b> this is your app's security stack: a key vault, a secrets store instead of a committed <code>.env</code>, a TLS certificate, a firewall middleware, and an alerting service that reads the logs."},
+
+{type:"lesson",nav:"KMS basics",title:"AWS KMS: the key vault",sub:"Keys you can use but never see.",
+ steps:[
+ ["Context","Encrypting data needs a key. If the key sits in a config file next to the data, one leak exposes both. The S3, EBS and RDS bibles all pointed here for the details."],
+ ["What","<b>AWS KMS</b> (Key Management Service) creates, stores and uses encryption keys for you. Its keys are called <b>KMS keys</b>. You never see the secret key material: you send data to KMS, or ask KMS for a key to use. Each KMS key lives in one Region of one account."],
+ ["Where the keys live","Key material lives inside <b>HSMs</b> (hardware security modules: tamper-resistant servers built only to guard keys). It <b>never leaves the HSMs unencrypted</b>. 🆕 AWS states that the KMS HSMs are validated at <b>FIPS 140-3 Security Level 3</b> (FIPS 140 is a US government standard for crypto hardware). Older guides say FIPS 140-2, Level 2 overall."],
+ ["Symmetric","A <b>symmetric</b> key (the default) is one <b>AES-256</b> key that both encrypts and decrypts. It never leaves KMS. Almost every AWS service integration uses symmetric keys."],
+ ["Asymmetric","An <b>asymmetric</b> key is an RSA or elliptic-curve key pair. The <b>private key never leaves KMS</b>; the <b>public key can be downloaded</b>, so people outside AWS can encrypt data for you or verify your signatures. KMS also has <b>HMAC</b> keys for creating and checking message signatures (like signing a JWT)."],
+ ["Audit","Every use of a KMS key is an API call, so it is logged in <b>AWS CloudTrail</b> (AWS's log of API calls; full detail in the MON bible). You can see who decrypted what, and when."]],
+ svg:{w:640,h:220,nodes:[{id:"app",x:10,y:40,w:150,h:50,t:"your app",s:"SDK call"},{id:"kms",x:235,y:40,w:175,h:50,t:"AWS KMS",s:"Regional service",k:"teal"},{id:"hsm",x:470,y:40,w:160,h:50,t:"HSMs",s:"FIPS 140-3 Level 3",k:"acc"},{id:"trail",x:235,y:155,w:175,h:50,t:"CloudTrail",s:"logs every key use"},{id:"pub",x:470,y:155,w:160,h:50,t:"public key",s:"asymmetric only"}],
+  wires:[["app","kms","Encrypt / Decrypt"],["kms","hsm","inside"],["kms","trail","logged"],["hsm","pub","downloadable"]]},
+ scope:"A KMS key is <b>Regional</b> and belongs to <b>one account</b>. A bucket, volume or database must use a KMS key from its <b>own Region</b>. (Multi-Region keys, chapter 7, are linked copies, not one global key.)",
+ mn:"<b>“KISS ME vault”</b>: a vault you open with a kiss (KMS); its keys never leave the vault, and every city has its own vault (Regional)."},
+
+{type:"lesson",nav:"Key types",title:"Who manages the key?",sub:"AWS owned, AWS managed, customer managed.",
+ steps:[
+ ["Context","Every AWS service that encrypts for you uses a KMS key. The question is <b>who manages that key</b>, and how much control (and cost) you want."],
+ ["AWS owned keys","AWS owned keys live in an AWS service's own account, not yours. You can't see them, audit them, or change them. They're <b>free</b>. Many services use them for default encryption."],
+ ["AWS managed keys","AWS managed keys live in <b>your</b> account, with aliases like <code>aws/s3</code> or <code>aws/ebs</code>. A service creates them for you. You can <b>see and audit</b> them in CloudTrail, but you can't edit their key policy, rotate them yourself, or delete them. No monthly fee; per-request fees may apply. AWS now calls this a legacy type: newer services use AWS owned keys instead."],
+ ["Customer managed keys","Customer managed keys are keys <b>you create</b>. You control the key policy, grants, enable/disable, rotation, aliases and deletion. They have a <b>monthly fee</b> plus per-request fees."],
+ ["Why it matters","Need to share encrypted data with <b>another account</b>, decide exactly <b>who can decrypt</b>, or <b>disable</b> a key in an emergency? Only a customer managed key lets you. That's the usual exam answer."],
+ ["Aliases","An <b>alias</b> is a friendly name (<code>alias/orders-key</code>) that points to a key, like a DNS name pointing to an IP. You can repoint it to a new key later. The <code>aws/</code> prefix is reserved for AWS managed keys."]],
+ svg:{w:640,h:210,nodes:[{id:"owned",x:10,y:25,w:190,h:50,t:"AWS owned key",s:"in AWS's account"},{id:"managed",x:225,y:25,w:190,h:50,t:"AWS managed key",s:"aws/s3 · your account"},{id:"cmk",x:440,y:25,w:190,h:50,t:"customer managed",s:"you create it",k:"acc"},
+  {id:"c1",x:10,y:145,w:190,h:50,t:"free",s:"no audit · no control"},{id:"c2",x:225,y:145,w:190,h:50,t:"no monthly fee",s:"audit · can't edit"},{id:"c3",x:440,y:145,w:190,h:50,t:"monthly fee",s:"policy · rotate · delete",k:"ok"}],
+  wires:[["owned","c1"],["managed","c2"],["cmk","c3"]]},
+ scope:"AWS owned keys live in an <b>AWS service account</b>. AWS managed keys and customer managed keys live in <b>your account, in one Region</b>.",
+ mn:"<b>“Owned, Managed, Mine”</b>: a hotel safe AWS keeps behind the desk (AWS owned), a safe in your room you can look at but not reset (AWS managed), and your own safe with your own code (customer managed)."},
+
+{type:"stepper",nav:"Envelope encryption",title:"Envelope encryption, one step at a time",sub:"How a 2 GB file gets encrypted with a service that only takes 4 KB.",
+ svg:{w:640,h:320,nodes:[{id:"app",x:10,y:20,w:170,h:50,t:"your app",s:"has a 2 GB file"},{id:"kms",x:240,y:20,w:170,h:50,t:"KMS",s:"GenerateDataKey",k:"teal"},{id:"dk",x:470,y:20,w:160,h:50,t:"data key",s:"plaintext + encrypted",k:"acc"},
+  {id:"enc",x:10,y:140,w:170,h:50,t:"encrypt locally",s:"AES with data key"},{id:"store",x:240,y:140,w:170,h:50,t:"store together",s:"data + encrypted key",k:"ok"},{id:"forget",x:470,y:140,w:160,h:50,t:"wipe plaintext",s:"from memory",k:"bad"},
+  {id:"dec",x:10,y:255,w:170,h:50,t:"Decrypt call",s:"send encrypted key"},{id:"limit",x:470,y:255,w:160,h:50,t:"4 KB limit",s:"direct Encrypt only"}],
+  wires:[["app","kms","ask"],["kms","dk","returns"],["dk","enc","use"],["enc","store","ciphertext"],["dk","forget","then"],["store","dec","later"],["dec","kms"]]},
+ steps:[
+ {at:"limit",t:"The problem: a 4 KB limit",d:"KMS's <code>Encrypt</code> call takes at most <b>4 KB</b> (4,096 bytes) of data. It's meant for small secrets like a password. A 2 GB video can't be sent, and pushing every byte through KMS would be slow anyway.",kv:[["Encrypt max","4 KB",1],["Use Encrypt for","small secrets"]]},
+ {at:"kms",t:"Ask for a data key",d:"The app calls <code>GenerateDataKey</code> with a KMS key ID. KMS creates a fresh <b>data key</b> (an AES-256 key) just for this file.",kv:[["API","GenerateDataKey",1]]},
+ {at:"dk",t:"Two copies come back",d:"KMS returns the data key twice: in <b>plaintext</b> (to use now) and <b>encrypted</b> under your KMS key (to keep). KMS does not store or track data keys.",kv:[["Plaintext copy","use, then wipe",1],["Encrypted copy","keep with the data"]]},
+ {at:"enc",t:"Encrypt locally",d:"The app encrypts the file itself with the plaintext data key. No size limit, and no network trip per byte.",kv:[["Where","inside your app",1]]},
+ {at:"forget",bad:true,t:"Wipe the plaintext key",d:"Delete the plaintext data key from memory as soon as you're done. Only the encrypted copy remains.",kv:[["Keep the plaintext key?","never",1]]},
+ {at:"store",t:"Store them side by side",d:"Save the encrypted file with the <b>encrypted data key</b> next to it, like a sealed envelope with a locked key taped on. This is <b>envelope encryption</b>.",kv:[["Saved","ciphertext + encrypted data key",1]]},
+ {at:"dec",t:"Decrypt later",d:"To read the file, send the <b>encrypted data key</b> to KMS <code>Decrypt</code>. If the key policy allows you, KMS returns the plaintext data key; you decrypt the file locally.",kv:[["API","Decrypt",1],["Sent to KMS","only the small key"]]},
+ {at:"kms",t:"Who does this for you",d:"S3 (SSE-KMS), EBS and RDS all use envelope encryption under the hood. That's why every SSE-KMS upload calls <code>GenerateDataKey</code> and counts toward KMS request quotas (S3S bible). For your own app, the <b>AWS Encryption SDK</b> does all these steps.",kv:[["Used by","S3 · EBS · RDS",1],["Library","AWS Encryption SDK"]]}],
+ scope:"The KMS key stays in KMS, in <b>its Region</b>. Data keys leave KMS: briefly in plaintext <b>in your app's memory</b>, and encrypted <b>next to your data</b>.",
+ mn:"<b>“Envelope with a key taped on”</b>: the letter is sealed with a small key, and that small key is locked by the big KISS ME key."},
+
+{type:"lesson",nav:"Key policies",title:"Key policies, IAM and grants",sub:"Three ways to say who may use a key.",
+ steps:[
+ ["Context","IAM policies (IAM bible) control most AWS access. KMS adds one more gate, because keys guard everything else."],
+ ["Key policy","Every KMS key has exactly one <b>key policy</b>: a resource-based policy attached to the key. It's <b>required</b>. Nobody, not even the account root user, can use a key unless the key policy allows it, directly or by enabling IAM."],
+ ["IAM needs the key policy","An IAM policy that allows <code>kms:Decrypt</code> does <b>nothing</b> unless the key policy lets the account use IAM. The <b>default key policy</b> does this with a statement that trusts the account itself (<code>arn:aws:iam::111122223333:root</code>), which switches on IAM policies for that key."],
+ ["Grants","A grant is a small, temporary permission on one key for one principal, often created by AWS services for you. For example, EBS uses a grant to decrypt a volume when an instance starts. Think of a short-lived scoped token instead of editing the main policy."],
+ ["Cross-account","To let Account B use a key in Account A: A's <b>key policy</b> must allow B, and B's <b>IAM policy</b> must allow its user or role to use the key (by full key ARN). Both sides agree, like cross-account roles. This works only with <b>customer managed keys</b>, because you can't edit an AWS managed key's policy."],
+ ["Key policies are Regional","Unlike IAM policies, which are Global, a key policy sits on one key in <b>one Region</b>."]],
+ svg:{w:640,h:225,zones:[[10,10,300,205,"Account A (owner)"],[330,10,300,205,"Account B (user)"]],
+  nodes:[{id:"key",x:30,y:50,w:190,h:50,t:"KMS key",s:"customer managed",k:"acc"},{id:"kp",x:30,y:150,w:190,h:50,t:"key policy",s:"required · allows B",k:"teal"},{id:"ub",x:410,y:50,w:200,h:50,t:"app role in B",s:"calls with key ARN"},{id:"ib",x:410,y:150,w:200,h:50,t:"IAM policy in B",s:"allows kms:Decrypt"}],
+  wires:[["kp","key","attached"],["ub","key","Decrypt"],["ib","ub","allows"]]},
+ scope:"A key policy is attached to <b>one KMS key</b> in <b>one Region</b> of <b>one account</b>. Cross-account use needs that key policy <b>plus</b> an IAM Allow in the caller's account.",
+ mn:"<b>“The doorman's list”</b>: the KISS ME vault has its own doorman (key policy); your company badge (IAM) only works if the doorman's list says “badges accepted”."},
+
+{type:"lesson",nav:"Rotation",title:"Key rotation",sub:"New key material, same key.",
+ steps:[
+ ["Context","Compliance rules often say “rotate encryption keys every year”. Re-encrypting terabytes of data is painful. KMS rotates the <b>key material</b> behind a key instead."],
+ ["What rotation does","KMS creates new key material but keeps the <b>same key ID, ARN, alias and policy</b>. New encryptions use the new material; old data still decrypts, because KMS keeps every old version. No app changes, no re-encryption."],
+ ["AWS managed keys","AWS managed keys rotate <b>every year</b> (about 365 days), automatically. You can't change or stop it. Older guides say every 3 years; AWS changed it in 2022."],
+ ["Customer managed keys","For customer managed keys, automatic rotation is <b>optional</b> and <b>off by default</b>. 🆕 Since April 2024 you choose the rotation period: <b>90 to 2,560 days</b>, default <b>365</b>. Older guides say it's fixed at one year."],
+ ["🆕 On-demand","🆕 You can also rotate now (on-demand rotation), up to <b>25 times per key</b>, without changing the automatic schedule. Since June 2025 this also works for symmetric keys with imported key material."],
+ ["What can't auto-rotate","Automatic rotation works only for <b>symmetric</b> keys whose material KMS generated. <b>Asymmetric</b>, <b>HMAC</b> and <b>custom key store</b> keys need <b>manual rotation</b>: create a new key and point the alias at it."],
+ ["Rotation is not re-encryption","Rotation doesn't re-encrypt existing data and doesn't replace data keys already handed out. If a data key leaks, rotation doesn't help."]],
+ svg:{w:640,h:215,nodes:[{id:"key",x:225,y:15,w:190,h:50,t:"KMS key",s:"same ID · ARN · alias",k:"acc"},{id:"v1",x:10,y:150,w:180,h:50,t:"material v1",s:"decrypts old data"},{id:"v2",x:230,y:150,w:180,h:50,t:"material v2",s:"decrypts old data"},{id:"v3",x:450,y:150,w:180,h:50,t:"material v3",s:"encrypts new data",k:"ok"}],
+  wires:[["key","v1"],["key","v2"],["key","v3","current"],["v1","v2","rotate"],["v2","v3","rotate"]]},
+ scope:"Rotation is a setting on <b>one customer managed key</b> in <b>one Region</b>. For multi-Region keys you set it on the <b>primary key</b>, and the replicas follow.",
+ mn:"<b>“Same lock, new pins”</b>: a locksmith swaps the pins inside a lock on schedule, but the door number and keyhole stay the same, and old keys still open old drawers."},
+
+{type:"lesson",nav:"Key lifecycle",title:"Delete, import, go multi-Region",sub:"Retiring keys, bringing your own, and one key in many Regions.",
+ steps:[
+ ["Context","Keys live for years. You need to retire them safely, sometimes bring your own, and sometimes use the same key in two Regions."],
+ ["Disable first","<b>Disabling</b> a key stops all use at once, and you can re-enable it any time. If you're unsure, disable rather than delete."],
+ ["Scheduled deletion","Deleting is irreversible: data encrypted under the key is lost forever. So KMS forces a <b>waiting period of 7 to 30 days</b> (default <b>30</b>). The key sits in <b>Pending deletion</b>, can't be used, and you can <b>cancel</b>. A CloudWatch alarm (CloudWatch: AWS's metrics and alarms service; MON bible) can warn you if something still tries to use it. Only customer managed keys can be deleted."],
+ ["Import key material","<b>Bring your own key</b>: create a key with no material (origin <code>EXTERNAL</code>) and import your own. You can set an <b>expiry</b>, and delete the material any time (re-import to restore). You must keep your own copy. Automatic rotation isn't supported."],
+ ["Multi-Region keys","A multi-Region key is a set of KMS keys in different Regions with the <b>same key ID and key material</b> (IDs start with <code>mrk-</code>). Encrypt in one Region, decrypt in another, with no cross-Region call and no re-encryption. One <b>primary</b>, many <b>replicas</b>. Uses: disaster recovery, global apps, client-side encryption."],
+ ["Multi-Region rules","They're <b>not global</b>: each replica has its <b>own key policy</b>, aliases and grants. You <b>can't convert</b> an existing single-Region key into a multi-Region key. AWS managed keys are always single-Region."],
+ ["Custom key stores","A custom key store keeps the key material in <b>your own CloudHSM cluster</b> (next chapter) or in an <b>external key manager</b> outside AWS, while apps still call KMS. Those keys can't auto-rotate and can't be multi-Region."],
+ ["Request quotas","KMS limits cryptographic requests per second, shared per <b>account and Region</b>. Busy S3 buckets with SSE-KMS hit it; the fix is S3 Bucket Keys (S3S bible)."]],
+ svg:{w:640,h:220,nodes:[{id:"primary",x:20,y:30,w:230,h:50,t:"mrk-1234 primary",s:"us-east-1 · own policy",k:"acc"},{id:"replica",x:390,y:30,w:230,h:50,t:"mrk-1234 replica",s:"eu-west-1 · own policy",k:"teal"},{id:"del",x:20,y:150,w:230,h:50,t:"Pending deletion",s:"7–30 days · can cancel",k:"bad"},{id:"imp",x:390,y:150,w:230,h:50,t:"imported material",s:"origin EXTERNAL · expiry"}],
+  wires:[["primary","replica","same ID + material"],["primary","del","schedule delete"]]},
+ scope:"Each multi-Region key (primary or replica) is a separate <b>Regional</b> resource with its own policy. The deletion waiting period applies <b>per key</b>; a primary key is deleted only after its replicas are gone.",
+ mn:"<b>“Seven-to-thirty cooling-off”</b>: deleting a key is like closing a bank vault: a cooling-off week to a month (7–30 days) in which you can still change your mind."},
+
+{type:"lesson",nav:"CloudHSM",title:"AWS CloudHSM",sub:"Your own hardware, your own keys.",
+ steps:[
+ ["Context","Some rules (banks, governments, contracts) say “we must control the HSM ourselves, alone”. KMS shares its HSM fleet across customers, and AWS manages it."],
+ ["What","<b>AWS CloudHSM</b> gives you your own <b>single-tenant</b> HSMs in your VPC. AWS handles the hardware, patching and backups; <b>you</b> create and manage the HSM users and the keys. AWS can't see or use your keys."],
+ ["Standard","🆕 CloudHSM HSMs are validated at <b>FIPS 140-2 Level 3</b> or <b>FIPS 140-3 Level 3</b>, depending on the HSM type (the newer type is 140-3), for clusters in FIPS mode."],
+ ["How apps use it","Apps talk to the HSMs through standard crypto libraries (PKCS #11, JCE, Microsoft CNG/KSP), not the KMS API. Typical uses: TLS offload for web servers, a certificate authority's private key, database transparent data encryption."],
+ ["High availability","HSMs live in a <b>cluster</b>. Put HSMs in <b>at least two AZs</b>; the cluster keeps keys in sync between them. One HSM alone is a single point of failure."],
+ ["With KMS","A <b>CloudHSM key store</b> (a KMS custom key store) lets services like S3 use KMS keys whose material lives in your cluster. You get KMS integration plus your own HSMs."],
+ ["KMS vs CloudHSM","Most exam answers are KMS: managed, integrated, cheap. Pick CloudHSM when the question says <b>single-tenant</b>, <b>you manage the keys</b>, “AWS must not have access”, or a FIPS Level 3 HSM under your control."]],
+ svg:{w:640,h:220,zones:[[10,10,620,205,"your VPC (one Region)"]],nodes:[{id:"h1",x:30,y:55,w:170,h:50,t:"HSM",s:"subnet in AZ a",k:"acc"},{id:"h2",x:235,y:55,w:170,h:50,t:"HSM",s:"subnet in AZ b",k:"acc"},{id:"app",x:445,y:55,w:170,h:50,t:"your app",s:"PKCS #11 · JCE"},{id:"ks",x:235,y:150,w:170,h:50,t:"KMS key store",s:"custom key store",k:"teal"}],
+  wires:[["h1","h2","sync"],["app","h2","crypto calls"],["ks","h2","uses"]]},
+ scope:"A CloudHSM <b>cluster</b> lives in <b>one Region, inside your VPC</b>; each HSM sits in <b>one subnet, in one AZ</b>. Spread HSMs across AZs.",
+ mn:"<b>“CLOUD HAMSTER”</b> (CloudHSM): your own private hamster guarding keys in your own cage (single-tenant, your VPC), while KISS ME's hamsters live in a shared zoo."},
+
+{type:"lesson",nav:"Secrets Manager",title:"AWS Secrets Manager",sub:"A vault that changes the password for you.",
+ steps:[
+ ["Context","Apps need a database password. Hard-coding it in code or a Docker image means every clone has it, and changing it means redeploying."],
+ ["What","<b>AWS Secrets Manager</b> stores secrets (database credentials, API keys, OAuth tokens) encrypted with <b>KMS</b>. Apps fetch them at runtime with <code>GetSecretValue</code>, using an IAM role. Like a vault for your <code>.env</code> file."],
+ ["Automatic rotation","Its headline feature is <b>automatic rotation</b> on a schedule (as often as every <b>4 hours</b>). For most secrets, a <b>Lambda function</b> changes the password in the database and in the secret. AWS provides templates."],
+ ["Managed rotation","For <b>RDS, Aurora, Redshift and DocumentDB</b> master passwords, the database service can manage the secret and its rotation for you (managed rotation): <b>no Lambda</b> to write. Redshift and DocumentDB are AWS's data warehouse and MongoDB-compatible database."],
+ ["Cross-Region replication","Replicate a secret to other Regions. The replica keeps the same name; when the primary rotates, the new value flows to the replicas. For disaster recovery, you can promote a replica to a standalone secret."],
+ ["Cost and limits","It costs <b>per secret per month</b> plus per API call (unlike free Standard parameters, next chapter). A secret value can be up to <b>64 KB</b>. Deleting a secret has a <b>recovery window of 7–30 days</b> (default 30)."],
+ ["Sharing","A secret can have a <b>resource-based policy</b>, so another account can read it (it also needs permission on the customer managed KMS key that encrypts it)."]],
+ svg:{w:640,h:215,nodes:[{id:"app",x:10,y:25,w:170,h:50,t:"app on EC2",s:"IAM role"},{id:"sm",x:235,y:25,w:180,h:50,t:"Secrets Manager",s:"secret: db/prod",k:"acc"},{id:"kms",x:470,y:25,w:160,h:50,t:"KMS key",s:"encrypts the secret"},{id:"rep",x:10,y:145,w:170,h:50,t:"replica secret",s:"another Region"},{id:"lam",x:235,y:145,w:180,h:50,t:"rotation Lambda",s:"on a schedule",k:"teal"},{id:"db",x:470,y:145,w:160,h:50,t:"RDS database",s:"password changed"}],
+  wires:[["app","sm","GetSecretValue"],["sm","kms","decrypt"],["sm","lam","triggers"],["lam","db","new password"],["sm","rep","replicates"]]},
+ scope:"A secret is <b>Regional</b> (one account, one Region). Replication creates <b>replica secrets</b> in other Regions; each is encrypted with a KMS key <b>in its own Region</b>.",
+ mn:"<b>“SECRET SANTA swaps the gift every night”</b>: Secrets Manager hides the password and swaps it on a schedule (automatic rotation), with an elf named LAMBDA doing the work."},
+
+{type:"lesson",nav:"Parameter Store",title:"SSM Parameter Store",sub:"Free, hierarchical config and secrets.",
+ steps:[
+ ["Context","Not every value is a password. Feature flags, URLs and settings also need one central home, ideally free."],
+ ["What","<b>SSM Parameter Store</b> (part of AWS Systems Manager, AWS's toolbox for managing servers) stores configuration values and secrets as <b>parameters</b>."],
+ ["Types","<code>String</code>, <code>StringList</code>, and <b>SecureString</b>: a value encrypted with a <b>KMS key</b> (the AWS managed key <code>aws/ssm</code> or your own)."],
+ ["Hierarchies","Names are paths, like routes: <code>/myapp/prod/db-url</code>. One IAM policy can allow <code>/myapp/prod/*</code>, and <code>GetParametersByPath</code> reads a whole folder at once."],
+ ["Tiers","<b>Standard</b>: free, up to <b>10,000</b> parameters per account and Region, values up to <b>4 KB</b>. <b>Advanced</b>: paid, up to <b>100,000</b> parameters, values up to <b>8 KB</b>, plus <b>parameter policies</b> (such as an expiration date) and sharing with other accounts. You can upgrade Standard to Advanced, but never go back."],
+ ["No built-in rotation","Parameter Store has <b>no automatic rotation</b>. You'd build it yourself (for example, a scheduled Lambda). Need rotation? Use Secrets Manager."]],
+ svg:{w:640,h:205,nodes:[{id:"root",x:10,y:80,w:150,h:46,t:"/myapp",s:"path root"},{id:"prod",x:220,y:30,w:180,h:44,t:"/myapp/prod",k:"teal"},{id:"dev",x:220,y:140,w:180,h:44,t:"/myapp/dev"},
+  {id:"p1",x:460,y:5,w:170,h:46,t:"db-url",s:"String"},{id:"p2",x:460,y:70,w:170,h:46,t:"db-password",s:"SecureString · KMS",k:"acc"},{id:"p3",x:460,y:145,w:170,h:46,t:"log-level",s:"String"}],
+  wires:[["root","prod"],["root","dev"],["prod","p1"],["prod","p2"],["dev","p3"]]},
+ scope:"Parameters are <b>Regional</b>: the 10,000 / 100,000 counts are per <b>account per Region</b>. A SecureString uses a KMS key in the <b>same Region</b>.",
+ mn:"<b>“PARROT STORE”</b> (Parameter Store): parrots on perches named like folders (/app/prod/…) repeat your config for free, but a parrot never changes its own words (no rotation)."},
+
+{type:"lesson",nav:"ACM",title:"AWS Certificate Manager",sub:"Free HTTPS certificates that renew themselves.",
+ steps:[
+ ["Context","HTTPS needs a TLS certificate. Buying one, installing it and remembering to renew it is classic ops pain: expired certificates take sites down."],
+ ["What","<b>AWS Certificate Manager (ACM)</b> issues <b>public TLS certificates for free</b> and <b>renews them automatically</b>. You prove you own the domain, usually with a <b>DNS validation</b> CNAME record (one click in Route 53). DNS-validated certificates renew with no action from you."],
+ ["Where you can use them","You attach ACM certs to integrated services: <b>Elastic Load Balancing</b> (ALB, NLB), <b>CloudFront</b>, <b>API Gateway</b>, and a few others. AWS installs and renews them there. Certificates are Regional; for CloudFront, request it in us-east-1."],
+ ["Not on EC2 (the classic rule)","A normal ACM public certificate's private key <b>can't be exported</b>, so you <b>can't install it on an EC2 instance</b> or your own server. 🆕 Since June 2025 you can request an <b>exportable</b> public certificate, export the key and install it anywhere (EC2, containers, on-premises). You must deploy each renewed copy yourself."],
+ ["🆕 Validity","🆕 Since February 2026, new and renewed ACM public certificates are valid for <b>198 days</b>, because industry rules now cap public certificates at 200 days. Older guides say 13 months (395 days). ACM renews them well before expiry."],
+ ["Import","You can <b>import</b> a certificate bought elsewhere. ACM does not renew imported certificates; you must re-import before they expire."],
+ ["Private CA","<b>AWS Private CA</b> runs your own private certificate authority for <b>internal</b> names (service-to-service TLS, devices). Browsers don't trust it by default, and each CA has a monthly fee. ACM can issue private certificates from it."]],
+ svg:{w:640,h:210,nodes:[{id:"acm",x:225,y:15,w:190,h:50,t:"ACM certificate",s:"free · auto-renews",k:"acc"},{id:"cf",x:10,y:145,w:150,h:50,t:"CloudFront",s:"cert in us-east-1"},{id:"alb",x:170,y:145,w:140,h:50,t:"ALB / NLB",s:"same Region"},{id:"apigw",x:320,y:145,w:140,h:50,t:"API Gateway",s:"same Region"},{id:"ec2",x:475,y:145,w:155,h:50,t:"EC2 instance",s:"exportable cert only",k:"bad"}],
+  wires:[["acm","cf"],["acm","alb"],["acm","apigw"],["acm","ec2","export"]]},
+ scope:"ACM certificates are <b>Regional</b>: a certificate works only with resources in <b>its own Region</b>. For <b>CloudFront</b> (global), the certificate must be in <b>us-east-1</b> (N. Virginia). Same domain in three Regions? Request three certificates.",
+ mn:"<b>“ACME badge printer”</b>: ACME prints FREE badges that RENEW themselves, each print shop serves only its own TOWN, and CLOUDY only wears badges printed in VIRGINIA (us-east-1)."},
+
+{type:"stepper",nav:"AWS WAF",title:"AWS WAF: a request meets the web ACL",sub:"Follow one HTTP request through the rules.",
+ svg:{w:640,h:330,nodes:[{id:"client",x:10,y:20,w:150,h:50,t:"client",s:"browser · bot"},{id:"front",x:225,y:20,w:185,h:50,t:"CloudFront / ALB",s:"protected resource"},{id:"acl",x:470,y:20,w:160,h:50,t:"web ACL",s:"rules in order",k:"acc"},
+  {id:"ip",x:470,y:100,w:160,h:44,t:"IP set rule"},{id:"geo",x:470,y:160,w:160,h:44,t:"geo match"},{id:"mg",x:470,y:220,w:160,h:44,t:"managed rules"},{id:"rate",x:470,y:280,w:160,h:44,t:"rate-based rule"},
+  {id:"block",x:225,y:140,w:185,h:50,t:"403 Forbidden",s:"Block action",k:"bad"},{id:"allow",x:225,y:265,w:185,h:50,t:"to your app",s:"passed every rule",k:"ok"}],
+  wires:[["client","front","HTTPS"],["front","acl","inspect"],["acl","ip"],["ip","geo"],["geo","mg"],["mg","rate"],["ip","block","match","bad"],["rate","allow","no match","ok"]]},
+ steps:[
+ {at:"client",t:"Layer 7 attacks",d:"Security groups and NACLs filter by IP and port (layers 3–4). They can't see a SQL injection in a query string or a bot hammering <code>/login</code>. That needs a filter that reads HTTP: layer 7.",kv:[["SG / NACL","IP + port",1],["WAF","HTTP content"]]},
+ {at:"front",t:"WAF sits on a resource",d:"<b>AWS WAF</b> is a web application firewall. You don't run servers: you <b>associate</b> a web ACL with a resource: <b>CloudFront</b>, <b>ALB</b>, <b>API Gateway REST API</b>, <b>AppSync</b> GraphQL API (AWS's managed GraphQL service), <b>Cognito user pool</b> (later in this bible), <b>App Runner</b> (a simple managed container web service), <b>Verified Access</b> and <b>Amplify</b> (AWS's front-end hosting).",kv:[["Yes","CloudFront · ALB · API Gateway · AppSync · Cognito",1],["No","NLB · EC2 directly"]]},
+ {at:"acl",t:"The web ACL",d:"A <b>web ACL</b> is an ordered list of <b>rules</b> plus a <b>default action</b> (Allow or Block) for requests that no rule matched. Like an Express middleware chain. 🆕 The new WAF console calls a web ACL a <b>protection pack</b>.",kv:[["Contains","rules + default action",1]]},
+ {at:"ip",t:"Rules: match + action",d:"Each rule has a match statement and an action: <b>Allow</b>, <b>Block</b>, <b>Count</b> (log only), <b>CAPTCHA</b> or <b>Challenge</b>. <b>IP sets</b> hold lists of IP addresses or CIDR ranges to allow or block.",kv:[["Actions","Allow · Block · Count · CAPTCHA · Challenge",1]]},
+ {at:"geo",t:"Geo match",d:"<b>Geo match</b> allows or blocks by the country a request comes from, for example “block everything from outside the EU”.",kv:[["Matches","country of origin",1]]},
+ {at:"mg",t:"Managed rule groups",d:"<b>Managed rule groups</b> are ready-made rule sets kept up to date by AWS or Marketplace sellers: a core rule set for the OWASP top risks, SQL injection, known bad inputs, IP reputation lists, Bot Control. Like installing a vetted npm package instead of writing your own regexes.",kv:[["Covers","SQLi · XSS · bad IPs · bots",1]]},
+ {at:"rate",t:"Rate-based rules",d:"A <b>rate-based rule</b> counts requests per IP (or another key) over an evaluation window of <b>1, 2, 5 or 10 minutes</b> (default 5) and acts on those over your limit (lowest allowed: <b>10</b>). Older guides say a fixed 5 minutes and a minimum of 100. The classic answer to HTTP floods and brute-force logins.",kv:[["Window","1 · 2 · 5 · 10 min",1],["Lowest limit","10"]]},
+ {at:"block",bad:true,t:"Blocked",d:"A matching Block rule returns <b>403 Forbidden</b> (or a custom response). The request never reaches your app.",kv:[["Response","403",1]]},
+ {at:"allow",t:"Allowed",d:"Requests that pass go on to the app. WAF logs can go to CloudWatch Logs or S3 for analysis.",kv:[["Next","your app",1]]}],
+ scope:"A web ACL is <b>Regional</b> and must be in the <b>same Region</b> as the resource it protects. For <b>CloudFront</b>, create it in <b>us-east-1</b> (shown as “Global (CloudFront)”). Each resource can have <b>one</b> web ACL; one web ACL can protect many resources.",
+ mn:"<b>“WOOF at the gate”</b>: the WOOF dog (WAF) sniffs every HTTP request at the doors of CLOUDY, the ALB and the API APES, and barks 403 at the bad ones."},
+
+{type:"lesson",nav:"Shield & FMS",title:"Shield and Firewall Manager",sub:"DDoS protection, and one rulebook for every account.",
+ steps:[
+ ["Context","A <b>DDoS</b> attack (distributed denial of service) floods you with traffic from thousands of machines until real users can't get in."],
+ ["Shield Standard","<b>AWS Shield Standard</b> is <b>free</b> and <b>always on</b> for every AWS customer. It protects against common network and transport layer attacks (<b>layers 3 and 4</b>, like SYN floods and UDP reflection), especially in front of CloudFront and Route 53."],
+ ["Shield Advanced","<b>Shield Advanced</b> is a paid subscription: <b>$3,000 per month</b> with a <b>1-year commitment</b>, plus data transfer fees. One fee covers the accounts in your organization. You choose which resources it protects: <b>CloudFront, Route 53 hosted zones, Global Accelerator, ALB, Classic Load Balancer and Elastic IPs</b> (which covers EC2 instances and NLBs)."],
+ ["What Advanced adds","24/7 access to the <b>Shield Response Team (SRT)</b>, called DRT in older guides (needs Business or Enterprise Support); <b>DDoS cost protection</b> (service credits for scaling charges caused by an attack); <b>layer 7</b> protection with automatic mitigation through <b>AWS WAF</b>, with standard WAF fees for protected resources included; health-based detection with Route 53 health checks."],
+ ["Firewall Manager","With 50 accounts, setting WAF rules account by account doesn't scale. <b>AWS Firewall Manager</b> applies security policies <b>across every account</b> in your organization, and automatically to <b>new</b> accounts and resources."],
+ ["What it manages","Policies for <b>AWS WAF</b>, <b>Shield Advanced</b>, <b>security groups</b>, <b>network ACLs</b>, <b>AWS Network Firewall</b>, <b>Route 53 Resolver DNS Firewall</b> and some third-party firewalls."],
+ ["Prerequisites","Firewall Manager needs <b>AWS Organizations</b> (all features), a Firewall Manager <b>administrator account</b>, and <b>AWS Config</b> (AWS's recorder of resource settings; MON bible) turned on. You pay for the underlying services."]],
+ svg:{w:640,h:215,nodes:[{id:"attack",x:10,y:20,w:150,h:50,t:"DDoS flood",s:"L3 · L4 · L7",k:"bad"},{id:"std",x:230,y:20,w:180,h:50,t:"Shield Standard",s:"free · always on",k:"ok"},{id:"adv",x:450,y:20,w:180,h:50,t:"Shield Advanced",s:"$3,000/mo · SRT",k:"acc"},
+  {id:"org",x:10,y:150,w:150,h:50,t:"Organizations",s:"+ AWS Config"},{id:"fm",x:230,y:150,w:180,h:50,t:"Firewall Manager",s:"org-wide policies",k:"teal"},{id:"accts",x:450,y:150,w:180,h:50,t:"every account",s:"WAF · SG · NACL rules"}],
+  wires:[["attack","std","absorbs"],["std","adv","upgrade"],["org","fm","requires"],["fm","accts","applies"]]},
+ scope:"Shield Standard is on <b>automatically, everywhere</b>. Shield Advanced is a subscription for your <b>accounts</b> and protects only the <b>resources you add</b>. Firewall Manager works at the <b>organization</b> level, with its policies set <b>per Region</b>.",
+ mn:"<b>“SHIELD and the FIRE MARSHAL”</b>: every castle gets a free wooden SHIELD (Standard), the steel SHIELD comes with a response squad (Advanced, SRT), and the FIRE MARSHAL (Firewall Manager) inspects every castle in the kingdom (Organizations)."},
+
+{type:"lesson",nav:"GuardDuty",title:"Amazon GuardDuty",sub:"Threat detection from your logs.",
+ steps:[
+ ["Context","Even with good locks, keys leak and servers get hacked. You need something reading the logs 24/7 for signs of trouble, like an intrusion alarm."],
+ ["What","<b>Amazon GuardDuty</b> is a managed <b>threat detection</b> service. It uses threat intelligence (lists of known bad IPs and domains) and machine learning to spot suspicious activity, and creates <b>findings</b>. One click to enable; no agents for the basics."],
+ ["Foundational sources","GuardDuty reads three sources automatically: <b>CloudTrail management events</b>, <b>VPC Flow Logs</b> (records of the IP traffic in your VPC) and <b>DNS query logs</b>. You don't need to turn those logs on yourself: GuardDuty reads its own copy."],
+ ["Protection plans","Optional extras: <b>S3 Protection</b> (S3 data events), <b>EKS Protection</b> (Kubernetes audit logs), <b>Runtime Monitoring</b> (an agent on EKS, EC2 and ECS Fargate), <b>Malware Protection</b> for EC2 (scans EBS volumes) and 🆕 for S3 (new uploads) and AWS Backup, <b>RDS Protection</b> (login activity), <b>Lambda Protection</b> (network activity) and 🆕 AI Protection."],
+ ["Example findings","Crypto-mining on an EC2 instance, an instance talking to a known command-and-control server, credentials used from an unusual place, a bucket made public. 🆕 <b>Extended Threat Detection</b> links several signals into one attack-sequence finding."],
+ ["It detects, not blocks","GuardDuty <b>doesn't block</b> anything. Send findings to <b>EventBridge</b> and trigger a Lambda function to respond (for example, isolate the instance)."],
+ ["Multi-account","Use <b>Organizations</b> to set a <b>delegated administrator</b> account that sees findings from all accounts. New accounts get a <b>30-day free trial</b>."]],
+ svg:{w:640,h:245,nodes:[{id:"ct",x:10,y:5,w:170,h:44,t:"CloudTrail"},{id:"vfl",x:10,y:65,w:170,h:44,t:"VPC Flow Logs"},{id:"dns",x:10,y:125,w:170,h:44,t:"DNS logs"},{id:"plans",x:10,y:190,w:170,h:44,t:"protection plans"},
+  {id:"gd",x:240,y:95,w:170,h:50,t:"GuardDuty",s:"ML + threat intel",k:"acc"},{id:"finding",x:470,y:30,w:160,h:50,t:"finding",s:"e.g. crypto-mining",k:"bad"},{id:"eb",x:470,y:160,w:160,h:50,t:"EventBridge",s:"→ Lambda responds",k:"ok"}],
+  wires:[["ct","gd"],["vfl","gd"],["dns","gd"],["plans","gd"],["gd","finding","creates"],["finding","eb","sent to"]]},
+ scope:"GuardDuty is <b>Regional</b>: enable it in <b>every Region</b> you use (attackers love the Regions you forgot), per account, or for the whole organization through the delegated administrator.",
+ mn:"<b>“GUARD on DUTY”</b> (GuardDuty): a guard reads THREE diaries all night (CloudTrail, VPC Flow Logs, DNS), shouts when he sees a thief (finding), but never locks the door himself (detect only)."},
+
+{type:"lesson",nav:"Inspector & Macie",title:"Amazon Inspector and Amazon Macie",sub:"Known holes in your software; sensitive data in your buckets.",
+ steps:[
+ ["Context","Two different questions: “Does my software have known security holes?” and “Where is my sensitive data?”"],
+ ["Inspector","<b>Amazon Inspector</b> is a vulnerability scanner. It automatically finds and continuously scans <b>EC2 instances</b>, <b>container images in ECR</b> and <b>Lambda functions</b> for known software vulnerabilities (<b>CVEs</b>: the public list of known security bugs, like <code>npm audit</code> advisories) and for unintended <b>network exposure</b> (ports reachable from outside)."],
+ ["How Inspector works","It rescans automatically when you install a package or a new CVE is published. EC2 scanning uses the Systems Manager agent (or agentless scans of the disks). Each finding gets a <b>risk score</b> adjusted to your environment."],
+ ["Macie","<b>Amazon Macie</b> uses machine learning and pattern matching to find sensitive data in <b>Amazon S3</b>: <b>PII</b> (personally identifiable information: names, addresses, passport numbers), financial data such as card numbers, and credentials."],
+ ["How Macie works","It keeps an inventory of your buckets and flags risky ones (public, unencrypted, shared with other accounts). It finds sensitive data with <b>automated sensitive data discovery</b> (sampling) or <b>discovery jobs</b>, using managed and custom <b>data identifiers</b> (regex patterns)."],
+ ["Shared habits","Both are <b>Regional</b>, support a <b>delegated administrator</b> through Organizations, and send findings to <b>EventBridge</b> and <b>Security Hub</b> (next chapter)."]],
+ svg:{w:640,h:240,nodes:[{id:"insp",x:10,y:45,w:190,h:50,t:"Inspector",s:"CVEs + reachability",k:"acc"},{id:"ec2",x:260,y:5,w:150,h:40,t:"EC2 instances"},{id:"ecr",x:260,y:50,w:150,h:40,t:"ECR images"},{id:"lam",x:260,y:95,w:150,h:40,t:"Lambda"},
+  {id:"macie",x:10,y:175,w:190,h:50,t:"Macie",s:"PII in S3",k:"teal"},{id:"s3",x:260,y:180,w:150,h:40,t:"S3 buckets"},{id:"fd",x:470,y:110,w:160,h:50,t:"findings",s:"EventBridge · Hub"}],
+  wires:[["insp","ec2"],["insp","ecr"],["insp","lam"],["macie","s3","scans"],["lam","fd"],["s3","fd"]]},
+ scope:"Inspector and Macie are <b>Regional</b>, enabled per <b>account and Region</b> (or org-wide through a delegated administrator). Macie looks <b>only at S3</b>.",
+ mn:"<b>“INSPECTOR GADGET and MACY the librarian”</b>: Inspector Gadget checks every machine for known cracks (CVEs on EC2, ECR, Lambda); MACY (Macie) reads every book in the S3 library for personal secrets (PII)."},
+
+{type:"lesson",nav:"Security Hub & Detective",title:"Security Hub and Detective",sub:"One dashboard, then the investigation.",
+ steps:[
+ ["Context","GuardDuty, Inspector, Macie, Firewall Manager and partner tools each have their own console and findings. You want one dashboard, and help digging into an alert."],
+ ["Security Hub CSPM","<b>AWS Security Hub CSPM</b> (cloud security posture management) runs automated checks against security standards: AWS Foundational Security Best Practices, <b>CIS</b> benchmarks, <b>PCI DSS</b> (rules for card data), <b>NIST</b>. It gives a security score and <b>aggregates findings</b> from GuardDuty, Inspector, Macie and partners in one standard format."],
+ ["Needs AWS Config","Most Security Hub CSPM checks run as AWS Config rules, so <b>AWS Config must be on</b>. You can aggregate findings from many Regions into one, and from many accounts into a delegated administrator."],
+ ["🆕 The new Security Hub","🆕 In December 2025 a new <b>AWS Security Hub</b> became generally available. It <b>correlates</b> signals from GuardDuty, Inspector, Security Hub CSPM and Macie into prioritized <b>exposures</b>, with near real-time risk analytics. The original service was renamed <b>Security Hub CSPM</b>. Older guides just say “Security Hub” for the findings-and-standards service."],
+ ["Detective","<b>Amazon Detective</b> is for investigation: given a finding, “what happened, and how far did it spread?” It builds a <b>behavior graph</b> from CloudTrail, VPC Flow Logs and GuardDuty findings, with up to <b>1 year</b> of history, and shows visual timelines. Like <code>git blame</code> plus a dependency graph for an incident."],
+ ["Who does what","GuardDuty <b>detects</b>, Security Hub <b>aggregates and scores</b>, Detective <b>investigates the root cause</b>. IAM Access Analyzer (IAM bible) finds resources <b>shared</b> outside your account."]],
+ svg:{w:640,h:215,nodes:[{id:"gd",x:10,y:5,w:150,h:40,t:"GuardDuty"},{id:"ins",x:10,y:55,w:150,h:40,t:"Inspector"},{id:"mac",x:10,y:105,w:150,h:40,t:"Macie"},{id:"cfg",x:10,y:160,w:150,h:46,t:"AWS Config",s:"runs CSPM checks"},
+  {id:"hub",x:240,y:80,w:180,h:50,t:"Security Hub",s:"aggregate · score",k:"acc"},{id:"std",x:470,y:15,w:160,h:50,t:"standards",s:"FSBP · CIS · PCI"},{id:"det",x:470,y:145,w:160,h:50,t:"Detective",s:"behavior graph",k:"teal"}],
+  wires:[["gd","hub"],["ins","hub"],["mac","hub"],["cfg","hub"],["hub","std","checks"],["hub","det","investigate"]]},
+ scope:"Security Hub CSPM and Detective are <b>Regional</b>. Security Hub can pull findings from <b>linked Regions</b> into one <b>aggregation Region</b>, and from member accounts into a <b>delegated administrator</b>.",
+ mn:"<b>“HUBCAP and the DETECTIVE”</b>: every alarm rolls into one shiny HUBCAP (Security Hub) that scores your car against the rule book (standards); the DETECTIVE pins the clues on a string board (behavior graph) to find who did it."},
+
+{type:"stepper",nav:"Cognito",title:"Amazon Cognito: sign-in for your app's users",sub:"User pools give JWTs; identity pools give AWS credentials.",
+ svg:{w:640,h:320,nodes:[{id:"user",x:10,y:20,w:150,h:50,t:"app user",s:"browser · phone"},{id:"up",x:240,y:20,w:170,h:50,t:"user pool",s:"sign-in · JWTs",k:"acc"},{id:"idp",x:470,y:20,w:160,h:50,t:"Google · SAML",s:"federation"},
+  {id:"api",x:10,y:150,w:150,h:50,t:"your API",s:"checks the JWT"},{id:"ip",x:240,y:150,w:170,h:50,t:"identity pool",s:"token → AWS creds",k:"teal"},{id:"sts",x:470,y:150,w:160,h:50,t:"STS",s:"temporary keys"},
+  {id:"guest",x:240,y:262,w:170,h:46,t:"guest user",s:"unauthenticated"},{id:"s3",x:470,y:262,w:160,h:46,t:"S3 · DynamoDB",s:"direct access",k:"ok"}],
+  wires:[["user","up","sign in"],["up","idp","federate"],["up","api","JWT"],["up","ip","exchange"],["ip","sts"],["sts","s3","credentials"],["guest","ip"]]},
+ steps:[
+ {at:"user",t:"Your app's own users",d:"IAM users and Identity Center are for your <b>staff</b>. A web or mobile app with millions of customers needs its own sign-up and sign-in: that's <b>Amazon Cognito</b>.",kv:[["Staff","IAM Identity Center",1],["Customers","Cognito"]]},
+ {at:"up",t:"User pool = who are you?",d:"A <b>user pool</b> is a user directory plus sign-in service: sign-up, sign-in, password reset, <b>MFA</b>. After sign-in it issues <b>JWTs</b> (ID, access and refresh tokens, OpenID Connect standard). Authentication, done for you.",kv:[["Gives you","JWTs",1],["Features","sign-up · MFA · password reset"]]},
+ {at:"up",t:"Ready-made sign-in pages",d:"🆕 <b>Managed login</b> (the newer version of the <b>hosted UI</b>) gives you ready-made, brandable sign-in pages, so you don't build the forms yourself.",kv:[["Name","managed login (was hosted UI)",1]]},
+ {at:"idp",t:"Federation",d:"A user pool can let people sign in with <b>social</b> providers (Google, Apple, Facebook, Amazon) or <b>enterprise</b> ones (<b>SAML</b> or OIDC, like Okta or Microsoft Entra ID). Your app still gets the same Cognito JWTs.",kv:[["Social","Google · Apple · Facebook · Amazon",1],["Enterprise","SAML · OIDC"]]},
+ {at:"api",t:"Use the JWT on your API",d:"Your back end checks the JWT, like any JWT middleware. <b>API Gateway</b> (with a Cognito authorizer) and an <b>ALB</b> (authenticate action) can check it for you.",kv:[["Checked by","API Gateway · ALB · your code",1]]},
+ {at:"ip",t:"Identity pool = AWS credentials",d:"Sometimes the app itself must call AWS, for example uploading a photo to S3 straight from the phone. An <b>identity pool</b> exchanges a trusted token (from a user pool, Google, SAML…) for <b>temporary AWS credentials</b> tied to an <b>IAM role</b>.",kv:[["Input","a token",1],["Output","temporary AWS credentials"]]},
+ {at:"sts",t:"Behind the scenes: STS",d:"The identity pool gets the credentials from <b>STS</b> (IAM bible). Different users can get different roles (role mapping rules), and policy variables can limit each user to their own S3 folder.",kv:[["Credentials from","STS",1]]},
+ {at:"guest",t:"Guests",d:"An identity pool can also give <b>unauthenticated (guest)</b> users limited credentials, through a separate, more restricted IAM role. User pools can't do this.",kv:[["Guest access","identity pools only",1]]},
+ {at:"s3",t:"Direct AWS access",d:"With those credentials the app calls S3 or DynamoDB directly, limited by the role's policy. Remember: <b>user pool = authentication (JWTs)</b>, <b>identity pool = AWS authorization (credentials)</b>.",kv:[["User pool","who you are",1],["Identity pool","AWS keys"]]}],
+ scope:"User pools and identity pools are <b>Regional</b> resources in one account. Credentials from an identity pool are ordinary STS credentials for an <b>IAM role</b> (and IAM is Global).",
+ mn:"<b>“INCOGNITO pool party”</b>: at the USER POOL door a bouncer checks your ID and stamps a JWT wristband (authentication); at the IDENTITY POOL desk you swap the wristband for AWS locker keys (temporary credentials); even GUESTS get a locker with fewer keys."},
+
+{type:"lesson",nav:"Directory Service",title:"AWS Directory Service",sub:"Microsoft Active Directory, three ways.",
+ steps:[
+ ["Context","Many companies run <b>Microsoft Active Directory (AD)</b>: Windows' central directory of users, groups and computers, spoken to with LDAP and Kerberos. Windows servers, SQL Server and desktop services expect it."],
+ ["AWS Managed Microsoft AD","<b>AWS Managed Microsoft AD</b> is a <b>real Microsoft AD</b> run by AWS: domain controllers in <b>two AZs</b>, patched and backed up for you. Users live <b>in AWS</b>. It can form a <b>trust</b> with your on-premises AD, supports MFA, and works with RDS for SQL Server. Standard and Enterprise editions."],
+ ["AD Connector","<b>AD Connector</b> is a <b>proxy</b>: it forwards sign-in requests to your <b>on-premises AD</b>. No users are stored or cached in AWS. Use it so staff can sign in to AWS apps (such as WorkSpaces virtual desktops, or the console) with their existing AD logins. It needs a network link (VPN or Direct Connect) to your data center."],
+ ["Simple AD","<b>Simple AD</b> is a <b>low-cost, AD-compatible</b> directory built on <b>Samba 4</b> (open-source AD-like software). Fine for basic users, groups and domain join. No trusts, no MFA, not for RDS SQL Server."],
+ ["Which one?","Real AD in the cloud, or a trust with on-premises → <b>Managed Microsoft AD</b>. Just reuse on-premises AD logins → <b>AD Connector</b>. Small, cheap, basic → <b>Simple AD</b>. Customer sign-in for an app → <b>Cognito</b>, not Directory Service."],
+ ["Two compliance helpers","<b>AWS Artifact</b> is a self-service portal to download AWS's own compliance reports (SOC, PCI, ISO) and accept agreements such as a HIPAA BAA. <b>AWS Audit Manager</b> continuously collects evidence from your accounts to prepare <b>your own</b> audits against frameworks."]],
+ svg:{w:640,h:220,zones:[[10,10,220,200,"on-premises"],[250,10,380,200,"AWS (your VPC)"]],nodes:[{id:"onad",x:30,y:80,w:180,h:50,t:"on-prem AD",s:"users live here"},{id:"mad",x:270,y:45,w:200,h:50,t:"Managed MS AD",s:"real AD · 2 AZs",k:"acc"},{id:"sad",x:490,y:45,w:125,h:50,t:"Simple AD",s:"Samba 4"},{id:"adc",x:270,y:140,w:200,h:50,t:"AD Connector",s:"proxy · no cache",k:"teal"},{id:"ws",x:490,y:140,w:125,h:50,t:"WorkSpaces",s:"AWS apps"}],
+  wires:[["mad","onad","trust"],["adc","onad","forwards"],["ws","adc","sign-in"]]},
+ scope:"Each directory is <b>Regional</b> and lives <b>in your VPC</b>, using <b>two subnets in different AZs</b>. AD Connector needs <b>network connectivity</b> to on-premises.",
+ mn:"<b>“DIRECTOR, CONNECTOR, SIMPLE SIMON”</b>: a real film DIRECTOR moves into AWS (Managed Microsoft AD), a phone CONNECTOR just forwards calls home (AD Connector), and SIMPLE SIMON does a cheap Samba dance (Simple AD)."},
+
+{type:"compare",nav:"Look-alikes",title:"Look-alike pairs, side by side",sub:"★ marks pairs the exam loves to mix up.",cols:["Pick the first when…","Pick the second when…"],rows:[
+ ["Secrets Manager vs Parameter Store",1,"Secrets need <b>automatic rotation</b>, RDS integration or cross-Region replicas; paid per secret","Config or secrets without rotation; <b>Standard tier is free</b>; 4 KB (8 KB Advanced)"],
+ ["KMS vs CloudHSM",1,"Managed, multi-tenant, integrated with S3, EBS, RDS; AWS runs the HSMs","<b>Single-tenant</b> HSMs in your VPC; <b>you</b> manage the keys and HSM users"],
+ ["AWS managed vs customer managed key",1,"Default encryption with zero effort; no monthly fee; can't edit the policy","Cross-account sharing, your own key policy, chosen rotation period, disable or delete"],
+ ["Shield Standard vs Shield Advanced",1,"Free, automatic layer 3/4 protection for everyone","$3,000/month: SRT, cost protection, layer 7 with WAF, for resources you choose"],
+ ["WAF vs Shield",1,"Filter <b>HTTP requests</b>: SQL injection, bad IPs, countries, rate limits","Absorb <b>DDoS floods</b>; Advanced adds a response team and cost protection"],
+ ["WAF vs Firewall Manager",0,"Rules for resources in one account","The same rules enforced across <b>every account</b> in the organization"],
+ ["GuardDuty vs Inspector",1,"<b>Threats</b> in activity: stolen keys, crypto-mining, malicious IPs","<b>Vulnerabilities</b> in software: CVEs on EC2, ECR images, Lambda; open network paths"],
+ ["Macie vs GuardDuty S3 Protection",1,"<b>Sensitive data</b> (PII) inside S3 objects","Suspicious <b>access</b> to S3 (odd API calls, data theft)"],
+ ["Security Hub vs Detective",1,"One dashboard: aggregate findings, check standards (CIS, PCI DSS)","Investigate one finding: root cause with a behavior graph"],
+ ["User pool vs identity pool",1,"Sign-up, sign-in, MFA, <b>JWTs</b> for your app or API","<b>Temporary AWS credentials</b> for direct AWS calls; guest access"],
+ ["Managed Microsoft AD vs AD Connector",1,"Real AD <b>in AWS</b> (users stored there), trusts, RDS SQL Server","Proxy to <b>on-premises</b> AD; nothing stored in AWS"],
+ ["ACM public cert vs AWS Private CA",0,"Public websites; free; browsers trust it","Internal names and service-to-service TLS; your own CA; monthly fee"]]},
+
+{type:"tree",nav:"Which service?",title:"Pick the right security service",sub:"Answer the questions; get the service with the reason.",root:{q:"What's the problem?",opts:[
+ ["Protect data with keys",{q:"What's required?",opts:[["Managed keys for S3, EBS, RDS",{a:"AWS KMS",why:"Regional, managed, integrated with almost every service, every use logged in CloudTrail."}],["Share encrypted data with another account",{a:"A KMS customer managed key",why:"You can edit its key policy to allow the other account; AWS managed keys can't be shared."}],["Single-tenant HSMs, you manage the keys",{a:"AWS CloudHSM",why:"Dedicated FIPS Level 3 HSMs in your VPC; AWS can't use your keys."}],["Same key in two Regions",{a:"KMS multi-Region keys",why:"Same key ID and material in each Region: decrypt locally without re-encrypting."}]]}],
+ ["Store a secret or setting",{q:"Does it need automatic rotation?",opts:[["Yes, for example a database password",{a:"AWS Secrets Manager",why:"Built-in rotation (managed for RDS, or a Lambda), replication, per-secret price."}],["No, it's config or must be free",{a:"SSM Parameter Store (SecureString for secrets)",why:"Standard tier is free, hierarchical paths, KMS encryption; no built-in rotation."}]]}],
+ ["Protect a web app",{q:"Against what?",opts:[["SQL injection, bad IPs, countries, too many requests per IP",{a:"AWS WAF on CloudFront, ALB or API Gateway",why:"Layer 7 rules: managed rule groups, IP sets, geo match, rate-based rules."}],["Big DDoS, with experts and cost protection",{a:"Shield Advanced",why:"SRT access, DDoS cost protection, layer 7 mitigation with WAF."}],["The same protections in every account",{a:"AWS Firewall Manager",why:"Organization-wide WAF, Shield, security group and firewall policies; needs Organizations + Config."}],["An HTTPS certificate",{a:"AWS Certificate Manager",why:"Free, auto-renewing public certificates; us-east-1 for CloudFront."}]]}],
+ ["Find problems",{q:"Which kind?",opts:[["Threats or compromised resources",{a:"Amazon GuardDuty",why:"Reads CloudTrail, VPC Flow Logs and DNS logs; finds crypto-mining, stolen keys, bad IPs."}],["Known software vulnerabilities (CVEs)",{a:"Amazon Inspector",why:"Continuous scans of EC2, ECR images and Lambda."}],["Personal data in S3",{a:"Amazon Macie",why:"ML and pattern matching for PII in S3 objects."}],["One view plus compliance checks",{a:"AWS Security Hub",why:"Aggregates findings and checks CIS, PCI DSS and AWS best practices."}],["Root cause of a finding",{a:"Amazon Detective",why:"Behavior graph with up to a year of history."}]]}],
+ ["Sign people in",{q:"Who?",opts:[["Customers of my web or mobile app",{a:"Cognito user pool (+ identity pool for AWS access)",why:"User pool issues JWTs; identity pool trades them for temporary AWS credentials."}],["Staff using Windows / Active Directory workloads",{a:"AWS Directory Service",why:"Managed Microsoft AD, AD Connector or Simple AD."}]]}]]}},
+
+{type:"numbers",nav:"The numbers",title:"The numbers wall",sub:"Guess, then tap to flip.",cards:[
+ ["Regional","scope","Where a KMS key lives","One account, one Region. Use a key from the resource's own Region.","Multi-Region keys are linked copies, each with its own policy."],
+ ["4 KB","max","KMS Encrypt payload","4,096 bytes. Bigger data → envelope encryption with a data key.",""],
+ ["7–30","days","KMS key deletion wait","Default 30 days in Pending deletion; you can cancel.","Only customer managed keys can be deleted."],
+ ["365","days","Default rotation period","Customer managed keys: optional, off until you enable it.","🆕 Configurable 90–2,560 days (April 2024)."],
+ ["1","year","AWS managed key rotation","Automatic and mandatory; you can't change it.","Older guides: every 3 years."],
+ ["25","rotations","On-demand rotations per key","🆕 Rotate now, without moving the automatic schedule.",""],
+ ["2","AZs","CloudHSM and Managed AD","Spread HSMs across at least 2 AZs; Managed Microsoft AD runs domain controllers in 2 AZs.",""],
+ ["64 KB","max","Secret value size","One Secrets Manager secret.","Delete: recovery window 7–30 days, default 30."],
+ ["4 h","fastest","Secret rotation schedule","Secrets Manager can rotate as often as every 4 hours.",""],
+ ["4 KB / 8 KB","max","Parameter value size","Standard 4 KB (free) · Advanced 8 KB (paid).",""],
+ ["10,000","params","Standard parameters","Per account per Region. Advanced: 100,000.",""],
+ ["198","days","ACM public cert validity","🆕 Since February 2026. Older guides: 395 days (13 months).","ACM renews automatically before expiry."],
+ ["us-east-1","Region","CloudFront certs and web ACLs","ACM certificates and WAF web ACLs for CloudFront must be in N. Virginia.",""],
+ ["10","requests","Lowest rate-based limit","Windows: 1, 2, 5 or 10 minutes (default 5).","Older guides: minimum 100 per 5 minutes."],
+ ["$3,000","/month","Shield Advanced","Plus a 1-year commitment and data transfer fees.","Shield Standard: free."],
+ ["30","days","Free trials","GuardDuty, Macie, Security Hub CSPM and Detective each start with 30 days free.",""],
+ ["1","year","Detective history","Up to a year of event data in the behavior graph.",""]]},
+
+{type:"deep",nav:"Nano facts",title:"Nano facts",sub:"Every small rule, grouped. Open what you need.",groups:[
+ {h:"KMS",items:["Key ARN: arn:aws:kms:region:account:key/key-id. Multi-Region key IDs start with mrk-.","An alias points to one key and can be repointed; aws/ aliases belong to AWS managed keys.","Encryption context: optional non-secret key-value pairs bound to the ciphertext; the same context is needed to decrypt, and it shows up in CloudTrail.","Condition key kms:ViaService limits a key to use through one service (for example only through S3).","Using a key in another account: call it by its full key ARN or alias ARN.","GenerateDataKeyWithoutPlaintext returns only the encrypted data key, for later use.","AWS managed keys don't count toward your KMS key quota, and RCPs don't apply to them.","Disabled or pending-deletion keys are not rotated.","KMS request quotas are per account per Region and shared by all callers; S3 Bucket Keys cut SSE-KMS calls (S3S bible)."]},
+ {h:"CloudHSM",items:["Single-tenant, in your VPC; you manage HSM users and keys; AWS manages hardware and backups.","Cluster across at least 2 AZs for high availability.","Standard crypto APIs: PKCS #11, JCE, Microsoft CNG/KSP.","Can back a KMS custom key store; keys there can't auto-rotate or be multi-Region."]},
+ {h:"Secrets and parameters",items:["Secrets Manager: rotation via Lambda or managed rotation (RDS, Aurora, Redshift, DocumentDB).","A replicated primary secret can't be deleted until its replicas are removed.","Secrets Manager secrets can have resource-based policies for cross-account reads.","Parameter Store: String, StringList, SecureString; SecureString uses KMS.","Advanced parameters: 8 KB, parameter policies (expiration, notifications), sharing; can't downgrade to Standard.","Parameter Store can reference a Secrets Manager secret through the /aws/reference/secretsmanager/ path."]},
+ {h:"ACM",items:["DNS validation (CNAME record) is recommended because renewal is fully automatic.","Wildcard *.example.com covers one subdomain level and not the apex example.com; request both names if needed.","Imported certificates are not renewed by ACM.","Standard ACM certificates can't be exported; 🆕 exportable certificates (June 2025) can, for use on EC2 or on-premises.","🆕 Validity is 198 days since February 2026 (was 395).","AWS Private CA issues private certificates for internal use; monthly fee per CA."]},
+ {h:"WAF, Shield, Firewall Manager",items:["One web ACL per resource; one web ACL can cover many resources of the same scope.","WAF can't attach to an NLB or straight to an EC2 instance; put an ALB or CloudFront in front.","Rule actions: Allow, Block, Count, CAPTCHA, Challenge.","Managed rule groups: core rule set, SQL database, known bad inputs, IP reputation, Bot Control (extra fee).","Shield Advanced protects CloudFront, Route 53 hosted zones, Global Accelerator, ALB, CLB and Elastic IPs (EC2, NLB).","SRT access needs Business or Enterprise Support; proactive engagement needs Route 53 health checks.","Firewall Manager policy types: WAF, Shield Advanced, security groups, network ACLs, Network Firewall, Route 53 Resolver DNS Firewall, third-party firewalls."]},
+ {h:"Detection",items:["GuardDuty: no agent needed for foundational sources; Runtime Monitoring uses an agent.","GuardDuty findings can be suppressed with rules and sent to EventBridge, Security Hub and Detective.","🆕 GuardDuty Malware Protection for S3 can run on its own, without enabling the rest of GuardDuty.","Inspector findings close automatically when the vulnerability is fixed.","Macie: managed data identifiers, custom data identifiers (regex), allow lists for known-safe text.","Security Hub CSPM uses the ASFF finding format; 🆕 the new Security Hub uses OCSF.","Detective: behavior graph from CloudTrail, VPC Flow Logs and GuardDuty findings; up to 1 year of data."]},
+ {h:"Identity and compliance",items:["Cognito user pool tokens: ID token, access token, refresh token (JWTs).","Cognito user pools support MFA (TOTP apps or SMS) and can be protected by AWS WAF.","Identity pools pick an IAM role per user: a default role, rules on token claims, or user pool groups.","Managed Microsoft AD: Standard edition (about 30,000 directory objects) and Enterprise edition (about 500,000).","🆕 Managed Microsoft AD now also has a Hybrid edition that extends your own self-managed AD into AWS.","AWS Artifact: download AWS compliance reports and accept agreements (such as a HIPAA BAA).","AWS Audit Manager: collects evidence from your accounts for your own audits.","IAM Access Analyzer (IAM bible): finds resources shared outside your account or organization."]}]},
+
+{type:"traps",nav:"Trap cards",title:"Trap cards",sub:"Decide true or false, then tap.",cards:[
+ ["KMS","A KMS key created in us-east-1 can encrypt an EBS volume in eu-west-1.","<b>False.</b> KMS keys are Regional. Use a key in eu-west-1 (or a multi-Region replica there)."],
+ ["KMS","KMS Encrypt can encrypt a 1 GB file in one call.","<b>False.</b> Encrypt takes at most 4 KB. Use envelope encryption with GenerateDataKey."],
+ ["KMS","An IAM policy that allows kms:Decrypt is always enough to decrypt.","<b>False.</b> The key policy must allow it too, directly or by enabling IAM policies for the account."],
+ ["KMS","You can share snapshots encrypted with the aws/ebs AWS managed key with another account.","<b>False.</b> You can't edit an AWS managed key's policy. Re-encrypt with a customer managed key and allow the other account."],
+ ["Rotation","Rotating a KMS key re-encrypts all your old data.","<b>False.</b> Old data stays as it is; KMS keeps the old key material to decrypt it."],
+ ["Rotation","Customer managed keys rotate automatically by default.","<b>False.</b> Automatic rotation is optional and off until you enable it."],
+ ["Deletion","You can delete a customer managed KMS key immediately.","<b>False.</b> There's a mandatory waiting period of 7–30 days (default 30)."],
+ ["Parameters","SSM Parameter Store can rotate a database password automatically on a schedule.","<b>False.</b> It has no built-in rotation. Use Secrets Manager."],
+ ["ACM","You can install a standard ACM public certificate on an EC2 instance's web server.","<b>False.</b> Its private key can't be exported. Only 🆕 exportable ACM certificates (since June 2025) can be installed on EC2."],
+ ["ACM","The ACM certificate for a CloudFront distribution can be in any Region.","<b>False.</b> It must be in us-east-1."],
+ ["WAF","You can attach AWS WAF directly to a Network Load Balancer.","<b>False.</b> WAF works with CloudFront, ALB, API Gateway, AppSync, Cognito and a few others, not NLB."],
+ ["GuardDuty","GuardDuty blocks malicious traffic automatically.","<b>False.</b> It only detects and creates findings. Respond with EventBridge and Lambda."],
+ ["GuardDuty","Before using GuardDuty, you must turn on VPC Flow Logs and DNS logging yourself.","<b>False.</b> GuardDuty reads its foundational sources independently."],
+ ["Cognito","A Cognito user pool hands users temporary AWS credentials.","<b>False.</b> User pools issue JWTs. Identity pools exchange tokens for AWS credentials."]]},
+
+{type:"triggers",nav:"Exam triggers",title:"Exam triggers",sub:"When the question says this, think that.",items:[
+ ["“Encrypt data larger than 4 KB with KMS”","Envelope encryption (GenerateDataKey)"],
+ ["“Control who can use the key / share encrypted snapshots with another account”","KMS customer managed key + key policy"],
+ ["“Single-tenant HSM, keys managed by the customer, FIPS 140 Level 3”","AWS CloudHSM"],
+ ["“Encrypt in one Region, decrypt in another without re-encrypting”","KMS multi-Region keys"],
+ ["“Rotate database credentials automatically”","Secrets Manager (managed rotation for RDS, or a rotation Lambda)"],
+ ["“Store configuration hierarchically at no extra cost”","SSM Parameter Store (Standard; SecureString for secrets)"],
+ ["“Free TLS certificate with automatic renewal for an ALB or CloudFront”","ACM (DNS validation; us-east-1 for CloudFront)"],
+ ["“Block SQL injection, XSS or requests from certain countries”","AWS WAF (managed rule groups, geo match)"],
+ ["“Limit requests per IP / stop an HTTP flood”","WAF rate-based rule"],
+ ["“DDoS protection with a 24/7 response team and cost protection”","Shield Advanced"],
+ ["“Apply WAF rules and security groups across all accounts”","Firewall Manager (needs Organizations + AWS Config)"],
+ ["“Detect compromised instances or credentials, crypto-mining”","GuardDuty (+ EventBridge to respond)"],
+ ["“Scan EC2, ECR images and Lambda for CVEs” / “Find PII in S3”","Amazon Inspector / Amazon Macie"],
+ ["“Mobile app users sign in with Google and upload straight to S3”","Cognito user pool + identity pool"]]}
+],
+mem:[
+ {ch:"Why SEC",f:"Security Services Scope (mostly Regional, per account and Region; CloudFront certificates and web ACLs in us-east-1; Shield Standard automatic everywhere)",m:"Every TOWN hires its own guards (Regional, per account and Region), except CLOUDY's guards, who all come from VIRGINIA (us-east-1), while the free SHIELD wall stands around every town automatically (Shield Standard)."},
+ {ch:"KMS basics",at:"Each KMS key lives in one Region",f:"KMS Key Scope (Regional; 1 account; resource and key must be in the same Region)",m:"The KISS ME vault (KMS) has ONE branch per TOWN (Regional) and ONE owner (1 account): a bucket in Paris can't borrow a key from the New York vault (same Region)."},
+ {ch:"KMS basics",at:"never leaves the HSMs unencrypted",f:"🆕 KMS Key Material (inside HSMs; never leaves unencrypted; FIPS 140-3 Security Level 3)",m:"KISS ME keeps its keys inside HAMSTER SAFES (HSMs) that NEVER open their doors (never leave unencrypted), stamped ONE-FORTY-THREE, level THREE by the FIPPY inspector (FIPS 140-3 Level 3)."},
+ {ch:"KMS basics",at:"An asymmetric key is an RSA",f:"Symmetric vs Asymmetric KMS Keys (symmetric = 1 AES-256 key, default, never leaves KMS; asymmetric = RSA/ECC pair, public key downloadable, private key stays)",m:"The SEMI-TWINS (symmetric) share ONE TWO-FIFTY-SIX-tooth key (1 AES-256 key) and never leave home; the A-SYMMETRIC pen pals (asymmetric) mail out a PUBLIC postcard (public key downloadable) but keep their PRIVATE diary locked inside (private key stays in KMS)."},
+ {ch:"KMS basics",at:"Every use of a KMS key is an API call",f:"KMS Audit (every key use is an API call logged in CloudTrail)",m:"Every KISS (key use) is written in the CLOUD TRAIL diary (CloudTrail): who kissed which key, and when."},
+ {ch:"Key types",at:"AWS owned keys live in an AWS service's",f:"AWS Owned Keys (in AWS's account; free; you can't view, audit or manage them)",m:"The HOTEL SAFE (AWS owned key) sits behind the hotel desk (AWS's account): FREE to use, but you can't SEE it, READ its log or CHANGE its code."},
+ {ch:"Key types",at:"AWS managed keys live in",f:"AWS Managed Keys (in your account; alias aws/service; visible and auditable; can't edit policy, rotate yourself or delete; no monthly fee)",m:"The ROOM SAFE (AWS managed key) wears a name tag aws/SERVICE (alias aws/s3): you can LOOK at it and READ its log (audit), but you can't RESET the code, CHANGE the rules or THROW it out, and it's FREE per month (no monthly fee)."},
+ {ch:"Key types",at:"Customer managed keys are keys",f:"Customer Managed Keys (you create; you control policy, grants, rotation, disable, delete; monthly fee + per request)",m:"MY OWN SAFE (customer managed key): I pick the CODE (key policy), lend SPARE keys (grants), CHANGE the pins (rotation), LOCK it (disable) or SCRAP it (delete), and pay RENT monthly (monthly fee)."},
+ {ch:"Key types",at:"Only a customer managed key lets you",f:"Customer Managed Key Exam Rule (needed for cross-account sharing, custom key policy, emergency disable)",m:"Only MY OWN SAFE can be shared with the NEIGHBOUR (cross-account), get MY OWN RULES (key policy) or be SLAMMED shut in an emergency (disable)."},
+ {ch:"Envelope encryption",f:"KMS Encrypt Limit (4 KB = 4,096 bytes max per Encrypt call; bigger data → envelope encryption)",m:"KISS ME's mail slot only fits FOUR KAY of love letters (4 KB Encrypt max); bigger parcels go in an ENVELOPE (envelope encryption)."},
+ {ch:"Envelope encryption",f:"Envelope Encryption (GenerateDataKey → plaintext + encrypted data key; encrypt locally; wipe the plaintext key; store the encrypted data key with the data; Decrypt the data key later)",m:"GENERATE-A-DATA-KEY hands you TWIN keys (plaintext + encrypted): use the NAKED one to lock the parcel locally, BURN it (wipe), and TAPE the LOCKED twin to the ENVELOPE (store with data) so KISS ME can unlock it later (Decrypt)."},
+ {ch:"Key policies",at:"Every KMS key has exactly one",f:"Key Policy (required on every KMS key; resource-based; Regional; IAM policies work only if the key policy enables them)",m:"Every KISS ME vault has exactly ONE DOORMAN'S LIST (1 key policy, required) taped to its own door (on the key, Regional), and company BADGES (IAM policies) work only if the list says “badges accepted” (key policy enables IAM)."},
+ {ch:"Key policies",at:"A grant is a small, temporary",f:"KMS Grants (temporary, scoped permission on 1 key for 1 principal; used by AWS services such as EBS)",m:"GENERAL GRANT (grant) hands a ONE-DOOR visitor pass (1 key, 1 principal) to the EBS BUS driver so he can open the volume when the instance starts."},
+ {ch:"Key policies",at:"To let Account B use a key",f:"Cross-account KMS (owner's key policy allows the other account + IAM Allow in the other account; customer managed keys only)",m:"Two CASTLES must BOTH nod: the owner's DOORMAN'S LIST names the visitor castle (key policy allows B) and the visitor castle's BADGE office agrees (IAM Allow in B), and it only works with MY OWN SAFE (customer managed key)."},
+ {ch:"Rotation",at:"For customer managed keys, automatic rotation is",f:"KMS Customer Managed Keys Rotation (automatic rotation optional for customer managed keys; period configurable 90–2560 days, default 365; on-demand rotation also available; AWS managed keys rotate every year)",m:"KISS ME (KMS) once a YEAR (365 days auto-rotation)."},
+ {ch:"Rotation",at:"You can also rotate now",f:"🆕 Rotation Period & On-demand Rotation (since April 2024: 90–2,560 days, default 365; on-demand up to 25 times per key)",m:"Since APRIL (Apr 2024) KISS ME lets you set the kiss calendar anywhere from NINETY (90 days) to TWENTY-FIVE-SIXTY (2,560 days) days, usually THREE-SIXTY-FIVE (365 default), and you may beg for a surprise kiss TWENTY-FIVE times (25 on-demand rotations)."},
+ {ch:"Rotation",at:"AWS managed keys rotate every year",f:"AWS Managed Key Rotation (automatic every 1 year, about 365 days; mandatory; older guides: every 3 years)",m:"The ROOM SAFE (AWS managed key) gets new pins every ONE year (1 year) whether you like it or not (mandatory); old guidebooks still say every THREE (3 years)."},
+ {ch:"Rotation",at:"KMS creates new key material but keeps",f:"Rotation Behaviour (new key material; same key ID, ARN, alias and policy; old material kept to decrypt old data; no re-encryption)",m:"SAME LOCK, NEW PINS: the door NUMBER (key ID, ARN, alias) stays, the OLD pins are kept in a drawer (old material decrypts old data), and nobody re-paints the house (no re-encryption)."},
+ {ch:"Rotation",at:"Automatic rotation works only for",f:"Rotation Eligibility (automatic only for symmetric keys with KMS-generated material; asymmetric, HMAC and custom key store keys need manual rotation)",m:"Only the SEMI-TWINS born in the vault (symmetric, KMS-generated) get automatic new pins; the A-SYMMETRIC pen pals, the H-MAC hackers and the CUSTOM-STORE guests must swap houses by hand (manual rotation)."},
+ {ch:"Key lifecycle",at:"Deleting is irreversible",f:"KMS Key Deletion (7–30 day waiting period, default 30; Pending deletion; can cancel; customer managed keys only; disable first if unsure)",m:"KISS ME's breakup has a cooling-off of SEVEN to THIRTY days (7–30 days), usually THIRTY (default 30); during PENDING heartbreak (Pending deletion) you can CANCEL, and only MY OWN SAFE can be broken up with (customer managed only)."},
+ {ch:"Key lifecycle",at:"Bring your own key",f:"Imported Key Material (origin EXTERNAL; you can set an expiry, delete and re-import; you keep the backup copy; no automatic rotation)",m:"BRING YOUR OWN KEY from OUTSIDE (origin EXTERNAL): it can carry an EXPIRY sticker, be pulled out and PLUGGED back in (delete and re-import), you keep the SPARE at home (your backup), and it never gets auto pins (no automatic rotation)."},
+ {ch:"Key lifecycle",at:"A multi-Region key is a set",f:"Multi-Region Keys (same key ID and material in several Regions; mrk- prefix; 1 primary + replicas; each has its own key policy; not global; can't convert a single-Region key)",m:"MR. KEY (mrk-) has IDENTICAL twins in many TOWNS (same ID and material), ONE boss twin (1 primary) and copies (replicas), each with its OWN doorman (own key policy); a single-town key can never be cloned into MR. KEY (can't convert)."},
+ {ch:"Key lifecycle",at:"A custom key store keeps the key",f:"Custom Key Stores (material in your CloudHSM cluster or an external key manager; no automatic rotation; no multi-Region)",m:"A CUSTOM STORAGE locker (custom key store) keeps the key in your own CLOUD HAMSTER cage or a box OUTSIDE AWS (external key manager); no automatic pins and no MR. KEY twins."},
+ {ch:"CloudHSM",at:"gives you your own single-tenant HSMs",f:"CloudHSM (single-tenant HSMs in your VPC; you manage HSM users and keys; AWS can't access the keys)",m:"The CLOUD HAMSTER (CloudHSM) lives ALONE in your own cage (single-tenant, your VPC); only YOU hold its keys (you manage keys), and the zookeeper AWS can't touch them."},
+ {ch:"CloudHSM",at:"CloudHSM HSMs are validated at",f:"🆕 CloudHSM FIPS Level (FIPS 140-2 Level 3 or FIPS 140-3 Level 3, depending on HSM type)",m:"The CLOUD HAMSTER's cage carries a level THREE badge (Level 3), from the old ONE-FORTY-TWO inspector (140-2) or the new ONE-FORTY-THREE one (140-3)."},
+ {ch:"CloudHSM",at:"Put HSMs in at least two AZs",f:"CloudHSM High Availability (cluster; HSMs in at least 2 AZs; keys synced)",m:"Never keep ONE hamster: put a hamster in at least TWO rooms (2 AZs) and they whisper the keys to each other (sync)."},
+ {ch:"CloudHSM",at:"Most exam answers are KMS",f:"KMS vs CloudHSM (KMS = managed, multi-tenant, integrated; CloudHSM = single-tenant, you manage the keys, standard crypto APIs)",m:"KISS ME is the SHARED zoo where keepers do everything (managed, multi-tenant); CLOUD HAMSTER is your PRIVATE pet you feed yourself (single-tenant, you manage keys)."},
+ {ch:"Secrets Manager",at:"Its headline feature is automatic rotation",f:"Secrets Manager Rotation (automatic rotation with a Lambda function; as often as every 4 hours)",m:"SECRET SANTA (Secrets Manager) swaps the gift on schedule (automatic rotation), as often as every FOUR hours (4 h), with his elf LAMBDA (Lambda function) doing the wrapping."},
+ {ch:"Secrets Manager",at:"master passwords, the database service can manage",f:"Managed Rotation (RDS, Aurora, Redshift, DocumentDB master passwords; no Lambda needed)",m:"For the ROYAL DATABASES (RDS, Aurora, Redshift, DocumentDB) SANTA needs NO elf (no Lambda): the database butler changes the master password himself (managed rotation)."},
+ {ch:"Secrets Manager",at:"Replicate a secret to other Regions",f:"Secret Replication (replica secrets in other Regions; rotation of the primary flows to replicas; promote a replica for DR)",m:"SANTA sends COPIES of the gift list to other TOWNS (replica secrets); when the main list changes, all copies update (rotation propagates), and a copy can be CROWNED the new main list in a disaster (promote replica)."},
+ {ch:"Secrets Manager",at:"It costs per secret per month",f:"Secrets Manager Cost & Limits (paid per secret per month + API calls; value up to 64 KB; delete recovery window 7–30 days, default 30)",m:"SANTA charges RENT for every gift (per secret per month), each gift box holds SIXTY-FOUR KAY (64 KB), and a thrown-out gift waits SEVEN to THIRTY days (7–30 days), usually THIRTY (default 30), in the lost-and-found."},
+ {ch:"Parameter Store",at:"a value encrypted with a KMS key",f:"SecureString (Parameter Store value encrypted with a KMS key, aws/ssm or your own)",m:"A SECURE-STRING parrot (SecureString) only whispers after a KISS (KMS encryption)."},
+ {ch:"Parameter Store",at:"Names are paths, like routes",f:"Parameter Hierarchies (path names like /app/prod/x; IAM per path; GetParametersByPath)",m:"The PARROT STORE (Parameter Store) seats its parrots on FOLDER perches (/app/prod/x), and one keeper's pass opens a whole perch row (IAM per path, GetParametersByPath)."},
+ {ch:"Parameter Store",at:"free, up to 10,000 parameters",f:"Parameter Tiers (Standard: free, 10,000 per account per Region, 4 KB; Advanced: paid, 100,000, 8 KB, parameter policies; no downgrade)",m:"STANDARD parrots are FREE, TEN THOUSAND per town (10,000), each says FOUR KAY of words (4 KB); ADVANCED parrots cost money, ONE HUNDRED THOUSAND per town (100,000), say EIGHT KAY (8 KB) and wear EXPIRY tags (parameter policies), and an Advanced parrot never goes back to Standard (no downgrade)."},
+ {ch:"Parameter Store",at:"Parameter Store has no automatic rotation",f:"Parameter Store Rotation (none built in; need rotation → Secrets Manager)",m:"A PARROT never changes its own words (no rotation); for new words every night, call SECRET SANTA (Secrets Manager)."},
+ {ch:"ACM",at:"issues public TLS certificates for free",f:"ACM Public Certificates (free; automatic renewal; DNS validation recommended)",m:"ACME (ACM) prints FREE badges (free public certs) that RENEW themselves (auto-renew) once you prove your address with a DNS NOTE on the door (DNS validation)."},
+ {ch:"ACM",at:"for CloudFront, request it in us-east-1",f:"ACM Scope & Integrations (Regional; attach to ELB, CloudFront, API Gateway; CloudFront certificates must be in us-east-1)",m:"Each ACME print shop serves only its own TOWN (Regional) and pins badges on LOAD BALANCERS, CLOUDY and the API APES, but CLOUDY only wears badges printed in VIRGINIA (us-east-1)."},
+ {ch:"ACM",at:"Since June 2025 you can request",f:"🆕 Exportable ACM Certificates (June 2025; export the private key; install on EC2 or on-premises; you redeploy renewed copies)",m:"Since JUNE (June 2025) ACME sells TAKE-AWAY badges (exportable certs) you can pin on your own EC2 server or at home (on-premises), but you must re-pin each renewed badge yourself."},
+ {ch:"ACM",at:"new and renewed ACM public certificates are valid",f:"🆕 ACM Validity (198 days since February 2026; older guides: 395 days)",m:"Since FEBRUARY (Feb 2026) ACME badges last ONE-NINETY-EIGHT days (198 days), not the old THREE-NINETY-FIVE (395 days)."},
+ {ch:"ACM",at:"ACM does not renew imported certificates",f:"Imported Certificates (ACM doesn't renew them; re-import before expiry)",m:"A badge you BROUGHT from another shop (imported cert) is never reprinted by ACME (no auto-renew): re-import it before it fades."},
+ {ch:"ACM",at:"runs your own private certificate authority",f:"AWS Private CA (private certificates for internal names; not trusted by browsers; monthly fee per CA)",m:"A PRIVATE badge office (Private CA) prints INTERNAL staff badges (internal names) that outside guards don't trust (not browser-trusted), and it charges MONTHLY rent (fee per CA)."},
+ {ch:"AWS WAF",f:"WAF Targets (CloudFront, ALB, API Gateway REST API, AppSync, Cognito user pool, App Runner, Verified Access, Amplify; NOT NLB or EC2 directly)",m:"The WOOF dog (WAF) guards the doors of CLOUDY (CloudFront), the APP balancer (ALB), the API APES (API Gateway), the SINK of GraphQL (AppSync), INCOGNITO's pool (Cognito), the APP RUNNER, VERIFIED gates and AMPLIFIER stages, but never the NERDS' floor (NLB) or a bare server (EC2)."},
+ {ch:"AWS WAF",f:"Web ACL (ordered rules + default action; 1 web ACL per resource; Regional, us-east-1 for CloudFront; 🆕 called a protection pack in the new console)",m:"WOOF's RULE LEASH (web ACL) is a numbered list of commands plus a DEFAULT bark (default action); each door gets ONE leash (1 per resource), CLOUDY's leash is bought in VIRGINIA (us-east-1), and the new pet shop calls it a PROTECTION PACK."},
+ {ch:"AWS WAF",f:"WAF Rule Types & Actions (IP sets, geo match, managed rule groups, rate-based rules; actions Allow, Block, Count, CAPTCHA, Challenge)",m:"WOOF checks a GUEST LIST of IPs (IP sets), sniffs PASSPORTS (geo match), follows RULE BOOKS written by AWS (managed rule groups), counts KNOCKS (rate-based), then ALLOWS, BLOCKS, just COUNTS, asks a CAPTCHA riddle or a CHALLENGE."},
+ {ch:"AWS WAF",f:"Rate-based Rule (evaluation window 1, 2, 5 or 10 minutes, default 5; lowest limit 10 requests; older guides: 100 per 5 minutes)",m:"WOOF counts knocks over ONE, TWO, FIVE or TEN minutes (1/2/5/10 min), usually FIVE (default 5), and can bark after only TEN knocks (limit 10), where old guides said a HUNDRED (100)."},
+ {ch:"Shield & FMS",at:"is free and always on for every",f:"Shield Standard (free; automatic for everyone; layer 3/4 DDoS protection)",m:"Every castle gets a FREE wooden SHIELD (Shield Standard) bolted on AUTOMATICALLY, stopping floods on floors THREE and FOUR (layers 3/4)."},
+ {ch:"Shield & FMS",at:"is a paid subscription",f:"Shield Advanced Cost & Coverage ($3,000/month; 1-year commitment; CloudFront, Route 53 hosted zones, Global Accelerator, ALB, CLB, Elastic IPs)",m:"The STEEL SHIELD (Shield Advanced) costs THREE THOUSAND a month ($3,000/month) for ONE year minimum (1-year commitment) and covers CLOUDY, the ROUTE 53 drivers, the GLOBAL ACCELERATOR racers, the APP and CLASSIC balancers and the ELASTIC IP rubber bands."},
+ {ch:"Shield & FMS",at:"24/7 access to the",f:"Shield Advanced Extras (SRT 24/7, needs Business or Enterprise Support; DDoS cost protection; layer 7 with WAF included; health-based detection)",m:"The STEEL SHIELD comes with a 24/7 SWAT squad (SRT, needs a Business or Enterprise support badge), REFUNDS for the damage bill (cost protection), a free WOOF dog for floor SEVEN (layer 7 with WAF) and a DOCTOR on call (health-based detection)."},
+ {ch:"Shield & FMS",at:"applies security policies across every account",f:"Firewall Manager (org-wide policies for WAF, Shield Advanced, security groups, NACLs, Network Firewall, DNS Firewall; auto-applies to new accounts and resources)",m:"The FIRE MARSHAL (Firewall Manager) posts the SAME rules in EVERY castle of the kingdom (org-wide): WOOF leashes, STEEL SHIELDS, SECURITY GUARDS, KNUCKLEHEADS, the big FIREWALL and the DNS firewall, and new castles get them on day one."},
+ {ch:"Shield & FMS",at:"Firewall Manager needs AWS Organizations",f:"Firewall Manager Prerequisites (AWS Organizations with all features + Firewall Manager administrator account + AWS Config)",m:"The FIRE MARSHAL only works for a KINGDOM (Organizations, all features), needs his own OFFICE (administrator account) and a CONFIG camera in every castle (AWS Config)."},
+ {ch:"GuardDuty",at:"GuardDuty reads three sources automatically",f:"GuardDuty Foundational Sources (CloudTrail management events, VPC Flow Logs, DNS logs; you don't need to enable them yourself)",m:"The GUARD on DUTY (GuardDuty) reads THREE diaries on his own (3 sources): the CLOUD TRAIL diary (CloudTrail), the FLOW diary of the pipes (VPC Flow Logs) and the PHONE BOOK lookups (DNS logs); you never have to open them for him."},
+ {ch:"GuardDuty",at:"Optional extras",f:"GuardDuty Protection Plans (S3, EKS, Runtime Monitoring, Malware Protection for EC2/S3/Backup, RDS, Lambda, AI)",m:"The GUARD can add EXTRA patrols: the S3 shed, the EKS ship, a RUNTIME bodycam, a MALWARE scanner for EC2, S3 and BACKUP, the RDS login desk, the LAMB's network (Lambda) and the AI lab."},
+ {ch:"GuardDuty",at:"GuardDuty doesn't block anything",f:"GuardDuty Response (detects only; findings → EventBridge → Lambda to act)",m:"The GUARD only SHOUTS (detect only); the EVENT BRIDGE carries his shout (EventBridge) to the LAMB (Lambda), who locks the door."},
+ {ch:"GuardDuty",at:"set a delegated administrator",f:"GuardDuty Scope (Regional: enable in every Region; delegated administrator for the organization; 30-day free trial)",m:"A GUARD stands in ONE town only (Regional), so hire one for EVERY town; a HEAD GUARD (delegated administrator) reads all reports, and the first THIRTY days are free (30-day trial)."},
+ {ch:"Inspector & Macie",at:"is a vulnerability scanner",f:"Amazon Inspector (continuous CVE and network reachability scanning of EC2, ECR images and Lambda)",m:"INSPECTOR GADGET (Inspector) keeps checking every ROBOT (EC2), every SHIPPING box (ECR images) and every LAMB (Lambda) for known CRACKS (CVEs) and OPEN windows (network reachability)."},
+ {ch:"Inspector & Macie",at:"uses machine learning and pattern matching to find",f:"Amazon Macie (finds sensitive data such as PII in S3 only; ML + pattern matching; data identifiers)",m:"MACY the librarian (Macie) reads only the S3 library (S3 only) and spots PERSONAL secrets (PII) with a ROBOT brain and REGEX glasses (ML + pattern matching)."},
+ {ch:"Security Hub & Detective",at:"runs automated checks against security standards",f:"Security Hub CSPM (checks standards FSBP, CIS, PCI DSS, NIST; aggregates findings; needs AWS Config)",m:"The HUBCAP (Security Hub) rates your car against the FOUNDATION, CIS, PCI and NIST rule books (standards), collects every alarm in one shine (aggregates findings), and needs the CONFIG camera on (AWS Config)."},
+ {ch:"Security Hub & Detective",at:"In December 2025 a new",f:"🆕 New AWS Security Hub (GA December 2025; correlates GuardDuty, Inspector, CSPM and Macie into exposures; the old service renamed Security Hub CSPM)",m:"Since DECEMBER (Dec 2025) a NEW HUBCAP (Security Hub) links the GUARD, the INSPECTOR, the old HUBCAP and MACY into one RISK map (exposures), and the old hubcap got a new name tag: CSPM."},
+ {ch:"Security Hub & Detective",at:"is for investigation",f:"Amazon Detective (root-cause investigation; behavior graph from CloudTrail, VPC Flow Logs and GuardDuty findings; up to 1 year of data)",m:"The DETECTIVE (Detective) pins CLOUD TRAIL notes, FLOW diaries and GUARD reports on a STRING BOARD (behavior graph) going back ONE year (1 year) to find who did it (root cause)."},
+ {ch:"Security Hub & Detective",at:"GuardDuty detects, Security Hub aggregates",f:"Detect vs Aggregate vs Investigate (GuardDuty detects; Security Hub aggregates and scores; Detective finds the root cause)",m:"The GUARD SHOUTS (GuardDuty detects), the HUBCAP COLLECTS the shouts (Security Hub aggregates), and the DETECTIVE EXPLAINS them (root cause)."},
+ {ch:"Cognito",f:"Cognito User Pool (user directory, sign-up and sign-in, MFA; issues JWTs; managed login/hosted UI; social and SAML/OIDC federation)",m:"At INCOGNITO's USER POOL door (user pool) the bouncer signs you up, checks your ID and MFA, and stamps a JWT WRISTBAND (JWTs), even if you arrive with a GOOGLE or SAMURAI pass (social, SAML federation)."},
+ {ch:"Cognito",f:"Cognito Identity Pool (exchanges a token for temporary AWS credentials from STS for an IAM role; supports guest/unauthenticated access)",m:"At the IDENTITY POOL desk (identity pool) you swap your WRISTBAND for AWS LOCKER keys from the STICKER shop (temporary STS credentials for an IAM role), and even GUESTS get a smaller locker (unauthenticated access)."},
+ {ch:"Directory Service",at:"is a real Microsoft AD run by AWS",f:"AWS Managed Microsoft AD (real Microsoft AD in AWS; 2 AZs; users stored in AWS; trusts with on-premises AD; MFA; RDS for SQL Server)",m:"A real film DIRECTOR (Managed Microsoft AD) moves into AWS with TWO studios (2 AZs), keeps the cast list there (users in AWS), and shakes hands with the home studio (trust)."},
+ {ch:"Directory Service",at:"AD Connector is a proxy",f:"AD Connector (proxy to on-premises AD; no users stored or cached in AWS; needs VPN or Direct Connect)",m:"The phone CONNECTOR (AD Connector) just FORWARDS every call home (proxy to on-premises AD), writes NOTHING down (no cache), and needs a phone LINE (VPN / Direct Connect)."},
+ {ch:"Directory Service",at:"low-cost, AD-compatible",f:"Simple AD (low-cost, AD-compatible, Samba 4; no trusts, no MFA)",m:"SIMPLE SIMON (Simple AD) does a cheap SAMBA dance (Samba 4): he looks like AD, but makes no FRIENDS (no trusts) and has no SECOND lock (no MFA)."},
+ {ch:"Directory Service",at:"is a self-service portal to download",f:"AWS Artifact vs Audit Manager (Artifact = AWS's own compliance reports and agreements; Audit Manager = evidence for your own audits)",m:"The ARTIFACT museum (AWS Artifact) shows AWS's own CERTIFICATES on the wall (SOC, PCI reports), while the AUDITOR (Audit Manager) collects RECEIPTS from your own house for your exam (your audits)."}
+],
+quiz:[
+ {q:"What is the scope of a KMS key?",o:["One Region in one account","Global across all Regions","One Availability Zone","One VPC"],a:0,e:"KMS keys are Regional. A resource uses a key from its own Region.",
+  r:{q:"An RDS database in eu-west-1 must use a customer managed key that was created in us-east-1. What's the problem?",o:["KMS keys are Regional; the key must be in eu-west-1","Nothing: KMS keys are Global","RDS can't use customer managed keys","The database must move to us-east-1 first, then back"],a:0,e:"Create the key in eu-west-1 (or use a multi-Region replica there)."}},
+ {q:"Does the key material of a KMS key ever leave the KMS HSMs unencrypted?",o:["No, never","Yes, when you call Decrypt","Yes, when you export the key","Yes, during rotation"],a:0,e:"You use KMS keys by calling KMS; their material never leaves the HSMs unencrypted.",
+  r:{q:"A developer wants to download a symmetric KMS key's material to use it offline. What happens?",o:["It isn't possible: the material never leaves KMS unencrypted","They download it as a PEM file","They copy it from the console","They export it with GetKeyMaterial"],a:0,e:"Use GenerateDataKey for keys you can hold yourself."}},
+ {q:"Which part of an asymmetric KMS key can be downloaded?",o:["The public key","The private key","Both keys","Neither key"],a:0,e:"The private key never leaves KMS; the public key can be shared.",
+  r:{q:"A partner outside AWS must verify signatures that your app creates with KMS. What do you give them?",o:["The public key of an asymmetric KMS key","The symmetric key material","An IAM access key","The private key of the key pair"],a:0,e:"They verify with the public key, without calling KMS."}},
+ {q:"Which key type lives in your account and can be audited in CloudTrail, but whose key policy you can't change?",o:["AWS managed key","Customer managed key","AWS owned key","A data key"],a:0,e:"AWS managed keys (aws/service aliases) are visible and auditable, but AWS controls them.",
+  r:{q:"The alias aws/ebs belongs to which kind of key?",o:["An AWS managed key","A customer managed key","An AWS owned key","An imported key"],a:0,e:"The aws/ prefix is reserved for AWS managed keys."}},
+ {q:"Which key type lets you write the key policy, disable the key and schedule its deletion?",o:["Customer managed key","AWS managed key","AWS owned key","Any KMS key"],a:0,e:"Only customer managed keys give you full control (and a monthly fee).",
+  r:{q:"Security must be able to disable the key protecting a bucket instantly in an emergency. Which key type is needed?",o:["A customer managed key","An AWS managed key","An AWS owned key","A data key"],a:0,e:"You can't disable AWS managed or AWS owned keys."}},
+ {q:"What is the most data that KMS Encrypt accepts with a symmetric key?",o:["4 KB","64 KB","1 MB","5 GB"],a:0,e:"4,096 bytes. Larger data uses envelope encryption.",
+  r:{q:"An app must encrypt 50 MB files with KMS. Why can't it simply call Encrypt on each file?",o:["Encrypt accepts at most 4 KB of data","Encrypt only works on S3 objects","Encrypt needs CloudHSM","Encrypt works only with asymmetric keys"],a:0,e:"Use GenerateDataKey and encrypt locally (envelope encryption)."}},
+ {q:"Which KMS API starts envelope encryption?",o:["GenerateDataKey","Encrypt","CreateKey","ScheduleKeyDeletion"],a:0,e:"It returns a data key in plaintext and encrypted form.",
+  r:{q:"What does GenerateDataKey return?",o:["A plaintext data key and the same key encrypted under your KMS key","Only the encrypted file","A brand-new KMS key","An IAM access key pair"],a:0,e:"Use the plaintext copy, then keep only the encrypted copy."}},
+ {q:"In envelope encryption, what do you store next to the encrypted data?",o:["The encrypted data key","The plaintext data key","The KMS key material","Nothing at all"],a:0,e:"Later you send the encrypted data key to KMS Decrypt.",
+  r:{q:"After encrypting a file with a data key, what should happen to the plaintext data key?",o:["Wipe it from memory","Save it next to the file","Upload it to KMS","Store it in Parameter Store"],a:0,e:"Only the encrypted copy should remain."}},
+ {q:"Which statement about KMS key policies is true?",o:["Every KMS key must have a key policy","Key policies are optional","Key policies are Global","Only asymmetric keys have key policies"],a:0,e:"The key policy is the primary access control for a KMS key.",
+  r:{q:"An IAM policy allows kms:Decrypt on a key, but the key policy neither names the user nor enables IAM policies. Can the user decrypt?",o:["No","Yes","Only the root user can","Only in us-east-1"],a:0,e:"IAM policies work only if the key policy enables them."}},
+ {q:"What is a KMS grant?",o:["A temporary, scoped permission on one key, often created by AWS services","A key policy for a whole account","A type of asymmetric key","A service control policy for KMS"],a:0,e:"Grants delegate key use without editing the key policy.",
+  r:{q:"How does EBS get permission to use your KMS key to decrypt a volume when an instance starts?",o:["Through a KMS grant","Through an SCP","By copying the key material","By switching to an AWS owned key"],a:0,e:"Services such as EBS create grants on the key."}},
+ {q:"Account B must decrypt data encrypted with a customer managed key in Account A. What's needed?",o:["A's key policy allows B, and B's IAM policy allows its role to use the key","Only an IAM policy in Account B","Only a bucket policy in Account A","A copy of the key in Account B"],a:0,e:"Both sides must agree, like other cross-account access.",
+  r:{q:"Why can't you share EBS snapshots encrypted with the aws/ebs key with another account?",o:["You can't edit an AWS managed key's policy to allow the other account","AWS managed keys are Global","Encrypted snapshots can never be shared","The other account needs CloudHSM"],a:0,e:"Re-encrypt with a customer managed key, then allow the other account."}},
+ {q:"How does automatic rotation work for customer managed keys?",o:["It's optional and off by default; when enabled the default period is 365 days","It's always on, every year","It isn't available","It's always on, every 3 years"],a:0,e:"You enable it per key; the default period is 365 days.",
+  r:{q:"You enable automatic rotation on a customer managed key and don't set a period. How often does it rotate?",o:["Every 365 days","Every 90 days","Every 2,560 days","Only when you ask"],a:0,e:"365 days is the default rotation period."}},
+ {q:"Which rotation period can you set for a customer managed key?",o:["Any value from 90 to 2,560 days","Only 365 days","30 to 365 days","1 to 12 months"],a:0,e:"Since April 2024 the period is configurable; the default is 365.",
+  r:{q:"A policy says keys must rotate every 180 days. Can KMS automatic rotation do this?",o:["Yes, set the rotation period to 180 days","No, it's fixed at 365 days","Only with CloudHSM","Only with imported key material"],a:0,e:"Any period from 90 to 2,560 days is allowed."}},
+ {q:"How often are AWS managed keys rotated?",o:["Every year, automatically","Never","Every 3 years","Only when you ask"],a:0,e:"Yearly and mandatory (changed from 3 years in 2022).",
+  r:{q:"Can you turn off rotation for the aws/s3 key?",o:["No, AWS rotates AWS managed keys yearly and you can't change it","Yes, in the key settings","Yes, by deleting its alias","Only with an SCP"],a:0,e:"You can't change rotation of AWS managed keys."}},
+ {q:"How many on-demand rotations can you run on one KMS key?",o:["Up to 25","Unlimited","Only 1","Up to 5 per year"],a:0,e:"On-demand rotation doesn't change the automatic schedule.",
+  r:{q:"A team rotates a key on demand after every release. Which limit will they eventually reach?",o:["25 on-demand rotations per key","One rotation per day","365 rotations per year","There's no limit"],a:0,e:"After 25, create a new key and repoint the alias."}},
+ {q:"What waiting period applies when you schedule a KMS key for deletion?",o:["7–30 days, default 30","None, deletion is instant","1–7 days, default 7","90 days, fixed"],a:0,e:"During Pending deletion the key is unusable, and you can cancel.",
+  r:{q:"A key was scheduled for deletion 5 days ago with the default setting. Can you still save it?",o:["Yes, cancel the deletion: the default wait is 30 days","No, deletion is immediate","Only through AWS Support","Only if rotation was on"],a:0,e:"You can cancel any time before the waiting period ends."}},
+ {q:"Which service rotates database passwords automatically?",o:["AWS Secrets Manager","SSM Parameter Store","AWS KMS","AWS Certificate Manager"],a:0,e:"Rotation is Secrets Manager's headline feature.",
+  r:{q:"For a database without managed rotation, how does Secrets Manager rotate its password?",o:["With a rotation Lambda function","With a KMS grant","By emailing the admin","With CloudHSM"],a:0,e:"RDS, Aurora, Redshift and DocumentDB can use managed rotation with no Lambda."}},
+ {q:"How do you make a Secrets Manager secret available in a second Region for disaster recovery?",o:["Replicate the secret to that Region","Copy the KMS key there","Use an AWS owned key","Store it in Parameter Store instead"],a:0,e:"Replica secrets get updates from the primary.",
+  r:{q:"A primary secret is replicated to two Regions. What happens to the replicas when the primary rotates?",o:["The new value flows to them","They must be rotated separately","They're deleted","They keep the old value"],a:0,e:"You don't manage rotation separately for replicas."}},
+ {q:"What is the largest value a Standard parameter in Parameter Store can hold?",o:["4 KB","8 KB","64 KB","400 KB"],a:0,e:"Advanced parameters hold up to 8 KB.",
+  r:{q:"A configuration value is 6 KB. Which Parameter Store tier can hold it?",o:["Advanced (up to 8 KB)","Standard","Neither tier","Standard, if it's a SecureString"],a:0,e:"Standard holds 4 KB; Advanced holds 8 KB."}},
+ {q:"Which statement about SSM Parameter Store is true?",o:["Standard parameters are free but there's no built-in rotation","It rotates secrets automatically","Every parameter costs a monthly fee","It can't encrypt values"],a:0,e:"For rotation, use Secrets Manager.",
+  r:{q:"A team wants free storage for config values and a few secrets that never rotate. What fits?",o:["Parameter Store Standard with SecureString","Secrets Manager","CloudHSM","ACM"],a:0,e:"SecureString encrypts with KMS; Standard tier is free."}},
+ {q:"What does ACM offer for public certificates?",o:["Free public certificates that renew automatically","Paid certificates you renew by hand","Only private certificates","Certificates you can install anywhere by default"],a:0,e:"ACM public certificates are free for integrated services and auto-renew.",
+  r:{q:"Why do teams use ACM for their load balancer certificates?",o:["Free certificates with automatic renewal","Longer validity than any other CA","It's the only CA browsers trust","It stores database passwords"],a:0,e:"No more expired-certificate outages."}},
+ {q:"A CloudFront distribution needs an ACM certificate for its custom domain. Where must the certificate be?",o:["us-east-1","The Region of the origin","Any Region","Every Region"],a:0,e:"CloudFront uses certificates from us-east-1 (N. Virginia).",
+  r:{q:"A certificate was requested in eu-west-1, but CloudFront doesn't list it. Why?",o:["CloudFront needs the certificate in us-east-1","Certificates are Global","CloudFront doesn't support ACM","It must be imported first"],a:0,e:"Request a new certificate in us-east-1."}},
+ {q:"Can you install a standard ACM public certificate on a web server running on EC2?",o:["No: only exportable ACM certificates can be exported and installed","Yes, download it from the console","Yes, through an instance profile","Only on Windows instances"],a:0,e:"Standard ACM certificates' private keys can't be exported; exportable certificates arrived in June 2025.",
+  r:{q:"Which ACM option lets you use an ACM public certificate on EC2 or on-premises servers?",o:["An exportable public certificate","An imported certificate","A wildcard certificate","An AWS owned key"],a:0,e:"You export the key and must redeploy each renewal yourself."}},
+ {q:"How long are new ACM public certificates valid now?",o:["198 days","395 days","90 days","5 years"],a:0,e:"Since February 2026; older guides say 395 days.",
+  r:{q:"Why did ACM shorten public certificate validity in 2026?",o:["Industry rules now cap public certificates at 200 days","To raise prices","Because DNS validation was removed","Because ACM stopped renewing certificates"],a:0,e:"New and renewed certificates are valid for 198 days."}},
+ {q:"Which resource can't have an AWS WAF web ACL?",o:["Network Load Balancer","Application Load Balancer","CloudFront distribution","API Gateway REST API"],a:0,e:"WAF inspects HTTP; NLB is layer 4.",
+  r:{q:"Which of these can AWS WAF protect?",o:["A Cognito user pool","A Network Load Balancer","An EBS volume","A NAT gateway"],a:0,e:"WAF supports CloudFront, ALB, API Gateway, AppSync, Cognito and a few others."}},
+ {q:"Which WAF rule blocks an IP address that sends too many requests?",o:["A rate-based rule","A geo match rule","An IP set rule","The default action"],a:0,e:"It counts requests over a 1, 2, 5 or 10 minute window.",
+  r:{q:"Bots send thousands of login attempts per minute from a few IPs. Which WAF feature fits?",o:["A rate-based rule","Geo match","A larger web ACL","Shield Standard"],a:0,e:"Rate-based rules cap requests per IP."}},
+ {q:"Which Shield tier is free and automatic for every AWS customer?",o:["Shield Standard","Shield Advanced","Both tiers","Neither tier"],a:0,e:"Shield Advanced is a paid subscription.",
+  r:{q:"Which feature comes only with Shield Advanced?",o:["Shield Response Team access and DDoS cost protection","Layer 3/4 protection","Automatic protection for all customers","Free usage"],a:0,e:"Advanced: $3,000/month, 1-year commitment."}},
+ {q:"Which three foundational sources does GuardDuty analyze?",o:["CloudTrail management events, VPC Flow Logs, DNS logs","S3 objects, EBS snapshots, AMIs","CloudWatch metrics, Config rules, X-Ray traces","ALB logs, WAF logs, Route 53 health checks"],a:0,e:"Protection plans add more sources.",
+  r:{q:"Before enabling GuardDuty, must you turn on VPC Flow Logs and DNS logging?",o:["No, GuardDuty reads its foundational sources independently","Yes, both","Only VPC Flow Logs","Only CloudTrail data events"],a:0,e:"One click enables it."}},
+ {q:"What does Amazon Inspector scan?",o:["EC2 instances, ECR container images and Lambda functions, for CVEs and network exposure","S3 objects for personal data","CloudTrail logs for threats","Certificates for expiry"],a:0,e:"Inspector is a vulnerability scanner.",
+  r:{q:"A new critical CVE is published for a library inside your container images in ECR. Which service flags the affected images?",o:["Amazon Inspector","Amazon Macie","Amazon Detective","AWS Artifact"],a:0,e:"Inspector rescans when new CVEs are published."}},
+ {q:"What does AWS Security Hub CSPM do?",o:["Checks accounts against security standards and aggregates findings from other services","Blocks HTTP attacks","Stores secrets","Issues certificates"],a:0,e:"It needs AWS Config for most checks.",
+  r:{q:"Which service shows one view of GuardDuty, Inspector and Macie findings plus CIS and PCI DSS checks?",o:["AWS Security Hub","Amazon Detective","AWS WAF","AWS Artifact"],a:0,e:"The original service is now called Security Hub CSPM; the new Security Hub correlates them into exposures."}},
+ {q:"What is Amazon Detective used for?",o:["Investigating the root cause of findings with a behavior graph","Scanning images for CVEs","Finding PII in S3","Blocking DDoS attacks"],a:0,e:"It uses CloudTrail, VPC Flow Logs and GuardDuty findings, up to a year back.",
+  r:{q:"GuardDuty flags a role used from a strange IP. Which service helps you see everything that role did over the past weeks?",o:["Amazon Detective","Amazon Inspector","AWS Firewall Manager","ACM"],a:0,e:"Detective builds the behavior graph for investigations."}},
+ {q:"What is the difference between a Cognito user pool and an identity pool?",o:["User pools sign users in and issue JWTs; identity pools give temporary AWS credentials","User pools give AWS credentials; identity pools issue JWTs","They are the same thing","Identity pools store passwords"],a:0,e:"Authentication vs AWS authorization.",
+  r:{q:"Guest users of a mobile app need limited access to an S3 bucket without signing in. Which Cognito feature fits?",o:["Identity pool unauthenticated (guest) access","User pool hosted UI","User pool MFA","A user pool group"],a:0,e:"Only identity pools issue credentials to guests."}},
+ {q:"A Lambda function reads a database password that must change automatically every 30 days. What should store it?",o:["Secrets Manager with rotation enabled","Parameter Store Standard","An environment variable","A KMS key policy"],a:0,e:"Secrets Manager rotates on a schedule; the app reads the current value at runtime.",
+  r:{q:"An RDS master password must rotate automatically with the least custom code. What do you use?",o:["Secrets Manager managed rotation for RDS","Parameter Store with a cron job","A KMS grant","CloudHSM"],a:0,e:"Managed rotation needs no Lambda."}},
+ {q:"Compliance requires dedicated, single-tenant HSMs, and AWS must not be able to access the keys. What do you use?",o:["AWS CloudHSM","AWS KMS with an AWS managed key","Secrets Manager","AWS owned keys"],a:0,e:"CloudHSM is single-tenant and you manage the keys.",
+  r:{q:"A bank wants S3 encryption through KMS, but with key material stored in HSMs it controls alone. What fits?",o:["A KMS custom key store backed by a CloudHSM cluster","An AWS managed key","Multi-Region keys","Parameter Store SecureString"],a:0,e:"The CloudHSM key store keeps material in your own cluster."}},
+ {q:"Data encrypted client-side in us-east-1 is copied to eu-west-1 for disaster recovery. It must be decrypted there without a cross-Region call. What do you use?",o:["KMS multi-Region keys","A single-Region key with a grant","An AWS managed key","CloudHSM in us-east-1"],a:0,e:"Related multi-Region keys share key ID and material.",
+  r:{q:"Which statement about KMS multi-Region keys is true?",o:["Each replica is a separate Regional key with its own key policy","They are one Global key","You can convert any existing key to multi-Region","AWS managed keys are multi-Region"],a:0,e:"Shared material and ID; independent policies."}},
+ {q:"You must share an encrypted EBS snapshot with another account. It's encrypted with the aws/ebs key. What do you do?",o:["Copy it, re-encrypting with a customer managed key, allow the other account in that key's policy, then share","Share it directly","Make the snapshot public","Give the other account the aws/ebs key"],a:0,e:"AWS managed key policies can't be changed.",
+  r:{q:"Why does a cross-account encrypted-snapshot share need a customer managed key?",o:["Only its key policy can be edited to allow the other account","Customer managed keys are free","AWS managed keys can't encrypt snapshots","Customer managed keys are Global"],a:0,e:"The other account needs permission on the key."}},
+ {q:"An ALB-hosted app must block SQL injection and all requests from two countries. What do you use?",o:["AWS WAF with a managed SQL injection rule group and a geo match rule","Security groups","Shield Standard","NACLs with country rules"],a:0,e:"Layer 7 filtering is WAF's job.",
+  r:{q:"Which service filters HTTP requests by content and country in front of CloudFront or an ALB?",o:["AWS WAF","AWS Shield Standard","Amazon GuardDuty","Network ACLs"],a:0,e:"Security groups and NACLs can't read HTTP content."}},
+ {q:"A company with 60 accounts wants the same WAF rules and security group policies enforced everywhere, including new accounts. What fits?",o:["AWS Firewall Manager","One web ACL shared by every account","Shield Standard","IAM Identity Center"],a:0,e:"Firewall Manager needs Organizations and AWS Config.",
+  r:{q:"What must be in place before you can use AWS Firewall Manager?",o:["AWS Organizations and AWS Config","Only CloudHSM","Shield Standard only","A NAT gateway"],a:0,e:"Plus a Firewall Manager administrator account."}},
+ {q:"Security wants an alert when an EC2 instance talks to a known crypto-mining pool, and the instance isolated automatically. What fits?",o:["GuardDuty findings sent to EventBridge, triggering a Lambda function","Amazon Inspector alone","AWS WAF on the instance","Macie with a discovery job"],a:0,e:"GuardDuty detects; EventBridge + Lambda respond.",
+  r:{q:"GuardDuty finds a compromised instance. What does GuardDuty do by itself?",o:["Creates a finding; it doesn't block anything","Terminates the instance","Blocks the IP in a NACL","Rotates the instance's keys"],a:0,e:"Automate the response with EventBridge."}},
+ {q:"Before an audit, you must find which S3 buckets contain passport numbers and other personal data. What do you use?",o:["Amazon Macie","Amazon Inspector","AWS Shield","Amazon GuardDuty Runtime Monitoring"],a:0,e:"Macie discovers PII in S3.",
+  r:{q:"Which service uses machine learning and pattern matching to find PII in S3?",o:["Amazon Macie","Amazon Detective","AWS Audit Manager","AWS Artifact"],a:0,e:"Macie looks only at S3."}},
+ {q:"Mobile app users sign in with Google and then upload photos straight to S3. What fits?",o:["A Cognito user pool for sign-in, plus an identity pool for temporary AWS credentials","IAM users for every customer","IAM Identity Center","AWS Directory Service"],a:0,e:"User pool = JWTs; identity pool = AWS credentials.",
+  r:{q:"Which Cognito part turns a signed-in user's token into temporary credentials for S3?",o:["An identity pool","A user pool","The hosted UI","A user pool group"],a:0,e:"The identity pool gets the credentials from STS."}},
+ {q:"Staff must sign in to Amazon WorkSpaces with their existing on-premises AD logins, and no user data may be stored in AWS. What fits?",o:["AD Connector","AWS Managed Microsoft AD","Simple AD","Amazon Cognito"],a:0,e:"AD Connector is a proxy to on-premises AD.",
+  r:{q:"Which directory option needs a real Microsoft AD in AWS, with a trust to on-premises and support for RDS for SQL Server?",o:["AWS Managed Microsoft AD","AD Connector","Simple AD","Cognito user pool"],a:0,e:"Simple AD has no trusts; AD Connector stores nothing."}}
+],
+checked:"Dec 2026",
+sources:[["KMS keys (key types)","https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html"],["KMS key rotation","https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html"],["KMS flexible rotation (2024)","https://aws.amazon.com/about-aws/whats-new/2024/04/aws-kms-automatic-key-rotation/"],["KMS on-demand rotation for imported keys (2025)","https://aws.amazon.com/about-aws/whats-new/2025/06/aws-kms-on-demand-key-rotation-imported-keys/"],["KMS multi-Region keys","https://docs.aws.amazon.com/kms/latest/developerguide/multi-region-keys-overview.html"],["AWS FIPS 140-3 page","https://aws.amazon.com/compliance/fips/"],["CloudHSM","https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html"],["Secrets Manager quotas","https://docs.aws.amazon.com/secretsmanager/latest/userguide/reference_limits.html"],["ACM exportable certificates (2025)","https://aws.amazon.com/about-aws/whats-new/2025/06/aws-certificate-manager-public-certificates-use-anywhere/"],["ACM 198-day validity (2026)","https://aws.amazon.com/about-aws/whats-new/2026/02/aws-certificate-manager-updates-default/"],["AWS WAF protected resources","https://docs.aws.amazon.com/waf/latest/developerguide/how-aws-waf-works-resources.html"],["Shield Advanced capabilities","https://docs.aws.amazon.com/waf/latest/developerguide/ddos-advanced-summary-capabilities.html"],["GuardDuty","https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html"],["Security Hub GA (Dec 2025)","https://aws.amazon.com/about-aws/whats-new/2025/12/security-hub-near-real-time-risk-analytics/"]]
+};
+window.BANK=[];</script>
+<script>
+/* Bible engine: renders window.D (topic data) and window.BANK (bank questions for this topic). */
+(function(){
+const D=window.D,BANK=window.BANK||[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const main=$("main"),rail=$("rail");
+document.title=D.short+" Bible";
+rail.innerHTML=`<a class="home" href="index.html">← All bibles</a><div class="brand">${esc(D.short)} <span>Bible</span></div>`;
+let html=`<header class="hero"><div class="eyebrow">SAA-C03 field guide · ${esc(D.title)}</div><h1>${D.h1}</h1><p>${D.intro}</p>${D.hooks?`<div class="tags">${D.hooks.map(h=>`<span class="tag">${h}</span>`).join("")}</div>`:""}</header>`;
+let n=0;
+const chs=D.chapters.concat(D.mem&&D.mem.length?[{type:"mem",nav:"Memory sheet",title:"Memory sheet: every fact + mnemonic",sub:"Every exam fact in this bible with its mnemonic, in the order taught. Cover the mnemonics to test yourself; tap one to peek."}]:[]).concat([{type:"quiz",title:"Boss quiz",sub:""}]);
+chs.forEach((c,i)=>{n++;const id="c"+n,num=String(n).padStart(2,"0");
+  rail.insertAdjacentHTML("beforeend",`<a href="#${id}"><b>${num}</b>${esc(c.nav||c.title)}</a>`);
+  html+=`<section class="ch t-${c.type}" id="${id}"><div class="num">CHAPTER ${num}</div><h2>${c.title}</h2>${c.sub?`<p class="sub">${c.sub}</p>`:""}<div class="cb" data-i="${i}"></div>${c.scope?`<div class="callout scope"><span class="sl">📍 Where it lives</span>${c.scope}</div>`:""}${c.mn?`<div class="mnem"><span class="ml">🎈 Memory picture</span>${c.mn}</div>`:""}${c.callout?`<div class="callout">${c.callout}</div>`:""}${c.after||""}</section>`;});
+main.innerHTML=html;
+const links=[...rail.querySelectorAll("a[href^='#']")];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle("cur",a.getAttribute("href")==="#"+e.target.id));}),{rootMargin:"-40% 0px -55% 0px"});
+document.querySelectorAll("section.ch").forEach(s=>io.observe(s));
+
+/* Line diagram from {w,h,zones,nodes,wires}. Wires: [fromId,toId,label?,kind?] drawn as arrows clipped to the boxes. Returns the open <svg> (caller closes it). */
+let SV=0;
+function drawSvg(S,label){const uid="ah"+(++SV)+Math.random().toString(36).slice(2,5),R={},ctr={},dot={};
+  S.nodes.forEach(nd=>{R[nd.id]=nd;ctr[nd.id]=[nd.x+nd.w/2,nd.y+nd.h/2];dot[nd.id]=[nd.x+nd.w-14,nd.y+nd.h/2];});
+  const edge=(nd,dx,dy)=>{const hw=nd.w/2+3,hh=nd.h/2+3,t=Math.min(dx?hw/Math.abs(dx):1e9,dy?hh/Math.abs(dy):1e9),c=ctr[nd.id];return [c[0]+dx*t,c[1]+dy*t];};
+  let svg=`<svg viewBox="0 0 ${S.w} ${S.h}" role="img" aria-label="${esc(label||"diagram")}"><defs><marker id="${uid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahd" d="M0,0 L10,5 L0,10 z"/></marker></defs>`;
+  (S.zones||[]).forEach(z=>svg+=`<rect class="zone" x="${z[0]}" y="${z[1]}" width="${z[2]}" height="${z[3]}" rx="12"/><text class="zl" x="${z[0]+10}" y="${z[1]+18}">${esc(z[4])}</text>`);
+  (S.wires||[]).forEach(w=>{if(typeof w==="string"){svg+=`<path class="wire" d="${w}"/>`;return;}
+    const a=R[w[0]],b=R[w[1]];if(!a||!b)return;const dx=ctr[b.id][0]-ctr[a.id][0],dy=ctr[b.id][1]-ctr[a.id][1],p=edge(a,dx,dy),q=edge(b,-dx,-dy);
+    svg+=`<path class="wire a ${w[3]||""}" d="M${p[0].toFixed(1)},${p[1].toFixed(1)} L${q[0].toFixed(1)},${q[1].toFixed(1)}" marker-end="url(#${uid})"/>`;
+    if(w[2]){const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,hz=Math.abs(dx)>=Math.abs(dy);svg+=`<text class="wl" x="${(hz?mx:mx+6).toFixed(0)}" y="${(hz?my-5:my+3).toFixed(0)}"${hz?' text-anchor="middle"':""}>${esc(w[2])}</text>`;}});
+  S.nodes.forEach(nd=>svg+=`<g class="node${nd.k?" k-"+nd.k:""}" data-id="${nd.id}"><rect x="${nd.x}" y="${nd.y}" width="${nd.w}" height="${nd.h}" rx="9"/><text x="${nd.x+10}" y="${nd.y+(nd.s?20:nd.h/2+4)}">${esc(nd.t)}</text>${nd.s?`<text class="s" x="${nd.x+10}" y="${nd.y+37}">${esc(nd.s)}</text>`:""}</g>`);
+  return {svg,ctr,dot};}
+
+const T={
+story(c,el){el.innerHTML=`<div class="story">${c.panels.map(p=>`<div class="panel"><div class="em">${p[0]}</div><b>${p[1]}</b>${p[2]}</div>`).join("")}</div>${c.svg?`<div class="jsvg lsvg">${drawSvg(c.svg,c.title).svg}</svg></div>`:""}${c.body||""}`;},
+html(c,el){el.innerHTML=c.body;},
+lesson(c,el){const sv=c.svgRaw||(c.svg?drawSvg(c.svg,c.title).svg+"</svg>":"");const li=s=>`<li><span class="lt">${s[0]}</span>${s[1]}</li>`;
+  el.innerHTML=`<ol class="lsteps">${li(c.steps[0])}</ol>${sv?`<div class="jsvg lsvg">${sv}</div>`:""}<ol class="lsteps">${c.steps.slice(1).map(li).join("")}</ol>${c.body||""}`;},
+stepper(c,el){const G=drawSvg(c.svg,c.title),ctr=G.ctr,dot=G.dot;
+  const svg=G.svg+`<g class="pkt"><circle r="8" cx="0" cy="0"/></g></svg>`;
+  el.innerHTML=`<div class="jgrid"><div><div class="jsvg">${svg}</div><div class="row" style="margin-top:10px"><button class="btn sp" type="button">← Back</button><button class="btn pri sn" type="button">Next step →</button><button class="btn sr" type="button">Restart</button></div></div><div><div class="kv"></div><div class="jtext"><div class="stepn"></div><h4></h4><div class="jd"></div></div></div></div>`;
+  let k=0;const pk=el.querySelector(".pkt");
+  function go(i){k=Math.max(0,Math.min(c.steps.length-1,i));const s=c.steps[k];
+    if(s.at&&ctr[s.at]){pk.style.opacity=1;pk.style.transform=`translate(${dot[s.at][0]}px,${dot[s.at][1]}px)`;}else pk.style.opacity=0;
+    pk.classList.toggle("bad",!!s.bad);
+    el.querySelectorAll(".node").forEach(g=>g.classList.toggle("on",(s.on||[s.at]).includes(g.dataset.id)));
+    el.querySelector(".kv").innerHTML=s.kv?`<div class="hdr">${s.kv.map(r=>`<div class="r"><div class="k">${esc(r[0])}</div><div class="v${r[2]?" chg":""}">${r[1]}</div></div>`).join("")}</div>`:"";
+    el.querySelector(".stepn").textContent=`STEP ${k+1} OF ${c.steps.length}`;el.querySelector("h4").innerHTML=s.t;el.querySelector(".jd").innerHTML=s.d;
+    el.querySelector(".sp").disabled=k===0;el.querySelector(".sn").disabled=k===c.steps.length-1;}
+  el.querySelector(".sp").onclick=()=>go(k-1);el.querySelector(".sn").onclick=()=>go(k+1);el.querySelector(".sr").onclick=()=>go(0);go(0);},
+numbers(c,el){el.innerHTML=`<div class="nums">${c.cards.map(n=>`<button type="button" class="flip" aria-label="${esc(n[2])}: tap to flip"><div class="in"><div class="fa"><span class="lab">${n[2]}</span><span class="hint">tap to flip</span><span class="big">${n[0]}</span><span class="hint">${n[1]}</span></div><div class="ba">${n[3]}${n[4]?`<i>${n[4]}</i>`:""}</div></div></button>`).join("")}</div>`;
+  el.querySelectorAll(".flip").forEach(f=>f.onclick=()=>f.classList.toggle("f"));},
+tree(c,el){let path=[];function node(){let nd=c.root;path.forEach(i=>nd=nd.opts[i][1]);return nd;}
+  function draw(){const nd=node();let crumbs="";let cur=c.root;path.forEach(i=>{crumbs+=`<span class="crumb">${cur.q} → <b>${cur.opts[i][0]}</b></span>`;cur=cur.opts[i][1];});
+    el.innerHTML=`<div class="tree">${crumbs?`<div class="crumbs">${crumbs}</div>`:""}${nd.a?`<div class="leaf"><div class="src">Answer</div><div class="big2">${nd.a}</div><p>${nd.why||""}</p></div>`:`<div class="tq">${nd.q}</div><div class="row">${nd.opts.map((o,i)=>`<button class="btn" type="button" data-i="${i}">${o[0]}</button>`).join("")}</div>`}<div class="row" style="margin-top:12px">${path.length?`<button class="btn" type="button" data-b="1">← Back</button><button class="btn" type="button" data-r="1">Start over</button>`:""}</div></div>`;
+    el.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{path.push(+b.dataset.i);draw();});
+    const bb=el.querySelector("[data-b]");if(bb)bb.onclick=()=>{path.pop();draw();};const rr=el.querySelector("[data-r]");if(rr)rr.onclick=()=>{path=[];draw();};}
+  draw();},
+compare(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn ox" type="button" aria-pressed="false">Show ★ rows only</button></div><div class="tw"><table class="cmp"><thead><tr><th>Feature</th>${c.cols.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${c.rows.map(r=>`<tr class="${r[1]?"ex":""}"><td>${r[0]}</td>${r.slice(2).map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const b=el.querySelector(".ox");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);el.querySelector(".cmp").classList.toggle("only",on);};},
+deep(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn oa" type="button">Open all</button><button class="btn ca" type="button">Close all</button></div><div class="deep">${c.groups.map(g=>`<details><summary>${g.h}<span class="cnt">${g.items.length} facts</span></summary><ul>${g.items.map(x=>`<li>${x}</li>`).join("")}</ul></details>`).join("")}</div>`;
+  el.querySelector(".oa").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=true);el.querySelector(".ca").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=false);},
+traps(c,el){el.innerHTML=`<div class="traps">${c.cards.map(t=>`<button type="button" class="trap"><span class="t1">${t[0]} · true or false?</span><div class="q">${t[1]}</div><span class="tap">tap to reveal</span><div class="a">${t[2]}</div></button>`).join("")}</div>`;
+  el.querySelectorAll(".trap").forEach(b=>b.onclick=()=>b.classList.toggle("open"));},
+triggers(c,el){el.innerHTML=`<div class="trg">${c.items.map(g=>`<details><summary>${g[0]}</summary><p>→ ${g[1]}</p></details>`).join("")}</div>`;},
+mem(c,el){const g={};D.mem.forEach(x=>(g[x.ch]=g[x.ch]||[]).push(x));
+  el.innerHTML=`<div class="row" style="margin-bottom:6px"><button class="btn mcov" type="button" aria-pressed="false">Cover the mnemonics (self-test)</button></div>`+Object.keys(g).map(k=>`<h3>${k}</h3>${g[k].map(memHTML).join("")}`).join("");
+  const sec=el.closest("section"),b=el.querySelector(".mcov");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);sec.classList.toggle("cov",on);};
+  el.querySelectorAll(".memf").forEach(m=>m.onclick=()=>{if(sec.classList.contains("cov"))m.classList.toggle("rev");});},
+quiz(c,el){quiz(el);}
+};
+/*MEM-ENGINE*/
+const memHTML=x=>`<div class="memf"><p><span class="mk">Knowledge fact to remember:</span> ${x.f}</p><p><span class="mk mm">Mnemonic:</span> ${x.m}</p></div>`;
+function placeMem(){if(!D.mem)return;const secs=[...document.querySelectorAll("section.ch")];
+  const norm=s=>String(s).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().toLowerCase();
+  const findSec=ch=>secs.find(s=>{const cb=s.querySelector(".cb");const c=cb&&chs[+cb.dataset.i];return c&&c.type!=="mem"&&(norm(c.nav||"")===norm(ch)||norm(c.title)===norm(ch));});
+  D.mem.forEach(x=>{const sec=findSec(x.ch);if(!sec)return;const cb=sec.querySelector(".cb");let el=null;
+    if(x.at){const t=norm(x.at);el=[...cb.querySelectorAll("li,.flip,.panel,.trap,tbody tr,.trg details")].find(e=>norm(e.textContent).includes(t));}
+    const h=memHTML(x);
+    if(el&&el.tagName==="LI"){el.insertAdjacentHTML("beforeend",h);return;}
+    const anchor=el?(el.closest(".nums,.story,.traps,.trg,.tw")||el):cb;
+    let box=anchor.nextElementSibling;
+    if(!box||!box.classList.contains("memgrp")){anchor.insertAdjacentHTML("afterend",'<div class="memgrp"></div>');box=anchor.nextElementSibling;}
+    box.insertAdjacentHTML("beforeend",h);});}
+document.querySelectorAll(".cb").forEach(el=>{const c=chs[+el.dataset.i];T[c.type](c,el);});
+placeMem();
+
+/* ---- quiz (question-bank pattern) + reworded retries ----
+   st[id] = {p, ok} for the first try; st[id].r = {p, ok} for the reworded retry (question field r).
+   Accuracy counts first tries; "Missed" counts misses not yet fixed by a correct reworded retry. */
+function quiz(el){
+  const sec=el.closest("section");sec.classList.add("qz");
+  const QB=[];(D.quiz||[]).forEach(q=>QB.push(Object.assign({c:"X"},q)));BANK.forEach(q=>QB.push({c:"B",q:q.q,o:q.o,a:q.a,e:q.e,n:q.n,r:q.r}));
+  QB.forEach((q,i)=>q.id=i);
+  const QC={X:"Bible questions",B:"From your question bank"};
+  const hasBank=BANK.length>0;
+  sec.querySelector(".sub")?.remove();
+  el.innerHTML=`<p class="sub">${hasBank?`${QB.length} questions: ${(D.quiz||[]).length} new ones from this bible, plus all ${BANK.length} from your question bank's "${esc(D.title)}" topic (each shows its bank Q#).`:`${QB.length} questions written for this bible, facts first, then scenarios.`} Miss one and you can retry it in new wording. Progress saves in this browser.</p>
+  <div class="qstats"><div class="qs"><b class="qTotal">0</b><span>Questions</span></div><div class="qs"><b class="qDone">0</b><span>Answered</span></div><div class="qs"><b class="qPct">–</b><span>First-try accuracy</span></div><div class="qs"><b class="qMiss">0</b><span>Missed, not fixed</span></div></div>
+  <div class="bar"><i class="qBar"></i></div>
+  <div class="qctl"><select class="qCat" aria-label="Source"${hasBank?"":" hidden"}><option value="all">All questions (${QB.length})</option><option value="X">Bible questions (${(D.quiz||[]).length})</option><option value="B">From your bank (${BANK.length})</option></select>
+  <select class="qMode" aria-label="Mode"><option value="all">All questions</option><option value="new">Unanswered only</option><option value="miss">Missed only (reworded)</option></select>
+  <button class="btn qShuf" type="button">Shuffle: off</button><button class="btn qReset" type="button">Reset ${D.code} progress</button>
+  <form class="qjump"><input type="number" min="1" inputmode="numeric" placeholder="Go to Q#" aria-label="Go to question number"><button class="btn" type="submit">Go</button></form></div>
+  <div class="qcard"></div><p class="src">Keys (while the quiz is on screen): 1–4 or A–D to answer · ← → to move · Enter for next</p>
+  ${D.sources?`<p class="src" style="margin-top:22px">Sources: ${D.sources.map(s=>`<a href="${s[1]}">${esc(s[0])}</a>`).join(" · ")}. Checked ${D.checked||"Nov 2026"}.</p>`:""}`;
+  const q$=s=>el.querySelector(s);
+  const KEY="bible-"+D.code+"-v1";let st={};try{st=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+  const perm={},alt={};const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const fixed=id=>!!(st[id]&&st[id].r&&st[id].r.ok);
+  const missed=id=>!!(st[id]&&!st[id].ok);
+  /* The card a question shows right now: the original, or its reworded twin. */
+  function view(q){const useAlt=q.r&&missed(q.id)&&(alt[q.id]||q$(".qMode").value==="miss");
+    if(!useAlt)return {alt:false,q,s:st[q.id],pk:q.id};
+    return {alt:true,q:{id:q.id,c:q.c,n:q.n,q:q.r.q,o:q.r.o,a:q.r.a,e:q.r.e||q.e},s:st[q.id].r,pk:"r"+q.id};}
+  const ord=V=>perm[V.pk]||(perm[V.pk]=sh(V.q.o.map((_,i)=>i)));
+  let deck=[],pos=0,shuf=false;
+  function build(){const c=q$(".qCat").value,m=q$(".qMode").value;deck=QB.filter(q=>(c==="all"||q.c===c)&&(m==="all"||(m==="new"&&!st[q.id])||(m==="miss"&&missed(q.id)&&!fixed(q.id))));if(shuf)deck=sh(deck);pos=0;}
+  function stats(){const ans=QB.filter(q=>st[q.id]),ok=ans.filter(q=>st[q.id].ok).length,unfixed=ans.filter(q=>!st[q.id].ok&&!fixed(q.id)).length;q$(".qTotal").textContent=QB.length;q$(".qDone").textContent=ans.length;q$(".qPct").textContent=ans.length?Math.round(ok/ans.length*100)+"%":"–";q$(".qMiss").textContent=unfixed;q$(".qBar").style.width=(ans.length/QB.length*100)+"%";}
+  function render(){stats();const box=q$(".qcard");if(!deck.length){box.innerHTML=`<p>${q$(".qMode").value==="miss"?"No unfixed misses. Nice work.":"No questions match this filter."}</p>`;return;}
+    const base=deck[pos],V=view(base),q=V.q,s=V.s,L="ABCD";
+    let retry="";
+    if(!V.alt&&s&&!s.ok&&base.r)retry=fixed(base.id)?`<span class="fixed">✓ Fixed on a reworded retry</span>`:`<button type="button" class="btn rtry">🔁 Retry in new wording</button>`;
+    if(V.alt&&s&&!s.ok)retry=`<button type="button" class="btn rtry2">🔁 Try the reworded one again</button><button type="button" class="btn rorig">See the original</button>`;
+    if(V.alt&&s&&s.ok)retry=`<span class="fixed">✓ Fixed: you got it in new wording</span><button type="button" class="btn rorig">See the original</button>`;
+    if(V.alt&&!s)retry=`<button type="button" class="btn rorig">See the original</button>`;
+    box.innerHTML=`<div class="qhead"><span class="qtag${V.alt?" alt":""}">${V.alt?"🔁 Reworded retry":QC[q.c]}${q.n?` · bank Q${q.n}`:""}</span><span class="qpos">Q${q.id+1} · ${pos+1} / ${deck.length}</span></div><div class="q">${esc(q.q)}</div>
+    <div class="opts">${ord(V).map((oi,k)=>{let cl="";if(s){if(oi===q.a)cl=" ok";else if(oi===s.p)cl=" no";}return `<button type="button" class="btn opt${cl}" data-o="${oi}"${s?" disabled":""}><span class="L">${L[k]}</span><span>${esc(q.o[oi])}</span></button>`;}).join("")}</div>
+    ${s?`<div class="why ${s.ok?"ok":"no"}"><b>${s.ok?"✓ Correct.":"✗ Not quite."}</b> ${esc(q.e)}</div>`:""}
+    ${retry?`<div class="retry">${retry}</div>`:""}
+    <div class="qnav"><button class="btn qp" type="button"${pos===0?" disabled":""}>← Prev</button><button class="btn pri qn" type="button"${pos===deck.length-1?" disabled":""}>Next →</button></div>`;
+    box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(+b.dataset.o));window.Tutor&&Tutor.attach(box,q,s);box.querySelector(".qp").onclick=()=>go(-1);box.querySelector(".qn").onclick=()=>go(1);
+    const r1=box.querySelector(".rtry");if(r1)r1.onclick=()=>{alt[base.id]=true;render();};
+    const r2=box.querySelector(".rtry2");if(r2)r2.onclick=()=>{delete st[base.id].r;delete perm["r"+base.id];save();render();};
+    const ro=box.querySelector(".rorig");if(ro)ro.onclick=()=>{alt[base.id]=false;if(q$(".qMode").value==="miss"){q$(".qMode").value="all";const id=base.id;build();pos=Math.max(0,deck.findIndex(x=>x.id===id));}render();};}
+  function pick(oi){const base=deck[pos];if(!base)return;const V=view(base);if(V.s)return;const rec={p:oi,ok:oi===V.q.a};
+    if(V.alt)st[base.id].r=rec;else st[base.id]=rec;save();render();}
+  function go(d){const k=pos+d;if(k<0||k>=deck.length)return;pos=k;render();try{history.replaceState(null,"","#q="+(deck[pos].id+1));}catch(e){}}
+  function jump(v){v=parseInt(v,10);if(!(v>=1&&v<=QB.length))return false;let i=deck.findIndex(q=>q.id===v-1);if(i<0){q$(".qCat").value="all";q$(".qMode").value="all";build();i=deck.findIndex(q=>q.id===v-1);}pos=i;render();try{history.replaceState(null,"","#q="+v);}catch(e){}return true;}
+  q$(".qCat").onchange=q$(".qMode").onchange=()=>{build();render();};
+  q$(".qShuf").onclick=()=>{shuf=!shuf;q$(".qShuf").textContent="Shuffle: "+(shuf?"on":"off");build();render();};
+  q$(".qReset").onclick=()=>{if(!confirm("Reset all "+D.code+" quiz answers? Your other bibles keep their progress."))return;st={};save();for(const k in perm)delete perm[k];for(const k in alt)delete alt[k];build();render();};
+  q$(".qjump").onsubmit=e=>{e.preventDefault();const inp=q$(".qjump input");if(jump(inp.value)){inp.value="";q$(".qcard").scrollIntoView({block:"nearest"});}};
+  let vis=false;new IntersectionObserver(es=>es.forEach(e=>vis=e.isIntersecting),{threshold:.2}).observe(sec);
+  document.addEventListener("keydown",e=>{if(!vis||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;const base=deck[pos];if(!base)return;const V=view(base);const k=e.key.toUpperCase();
+    let idx="1234".indexOf(k);if(idx<0)idx="ABCD".indexOf(k);
+    if(k.length===1&&idx>=0){const oi=ord(V)[idx];if(oi!==undefined){pick(oi);e.preventDefault();}}
+    else if(e.key==="ArrowRight"||(e.key==="Enter"&&V.s)){go(1);e.preventDefault();}else if(e.key==="ArrowLeft"){go(-1);e.preventDefault();}});
+  build();const m=(location.hash+"&"+location.search).match(/(?:^|[#?&])(?:q|page)=(\d+)/i);if(m&&jump(m[1]))setTimeout(()=>sec.scrollIntoView(),60);else render();
+}
+})();
+</script>
+</body>
+</html>
