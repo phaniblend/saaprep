@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>COST Bible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky chapter rail (left on desktop, top strip on phones) + one long field guide of interactive chapters. */
+:root{
+  --bg:#f4f1ec; --paper:#fffdf9; --ink:#1b1d22; --muted:#61656e; --line:#ddd6cb; --accent:#e0531f; --accent-soft:#fbe6dc;
+  --teal:#11706a; --teal-soft:#dcf0ee; --bad:#c0392b; --bad-soft:#f8e0dc; --ok:#23784a; --ok-soft:#dff2e6; --code:#f0ece5; --hl:#ffe58f;
+  --display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body)}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1260px;margin:0 auto;gap:28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+nav.rail{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;padding-block:28px;display:flex;flex-direction:column;gap:2px;max-height:100vh;overflow:auto}
+nav.rail .brand{font:800 1.5rem/1 var(--display);margin-bottom:14px}
+nav.rail .brand span{color:var(--accent)}
+nav.rail a{font:500 .9rem var(--body);color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px;display:flex;gap:8px}
+nav.rail a b{font:600 .74rem var(--mono);color:var(--accent);min-width:20px;padding-top:2px}
+nav.rail a:hover,nav.rail a.cur{background:var(--paper);color:var(--ink)}
+main{padding-block:28px 80px;min-width:0}
+.hero{padding:6px 0 18px}
+.hero .eyebrow{font:600 .78rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.hero h1{font:800 clamp(2.4rem,6vw,4.2rem)/.95 var(--display);margin:8px 0 12px;letter-spacing:-.02em;text-wrap:balance}
+.hero p{max-width:62ch;color:var(--muted);font-size:1.08rem;margin:0}
+.hero .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tag{font:600 .76rem var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:5px 10px}
+section.ch{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px 28px;margin-top:22px;scroll-margin-top:16px}
+.ch .num{font:600 .78rem var(--mono);color:var(--accent);letter-spacing:.08em}
+.ch h2{font:800 1.9rem/1.1 var(--display);margin:4px 0 6px;letter-spacing:-.01em;text-wrap:balance}
+.ch .sub{color:var(--muted);margin:0 0 18px;max-width:66ch}
+h3{font:600 1.05rem var(--body);margin:20px 0 6px}
+p{max-width:70ch}
+code{font:.86em var(--mono);background:var(--code);padding:1px 5px;border-radius:4px}
+pre{font:13px/1.55 var(--mono);background:var(--code);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:8px 0}
+.btn{font:600 .88rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0}
+.new{display:inline-block;font:600 .7rem var(--mono);background:var(--teal);color:var(--paper);border-radius:6px;padding:2px 7px;vertical-align:2px}
+/* story */
+.story{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.panel .em{font-size:1.8rem;line-height:1}
+.panel b{display:block;margin:6px 0 2px}
+/* journey */
+.jgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.jsvg{border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
+.jsvg svg{display:block;width:100%;height:auto}
+.node rect{fill:var(--paper);stroke:var(--line);stroke-width:1.6;transition:stroke .3s,fill .3s}
+.node text{fill:var(--ink);font:600 12px var(--mono)}
+.node .s{font:400 10.5px var(--mono);fill:var(--muted)}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.zone{fill:none;stroke:var(--line);stroke-dasharray:5 4}
+.zl{font:600 11px var(--mono);fill:var(--muted)}
+.wire{stroke:var(--line);stroke-width:2;fill:none}
+#pkt{transition:transform .8s cubic-bezier(.5,0,.3,1)}
+#pkt circle{fill:var(--accent)}
+#pkt.bad circle{fill:var(--bad)}
+.hdr{font:13px/1.5 var(--mono);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.hdr .r{display:grid;grid-template-columns:88px 1fr;border-bottom:1px solid var(--line)}
+.hdr .r:last-child{border-bottom:0}
+.hdr .k{background:var(--code);padding:6px 10px;color:var(--muted)}
+.hdr .v{padding:6px 10px;transition:background .4s}
+.hdr .v.chg{background:var(--hl)}
+.ttab{width:100%;border-collapse:collapse;font:12.5px var(--mono);margin-top:10px}
+.ttab th,.ttab td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.ttab th{background:var(--code);color:var(--muted);font-weight:600}
+.jtext{margin-top:12px;min-height:110px}
+.jtext .stepn{font:600 .74rem var(--mono);color:var(--accent)}
+.jtext h4{margin:2px 0 4px;font:700 1.15rem var(--display)}
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;cursor:pointer;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flip.f .in{transform:rotateY(180deg)}
+.flip .fa,.flip .ba{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column}
+.flip .fa{background:var(--bg)}
+.flip .fa .big{font:800 2.1rem/1 var(--display);color:var(--accent);margin-top:auto}
+.flip .fa .lab{font:600 .82rem var(--body)}
+.flip .fa .hint{font:.7rem var(--mono);color:var(--muted)}
+.flip .ba{background:var(--ink);color:var(--paper);transform:rotateY(180deg);font-size:.86rem;line-height:1.45;overflow:auto}
+.flip .ba i{display:block;font-style:normal;color:var(--hl);font-weight:600;margin-top:6px}
+:root[data-theme="dark"] .flip .ba i{color:#ffd76a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .flip .ba i{color:#8a5a00}}
+/* sim */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim input[type=range]{width:100%;accent-color:var(--accent)}
+.gauge{height:26px;border-radius:99px;background:var(--code);overflow:hidden;border:1px solid var(--line);margin-top:8px}
+.gauge i{display:block;height:100%;background:var(--ok);transition:width .3s,background .3s}
+.gauge.over i{background:var(--bad)}
+.big2{font:800 2rem/1.1 var(--display)}
+.status{border-radius:12px;padding:12px 14px;margin-top:12px;font-weight:600}
+.status.ok{background:var(--ok-soft);color:var(--ok)}
+.status.bad{background:var(--bad-soft);color:var(--bad)}
+/* ha */
+.ha svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.az rect.box{fill:var(--paper);stroke:var(--line);stroke-width:1.6}
+.az.down rect.box{fill:var(--bad-soft);stroke:var(--bad)}
+.az text{font:600 12px var(--mono);fill:var(--ink)}
+.natb rect{fill:var(--accent);stroke:none}
+.natb text{fill:#fff;font:600 11px var(--mono)}
+.natb.dead rect{fill:var(--muted)}
+.ec{fill:var(--paper);stroke:var(--ink);stroke-width:1.2}
+.lk{stroke-width:2.4;fill:none;stroke-dasharray:6 5}
+.lk.good{stroke:var(--teal)}
+.lk.cross{stroke:var(--bad)}
+.lk.dead{stroke:var(--muted);opacity:.35}
+.lk.anim{animation:d 1s linear infinite}
+@keyframes d{to{stroke-dashoffset:-22}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.kpi .l{font:600 .72rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.kpi .v{font:800 1.35rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.inline-in{font:inherit;width:110px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+/* compare */
+.cmp{width:100%;border-collapse:collapse;font-size:.92rem}
+.cmp th,.cmp td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+.cmp th{font:600 .74rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.cmp td:first-child{font-weight:600;width:22%}
+.cmp tr.ex td:first-child::after{content:" ★";color:var(--accent)}
+.cmp.only tr:not(.ex){display:none}
+.tw{overflow-x:auto}
+/* lab */
+.lab ol{list-style:none;padding:0;margin:0;counter-reset:s}
+.lab li{counter-increment:s;border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 52px;margin-bottom:10px;position:relative;background:var(--bg)}
+.lab li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:600 .82rem/26px var(--mono);text-align:center}
+.lab li.done{opacity:.6}
+.lab li.done::before{content:"✓";background:var(--ok-soft);color:var(--ok)}
+.lab .cb{position:absolute;right:12px;top:10px}
+.copy{font:600 .72rem var(--mono);border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:6px;padding:3px 8px;cursor:pointer;float:right}
+/* traps */
+.traps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.trap{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg);text-align:left;font:inherit;color:inherit;cursor:pointer}
+.trap .t1{font:600 .72rem var(--mono);color:var(--bad);text-transform:uppercase;letter-spacing:.06em}
+.trap .q{font-weight:600;margin:4px 0}
+.trap .a{display:none;border-top:1px dashed var(--line);margin-top:8px;padding-top:8px;font-size:.92rem}
+.trap .a b{color:var(--ok)}
+.trap.open .a{display:block}
+.trap .tap{font:.72rem var(--mono);color:var(--muted)}
+.trap.open .tap{display:none}
+/* metrics */
+.mx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
+.sym{display:flex;flex-direction:column;gap:6px}
+.sym button{text-align:left}
+.mcard{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);min-height:180px}
+.mcard .mn{font:600 1.15rem var(--mono);color:var(--teal)}
+/* triggers */
+.trg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.trg details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.trg summary{cursor:pointer;font-weight:600}
+.trg details p{margin:6px 0 0;color:var(--teal);font-weight:600}
+/* quiz */
+.bar{height:8px;background:var(--code);border-radius:99px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+/* bank-style quiz */
+.qstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.qs{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.qs b{display:block;font:800 1.5rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.qs span{font:600 .7rem var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.qctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.qctl select,.qjump input{font:500 .9rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.qctl select{flex:1 1 220px;min-width:0}
+.qjump{display:flex;gap:6px}
+.qjump input{width:110px}
+.qcard{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--bg)}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.qtag{font:600 .76rem var(--body);background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:4px 10px}
+.qpos{font:600 .78rem var(--mono);color:var(--muted)}
+.qz .q{font:600 1.1rem var(--body);margin:12px 0 14px}
+.qz .opts{display:grid;gap:8px}
+.qz .opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--paper);font-weight:500}
+.qz .opt .L{flex:none;width:26px;height:26px;border-radius:7px;background:var(--code);font:600 .8rem/26px var(--mono);text-align:center}
+.qz .opt:disabled{opacity:1;cursor:default}
+.qz .opt.ok{background:var(--ok-soft);border-color:var(--ok)}
+.qz .opt.no{background:var(--bad-soft);border-color:var(--bad)}
+.qz .why{margin-top:12px;font-size:.95rem;border-radius:10px;padding:10px 12px}
+.qz .why.ok{background:var(--ok-soft)}.qz .why.no{background:var(--bad-soft)}
+.qnav{display:flex;justify-content:space-between;margin-top:16px}
+@media (max-width:600px){.qstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.src{font-size:.82rem;color:var(--muted)}
+.src a{color:var(--teal)}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:0}nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);flex-direction:row;overflow-x:auto;padding-block:10px;max-height:none;border-bottom:1px solid var(--line)}nav.rail .brand{display:none}nav.rail a{white-space:nowrap}.jgrid,.sim,.mx{grid-template-columns:minmax(0,1fr)}section.ch{padding:20px 16px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#pkt,.flip .in{transition:none}.lk.anim{animation:none}}
+
+nav.rail .home{font:600 .8rem var(--mono);color:var(--teal);margin-bottom:10px;padding:0 10px}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.pkt{transition:transform .8s cubic-bezier(.5,0,.3,1),opacity .3s}
+.pkt circle{fill:var(--accent)}.pkt.bad circle{fill:var(--bad)}
+.kv{margin-bottom:10px}
+.jd{line-height:1.55}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim label select,.sim label input.wide{display:block;margin-top:4px;width:100%;max-width:320px}
+.inline-sel{font:inherit;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.kpis.co{margin-top:0}
+.tree{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.tq{font:700 1.15rem var(--display);margin-bottom:10px}
+.crumbs{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;font-size:.88rem;color:var(--muted)}
+.leaf .big2{color:var(--teal);font-size:1.6rem}
+.deep details{border:1px solid var(--line);border-radius:12px;background:var(--bg);margin-bottom:8px}
+.deep summary{cursor:pointer;padding:12px 14px;font-weight:600;display:flex;justify-content:space-between;gap:10px}
+.deep .cnt{font:600 .72rem var(--mono);color:var(--muted);white-space:nowrap}
+.deep ul{margin:0;padding:0 18px 12px 34px}
+.deep li{margin:5px 0}
+.qz .sub{margin-bottom:14px}
+table.mini{border-collapse:collapse;font-size:.9rem;margin:8px 0}table.mini td,table.mini th{border:1px solid var(--line);padding:5px 9px;text-align:left}
+.kpis.co .v{font:700 1.05rem/1.35 var(--mono);overflow-wrap:anywhere}
+.kpi.w{grid-column:1/-1}.kpi.w .v{font-size:.92rem}
+/*MEM-CSS*/
+.memf{border:1px dashed var(--accent);border-radius:12px;background:var(--paper);padding:9px 13px;margin:8px 0;font-size:.93rem;line-height:1.5}
+.memf p{margin:0;max-width:none}.memf p+p{margin-top:4px}
+.memf .mk{font:600 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--teal);margin-right:4px}
+.memf .mk.mm{color:var(--accent)}
+li .memf{margin:6px 0 2px}
+.memgrp{margin-top:12px;display:grid;gap:2px}
+.t-mem h3{margin:22px 0 6px;font:700 1.1rem var(--display)}
+.t-mem.cov .memf p+p{filter:blur(6px);cursor:pointer;user-select:none}
+.t-mem.cov .memf.rev p+p{filter:none}
+</style>
+<style>
+/* Additions for the new bibles: lesson chapters, scope + mnemonic callouts, arrow diagrams, reworded retries. */
+.callout.scope{border-left-color:var(--teal);background:var(--teal-soft)}
+.callout.scope .sl{display:block;font:600 .72rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--teal);margin-bottom:2px}
+.mnem{border:1px dashed var(--accent);border-radius:12px;padding:10px 14px;margin:12px 0;background:var(--bg)}
+.mnem .ml{display:block;font:600 .72rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.lsvg{max-width:760px;margin:12px 0 14px}
+.lsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.lsteps li{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg);max-width:78ch}
+.lsteps .lt{display:block;font:600 .7rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.lsteps pre{margin:8px 0 2px;font-size:12px}
+.wire.a{stroke:var(--muted);stroke-width:1.5}
+.wire.a.bad{stroke:var(--bad);stroke-dasharray:5 4}
+.wire.a.ok{stroke:var(--teal)}
+.ahd{fill:var(--muted)}
+.wl{font:500 10px var(--mono);fill:var(--muted)}
+.node.k-acc rect{fill:var(--accent-soft);stroke:var(--accent)}
+.node.k-ok rect{fill:var(--ok-soft);stroke:var(--ok)}
+.node.k-bad rect{fill:var(--bad-soft);stroke:var(--bad)}
+.node.k-teal rect{fill:var(--teal-soft);stroke:var(--teal)}
+.node.on rect{stroke:var(--accent);stroke-width:3}
+.retry{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fixed{font:600 .8rem var(--mono);color:var(--ok)}
+.qtag.alt{background:var(--teal-soft);color:var(--teal)}
+</style>
+<script src="explain/tutor.js"></script><script src="explain/practice.js"></script><script src="explain/cost.js"></script>
+</head>
+<body>
+<div class="shell"><nav class="rail" id="rail" aria-label="Chapters"></nav><main id="main"></main></div>
+<script id="bible-data">window.D={
+code:"COST",short:"COST",title:"Cost Optimization, Migration & Well-Architected",
+tagline:"Pricing and data transfer rules, NAT vs endpoints, public IPv4, purchase options recap, storage levers, Cost Explorer, Budgets, billing alarms, Cost Anomaly Detection, CUR 2.0, cost allocation tags, consolidated billing, Pricing Calculator, Compute Optimizer, Trusted Advisor, Support plans, 7 Rs, MGN, DMS, Well-Architected, exam scenario patterns",
+h1:"What does it cost, how do we move it, and is it built well?",
+intro:"The last bible. First the price rules (compute, storage and, above all, data transfer), then the tools that let you see, cap and tune the bill. Then the tools that move servers and databases into AWS, the Well-Architected Framework that judges the result, and a final chapter that turns every earlier bible into exam answer patterns. Every chapter says where each thing lives.",
+hooks:["data in = free, out = paid","billing alarm = us-east-1","tags must be activated","7 Rs: rehost = MGN"],
+chapters:[
+{type:"story",nav:"Why cost",title:"Why cost and migration matter, in four panels",sub:"The problem first.",panels:[
+ ["🧾","The bill is a usage log","Every request, every GB stored and every GB moved becomes a line item, like usage-based billing on a serverless host."],
+ ["💸","Surprises hurt","A forgotten test cluster, a NAT gateway full of S3 traffic or chatty traffic between AZs can cost more than the app itself."],
+ ["🧭","See, cap, tune","AWS gives tools to <i>see</i> the bill (Cost Explorer), to <i>cap</i> it (Budgets) and to <i>tune</i> it (Compute Optimizer, Trusted Advisor), plus tools to <i>move</i> workloads in (MGN, DMS)."],
+ ["🏁","The last bible","This page ties the course together: for each exam scenario, which option is cheapest, most resilient or least work to run."]],
+ svg:{w:640,h:170,nodes:[{id:"use",x:10,y:60,w:150,h:50,t:"your usage",s:"compute, GB, traffic"},{id:"bill",x:210,y:60,w:150,h:50,t:"the bill",s:"line items",k:"acc"},
+  {id:"see",x:430,y:8,w:200,h:44,t:"see",s:"Cost Explorer · CUR",k:"teal"},{id:"cap",x:430,y:63,w:200,h:44,t:"cap",s:"Budgets · alarms",k:"teal"},{id:"tune",x:430,y:118,w:200,h:44,t:"tune",s:"Compute Optimizer · TA",k:"teal"}],
+  wires:[["use","bill","metered"],["bill","see"],["bill","cap"],["bill","tune"]]},
+ scope:"Billing lives at the <b>account</b> level (and, with Organizations, at the <b>management account</b> for the whole organization). It's not Regional: one bill covers every Region. Prices themselves can differ <b>per Region</b>.",
+ mn:"<b>“Bill the Accountant”</b>: a man named Bill holding one giant receipt that covers the whole globe.",
+ callout:"<b>Web dev picture:</b> think of your hosting provider's usage dashboard: requests, GB-hours and egress, each with a meter."},
+
+{type:"lesson",nav:"Pricing basics",title:"How AWS pricing works",sub:"Three meters run all the time.",
+ steps:[
+ ["Context","On premises you buy servers up front and pay for them even when idle. In AWS you rent by the second, hour or GB: <b>pay-as-you-go</b>. Stop or delete a resource and its meter stops."],
+ ["Three cost drivers","Almost every line on the bill is one of three things: <b>compute</b> (instance-seconds, Lambda GB-seconds), <b>storage</b> (GB-month) and <b>data transfer</b> (GB moved out). Many services also charge per request (for example S3 PUT and GET)."],
+ ["Three ways to pay less","<b>Commit</b> (Reserved Instances, Savings Plans), <b>use more</b> (volume tiers: the per-GB price drops as usage grows, as with S3 storage) and <b>pick the right size and class</b> (rightsizing, storage classes)."],
+ ["Region matters","The same instance type can cost a different amount in each Region. Choose a Region for latency, compliance and features first, then price."],
+ ["Managed = less work","A managed service (RDS, Fargate, Lambda) may cost more per hour than a self-run EC2 server, but saves the people time of patching and scaling. The exam calls this <b>operational overhead</b>."],
+ ["🆕 Free Tier today","New accounts now get <b>USD 100 in credits</b> at sign-up, plus up to USD 100 more for completing activities, and choose a <b>Free account plan</b> (up to 6 months, no charges until you upgrade) or a <b>Paid account plan</b>. Over 30 services keep an <b>always free</b> monthly allowance. Older guides describe a “12 months free” tier."]],
+ svg:{w:640,h:220,nodes:[{id:"c",x:20,y:15,w:190,h:50,t:"compute",s:"per second / hour",k:"teal"},{id:"s",x:20,y:85,w:190,h:50,t:"storage",s:"per GB-month",k:"teal"},{id:"t",x:20,y:155,w:190,h:50,t:"data transfer",s:"per GB out",k:"teal"},
+  {id:"bill",x:280,y:85,w:130,h:50,t:"your bill",s:"pay-as-you-go",k:"acc"},{id:"save",x:470,y:85,w:160,h:50,t:"pay less",s:"commit · size · tiers",k:"ok"}],
+  wires:[["c","bill"],["s","bill"],["t","bill"],["bill","save","then"]]},
+ scope:"Prices are set <b>per Region</b> (and some per AZ, such as Spot). The bill itself is per <b>account</b>, or per <b>organization</b> with consolidated billing.",
+ mn:"<b>“Three meters on a wall”</b>: a COMPUTER clock, a STORAGE box scale and a TRANSFER pipe gauge, all spinning on one wall."},
+
+{type:"stepper",nav:"Data transfer",title:"Data transfer: who pays for which bytes?",sub:"Follow the bytes from one EC2 instance. This is the most tested price rule.",
+ svg:{w:640,h:330,zones:[[10,10,420,310,"Region A"]],
+  nodes:[{id:"peer",x:30,y:30,w:170,h:50,t:"EC2, same AZ",s:"private IP: free",k:"ok"},{id:"ec2b",x:250,y:30,w:170,h:50,t:"EC2 in AZ-b",s:"charged both ways",k:"bad"},
+   {id:"app",x:140,y:140,w:170,h:50,t:"EC2 in AZ-a",s:"your app",k:"acc"},
+   {id:"reg",x:30,y:255,w:170,h:50,t:"other Region",s:"out of source paid"},
+   {id:"net",x:460,y:140,w:170,h:50,t:"internet",s:"in free · out paid"},{id:"cf",x:460,y:255,w:170,h:50,t:"CloudFront",s:"origin fetch free",k:"teal"}],
+  wires:[["app","peer"],["app","ec2b","cross-AZ"],["app","reg","inter-Region"],["app","net","egress"],["cf","net","cheaper egress","ok"]]},
+ steps:[
+ {at:"net",on:["app","net"],t:"Data IN is free",d:"Data coming <b>into</b> AWS from the internet is <b>free</b>. Uploads, ingest, backups sent in: no transfer charge.",kv:[["Internet → AWS","free",1]]},
+ {at:"net",t:"Data OUT to the internet is paid",d:"Data going <b>out</b> to the internet is charged per GB, with a tiered price that drops at high volume. The first <b>100 GB per month</b> out to the internet is free, added up across all services and Regions (except China and GovCloud).",kv:[["AWS → internet","per GB",1],["Free each month","100 GB, all services"]]},
+ {at:"peer",on:["app","peer"],t:"Same AZ, private IP: free",d:"Two resources in the <b>same AZ</b> talking over <b>private IP addresses</b> pay nothing for the transfer. If they talk through public or Elastic IPs, it's charged even inside the Region.",kv:[["Same AZ + private IP","free",1],["Via public IP","charged"]]},
+ {at:"ec2b",on:["app","ec2b"],bad:true,t:"Across AZs: charged both ways",d:"Traffic between <b>Availability Zones</b> in the same Region is charged per GB <b>in each direction</b>: the sender pays for out and the receiver pays for in. Multi-AZ designs are worth it for resilience, but chatty cross-AZ traffic adds up.",kv:[["AZ-a ↔ AZ-b","paid out and in",1]]},
+ {at:"reg",on:["app","reg"],t:"Across Regions: paid out of the source",d:"Data sent to <b>another Region</b> (cross-Region replication, peering, copies) is charged per GB by the <b>source</b> Region. Arriving in the destination is free. Inter-Region costs more than inter-AZ.",kv:[["Region A → B","paid by A",1],["Arriving in B","free"]]},
+ {at:"cf",on:["cf","net"],t:"CloudFront saves egress",d:"Fetching from an AWS origin (S3, ALB, EC2) <b>to CloudFront</b> is free, and CloudFront's per-GB price to users is usually lower than serving straight from the Region. Cached hits also skip the origin entirely.",kv:[["Origin → CloudFront","free",1],["Edge → users","CloudFront per GB"]]},
+ {at:"app",t:"Design rules that save money",d:"Keep traffic <b>private</b> (private IPs, VPC endpoints). Keep chatty tiers in the same AZ when resilience allows. Put <b>CloudFront</b> in front of public content. Replicate across Regions only when a requirement asks for it.",kv:[["Cheapest path","private, same AZ, cached",1]]}],
+ scope:"Transfer prices are per <b>source Region</b>. The 100 GB free egress allowance is per <b>account</b> (organization-wide with consolidated billing), across all Regions.",
+ mn:"<b>“Mailbox in, toll road out”</b>: letters drop into your MAILBOX for free, but every truck leaving town pays a TOLL."},
+
+{type:"lesson",nav:"NAT & IPv4",title:"NAT gateway cost, endpoints and public IPv4",sub:"Three hidden line items the exam loves.",
+ steps:[
+ ["Context","Private subnets reach the internet and AWS APIs through a <b>NAT gateway</b> (networking bibles). It works, but it bills in two ways."],
+ ["NAT gateway cost","A NAT gateway charges <b>per hour</b> it exists and <b>per GB processed</b>, on top of normal data transfer. One NAT gateway per AZ (for resilience) means one hourly charge per AZ."],
+ ["Gateway endpoint: free","A <b>gateway VPC endpoint</b> exists only for <b>S3 and DynamoDB</b>. It has <b>no hourly charge and no per-GB charge</b>. Send S3 traffic through it instead of the NAT gateway and that NAT processing cost disappears."],
+ ["Interface endpoint","An <b>interface endpoint</b> (AWS PrivateLink) works for most other services. It charges per hour per AZ plus per GB, but it keeps traffic private and is often cheaper than NAT for heavy AWS API traffic."],
+ ["🆕 Public IPv4 charge","Since <b>February 1, 2024</b>, every public IPv4 address costs <b>USD 0.005 per hour</b>, whether it's in use or idle (EC2 public IPs, Elastic IPs, NAT gateways, load balancers, Site-to-Site VPN tunnels). Older guides say only <b>idle</b> Elastic IPs cost money."],
+ ["Cutting IPv4 cost","Use fewer public IPs: put instances in private subnets behind one load balancer or CloudFront, release unused Elastic IPs, and use IPv6 where possible (no charge for IPv6 addresses)."]],
+ svg:{w:640,h:230,zones:[[10,10,250,210,"private subnet"]],nodes:[{id:"ec2",x:30,y:90,w:200,h:50,t:"EC2 (private)",s:"calls S3 and the web",k:"acc"},
+  {id:"nat",x:300,y:20,w:150,h:50,t:"NAT gateway",s:"$ / hour + $ / GB",k:"bad"},{id:"gw",x:300,y:160,w:150,h:50,t:"gateway endpoint",s:"free",k:"ok"},
+  {id:"net",x:490,y:20,w:140,h:50,t:"internet",s:"websites, APIs"},{id:"s3",x:490,y:160,w:140,h:50,t:"S3 / DynamoDB",s:"same Region"}],
+  wires:[["ec2","nat"],["nat","net"],["ec2","gw","S3 traffic"],["gw","s3","free","ok"]]},
+ scope:"A NAT gateway lives in <b>one AZ</b> (in a public subnet). A gateway endpoint belongs to <b>one VPC</b> and is used through route tables in <b>one Region</b>. The public IPv4 charge is per <b>address, per hour</b>.",
+ mn:"<b>“The GNAT bites twice”</b>: a NAT gateway GNAT bites once per hour and once per GB, while the GATE to S3 swings open for free."},
+
+{type:"lesson",nav:"Compute options",title:"Compute purchase options, recap",sub:"Which way to pay for which workload. Full detail in the EC2 bible.",
+ steps:[
+ ["Context","Compute is usually the biggest line. The EC2 bible taught every purchase option; here is when to use each, as cost questions phrase it."],
+ ["On-Demand","No commitment, highest price, per second (Linux). Use for <b>short, spiky or unpredictable</b> workloads and for anything you'll stop soon."],
+ ["Reserved Instances","Commit to an instance configuration for <b>1 or 3 years</b>: up to <b>72%</b> off. Use for <b>steady</b> 24/7 servers. RDS, ElastiCache and others have their own reserved options (RDS bible)."],
+ ["Savings Plans","Commit to a <b>$/hour</b> spend for 1 or 3 years. <b>Compute Savings Plans</b>: up to 66%, any family, Region, OS, and also <b>Fargate and Lambda</b>. <b>EC2 Instance Savings Plans</b>: up to 72%, one family in one Region. Most flexible way to commit."],
+ ["Spot","Spare capacity at up to <b>90%</b> off, but AWS can take it back with a 2-minute notice. Use for <b>fault-tolerant, interruptible</b> work: batch, CI builds, rendering, stateless web tiers in an Auto Scaling group."],
+ ["Dedicated","Dedicated Hosts (whole physical server) for <b>per-socket or per-core licenses</b> (BYOL) and compliance; Dedicated Instances for hardware isolation. Most expensive; pick them only when the question names licensing or isolation."],
+ ["🆕 Database Savings Plans","Since <b>December 2025</b>: commit $/hour for <b>1 year</b> across Aurora, RDS, DynamoDB, ElastiCache, DocumentDB, Neptune, Keyspaces, Timestream and DMS. Up to <b>35%</b> off serverless and up to <b>20%</b> off provisioned instances, flexible across engines and Regions. Not combinable with RDS RIs for the same usage."],
+ ["Rightsize first","Order of work: <b>turn off</b> what's idle (dev and test only needed 40 of 168 hours a week: about 75% saved), <b>rightsize</b>, then <b>commit</b> (RI/SP) for the steady base, and use <b>Spot</b> for the rest that can be interrupted."]],
+ svg:{w:640,h:240,nodes:[{id:"base",x:10,y:15,w:200,h:50,t:"steady 24/7 base",s:"runs all year"},{id:"spike",x:10,y:95,w:200,h:50,t:"spikes, short jobs",s:"unpredictable"},{id:"batch",x:10,y:175,w:200,h:50,t:"interruptible work",s:"batch · CI · stateless"},
+  {id:"sp",x:330,y:15,w:300,h:50,t:"Savings Plans / RIs",s:"1 or 3 years · up to 72%",k:"ok"},{id:"od",x:330,y:95,w:300,h:50,t:"On-Demand",s:"no commitment · full price",k:"teal"},{id:"spot",x:330,y:175,w:300,h:50,t:"Spot",s:"up to 90% · 2-min notice",k:"acc"}],
+  wires:[["base","sp"],["spike","od"],["batch","spot"]]},
+ scope:"Standard RIs can be <b>zonal</b> (one AZ, reserves capacity) or <b>regional</b> (discount only). Compute Savings Plans apply across <b>all Regions</b>; EC2 Instance Savings Plans to <b>one Region</b>. With consolidated billing, discounts are shared across the <b>organization</b>.",
+ mn:"<b>“Commit, Spot, Demand”</b>: a SAVINGS PIGGY for the steady base, SPOT the dog for interruptible chores, and an ON-DEMAND TAXI for surprise trips."},
+
+{type:"lesson",nav:"Storage levers",title:"Storage cost levers",sub:"S3, EBS and EFS: the easy wins.",
+ steps:[
+ ["Context","Storage is billed per GB-month, forever, until you delete it. Old data quietly piles up. Each storage bible taught a lever; here they are in one place."],
+ ["S3: lifecycle rules","For <b>known</b> access patterns, a <b>lifecycle rule</b> moves objects to cheaper classes over time (Standard → Standard-IA → Glacier classes) and expires old ones. Also expire <b>noncurrent versions</b> and <b>abort incomplete multipart uploads</b>."],
+ ["S3: Intelligent-Tiering","For <b>unknown or changing</b> access patterns, <b>S3 Intelligent-Tiering</b> moves each object between tiers automatically. No retrieval fees, a small monitoring fee per object."],
+ ["EBS: gp2 → gp3","<b>gp3</b> costs up to <b>20% less per GB</b> than gp2 and lets you set IOPS and throughput separately from size. You can change the type in place with <b>Elastic Volumes</b>, no downtime."],
+ ["EBS: clean up","Delete <b>unattached</b> volumes (state <i>available</i>): they bill even with no instance. Delete or archive <b>old snapshots</b>; <b>EBS Snapshots Archive</b> stores rarely used snapshots at up to 75% lower cost. <b>Data Lifecycle Manager</b> automates snapshot retention."],
+ ["EFS: lifecycle","An <b>EFS lifecycle policy</b> moves files that haven't been read for a set time to <b>Infrequent Access</b> and then <b>Archive</b>, which cost far less per GB."],
+ ["Pick the right service","Shared files for Linux: EFS. Block disk for one instance: EBS. Objects and backups: S3. Picking the wrong one (EFS for cold archives) is the most expensive mistake of all."]],
+ svg:{w:640,h:230,nodes:[{id:"s3",x:10,y:15,w:180,h:50,t:"S3 objects",s:"known vs unknown use"},{id:"ebs",x:10,y:90,w:180,h:50,t:"EBS volumes",s:"gp2 · snapshots"},{id:"efs",x:10,y:165,w:180,h:50,t:"EFS files",s:"rarely read files"},
+  {id:"lc",x:270,y:15,w:360,h:50,t:"lifecycle rules / Intelligent-Tiering",s:"cheaper class over time",k:"ok"},{id:"gp3",x:270,y:90,w:360,h:50,t:"gp3 · delete unattached · archive",s:"up to 20% less per GB",k:"ok"},{id:"ia",x:270,y:165,w:360,h:50,t:"lifecycle to IA and Archive",s:"EFS lifecycle policy",k:"ok"}],
+  wires:[["s3","lc"],["ebs","gp3"],["efs","ia"]]},
+ scope:"An S3 bucket and its lifecycle rules are <b>Regional</b>. An EBS volume lives in <b>one AZ</b>; its snapshots are <b>Regional</b> (stored in S3). An EFS file system is <b>Regional</b> (or One Zone).",
+ mn:"<b>“Spring cleaning robot”</b>: a robot sweeps old boxes to the BASEMENT (cheaper class), swaps GEE-PEE-TWO tires for lighter GEE-PEE-THREE ones, and bins every unplugged disk."},
+
+{type:"lesson",nav:"Cost Explorer",title:"AWS Cost Explorer",sub:"See where the money goes.",
+ steps:[
+ ["Context","Before you can cut costs, you need to see them, like opening your analytics dashboard before optimizing a slow page."],
+ ["What","<b>Cost Explorer</b> is a free console tool with graphs of your costs and usage. Filter and group by service, account, Region, usage type, tag or cost category, by day or month."],
+ ["History and forecast","It shows up to the last <b>13 months</b> of history plus the current month, and 🆕 <b>forecasts the next 18 months</b> (older guides say 12 months). Data refreshes at least once every 24 hours."],
+ ["Recommendations","It gives <b>Reserved Instance</b> and <b>Savings Plans purchase recommendations</b> from your past usage, and <b>utilization</b> and <b>coverage</b> reports for the ones you own. It also shows EC2 rightsizing recommendations."],
+ ["Cost","The console is free. The Cost Explorer <b>API</b> costs USD 0.01 per paginated request. Once enabled, it can't be disabled."],
+ ["🆕 Ask in plain words","Cost Explorer now has an AI assistant: ask a question about your costs in your own words and it updates the charts and explains the drivers."]],
+ svg:{w:640,h:210,nodes:[{id:"past",x:20,y:20,w:170,h:50,t:"13 months back",s:"history",k:"teal"},{id:"ce",x:235,y:80,w:170,h:50,t:"Cost Explorer",s:"filter · group · graph",k:"acc"},{id:"fut",x:450,y:20,w:170,h:50,t:"18 months ahead",s:"forecast"},
+  {id:"rec",x:20,y:145,w:170,h:50,t:"RI / SP advice",s:"what to buy"},{id:"use",x:450,y:145,w:170,h:50,t:"utilization",s:"and coverage reports"}],
+  wires:[["past","ce"],["ce","fut"],["ce","rec"],["ce","use"]]},
+ scope:"Cost Explorer works per <b>account</b>; in the <b>management account</b> it shows the whole organization. It isn't Regional: it covers all Regions.",
+ mn:"<b>“Columbus with a telescope”</b>: an explorer looks THIRTEEN miles back and EIGHTEEN miles ahead."},
+
+{type:"lesson",nav:"Budgets",title:"AWS Budgets",sub:"Set a limit, get warned, even act.",
+ steps:[
+ ["Context","Cost Explorer shows the past. You also want a warning <b>before</b> the month ends badly, like a rate limiter that alerts at 80% of quota."],
+ ["What","<b>AWS Budgets</b> lets you set a target and get alerts when <b>actual</b> or <b>forecasted</b> spend crosses a threshold (for example 80% of USD 500)."],
+ ["Budget types","<b>Cost</b> budgets, <b>usage</b> budgets (hours, GB), <b>RI utilization</b> and <b>RI coverage</b> budgets, and <b>Savings Plans utilization</b> and <b>coverage</b> budgets. Periods: daily, monthly, quarterly, yearly or a custom range."],
+ ["Alerts","Notifications go to <b>email</b> addresses and/or an <b>SNS topic</b> (and from SNS to chat apps). Budgets data updates up to three times a day, so alerts can lag a little behind real spend."],
+ ["Budget actions","A budget can <b>act</b>, automatically or after your approval: apply an <b>IAM policy</b> (for example deny launching instances), apply an <b>SCP</b> to an account, or <b>stop specific EC2 or RDS instances</b>."],
+ ["Filters","A budget can track the whole account or filter by service, linked account, Region, tag or cost category, so each team gets its own budget."]],
+ svg:{w:640,h:220,nodes:[{id:"spend",x:20,y:85,w:150,h:50,t:"spend",s:"actual / forecast"},{id:"b",x:225,y:85,w:150,h:50,t:"budget",s:"threshold 80%",k:"acc"},
+  {id:"mail",x:450,y:10,w:180,h:44,t:"email / SNS",s:"alert people"},{id:"iam",x:450,y:88,w:180,h:44,t:"IAM policy / SCP",s:"block new resources",k:"bad"},{id:"stop",x:450,y:166,w:180,h:44,t:"stop EC2 / RDS",s:"chosen instances",k:"bad"}],
+  wires:[["spend","b","crosses"],["b","mail","notify"],["b","iam","action"],["b","stop","action"]]},
+ scope:"A budget belongs to the <b>account</b> that creates it. From the <b>management account</b> you can budget any member account and apply an SCP to it, but you can't stop EC2 or RDS instances in another account.",
+ mn:"<b>“The BUDGIE alarm”</b>: a BUDGIE parrot squawks at EIGHTY percent, then locks the toy box (IAM policy) or puts the robots to sleep (stop EC2/RDS)."},
+
+{type:"lesson",nav:"Alarms & anomalies",title:"Billing alarms and Cost Anomaly Detection",sub:"Two more ways to hear about spend early.",
+ steps:[
+ ["Context","Budgets are one guard. Two others come up on the exam: a plain <b>CloudWatch billing alarm</b> and machine-learning <b>Cost Anomaly Detection</b>."],
+ ["Billing alarm","Turn on <b>Receive CloudWatch Billing Alerts</b> in Billing preferences. AWS then publishes the <b>EstimatedCharges</b> metric to CloudWatch several times a day. Create an alarm on it with an SNS notification."],
+ ["us-east-1 only","Billing metric data is stored in <b>US East (N. Virginia), us-east-1</b>, and represents worldwide charges. You must switch the console to us-east-1 to create the alarm."],
+ ["Alarm limits","A billing alarm fires on <b>actual</b> estimated charges only; it doesn't forecast. In an organization, the management (payer) account must enable billing alerts to see member accounts' charges."],
+ 
+ ["Cost Anomaly Detection","<b>Cost Anomaly Detection</b> uses <b>machine learning</b> to learn your normal spend pattern (with weekly and monthly seasonality) and alerts on unusual spikes, with no threshold to set."],
+ ["How it works","You create <b>monitors</b> (all AWS services, or by linked account, cost category or cost allocation tag) and <b>alert subscriptions</b> (individual alerts or daily/weekly summaries, by email or SNS). It runs about three times a day and shows a <b>root cause</b> (service, account, Region, usage type)."]],
+ svg:{w:640,h:220,nodes:[{id:"bill",x:20,y:85,w:150,h:50,t:"charges",s:"all Regions"},{id:"cw",x:230,y:20,w:190,h:50,t:"CloudWatch alarm",s:"us-east-1 only",k:"acc"},{id:"ad",x:230,y:150,w:190,h:50,t:"Anomaly Detection",s:"machine learning",k:"teal"},
+  {id:"sns",x:480,y:20,w:150,h:50,t:"SNS topic",s:"email, chat"},{id:"rc",x:480,y:150,w:150,h:50,t:"root cause",s:"service · account"}],
+  wires:[["bill","cw","EstimatedCharges"],["bill","ad"],["cw","sns","threshold"],["ad","rc","spike"]]},
+ scope:"Billing metrics live only in <b>us-east-1</b>, but they cover charges from <b>every Region</b>. Cost Anomaly Detection is account- or organization-level (not Regional).",
+ mn:"<b>“Alarm clock in Virginia”</b>: BILL's alarm clock only rings in VIRGINIA, while ANNA MOLLY the detective sniffs out odd spikes with a robot nose."},
+
+{type:"lesson",nav:"CUR & exports",title:"Cost and Usage Report (CUR 2.0) and Data Exports",sub:"Every line item, as files you can query.",
+ steps:[
+ ["Context","Cost Explorer graphs are great for people. For deep analysis you want raw rows, like exporting your database to run SQL on it."],
+ ["What","The <b>AWS Cost and Usage Report (CUR)</b> is the <b>most detailed</b> billing data AWS offers: one row per line item, by hour, day or month, with resource IDs and tags."],
+ ["Where it goes","Reports are delivered as files to an <b>S3 bucket</b> you choose. You query them with <b>Amazon Athena</b> (SQL over files in S3) or visualize them in <b>Amazon QuickSight</b> (dashboards)."],
+ ["🆕 CUR 2.0 and Data Exports","Today you create the report in <b>AWS Data Exports</b>. <b>CUR 2.0</b> is the recommended version: a fixed schema, and you pick only the columns (and, by API, rows with SQL) you need. The older one is now called <b>legacy CUR</b>."],
+ ["Other exports","Data Exports can also export <b>FOCUS</b> format (an open billing standard), <b>cost optimization recommendations</b>, and <b>carbon emissions</b> data, or deploy a ready-made QuickSight cost dashboard."],
+ ["Exam rule","“Most granular cost data”, “hourly line items”, “query costs with SQL”: the answer is <b>CUR (Data Exports) to S3 + Athena</b>."]],
+ svg:{w:640,h:200,nodes:[{id:"bill",x:10,y:75,w:140,h:50,t:"billing data",s:"every line item"},{id:"de",x:190,y:75,w:150,h:50,t:"Data Exports",s:"CUR 2.0 · FOCUS",k:"acc"},{id:"s3",x:380,y:75,w:110,h:50,t:"S3 bucket",s:"report files"},
+  {id:"ath",x:520,y:15,w:110,h:50,t:"Athena",s:"SQL"},{id:"qs",x:520,y:135,w:110,h:50,t:"QuickSight",s:"dashboards"}],
+  wires:[["bill","de"],["de","s3","delivers"],["s3","ath"],["s3","qs"]]},
+ scope:"A data export is set up in one <b>account</b> (the management account sees the whole organization) and delivers to <b>one S3 bucket</b>, which lives in one Region.",
+ mn:"<b>“The CURATOR's archive”</b>: a museum CURATOR files every receipt into an S3 BUCKET, and ATHENA the owl reads them with SQL glasses."},
+
+{type:"lesson",nav:"Cost tags",title:"Cost allocation tags and cost categories",sub:"Split one bill by team, project or environment.",
+ steps:[
+ ["Context","One bill for 40 teams is useless unless you can say which team spent what, like tagging analytics events with a user ID."],
+ ["What","A <b>tag</b> is a key-value label on a resource (for example <code>Project=checkout</code>). A <b>cost allocation tag</b> is a tag key you have <b>activated</b> for billing, so costs can be grouped by it."],
+ ["Two kinds","<b>User-defined</b> tags are ones you create; in reports they show with the <code>user:</code> prefix. <b>AWS-generated</b> tags are created by AWS, with the <code>aws:</code> prefix, such as <code>aws:createdBy</code> (who created the resource)."],
+ ["Activate them","Tags don't appear in Cost Explorer or the CUR until you <b>activate</b> each one in the <b>Billing and Cost Management console</b>, done in the <b>management account</b> (or a standalone account). They can take up to <b>24 hours</b> to appear."],
+ ["Not retroactive","Activated tags apply to costs <b>from then on</b>, so tag and activate early. (A backfill request can apply them to earlier months.) Enforce tagging with <b>tag policies</b> in Organizations or SCP conditions."],
+ ["Cost categories","<b>Cost categories</b> are rules that group costs into business buckets (for example “Team A” = these accounts + this tag). They appear in Cost Explorer, Budgets and the CUR."]],
+ svg:{w:640,h:220,nodes:[{id:"r1",x:20,y:20,w:170,h:50,t:"EC2 instance",s:"Project=checkout"},{id:"r2",x:20,y:150,w:170,h:50,t:"S3 bucket",s:"Project=checkout"},
+  {id:"act",x:240,y:85,w:170,h:50,t:"activate tag",s:"management account",k:"acc"},{id:"ce",x:460,y:20,w:170,h:50,t:"Cost Explorer",s:"group by Project"},{id:"cur",x:460,y:150,w:170,h:50,t:"CUR 2.0",s:"user:Project column"}],
+  wires:[["r1","act"],["r2","act"],["act","ce","after ~24 h"],["act","cur"]]},
+ scope:"Tags sit on <b>individual resources</b> (in their Region). Activation is an <b>account-level</b> billing setting, done in the <b>management account</b> for the whole organization.",
+ mn:"<b>“Luggage tags need a stamp”</b>: suitcases wear USER tags or AWS-printed tags, but the airport ignores them until the BILLING desk STAMPS them (activate)."},
+
+{type:"lesson",nav:"Org billing",title:"Consolidated billing and the Pricing Calculator",sub:"One bill for many accounts, and an estimate before you build.",
+ steps:[
+ ["Context","The IAM bible taught AWS Organizations. One of its oldest features is <b>consolidated billing</b>: one payer for many accounts."],
+ ["One bill","The <b>management account</b> receives and pays <b>one bill</b> for all member accounts, and can see each account's costs. Consolidated billing itself is free."],
+ ["Volume discounts","Usage is <b>combined</b> across accounts for tiered pricing. Ten accounts each storing a little in S3 reach the cheaper per-GB tiers together."],
+ ["RI and SP sharing","By default, <b>Reserved Instance and Savings Plans discounts are shared</b> across all accounts in the organization: unused RI hours in one account cover matching usage in another. The management account can turn sharing off per account. 🆕 Since November 2025, <b>group sharing</b> can keep discounts within chosen groups of accounts first."],
+ ["Pricing Calculator","<b>AWS Pricing Calculator</b> estimates the cost of an architecture <b>before</b> you build it. The public website needs no account."],
+ ["🆕 In-console calculator","An <b>in-console</b> Pricing Calculator can also use your own discounts and commitments: <b>workload estimates</b> (free) for one app, and <b>bill estimates</b> for the whole consolidated bill (management or standalone account; 5 free per month, then USD 2 each)."]],
+ svg:{w:640,h:230,nodes:[{id:"mgmt",x:220,y:15,w:200,h:50,t:"management account",s:"pays one bill",k:"acc"},{id:"a1",x:20,y:160,w:170,h:50,t:"account Dev",s:"spare RI hours"},{id:"a2",x:235,y:160,w:170,h:50,t:"account Prod",s:"uses them",k:"ok"},{id:"a3",x:450,y:160,w:170,h:50,t:"account Data",s:"S3 usage pooled"}],
+  wires:[["a1","mgmt"],["a2","mgmt"],["a3","mgmt"],["a1","a2","RI sharing","ok"]]},
+ scope:"Consolidated billing is an <b>organization</b>-level feature, handled by the <b>one management account</b>. RI/SP sharing crosses <b>accounts</b>; a zonal RI still only matches usage in its <b>AZ</b>.",
+ mn:"<b>“One wallet for the family”</b>: the ORGANIST pays every pipe's bill from ONE WALLET, and a spare RAIN-DEER (RI) from one child pulls another child's sled."},
+
+{type:"lesson",nav:"Optimizers",title:"Compute Optimizer and Cost Optimization Hub",sub:"AWS tells you what's oversized or idle.",
+ steps:[
+ ["Context","Most servers are oversized “just in case”. Measuring real use and resizing is called <b>rightsizing</b>, like profiling a container and lowering its memory limit."],
+ ["What","<b>AWS Compute Optimizer</b> uses machine learning on CloudWatch metrics to recommend the right size or type, and finds <b>idle</b> resources. You must <b>opt in</b> first; the default analysis is free."],
+ ["What it covers","EC2 instances, EC2 Auto Scaling groups, EBS volumes, Lambda functions, ECS services on Fargate, commercial software licenses, RDS and Aurora databases, and 🆕 more: NAT gateways, DynamoDB, ElastiCache, MemoryDB, DocumentDB, WorkSpaces and SageMaker."],
+ ["Lookback","By default it analyzes the last <b>14 days</b> of metrics. The paid <b>enhanced infrastructure metrics</b> option extends that to <b>93 days</b>. For EC2 memory advice, install the CloudWatch agent (memory isn't a default metric)."],
+ ["Findings","Each resource is labelled, for example <b>over-provisioned</b>, <b>under-provisioned</b> or <b>optimized</b>, with up to 3 options and the projected cost and risk. It also suggests moving to Graviton (Arm) instance types."],
+ ["Cost Optimization Hub","<b>Cost Optimization Hub</b> gathers every recommendation (rightsizing, idle resources, Savings Plans, RIs) across accounts and Regions in one ranked list, with savings estimated using your own discounts."]],
+ svg:{w:640,h:210,nodes:[{id:"cw",x:20,y:80,w:160,h:50,t:"CloudWatch",s:"14 days of metrics"},{id:"co",x:230,y:80,w:180,h:50,t:"Compute Optimizer",s:"opt in · ML",k:"acc"},
+  {id:"over",x:460,y:10,w:170,h:44,t:"over-provisioned",s:"shrink it",k:"bad"},{id:"ok",x:460,y:85,w:170,h:44,t:"optimized",k:"ok"},{id:"hub",x:460,y:156,w:170,h:44,t:"Optimization Hub",s:"all advice, ranked",k:"teal"}],
+  wires:[["cw","co"],["co","over"],["co","ok"],["co","hub","feeds"]]},
+ scope:"Compute Optimizer is opted in per <b>account</b>, or for the whole <b>organization</b> from the management account, and shows findings across <b>Regions</b>.",
+ mn:"<b>“The COMPUTER OPTOMETRIST”</b>: an eye doctor checks each server's eyes over FOURTEEN days (NINETY-THREE with paid glasses) and says “too big” or “just right”."},
+
+{type:"lesson",nav:"Trusted Advisor",title:"AWS Trusted Advisor",sub:"An automated checklist for your account.",
+ steps:[
+ ["Context","Imagine a linter for your whole AWS account: it scans settings and flags problems with a fix."],
+ ["What","<b>AWS Trusted Advisor</b> inspects your account against AWS best practices and shows checks as green, yellow (investigate) or red (action recommended)."],
+ ["Six categories","<b>Cost optimization</b>, <b>Performance</b>, <b>Security</b>, <b>Fault tolerance</b>, <b>Service limits</b> (quotas) and <b>Operational excellence</b>."],
+ ["Basic Support gets","All <b>Service limits</b> checks, plus a few <b>Security</b> and <b>Fault tolerance</b> checks: S3 bucket permissions, security groups with unrestricted ports, MFA on the root account, public EBS and RDS snapshots, STS global endpoint use."],
+ ["Full checks","The <b>full set</b> of checks (500+), the Trusted Advisor <b>API</b> and EventBridge integration need a paid plan: 🆕 <b>Business Support+</b>, <b>Enterprise Support</b> or <b>Unified Operations</b> (older guides: Business or Enterprise)."],
+ ["Cost checks examples","Idle load balancers, underused EC2 instances, unassociated Elastic IPs, underused EBS volumes, idle RDS instances, RI and Savings Plans opportunities."]],
+ svg:{w:640,h:220,nodes:[{id:"acct",x:20,y:85,w:150,h:50,t:"your account",s:"settings, usage"},{id:"ta",x:230,y:85,w:170,h:50,t:"Trusted Advisor",s:"best-practice checks",k:"acc"},
+  {id:"basic",x:460,y:15,w:170,h:50,t:"Basic plan",s:"limits + few checks"},{id:"full",x:460,y:150,w:170,h:50,t:"paid plans",s:"all checks + API",k:"ok"}],
+  wires:[["acct","ta","scanned"],["ta","basic"],["ta","full"]]},
+ scope:"Trusted Advisor runs per <b>account</b>; the <b>organizational view</b> (from the management account) combines all member accounts. Checks cover resources in all Regions.",
+ mn:"<b>“The TRUSTY ADVISOR owl”</b>: Cats Prefer Sunny Fields, Simply Obviously = Cost, Performance, Security, Fault tolerance, Service limits, Operational excellence."},
+
+{type:"lesson",nav:"Support plans",title:"AWS Support plans",sub:"Who answers when production is down. 🆕 The line-up changed.",
+ steps:[
+ ["Context","When something breaks you may need AWS engineers, like a paid SLA with your hosting company. Support plans set how fast and how much help you get."],
+ ["Basic (free)","Every account: account and billing questions, service quota increases, docs, forums, AWS Health, and the core Trusted Advisor checks. <b>No technical support cases</b>."],
+ ["🆕 Business Support+","24/7 phone, web and chat with Cloud Support Engineers, AI-powered assistance, under <b>30 minutes</b> for business-critical system down, full Trusted Advisor and the Support API. From USD 29 per month per account."],
+ ["🆕 Enterprise Support","Everything in Business Support+, plus a designated <b>Technical Account Manager (TAM)</b>, up to <b>15-minute</b> response for production-critical cases, AWS Security Incident Response and strategic reviews. Minimum lowered to USD 5,000 per month."],
+ ["🆕 Unified Operations","The top plan: a designated TAM and Domain Specialist Engineers, under 5-minute engagement for critical incidents, architecture guidance and event management."],
+ ["🆕 Retired plans","<b>Developer</b>, <b>Business</b> and <b>Enterprise On-Ramp</b> stopped taking new customers in December 2025 and are <b>discontinued January 1, 2027</b> (except AWS GovCloud). Older guides list Basic, Developer, Business, Enterprise On-Ramp and Enterprise. Exam rule that still holds: <b>a TAM means Enterprise-level</b>; full Trusted Advisor means a paid plan."],
+ ["Root-only","Changing the Support plan is a <b>root-user-only</b> task (IAM bible)."]],
+ svg:{w:640,h:240,nodes:[{id:"b",x:20,y:180,w:140,h:50,t:"Basic",s:"free · no cases"},{id:"bp",x:175,y:125,w:140,h:50,t:"Business+",s:"<30 min critical",k:"teal"},{id:"e",x:330,y:70,w:140,h:50,t:"Enterprise",s:"TAM · 15 min",k:"acc"},{id:"uo",x:485,y:15,w:145,h:50,t:"Unified Ops",s:"TAM + specialists",k:"acc"}],
+  wires:[["b","bp","more help"],["bp","e"],["e","uo"]]},
+ scope:"A Support plan is bought per <b>account</b> (Enterprise-level plans can cover the accounts of an organization). It's not Regional.",
+ mn:"<b>“BASIC, BUSY-PLUS, ENTERPRISE, UNIFIED”</b>: a support ladder where only the top two rungs have a TAM (Technical Account Manager) holding the rope."},
+
+{type:"lesson",nav:"The 7 Rs",title:"Migration strategies: the 7 Rs",sub:"Seven ways to treat each application.",
+ steps:[
+ ["Context","A company moving to AWS has hundreds of apps. For each one it picks a strategy, like choosing for each legacy page: delete it, leave it, copy it over or rewrite it in React."],
+ ["Retire","Turn the app <b>off</b>: nobody uses it. Cheapest migration of all."],
+ ["Retain","Keep it where it is <b>for now</b> (recently upgraded, compliance, not ready). Revisit later."],
+ ["Rehost","<b>Lift and shift</b>: move servers as they are to EC2. Fastest at scale. Tool: <b>AWS Application Migration Service (MGN)</b>."],
+ ["Relocate","Move a whole <b>VMware</b> environment to the cloud as it is, with no new hardware and no app changes (VMware Cloud on AWS, Amazon EVS)."],
+ ["Replatform","<b>Lift, tinker and shift</b>: small changes for a cloud benefit without touching the core code, for example moving a self-run MySQL to <b>Amazon RDS</b>, or an app to Elastic Beanstalk."],
+ ["Repurchase","<b>Drop and shop</b>: replace the app with a different product, usually <b>SaaS</b> (an on-premises CRM becomes a SaaS CRM)."],
+ ["Refactor","<b>Re-architect</b> for cloud-native features: microservices, serverless (Lambda), containers, purpose-built databases. Most effort, biggest long-term benefit in agility and scale."]],
+ svg:{w:640,h:250,nodes:[{id:"app",x:240,y:100,w:160,h:50,t:"one application",s:"pick one R",k:"acc"},
+  {id:"r1",x:10,y:10,w:140,h:40,t:"Retire"},{id:"r2",x:10,y:105,w:140,h:40,t:"Retain"},{id:"r3",x:10,y:200,w:140,h:40,t:"Rehost",k:"teal"},
+  {id:"r4",x:250,y:10,w:140,h:40,t:"Relocate"},{id:"r5",x:250,y:200,w:140,h:40,t:"Replatform",k:"teal"},
+  {id:"r6",x:490,y:55,w:140,h:40,t:"Repurchase"},{id:"r7",x:490,y:155,w:140,h:40,t:"Refactor",k:"teal"}],
+  wires:[["app","r1"],["app","r2"],["app","r3"],["app","r4"],["app","r5"],["app","r6"],["app","r7"]]},
+ scope:"The 7 Rs are decided <b>per application</b> (or per group of servers), not per account or Region.",
+ mn:"<b>“Seven Rs on a moving van”</b>: RETIRE the junk, RETAIN the piano, REHOST the boxes as they are, RELOCATE the whole VMware room, REPLATFORM with new handles, REPURCHASE a new sofa, REFACTOR the house into a modern build."},
+
+{type:"stepper",nav:"Migration tools",title:"The migration toolbox, step by step",sub:"Discover, plan, move servers, move data, special cases.",
+ svg:{w:640,h:330,nodes:[{id:"onp",x:10,y:20,w:170,h:50,t:"on-premises DC",s:"servers, DBs, files"},{id:"ads",x:235,y:20,w:170,h:50,t:"Discovery Service",s:"agent / agentless",k:"teal"},{id:"plan",x:460,y:20,w:170,h:50,t:"plan the waves",s:"Hub or Transform"},
+  {id:"mgn",x:10,y:140,w:170,h:50,t:"MGN",s:"servers: rehost",k:"acc"},{id:"dms",x:235,y:140,w:170,h:50,t:"DMS",s:"databases",k:"acc"},{id:"files",x:460,y:140,w:170,h:50,t:"DataSync / Snow",s:"files, bulk data",k:"acc"},
+  {id:"vm",x:10,y:260,w:170,h:50,t:"VMware stacks",s:"relocate"},{id:"aws",x:235,y:260,w:170,h:50,t:"running on AWS",s:"EC2 · RDS · S3",k:"ok"},{id:"mf",x:460,y:260,w:170,h:50,t:"mainframes",s:"Transform"}],
+  wires:[["onp","ads","inventory"],["ads","plan"],["mgn","aws"],["dms","aws"],["files","aws"],["vm","aws"],["mf","aws"]]},
+ steps:[
+ {at:"ads",on:["onp","ads"],t:"1. Discover what you have",d:"<b>AWS Application Discovery Service</b> collects server specs, utilization and network dependencies. <b>Agentless</b> collector: a VM in your VMware vCenter, collects VM data without touching each server. <b>Discovery Agent</b>: installed on each server (physical or virtual), also collects running processes and network connections.",kv:[["Agentless","VMware VMs, no install",1],["Agent","each server, processes + connections"]]},
+ {at:"plan",t:"2. Plan and track",d:"<b>AWS Migration Hub</b> was the single place to track migrations across tools. 🆕 It stopped accepting new customers on <b>November 7, 2025</b>, and Migration Hub and Application Discovery Service <b>retire on March 31, 2027</b>. AWS recommends <b>AWS Transform</b> (AI agents for migration and modernization) instead. Older guides still show Migration Hub as the answer for “track migrations in one place”.",kv:[["Migration Hub","closed to new customers",1],["Retires","Mar 31, 2027"],["Replacement","AWS Transform"]]},
+ {at:"mgn",t:"3. Rehost servers with MGN",d:"<b>AWS Application Migration Service (MGN)</b> does lift-and-shift. An <b>AWS Replication Agent</b> on each source server does <b>continuous block-level replication</b> to lightweight replication servers in a <b>staging area subnet</b> in your VPC. You launch <b>test</b> instances, then a <b>cutover</b> with minutes of downtime. Works for physical, virtual and other-cloud servers.",kv:[["Strategy","rehost",1],["Method","continuous block-level replication"],["Downtime","minutes at cutover"]]},
+ {at:"mgn",t:"MGN replaced older tools",d:"MGN replaces <b>CloudEndure Migration</b> and <b>AWS Server Migration Service (SMS)</b>, both discontinued. 🆕 The service is now branded <b>AWS Transform MGN</b> in the docs; its agentless replication option ends on December 15, 2027.",kv:[["Old tools","CloudEndure Migration, SMS",1]]},
+ {at:"dms",t:"4. Move databases with DMS",d:"<b>AWS Database Migration Service (DMS)</b> copies data between databases while the source <b>stays online</b>. Next chapter walks through it.",kv:[["Source during migration","stays usable",1]]},
+ {at:"files",t:"5. Move files and bulk data",d:"Online: <b>AWS DataSync</b> (NFS, SMB, HDFS, S3 to S3, EFS, FSx). Offline, huge data or no network: the <b>Snow Family</b> devices. Both are taught in the FS bible, including Snow's current availability.",kv:[["Online","DataSync",1],["Offline","Snow Family (FS bible)"]]},
+ {at:"vm",t:"6. VMware and mainframes",d:"<b>VMware Cloud on AWS</b> runs your VMware stack on AWS hardware (relocate). 🆕 <b>Amazon Elastic VMware Service (EVS)</b>, generally available since August 2025, runs VMware Cloud Foundation inside your own VPC. <b>AWS Mainframe Modernization</b> helps move mainframe COBOL apps; 🆕 its managed runtime closed to new customers and AWS now points to <b>AWS Transform for mainframe</b>.",kv:[["VMware","VMware Cloud on AWS / EVS",1],["Mainframe","AWS Transform for mainframe"]]}],
+ scope:"MGN, DMS and DataSync are <b>Regional</b>: you pick the target Region. MGN's replication servers run in a <b>staging subnet</b> (one AZ) of your VPC. Discovery data is kept in your home Region.",
+ mn:"<b>“The MAGNET truck”</b>: ADS takes inventory with a clipboard, the MAGNET (MGN) lifts whole servers block by block, and DIRECT-MESSAGE pigeons (DMS) fly the database rows."},
+
+{type:"stepper",nav:"DMS",title:"AWS DMS: migrating a database with little downtime",sub:"Step through one migration, then the schema question.",
+ svg:{w:640,h:320,nodes:[{id:"src",x:10,y:30,w:170,h:50,t:"source DB",s:"Oracle on premises"},{id:"ri",x:235,y:30,w:170,h:50,t:"replication instance",s:"or DMS Serverless",k:"acc"},{id:"tgt",x:460,y:30,w:170,h:50,t:"target DB",s:"Aurora PostgreSQL"},
+  {id:"full",x:10,y:150,w:170,h:50,t:"full load",s:"copy existing rows"},{id:"cdc",x:235,y:150,w:170,h:50,t:"CDC",s:"stream new changes",k:"teal"},{id:"cut",x:460,y:150,w:170,h:50,t:"cutover",s:"point app at target",k:"ok"},
+  {id:"sct",x:120,y:260,w:200,h:50,t:"schema conversion",s:"DMS SC or SCT"},{id:"homo",x:370,y:260,w:200,h:50,t:"same engine?",s:"no conversion needed"}],
+  wires:[["src","ri","source endpoint"],["ri","tgt","target endpoint"],["full","cdc","then"],["cdc","cut","in sync"],["sct","tgt","schema first"]]},
+ steps:[
+ {at:"src",t:"Endpoints",d:"DMS connects to a <b>source endpoint</b> and a <b>target endpoint</b>. Sources include Oracle, SQL Server, MySQL, PostgreSQL, MongoDB, S3 and more; targets include RDS, Aurora, Redshift, DynamoDB, S3, Kinesis and more. One endpoint must be on AWS.",kv:[["Rule","at least one endpoint on AWS",1]]},
+ {at:"ri",t:"Replication instance or Serverless",d:"The work runs on a <b>replication instance</b>, a managed EC2 instance you size; choose <b>Multi-AZ</b> for a standby in another AZ. Or use <b>DMS Serverless</b>: DMS provisions and scales the capacity for you, so there's no instance to size.",kv:[["Provisioned","replication instance (Multi-AZ option)",1],["No sizing","DMS Serverless"]]},
+ {at:"full",t:"Full load",d:"The task first copies all <b>existing data</b> from source to target, creating tables as needed. Alone, this suits migrations that can accept an outage.",kv:[["Full load","existing rows",1]]},
+ {at:"cdc",t:"Change data capture (CDC)",d:"<b>Full load + CDC</b> captures changes on the source while the full load runs, then keeps streaming them, so source and target stay in sync. The source database <b>stays online</b> the whole time.",kv:[["Full load + CDC","near-zero downtime",1],["CDC only","after a native bulk load"]]},
+ {at:"cut",t:"Cutover",d:"When the target has caught up, stop writes briefly, let the last changes flow, and point the app at the target. Downtime is minutes.",kv:[["Downtime","minutes",1]]},
+ {at:"homo",t:"Homogeneous: same engine",d:"MySQL → RDS for MySQL, or Oracle → RDS for Oracle: the schema already fits, so <b>no schema conversion</b> is needed. DMS (or native tools) moves the data.",kv:[["Schema conversion","not needed",1]]},
+ {at:"sct",t:"Heterogeneous: different engines",d:"Oracle → Aurora PostgreSQL, or SQL Server → MySQL: tables, views, stored procedures and functions must be <b>converted first</b>. Use <b>DMS Schema Conversion</b> (managed, in the DMS console, now with generative AI help for some engine pairs) or the downloadable <b>AWS Schema Conversion Tool (SCT)</b>, which supports more engine pairs. Then DMS moves the data.",kv:[["Step 1","convert schema (DMS SC / SCT)",1],["Step 2","DMS moves data"]]}],
+ scope:"A replication instance lives in <b>one AZ</b> of a VPC (Multi-AZ adds a standby in a second AZ). DMS is a <b>Regional</b> service.",
+ mn:"<b>“Direct Messages, then a scooter”</b>: DIRECT-MESSAGE pigeons (DMS) carry every row and then every new change (CDC), but if the languages differ, a SCOOTER translator (SCT) rewrites the schema first."},
+
+{type:"lesson",nav:"Well-Architected",title:"The AWS Well-Architected Framework",sub:"Six pillars, each with its design principles, plus the tool that reviews you.",
+ steps:[
+ ["Context","How do you know an architecture is good? AWS wrote it down: the <b>Well-Architected Framework</b>, a set of pillars, questions and best practices, like a code-review checklist for cloud designs."],
+ ["Operational excellence","Run and improve systems. Principles: organize teams around business outcomes; implement observability; <b>safely automate</b> (operations as code); make <b>frequent, small, reversible changes</b>; refine procedures often; anticipate failure; learn from every event; use managed services."],
+ ["Security","Protect data and systems. Principles: a strong identity foundation (<b>least privilege</b>); maintain <b>traceability</b>; apply security at <b>all layers</b>; automate security; protect data <b>in transit and at rest</b>; keep people away from data; prepare for security events."],
+ ["Reliability","Recover and meet demand. Principles: <b>automatically recover</b> from failure; <b>test recovery</b> procedures; <b>scale horizontally</b> to reduce the impact of one failure; <b>stop guessing capacity</b>; manage change through automation."],
+ ["Performance efficiency","Use resources efficiently. Principles: democratize advanced technologies (use managed services); <b>go global in minutes</b>; use <b>serverless</b>; experiment more often; consider mechanical sympathy (pick the tech that fits the access pattern)."],
+ ["Cost optimization","Deliver value at the lowest price. Principles: implement cloud financial management; adopt a <b>consumption model</b> (pay only for what you use); measure overall efficiency; <b>stop spending on undifferentiated heavy lifting</b>; analyze and attribute expenditure."],
+ ["Sustainability","Reduce environmental impact. Principles: understand your impact; set sustainability goals; <b>maximize utilization</b>; adopt newer, more efficient hardware and software; 🆕 the current framework adds “align the computational approach to the problem” and “minimize the footprint of data”, where older versions say “use managed services” and “reduce downstream impact”. Sustainability became the 6th pillar in 2021."],
+ ["Tool and lenses","The <b>AWS Well-Architected Tool</b> (free, in the console) lets you define a <b>workload</b>, answer the pillar questions, and get a list of <b>high and medium risk issues</b> with an improvement plan; save <b>milestones</b> to track progress. <b>Lenses</b> add questions for one domain (Serverless, SaaS, Data Analytics, Machine Learning and more); you can also write <b>custom lenses</b>."]],
+ svg:{w:640,h:230,nodes:[{id:"wa",x:220,y:10,w:200,h:44,t:"Well-Architected",s:"6 pillars",k:"acc"},
+  {id:"p1",x:10,y:95,w:200,h:40,t:"Operational excellence"},{id:"p2",x:220,y:95,w:200,h:40,t:"Security"},{id:"p3",x:430,y:95,w:200,h:40,t:"Reliability"},
+  {id:"p4",x:10,y:175,w:200,h:40,t:"Performance efficiency"},{id:"p5",x:220,y:175,w:200,h:40,t:"Cost optimization",k:"teal"},{id:"p6",x:430,y:175,w:200,h:40,t:"Sustainability"}],
+  wires:[["wa","p1"],["wa","p2"],["wa","p3"]]},
+ scope:"The Framework is guidance, not a service. The <b>Well-Architected Tool</b> is a console service where workloads are saved per <b>account</b> and <b>Region</b>, and can be shared with other accounts.",
+ mn:"<b>“Old Seals Rarely Pay Cash, Surely”</b> = Operational excellence, Security, Reliability, Performance efficiency, Cost optimization, Sustainability."},
+
+{type:"compare",nav:"Tools side by side",title:"Every cost tool, side by side",sub:"★ marks rows the exam loves.",cols:["Does what","Key fact","Scope / where"],rows:[
+ ["Cost Explorer",1,"Graphs past costs, forecasts","13 months back, 🆕 18 ahead; RI/SP recommendations","Account or whole org (management account)"],
+ ["AWS Budgets",1,"Alerts on actual or forecast; actions","Cost, usage, RI, SP budgets; IAM policy / SCP / stop EC2-RDS","Account; email or SNS"],
+ ["CloudWatch billing alarm",1,"Alarm on EstimatedCharges","Actual charges only, no forecast","us-east-1 only"],
+ ["Cost Anomaly Detection",1,"ML spots unusual spend","Monitors + alert subscriptions, root cause","Account or org"],
+ ["CUR 2.0 (Data Exports)",1,"Most detailed line items","Delivered to S3; query with Athena","One S3 bucket"],
+ ["Cost allocation tags",1,"Group costs by tag","Must be activated; user: vs aws: prefix","Management account activates"],
+ ["Pricing Calculator",0,"Estimate before you build","Public site; 🆕 in-console bill estimates","No account needed (public)"],
+ ["Compute Optimizer",1,"Rightsizing and idle resources","Opt in; 14 days (93 paid)","Account or org, all Regions"],
+ ["Trusted Advisor",1,"Best-practice checks, 6 categories","Full checks need a paid Support plan","Account; org view"],
+ ["Cost Optimization Hub",0,"All savings advice in one list","Uses your discounts","Account or org"]]},
+
+{type:"tree",nav:"Which tool?",title:"Pick the right cost or migration tool",sub:"Answer the questions; get the tool with the reason.",root:{q:"What do you need?",opts:[
+ ["To know about spend",{q:"How?",opts:[["Alert when a set amount is crossed or forecast",{a:"AWS Budgets",why:"Thresholds on actual or forecasted cost, to email or SNS, with optional actions."}],["Alert on unusual spikes with no threshold",{a:"Cost Anomaly Detection",why:"Machine learning learns the normal pattern and flags anomalies with a root cause."}],["Simple alarm on the total bill",{a:"CloudWatch billing alarm in us-east-1",why:"EstimatedCharges metric lives only in N. Virginia."}]]}],
+ ["To analyze or split costs",{q:"How deep?",opts:[["Graphs, trends, a forecast",{a:"Cost Explorer",why:"Free console graphs, 13 months back and 18 ahead."}],["Every line item, queried with SQL",{a:"CUR 2.0 via Data Exports + Athena",why:"Most granular data, delivered to S3."}],["Costs per team or project",{a:"Activated cost allocation tags (or cost categories)",why:"Tags only show up in billing after activation."}]]}],
+ ["To cut costs",{q:"What kind?",opts:[["Oversized or idle servers",{a:"Compute Optimizer",why:"ML rightsizing from CloudWatch metrics."}],["A broad best-practice scan",{a:"Trusted Advisor",why:"Cost, security, fault tolerance, performance, limits, operational checks."}],["Steady 24/7 compute",{a:"Savings Plans or RIs",why:"Commit for 1 or 3 years for up to 72% off."}]]}],
+ ["To migrate",{q:"What are you moving?",opts:[["Servers, as they are",{a:"AWS Application Migration Service (MGN)",why:"Rehost with continuous block-level replication and short cutover."}],["A database",{a:"AWS DMS (+ DMS Schema Conversion / SCT if engines differ)",why:"Full load + CDC keeps the source online."}],["Files, online",{a:"AWS DataSync",why:"Managed online transfer to S3, EFS or FSx."}],["Find out what's running first",{a:"Application Discovery Service",why:"Agentless for VMware, agent for processes and dependencies."}]]}]]}},
+
+{type:"numbers",nav:"The numbers",title:"The numbers wall",sub:"Guess, then tap to flip.",cards:[
+ ["Free","in","Data transfer into AWS","From the internet into AWS costs nothing.","Out to the internet is paid."],
+ ["100","GB/month","Free egress to internet","Aggregated across all services and Regions (not China, GovCloud).","Per account / org."],
+ ["2×","directions","Cross-AZ transfer","Charged per GB in each direction.","Same AZ over private IP: free."],
+ ["$0.005","per hour","🆕 Public IPv4 address","Since Feb 1, 2024, in use or idle.","IPv6 addresses: no charge."],
+ ["0","$/GB","Gateway endpoint cost","S3 and DynamoDB only; no hourly or per-GB charge.","NAT: per hour + per GB."],
+ ["13","months","Cost Explorer history","Plus the current month.","Account or org level."],
+ ["18","months","🆕 Cost Explorer forecast","Older guides say 12.",""],
+ ["$0.01","per request","Cost Explorer API","Console use is free.",""],
+ ["3×","per day","Budgets refresh","Budgets data updates up to three times a day.","Anomaly Detection also ~3× a day."],
+ ["us-east-1","Region","Billing metric home","EstimatedCharges lives only in N. Virginia.","Covers all Regions' charges."],
+ ["24","hours","Tag activation delay","Activated cost allocation tags can take up to 24 h to appear.","Management account activates."],
+ ["14 / 93","days","Compute Optimizer lookback","14 days free default; 93 with paid enhanced metrics.",""],
+ ["6","categories","Trusted Advisor","Cost, performance, security, fault tolerance, service limits, operational excellence.","Full checks: paid plan."],
+ ["Jan 1, 2027","date","🆕 Old Support plans end","Developer, Business, Enterprise On-Ramp discontinued.","Basic, Business Support+, Enterprise, Unified Ops remain."],
+ ["15","minutes","Enterprise critical response","Business Support+: under 30 minutes for business-critical down.",""],
+ ["7","Rs","Migration strategies","Retire, retain, rehost, relocate, replatform, repurchase, refactor.",""],
+ ["Mar 31, 2027","date","🆕 Migration Hub retires","Also Application Discovery Service; closed to new customers Nov 7, 2025.","Use AWS Transform."],
+ ["6","pillars","Well-Architected","Ops excellence, security, reliability, performance, cost, sustainability.","Sustainability added 2021."],
+ ["72 / 66 / 90","% max off","RI · Compute SP · Spot","EC2 Instance SP also 72%.","🆕 Database SP: up to 35%."],
+ ["20%","less per GB","gp3 vs gp2","gp3 also sets IOPS and throughput separately.",""]]},
+
+{type:"deep",nav:"Nano facts",title:"Nano facts",sub:"Every small rule, grouped. Open what you need.",groups:[
+ {h:"Pricing and transfer",items:["Pay-as-you-go: compute (seconds/hours), storage (GB-month), data transfer (GB out), plus requests for some services.","Data in from the internet: free. Out to the internet: paid, first 100 GB a month free across services.","Same AZ over private IP: free. Over public or Elastic IP: charged, even in the same AZ.","Across AZs: charged per GB in each direction. Across Regions: charged by the source Region; arriving is free.","AWS origin to CloudFront: free; CloudFront to users is usually cheaper than direct egress.","S3 Transfer Acceleration and Direct Connect have their own per-GB prices; Direct Connect data out is cheaper than internet egress.","S3 Requester Pays makes the downloader pay for requests and transfer (S3 bible)."]},
+ {h:"Network cost traps",items:["NAT gateway: per hour + per GB processed, one per AZ for resilience.","Gateway endpoints (S3, DynamoDB): free; route S3 traffic through them instead of NAT.","Interface endpoints: per hour per AZ + per GB; private and often cheaper than NAT for AWS API traffic.","🆕 Public IPv4: USD 0.005 per hour for every address, in use or idle, since Feb 1, 2024. Amazon VPC IP Address Manager (IPAM) shows public IP insights.","Release idle Elastic IPs; use IPv6 or one load balancer in front of private instances."]},
+ {h:"Compute and storage levers",items:["Stop dev/test outside work hours: 40 of 168 hours is about 75% saved.","Rightsize first, then commit (Savings Plans / RIs), then Spot for interruptible work.","Graviton (Arm) instance types usually give better price-performance; Compute Optimizer suggests them.","Lambda and Fargate are covered by Compute Savings Plans.","🆕 Database Savings Plans (Dec 2025): 1 year, up to 35% serverless / 20% provisioned, across many database services.","S3: lifecycle for known patterns, Intelligent-Tiering for unknown; abort incomplete multipart uploads; expire noncurrent versions.","EBS: gp2 → gp3 (up to 20% less per GB), delete unattached volumes, archive old snapshots (up to 75% cheaper), Data Lifecycle Manager.","EFS: lifecycle policy to Infrequent Access and Archive."]},
+ {h:"Cost tools",items:["Cost Explorer: 13 months history, 🆕 18 months forecast, RI/SP recommendations, utilization and coverage reports, API USD 0.01 per request.","Budgets: cost, usage, RI utilization/coverage, SP utilization/coverage; actual or forecast alerts; email or SNS; actions: IAM policy, SCP, stop EC2/RDS.","CloudWatch billing alarm: enable billing alerts first; metric in us-east-1; actual charges only.","Cost Anomaly Detection: ML, monitors and alert subscriptions, root cause by service, account, Region and usage type.","CUR 2.0 in Data Exports: most granular, to S3, query with Athena, dashboards in QuickSight; also FOCUS and carbon exports.","Cost allocation tags: user: and aws: prefixes; activate in the Billing console of the management account; up to 24 h; not retroactive without backfill.","Cost categories: rule-based business groupings usable in Cost Explorer, Budgets and CUR.","Pricing Calculator: public site (no account); 🆕 in-console workload and bill estimates."]},
+ {h:"Optimizers and support",items:["Compute Optimizer: opt in; EC2, Auto Scaling groups, EBS, Lambda, ECS on Fargate, licenses, RDS/Aurora and more; 14 days default, 93 days paid; memory needs the CloudWatch agent.","Cost Optimization Hub: one ranked list of rightsizing, idle, SP and RI advice across accounts.","Trusted Advisor: 6 categories; Basic gets service limits + a few security and fault-tolerance checks; full checks + API need a paid plan.","🆕 Support plans now: Basic, Business Support+, Enterprise, Unified Operations. Developer, Business and Enterprise On-Ramp end Jan 1, 2027.","TAM = Enterprise Support or Unified Operations. AWS Health Dashboard shows events affecting your resources (all plans)."]},
+ {h:"Migration",items:["7 Rs: retire, retain, rehost, relocate, replatform, repurchase, refactor.","Application Discovery Service: agentless collector (VMware vCenter VMs) vs Discovery Agent (per server, processes and network connections).","🆕 Migration Hub and Application Discovery Service: closed to new customers Nov 7, 2025; retire Mar 31, 2027; use AWS Transform.","MGN: rehost; replication agent; continuous block-level replication into a staging subnet; test then cutover; replaced CloudEndure Migration and SMS.","DMS: source/target endpoints, replication instance (Multi-AZ option) or DMS Serverless; full load, full load + CDC, CDC only.","Homogeneous (same engine): no schema conversion. Heterogeneous: DMS Schema Conversion or AWS SCT first.","DMS can also migrate continuously for replication, not just one-time moves.","Files: DataSync online, Snow Family offline (FS bible). VMware: VMware Cloud on AWS, 🆕 Amazon EVS. Mainframes: 🆕 AWS Transform for mainframe."]},
+ {h:"Well-Architected",items:["6 pillars: operational excellence, security, reliability, performance efficiency, cost optimization, sustainability.","Well-Architected Tool: free; workloads, pillar questions, high/medium risk issues, improvement plan, milestones.","Lenses: Serverless, SaaS, Data Analytics, Machine Learning and others; custom lenses for your own rules.","Reliability favourites: automatic recovery, test recovery, scale horizontally, stop guessing capacity.","Cost favourites: consumption model, stop undifferentiated heavy lifting, attribute spend (tags)."]}]},
+
+{type:"traps",nav:"Trap cards",title:"Trap cards",sub:"Decide true or false, then tap.",cards:[
+ ["Transfer","Uploading data from the internet into S3 incurs a data transfer charge.","<b>False.</b> Data in from the internet is free. You pay for requests and storage, not inbound transfer."],
+ ["Transfer","Traffic between two EC2 instances in different AZs of the same Region is free.","<b>False.</b> Cross-AZ traffic is charged per GB in each direction."],
+ ["Transfer","Two instances in the same AZ talking over private IPs pay no transfer charge.","<b>True.</b> Same AZ + private IP is free; using public IPs would be charged."],
+ ["NAT","A gateway endpoint for S3 costs per hour like a NAT gateway.","<b>False.</b> Gateway endpoints (S3, DynamoDB) have no hourly or per-GB charge."],
+ ["IPv4","Only idle Elastic IP addresses are charged.","<b>False.</b> 🆕 Since Feb 2024 every public IPv4 address is charged, in use or idle."],
+ ["Alarms","You can create a billing alarm on EstimatedCharges in any Region.","<b>False.</b> Billing metrics live only in us-east-1."],
+ ["Tags","A tag added to resources appears in Cost Explorer automatically.","<b>False.</b> Each cost allocation tag must be activated in the Billing console first (up to 24 h to appear)."],
+ ["Budgets","AWS Budgets can only send emails.","<b>False.</b> Budget actions can apply an IAM policy or SCP, or stop EC2 and RDS instances."],
+ ["Budgets","A CloudWatch billing alarm can warn you about forecasted spend.","<b>False.</b> Billing alarms use actual charges; forecast alerts come from AWS Budgets."],
+ ["Optimizer","Compute Optimizer starts analyzing every account automatically.","<b>False.</b> You must opt in (per account or for the organization)."],
+ ["Trusted Advisor","Every account gets the full set of Trusted Advisor checks.","<b>False.</b> Basic gets service limits plus a few security checks; full checks need a paid Support plan."],
+ ["Billing","With consolidated billing, an RI bought in one account can discount matching usage in another account.","<b>True.</b> RI and Savings Plans discounts are shared across the organization by default."],
+ ["Migration","Moving Oracle to Aurora PostgreSQL needs only DMS.","<b>False.</b> Different engines need schema conversion first (DMS Schema Conversion or SCT), then DMS moves the data."],
+ ["Migration","Rehosting means rewriting the app as microservices.","<b>False.</b> Rehost is lift-and-shift with no code changes; rewriting is refactor."]]},
+
+{type:"triggers",nav:"Exam triggers",title:"Exam triggers",sub:"When the question says this, think that.",items:[
+ ["“Alert when monthly spend is forecast to exceed a limit”","AWS Budgets (forecasted alert)"],
+ ["“Automatically stop instances or block launches when over budget”","Budget actions (IAM policy / SCP / stop EC2-RDS)"],
+ ["“Detect unusual spend without setting thresholds”","Cost Anomaly Detection"],
+ ["“Billing alarm can't find the metric”","Switch to us-east-1 and enable billing alerts"],
+ ["“Most detailed cost data, query with SQL”","CUR 2.0 (Data Exports) to S3 + Athena"],
+ ["“Show costs per department or project”","Activate cost allocation tags (or cost categories)"],
+ ["“Recommend instance sizes from actual utilization”","AWS Compute Optimizer"],
+ ["“Reduce NAT gateway charges for S3 traffic”","S3 gateway VPC endpoint"],
+ ["“Reduce data transfer cost for global users of static content”","CloudFront in front of S3 / ALB"],
+ ["“Lift and shift hundreds of servers with minimal downtime”","AWS Application Migration Service (MGN)"],
+ ["“Migrate a database while it stays online”","DMS with full load + CDC"],
+ ["“Oracle to PostgreSQL”","DMS Schema Conversion / AWS SCT, then DMS"],
+ ["“Discover on-premises servers and their dependencies”","Application Discovery Service (agent for processes/connections)"],
+ ["“Designated Technical Account Manager”","Enterprise Support (or Unified Operations)"]]},
+
+{type:"triggers",nav:"Scenario patterns",title:"Exam scenario patterns across every bible",sub:"The keyword in the question picks the answer. Use this as the final review.",items:[
+ ["“MOST cost-effective” + steady 24/7 compute","Savings Plans / Reserved Instances (EC2 bible)"],
+ ["“MOST cost-effective” + can be interrupted, batch, flexible timing","Spot Instances (often in an Auto Scaling group)"],
+ ["“MOST cost-effective” + unpredictable, spiky, event-driven","Serverless: Lambda, API Gateway, DynamoDB on-demand, Aurora Serverless (SLS, DDB, RDS bibles)"],
+ ["“Data rarely accessed” / “archive for 7 years”","S3 lifecycle to Glacier Flexible / Deep Archive (S3 bible)"],
+ ["“Unknown or changing access pattern” for objects","S3 Intelligent-Tiering"],
+ ["“LEAST operational overhead”","Managed or serverless: Fargate over EC2 for containers, RDS over self-run DB, Lambda over cron servers, managed services over custom code"],
+ ["“Highly available” in one Region","Multi-AZ: ALB + Auto Scaling group across AZs, RDS Multi-AZ, Aurora, EFS (ELB, RDS, FS bibles)"],
+ ["“Survive a Region failure” / “lowest RTO”","Multi-Region: Aurora Global Database, DynamoDB global tables, Route 53 failover, warm standby or active-active (MON bible DR strategies)"],
+ ["“Decouple components” / “absorb traffic spikes”","SQS between tiers; SNS or EventBridge for fan-out (DEC bible)"],
+ ["“Reduce latency for global users”","CloudFront (cacheable HTTP) or Global Accelerator (TCP/UDP, static IPs) (EDGE bible)"],
+ ["“Private access to AWS services without internet”","VPC endpoints: gateway for S3/DynamoDB, interface for others (networking bibles)"],
+ ["“Encrypt with keys we control and audit”","KMS customer managed keys, CloudTrail logs key use (SEC bible)"],
+ ["“Who changed this resource?” vs “is it compliant?”","CloudTrail (API history) vs AWS Config (rules, history of configuration) (MON bible)"],
+ ["“Read-heavy database is slow”","Read replicas or ElastiCache in front (RDS, DDB bibles)"]]}
+],
+mem:[
+ {ch:"Why cost",f:"Billing Scope (one bill per account, or per organization via the management account; covers all Regions; prices differ per Region)",m:"BILL the accountant (billing) holds ONE giant receipt (one bill) for the whole GLOBE (all Regions), handed up to the ORGANIST (management account), though each CITY sets its own price tags (per-Region prices)."},
+ {ch:"Pricing basics",at:"Almost every line on the bill",f:"Three Cost Drivers (compute per second/hour, storage per GB-month, data transfer per GB out; plus requests)",m:"Three METERS on one wall: a COMPUTER clock ticks SECONDS (compute), a STORAGE scale weighs GB each MONTH (storage), and a TRANSFER pipe gauge counts GB flowing OUT (data transfer)."},
+ {ch:"Pricing basics",at:"Commit (Reserved Instances",f:"Ways to Pay Less (commit with RIs/Savings Plans; volume tiers; rightsize and pick the right class)",m:"Three COUPONS: a CONTRACT coupon (commit), a BULK coupon (volume tiers) and a TAILOR coupon (rightsize, right class)."},
+ {ch:"Pricing basics",at:"New accounts now get",f:"🆕 Free Tier Today (USD 100 credits at sign-up + up to USD 100 more; Free plan up to 6 months or Paid plan; 30+ always-free services)",m:"A new player gets a HUNDRED gold coins (USD 100) at the door and ANOTHER HUNDRED for quests (up to USD 100 more), then picks the FREE pass for SIX months (Free plan) or the PAID pass; THIRTY-plus fountains stay free forever (always free)."},
+ {ch:"Data transfer",f:"Data Transfer In vs Out (internet → AWS free; AWS → internet paid per GB; first 100 GB/month out free across all services and Regions)",m:"Your MAILBOX takes letters IN for free, but every truck going OUT pays a TOLL, except the first HUNDRED trucks each month (100 GB free egress)."},
+ {ch:"Data transfer",f:"Same AZ vs Cross-AZ vs Cross-Region (same AZ private IP free; public/Elastic IP charged; cross-AZ charged in each direction; cross-Region paid by the source Region)",m:"Neighbours in ONE BUILDING whisper for free over the PRIVATE hallway (same AZ, private IP), but shouting through the PUBLIC street costs (public IP). Between BUILDINGS (AZs) both sides pay a TWO-way toll, and between CITIES (Regions) the SENDER pays."},
+ {ch:"Data transfer",f:"CloudFront Transfer Savings (AWS origin → CloudFront free; CloudFront → users usually cheaper than direct egress; cache hits skip the origin)",m:"CLOUDY the delivery van (CloudFront) picks up from your WAREHOUSE for FREE (origin fetch) and delivers cheaper than your own trucks (lower egress)."},
+ {ch:"NAT & IPv4",at:"A NAT gateway charges",f:"NAT Gateway Cost (per hour + per GB processed, plus data transfer; one per AZ multiplies the hourly charge)",m:"The GNAT (NAT gateway) bites TWICE: once every HOUR it lives and once for every GB that flies through it, and each AZ keeps its own GNAT."},
+ {ch:"NAT & IPv4",at:"exists only for",f:"Gateway Endpoint Cost (S3 and DynamoDB only; no hourly or per-GB charge; replaces NAT for that traffic)",m:"The free GARDEN GATE (gateway endpoint) opens only to the S3 BUCKET shed and the DINOSAUR pen (S3, DynamoDB), and charges ZERO coins (free)."},
+ {ch:"NAT & IPv4",at:"An interface endpoint",f:"Interface Endpoint Cost (PrivateLink; per hour per AZ + per GB; private; most services)",m:"The INTERFACE door (interface endpoint) is a PRIVATE LINK tunnel to almost any shop, but it rents by the HOUR in each AZ and tolls each GB."},
+ {ch:"NAT & IPv4",at:"every public IPv4 address costs",f:"🆕 Public IPv4 Charge (USD 0.005 per hour per address, in use or idle, since Feb 1, 2024; IPv6 free)",m:"Since FEBRUARY (Feb 2024) every FOUR-eyed robot (IPv4) pays HALF A PENNY an HOUR (USD 0.005/h) whether it works or naps, while SIX-eyed robots (IPv6) ride free."},
+ {ch:"Compute options",at:"Short, spiky or unpredictable",f:"On-Demand Use (short, spiky, unpredictable workloads; no commitment; highest price)",m:"The ON-DEMAND TAXI is for SURPRISE trips (spiky, short): no contract, highest fare."},
+ {ch:"Compute options",at:"up to 72% off",f:"Reserved Instances & Savings Plans (1 or 3 years; RI and EC2 Instance SP up to 72%; Compute SP up to 66% incl. Fargate and Lambda; for steady workloads)",m:"The SAVINGS PIGGY takes a coin every hour for ONE or THREE years: the FAMILY piggy and the RAIN-DEER (EC2 Instance SP, RI) save SEVENTY-TWO (72%), the COMPUTER piggy saves SIXTY-SIX (66%) and also covers the FAR-GATE LAMB (Fargate, Lambda)."},
+ {ch:"Compute options",at:"Spare capacity at up to",f:"Spot Use (up to 90% off; 2-minute interruption notice; batch, CI, stateless, fault-tolerant)",m:"SPOT the dog sleeps in empty hotel rooms at NINETY percent off (90%) but gets a TWO-minute whistle to leave (2-min notice), so he only does chores that can pause (batch, CI, stateless)."},
+ {ch:"Compute options",at:"per-socket or per-core licenses",f:"Dedicated Hosts Use (per-socket/per-core BYOL licensing and compliance; most expensive)",m:"The DEDICATED HOST rents the WHOLE HOUSE so you can count every SOCKET (per-socket licenses, BYOL), the priciest stay in town."},
+ {ch:"Compute options",at:"Since December 2025",f:"🆕 Database Savings Plans (Dec 2025; 1-year $/hour commitment; up to 35% serverless, up to 20% provisioned; Aurora, RDS, DynamoDB, ElastiCache, DocumentDB, Neptune, Keyspaces, Timestream, DMS; not combined with RDS RIs for the same usage)",m:"Since DECEMBER (Dec 2025) a DATA-BASE PIGGY (Database SP) signs for ONE year only, saving THIRTY-FIVE (35%) on serverless and TWENTY (20%) on provisioned, and won't share a bed with the RDS RAIN-DEER (no RI stacking)."},
+ {ch:"Compute options",at:"Order of work",f:"Optimization Order (turn off idle → rightsize → commit for the base → Spot for interruptible; dev/test 40 of 168 hours ≈ 75% saved)",m:"First SWITCH OFF the lights (idle; FORTY of ONE-SIXTY-EIGHT hours saves SEVENTY-FIVE percent), then TAILOR the suit (rightsize), then sign the CONTRACT (commit), and let SPOT do the remaining chores (Spot)."},
+ {ch:"Storage levers",at:"For known access patterns",f:"S3 Lifecycle vs Intelligent-Tiering (lifecycle for known patterns; Intelligent-Tiering for unknown/changing; no retrieval fees, small monitoring fee)",m:"The LIFECYCLE BICYCLE follows a FIXED route (known pattern), while the INTELLIGENT TIGER sniffs each object and moves it itself (unknown pattern), charging a tiny COLLAR fee (monitoring) and no fetch fee."},
+ {ch:"Storage levers",at:"costs up to 20% less per GB",f:"EBS gp2 → gp3 (gp3 up to 20% cheaper per GB; IOPS and throughput set separately; change in place with Elastic Volumes)",m:"Swap the GEE-PEE-TWO tires for GEE-PEE-THREE ones: TWENTY percent cheaper (20% per GB), with a separate SPEED dial (IOPS, throughput), changed while driving (Elastic Volumes, no downtime)."},
+ {ch:"Storage levers",at:"Delete unattached volumes",f:"EBS Cleanup (unattached 'available' volumes still bill; delete or archive old snapshots, archive up to 75% cheaper; Data Lifecycle Manager automates)",m:"An UNPLUGGED disk (available volume) still pays RENT; old PHOTOS (snapshots) go to the ATTIC ARCHIVE at SEVENTY-FIVE percent off (75%), and the LIFECYCLE MANAGER robot (DLM) tidies them on a schedule."},
+ {ch:"Storage levers",at:"An EFS lifecycle policy",f:"EFS Lifecycle (move unread files to Infrequent Access, then Archive)",m:"ELVES (EFS) carry files nobody reads to the QUIET room (Infrequent Access) and then the ATTIC (Archive)."},
+ {ch:"Cost Explorer",at:"It shows up to the last",f:"🆕 Cost Explorer Range (13 months history + current month; forecast 18 months, older guides 12; refresh at least every 24 h)",m:"COLUMBUS the EXPLORER looks THIRTEEN miles back (13 months) and, with his new telescope, EIGHTEEN miles ahead (18-month forecast; it used to be TWELVE)."},
+ {ch:"Cost Explorer",at:"It gives Reserved Instance",f:"Cost Explorer Recommendations (RI and Savings Plans purchase recommendations; utilization and coverage reports; rightsizing)",m:"COLUMBUS also hands out a SHOPPING list for RAIN-DEER and PIGGIES (RI/SP recommendations) and a REPORT CARD on how well you use them (utilization, coverage)."},
+ {ch:"Cost Explorer",at:"The console is free",f:"Cost Explorer Pricing (console free; API USD 0.01 per paginated request; can't be disabled once enabled)",m:"Looking through COLUMBUS's telescope is FREE (console), but asking his PARROT by phone costs ONE CENT a call (API USD 0.01), and once he sets sail he never docks (can't disable)."},
+ {ch:"Budgets",at:"Budget types",f:"Budget Types (cost, usage, RI utilization, RI coverage, Savings Plans utilization, Savings Plans coverage; actual or forecasted alerts)",m:"The BUDGIE parrot watches SIX cages: COST, USAGE, two RAIN-DEER cages (RI utilization, coverage) and two PIGGY cages (SP utilization, coverage), squawking at what HAPPENED or what WILL happen (actual, forecast)."},
+ {ch:"Budgets",at:"Notifications go to",f:"Budget Alerts (email and/or SNS; data updates up to 3 times a day)",m:"The BUDGIE sends LETTERS (email) or rings the SNEEZE bell (SNS), and refreshes its count THREE times a day (3×/day)."},
+ {ch:"Budgets",at:"A budget can act",f:"Budget Actions (apply IAM policy, apply SCP, stop specific EC2 or RDS instances; automatic or after approval; can't stop instances in another account)",m:"When angry the BUDGIE LOCKS the toy box (IAM policy), drops a SCARY CAP on a whole account (SCP) or puts chosen ROBOTS to sleep (stop EC2/RDS), on its own or after you nod (automatic or approval)."},
+ {ch:"Alarms & anomalies",at:"Billing metric data is stored",f:"CloudWatch Billing Alarm (enable billing alerts first; EstimatedCharges metric only in us-east-1; covers worldwide charges; actual, no forecast)",m:"BILL's ALARM CLOCK (billing alarm) only rings in VIRGINIA (us-east-1) though it counts coins from the whole GLOBE, and it only rings for coins ALREADY spent (actual, no forecast)."},
+ {ch:"Alarms & anomalies",at:"uses machine learning",f:"Cost Anomaly Detection (ML learns normal spend with seasonality; monitors by service, account, cost category or tag; alerts individual or daily/weekly via email/SNS; root cause; ~3 times a day)",m:"ANNA MOLLY the DETECTIVE (Anomaly Detection) has a ROBOT NOSE (machine learning) that knows your normal smell, sniffs THREE times a day, and points at the CULPRIT (root cause) with no threshold to set."},
+ {ch:"CUR & exports",at:"is the most detailed",f:"Cost and Usage Report (most detailed billing data; hourly/daily/monthly line items with resource IDs and tags; delivered to S3; query with Athena, visualize in QuickSight)",m:"The CURATOR (CUR) files EVERY receipt (most detailed line items) into an S3 BUCKET, where ATHENA the owl reads them with SQL glasses and QUICKSIGHT paints them."},
+ {ch:"CUR & exports",at:"Today you create the report",f:"🆕 CUR 2.0 in Data Exports (recommended; fixed schema; choose columns, SQL row filters; old one = legacy CUR; also FOCUS and carbon exports)",m:"The CURATOR got a VERSION TWO badge (CUR 2.0) in the EXPORT office (Data Exports): a FIXED shelf layout (fixed schema) where you pick only the columns you want, while the OLD curator is now LEGACY."},
+ {ch:"Cost tags",at:"Two kinds",f:"User-defined vs AWS-generated Tags (user: prefix, created by you; aws: prefix, created by AWS, e.g. aws:createdBy)",m:"Luggage wears HAND-WRITTEN tags (user: prefix) or AIRLINE-PRINTED tags (aws: prefix) such as WHO-PACKED-IT (aws:createdBy)."},
+ {ch:"Cost tags",at:"until you activate each one",f:"Activating Cost Allocation Tags (each tag activated in the Billing console by the management account; up to 24 h to appear; not retroactive without backfill)",m:"The airport ignores luggage tags until the BILLING desk in HEAD OFFICE STAMPS them (activate, management account); the stamp dries in TWENTY-FOUR hours (24 h) and only counts for FUTURE trips (not retroactive)."},
+ {ch:"Cost tags",at:"are rules that group costs",f:"Cost Categories (rules mapping accounts/tags/services to business groups; used in Cost Explorer, Budgets, CUR)",m:"COST CATEGORIES are SORTING HATS that drop each charge into a HOUSE (business group) by rules."},
+ {ch:"Org billing",at:"receives and pays one bill",f:"Consolidated Billing (management account pays one bill; free; usage combined for volume tiers)",m:"The ORGANIST pays every pipe's bill from ONE WALLET (one bill), and all pipes' notes add up for a BULK discount (volume tiers)."},
+ {ch:"Org billing",at:"discounts are shared",f:"RI/SP Sharing (on by default across the organization; management account can turn it off per account; 🆕 group sharing since Nov 2025)",m:"Spare RAIN-DEER and PIGGY coins (RI/SP discounts) are SHARED by all the organ's pipes by default, the ORGANIST can fence one pipe off, and since NOVEMBER (Nov 2025) can share within TEAMS first (group sharing)."},
+ {ch:"Org billing",at:"estimates the cost of an architecture",f:"Pricing Calculator (estimate before building; public site needs no account; 🆕 in-console workload estimates free, bill estimates 5 free/month then USD 2)",m:"The PRICE CALCULATOR is a free FORTUNE TELLER on the street (public site, no account); inside the office (in-console) she reads your FULL bill FIVE times a month free and then charges TWO dollars a reading."},
+ {ch:"Optimizers",at:"uses machine learning on CloudWatch metrics",f:"Compute Optimizer (opt-in; ML rightsizing and idle resources; EC2, Auto Scaling groups, EBS, Lambda, ECS on Fargate, licenses, RDS/Aurora and more)",m:"The COMPUTER OPTOMETRIST (Compute Optimizer) only sees you if you BOOK first (opt in), then checks the eyes of SERVERS, their GROUPS, DISKS, LAMBS, FAR-GATE containers and DATABASES (EC2, ASG, EBS, Lambda, Fargate, RDS)."},
+ {ch:"Optimizers",at:"By default it analyzes",f:"Compute Optimizer Lookback (14 days default, free; 93 days with paid enhanced infrastructure metrics; EC2 memory needs the CloudWatch agent)",m:"The OPTOMETRIST studies FOURTEEN days of blinks (14 days free) or NINETY-THREE with PAID glasses (93 days), and can't see MEMORY unless you wear the AGENT contact lens (CloudWatch agent)."},
+ {ch:"Optimizers",at:"gathers every recommendation",f:"Cost Optimization Hub (one ranked list of rightsizing, idle, Savings Plans and RI advice across accounts and Regions, using your discounts)",m:"The OPTIMIZATION HUB is a TRAIN STATION where every savings tip arrives on one BOARD, sorted by how much money it saves."},
+ {ch:"Trusted Advisor",at:"Six categories",f:"Trusted Advisor Categories (cost optimization, performance, security, fault tolerance, service limits, operational excellence)",m:"The TRUSTY ADVISOR owl checks: Cats Prefer Sunny Fields, Simply Obviously = COST, PERFORMANCE, SECURITY, FAULT tolerance, SERVICE limits, OPERATIONAL excellence."},
+ {ch:"Trusted Advisor",at:"Basic Support gets",f:"Trusted Advisor by Plan (Basic: all service limits + a few security/fault-tolerance checks like S3 bucket permissions, open security group ports, root MFA, public snapshots; full 500+ checks and API: 🆕 Business Support+, Enterprise, Unified Operations)",m:"The FREE owl (Basic) only counts your LIMITS and peeks at the BUCKET lock, open DOORS (SG ports), the ROOSTER's MAGIC FINGERPRINT (root MFA) and PUBLIC photo albums (snapshots); the PAID owl (Business Support+ and up) checks FIVE HUNDRED things and answers the PHONE (API)."},
+ {ch:"Support plans",at:"Every account: account and billing",f:"Basic Support (free; billing/account questions, quota increases, docs, forums, AWS Health; no technical cases)",m:"BASIC is the FREE help desk: it answers BILL questions and raises LIMITS, but won't touch your CODE (no technical cases)."},
+ {ch:"Support plans",at:"24/7 phone, web and chat",f:"🆕 Business Support+ (24/7 engineers, AI assistance, <30 min business-critical down, full Trusted Advisor + API, from USD 29/month)",m:"BUSY-PLUS (Business Support+) answers day and NIGHT (24/7), with a ROBOT helper (AI) and humans within THIRTY minutes (<30 min critical), from TWENTY-NINE dollars a month."},
+ {ch:"Support plans",at:"designated Technical Account Manager",f:"🆕 Enterprise Support & Unified Operations (Enterprise: designated TAM, up to 15-min production-critical response, Security Incident Response, USD 5,000 minimum; Unified Ops: TAM + domain specialists, <5-min critical engagement)",m:"ENTERPRISE gives you your own TAM-bourine player (designated TAM) who arrives in FIFTEEN minutes (15 min), and UNIFIED OPS adds a whole BAND of specialists in FIVE (5 min)."},
+ {ch:"Support plans",at:"stopped taking new customers",f:"🆕 Retired Support Plans (Developer, Business, Enterprise On-Ramp: no new customers since Dec 2025; discontinued Jan 1, 2027, except GovCloud)",m:"The DEVELOPER, BUSINESS and ON-RAMP buses stopped picking up passengers in DECEMBER (Dec 2025) and park forever on NEW YEAR'S DAY TWENTY-TWENTY-SEVEN (Jan 1, 2027)."},
+ {ch:"The 7 Rs",at:"Turn the app",f:"7 Rs (retire, retain, rehost, relocate, replatform, repurchase, refactor)",m:"SEVEN R-mchairs on the moving van: RETIRE the junk, RETAIN the piano, REHOST boxes as they are, RELOCATE the whole VMware room, REPLATFORM with new handles, REPURCHASE a new sofa (SaaS), REFACTOR into a modern house."},
+ {ch:"The 7 Rs",at:"Lift and shift",f:"Rehost vs Replatform vs Refactor (rehost = lift and shift, no changes, MGN; replatform = lift-tinker-shift, e.g. self-run DB → RDS; refactor = re-architect cloud-native)",m:"REHOST = LIFT and SHIFT the box unchanged (MAGNET MGN); REPLATFORM = LIFT, TINKER and SHIFT (new handles: DB → RDS); REFACTOR = REBUILD the house (microservices, serverless)."},
+ {ch:"The 7 Rs",at:"Drop and shop",f:"Repurchase & Relocate (repurchase = drop and shop, move to SaaS; relocate = move VMware as-is to VMware Cloud on AWS / EVS)",m:"REPURCHASE = DROP and SHOP a SaaS sofa; RELOCATE = roll the whole VMware ROOM onto the truck unchanged."},
+ {ch:"Migration tools",f:"Application Discovery Service (agentless collector in VMware vCenter = VM specs and utilization; Discovery Agent per server = also processes and network connections)",m:"The AD-S inventory clerk (ADS) either peeks through the VMware WINDOW without entering (agentless) or moves IN to each house to see who CALLS whom (agent: processes, connections)."},
+ {ch:"Migration tools",f:"🆕 Migration Hub Status (closed to new customers Nov 7, 2025; Migration Hub and Application Discovery Service retire Mar 31, 2027; use AWS Transform)",m:"The MIGRATION HUB station shut its doors to new riders in NOVEMBER (Nov 7, 2025) and is demolished on MARCH THIRTY-FIRST TWENTY-TWENTY-SEVEN (Mar 31, 2027); riders take the TRANSFORMER robot train (AWS Transform)."},
+ {ch:"Migration tools",f:"AWS Application Migration Service (MGN: rehost; replication agent; continuous block-level replication to a staging area subnet; test then cutover in minutes; replaced CloudEndure Migration and SMS)",m:"The MAGNET (MGN) clamps an AGENT on each server, copies it BLOCK by BLOCK into a STAGING yard (staging subnet), lets you TEST drive, then CUTS OVER in minutes, after the CLOUD-ENDURE and S-M-S trucks retired."},
+ {ch:"Migration tools",f:"🆕 VMware & Mainframe (VMware Cloud on AWS; Amazon EVS GA Aug 2025 runs VMware Cloud Foundation in your VPC; mainframes → AWS Transform for mainframe)",m:"VMware VANS roll onto AWS roads (VMware Cloud on AWS) or, since AUGUST (Aug 2025), park in your own GARAGE (EVS in your VPC); old MAIN-FRAME dinosaurs ride the TRANSFORMER (AWS Transform for mainframe)."},
+ {ch:"DMS",f:"DMS Components (source and target endpoints, at least one on AWS; replication instance, Multi-AZ option; or DMS Serverless with no sizing)",m:"DIRECT-MESSAGE pigeons (DMS) fly between TWO LOFTS (endpoints), one always on AWS land, and roost in a COOP you size (replication instance, MULTI-AZ spare coop) or a SELF-GROWING coop (DMS Serverless)."},
+ {ch:"DMS",f:"DMS Migration Types (full load; full load + CDC keeps source online for near-zero downtime; CDC only after a native bulk load)",m:"The pigeons first carry EVERY old letter (full load), then every NEW letter as it's written (CDC), so the post office never closes (source stays online)."},
+ {ch:"DMS",f:"Homogeneous vs Heterogeneous (same engine: no schema conversion; different engines: DMS Schema Conversion or AWS SCT first, then DMS)",m:"Same LANGUAGE (homogeneous) = pigeons just fly; different LANGUAGES (heterogeneous: Oracle → PostgreSQL) = the SCOOTER translator (SCT / DMS Schema Conversion) rewrites the schema FIRST."},
+ {ch:"Well-Architected",at:"How do you know an architecture",f:"Well-Architected 6 Pillars (operational excellence, security, reliability, performance efficiency, cost optimization, sustainability)",m:"Old Seals Rarely Pay Cash, Surely = OPERATIONAL excellence, SECURITY, RELIABILITY, PERFORMANCE efficiency, COST optimization, SUSTAINABILITY."},
+ {ch:"Well-Architected",at:"Recover and meet demand",f:"Reliability Principles (automatically recover; test recovery; scale horizontally; stop guessing capacity; manage change by automation)",m:"A RELIABLE robot SELF-HEALS (auto recover), PRACTICES falling (test recovery), grows SIDEWAYS into many small robots (scale horizontally), never GUESSES its size (stop guessing capacity) and lets SCRIPTS change it (automation)."},
+ {ch:"Well-Architected",at:"Deliver value at the lowest price",f:"Cost Optimization Principles (cloud financial management; consumption model; measure efficiency; stop undifferentiated heavy lifting; analyze and attribute spend)",m:"The COST captain hires a FINANCE crew (CFM), pays per USE (consumption model), MEASURES output per coin, stops LIFTING other people's boxes (undifferentiated heavy lifting) and TAGS every coin to its owner (attribute spend)."},
+ {ch:"Well-Architected",at:"Use resources efficiently",f:"Performance Efficiency Principles (democratize advanced tech; go global in minutes; use serverless; experiment more often; mechanical sympathy)",m:"The SPEEDY racer borrows FANCY engines (democratize tech), crosses the GLOBE in MINUTES, drives with NO ENGINE to maintain (serverless), tries NEW parts often (experiment) and picks wheels that fit the ROAD (mechanical sympathy)."},
+ {ch:"Well-Architected",at:"Protect data and systems",f:"Security & Ops Excellence Principles (security: identity foundation/least privilege, traceability, all layers, automate, protect data in transit and at rest, keep people away from data, prepare for events; ops: operations as code, small reversible changes, anticipate failure, learn from events)",m:"The SECURITY guard checks every ID (least privilege), keeps a DIARY (traceability), locks EVERY door (all layers) and both the TRUCK and the VAULT (in transit, at rest); the OPS crew writes runbooks as CODE and ships SMALL changes they can UNDO."},
+ {ch:"Well-Architected",at:"Reduce environmental impact",f:"🆕 Sustainability Principles (understand impact; set goals; maximize utilization; adopt efficient hardware/software; current version adds align computation to problem and minimize data footprint; 6th pillar since 2021)",m:"The GREEN gardener MEASURES the footprint, sets GOALS, fills every POT (maximize utilization), buys NEWER efficient tools, and now also uses the SMALLEST tool for the job and throws out UNNEEDED seeds (minimize data footprint)."},
+ {ch:"Well-Architected",at:"Well-Architected Tool (free",f:"Well-Architected Tool & Lenses (free console tool; workloads, pillar questions, high/medium risk issues, improvement plan, milestones; lenses such as Serverless, SaaS; custom lenses)",m:"The WELL-ARCHITECT's free CLIPBOARD (WA Tool) quizzes each WORKLOAD, marks HIGH and MEDIUM risks in red and orange, saves MILESTONE photos, and swaps in special LENSES (Serverless, SaaS, custom)."},
+ {ch:"Scenario patterns",at:"MOST cost-effective” + steady",f:"Cheapest Compute Patterns (steady → Savings Plans/RIs; interruptible → Spot; spiky/event-driven → serverless)",m:"Steady work gets the SAVINGS PIGGY, pausable work gets SPOT the dog, and surprise work gets the LAMB that only bills when it runs (Lambda/serverless)."},
+ {ch:"Scenario patterns",at:"LEAST operational overhead",f:"Least Operational Overhead Pattern (choose managed or serverless: Fargate over EC2, RDS over self-run DB, Lambda over servers)",m:"LEAST WORK = let the BUTLER do it: FAR-GATE (Fargate) instead of your own servers, ARE-DEE-ESS (RDS) instead of your own DB, a LAMB (Lambda) instead of a cron box."},
+ {ch:"Scenario patterns",at:"Survive a Region failure",f:"Resilience Pattern (one-Region HA = Multi-AZ; Region failure = multi-Region with Aurora Global Database, DynamoDB global tables, Route 53 failover)",m:"To survive a FALLING BUILDING use TWO buildings (Multi-AZ); to survive a FALLING CITY use TWO cities (multi-Region: global database, global tables, Route 53 failover)."}
+],
+quiz:[
+ {q:"Which data transfer is free?",o:["Data from the internet into AWS","Data from AWS out to the internet","Data between two AZs in the same Region","Data from one Region to another"],a:0,e:"Inbound data transfer from the internet is free; the others are charged.",
+  r:{q:"A company uploads 10 TB of logs from its office into S3 over the internet. What data transfer charge applies to the upload itself?",o:["None, inbound transfer is free","Per GB at the internet egress rate","Per GB at the inter-Region rate","A flat monthly fee"],a:0,e:"Data in is free; you pay for S3 requests and storage."}},
+ {q:"How much data transfer out to the internet is free each month?",o:["100 GB, aggregated across services and Regions","1 GB per Region","10 GB per service","None"],a:0,e:"The first 100 GB per month out to the internet is free, combined across services and Regions (not China or GovCloud).",
+  r:{q:"A small site serves 60 GB a month from EC2 and 30 GB from S3 to the internet. What happens to egress charges?",o:["They fit inside the 100 GB monthly free allowance","Each service gets its own 100 GB","Only the S3 part is free","All 90 GB are charged"],a:0,e:"The 100 GB allowance is shared across services and Regions."}},
+ {q:"How is data transfer between two Availability Zones in the same Region billed?",o:["Per GB, in each direction","Free","Only for the sender","Only above 100 GB"],a:0,e:"Cross-AZ transfer is charged per GB both out and in.",
+  r:{q:"A web tier in AZ-a sends 1 TB a day to a database in AZ-b. Who pays for the transfer?",o:["Both sides: charged out of AZ-a and into AZ-b","Nobody, it's inside one Region","Only the database side","Only if public IPs are used"],a:0,e:"Inter-AZ data is charged in each direction."}},
+ {q:"When is traffic between two EC2 instances free?",o:["When they are in the same AZ and use private IP addresses","When they are in the same Region on any IPs","When they use Elastic IPs","Never"],a:0,e:"Same AZ + private IP is free; public or Elastic IPs make it billable.",
+  r:{q:"Two instances in the same AZ exchange data. Which change could make the transfer billable?",o:["Sending it through their public or Elastic IP addresses","Using private IP addresses","Placing them in the same subnet","Using the same security group"],a:0,e:"Private IPs in the same AZ are free; public IPs are charged."}},
+ {q:"For data copied from Region A to Region B, which side pays the transfer charge?",o:["Region A, the source (out)","Region B, the destination (in)","Both equally","Neither"],a:0,e:"Inter-Region data is charged out of the source; arriving is free.",
+  r:{q:"S3 Cross-Region Replication copies objects from eu-west-1 to us-east-1. Where does the inter-Region transfer charge come from?",o:["Data out of eu-west-1","Data into us-east-1","Both Regions charge the same","It's free with replication"],a:0,e:"The source Region bills data transfer out."}},
+ {q:"How does CloudFront reduce data transfer costs for an S3 website?",o:["Origin-to-CloudFront transfer is free and CloudFront egress is usually cheaper, with cache hits skipping the origin","It makes all egress free","It compresses S3 storage","It removes request charges in S3 forever"],a:0,e:"AWS origin → CloudFront is free; edge delivery is typically cheaper.",
+  r:{q:"What is charged when CloudFront fetches an object from an S3 origin?",o:["No data transfer charge for the origin fetch","Internet egress from S3","Inter-Region transfer","Cross-AZ transfer"],a:0,e:"Transfer from AWS origins to CloudFront is free."}},
+ {q:"How does a NAT gateway bill?",o:["Per hour plus per GB processed","Per GB only","Per hour only","It's free inside a VPC"],a:0,e:"A NAT gateway charges hourly and per GB processed, plus normal transfer.",
+  r:{q:"A team deploys one NAT gateway in each of 3 AZs. What does that do to the hourly cost?",o:["Three hourly charges, one per NAT gateway","One hourly charge for the VPC","No hourly charge, only per GB","One charge per Region"],a:0,e:"Each NAT gateway has its own hourly charge."}},
+ {q:"Which VPC endpoint type has no hourly or per-GB charge?",o:["Gateway endpoint for S3 or DynamoDB","Interface endpoint for SQS","Gateway Load Balancer endpoint","Interface endpoint for S3"],a:0,e:"Gateway endpoints are free; interface endpoints bill per hour and per GB.",
+  r:{q:"Which services can use a free gateway VPC endpoint?",o:["S3 and DynamoDB","S3 and SQS","Any AWS service","EC2 and RDS"],a:0,e:"Only S3 and DynamoDB support gateway endpoints."}},
+ {q:"Since February 2024, how are public IPv4 addresses charged?",o:["USD 0.005 per hour per address, in use or idle","Only idle Elastic IPs are charged","They're free","Only addresses on load balancers"],a:0,e:"Every public IPv4 address now costs USD 0.005/h; older guides say only idle EIPs.",
+  r:{q:"An EC2 instance in a public subnet has an auto-assigned public IPv4 address and is running. Is the address charged?",o:["Yes, USD 0.005 per hour","No, only idle Elastic IPs are charged","No, auto-assigned IPs are free","Only after 750 hours"],a:0,e:"In-use public IPv4 addresses are charged since Feb 2024."}},
+ {q:"Which purchase option fits a steady 24/7 production workload at the lowest cost with a commitment?",o:["Savings Plans or Reserved Instances","On-Demand","Spot","Dedicated Hosts"],a:0,e:"1- or 3-year commitments give up to 72% off for steady use.",
+  r:{q:"Which workload is the best match for a 3-year Savings Plan?",o:["A database-backed web app running all day, every day","A one-week marketing campaign","A batch job that can be interrupted","A test environment used twice a year"],a:0,e:"Commitments pay off for steady, long-running usage."}},
+ {q:"What are Database Savings Plans (launched December 2025)?",o:["A 1-year $/hour commitment discounting many database services, up to 35% for serverless","A 3-year RI for RDS only","A free tier for databases","A Spot option for databases"],a:0,e:"They span Aurora, RDS, DynamoDB, ElastiCache and more; up to 35% serverless, 20% provisioned.",
+  r:{q:"Which statement about Database Savings Plans is true?",o:["They are 1-year commitments that can move across engines and Regions","They need a 3-year term","They only cover DynamoDB","They stack with RDS RIs on the same usage"],a:0,e:"1-year, flexible across engines and Regions; not combined with RDS RIs for the same usage."}},
+ {q:"What is the cost benefit of moving EBS volumes from gp2 to gp3?",o:["Up to 20% lower price per GB, with IOPS and throughput set separately","Free IOPS forever","Volumes become Regional","It halves snapshot storage"],a:0,e:"gp3 is cheaper per GB and decouples performance from size.",
+  r:{q:"How can you change a gp2 volume to gp3 without downtime?",o:["Modify the volume type with Elastic Volumes","Snapshot, delete and recreate it during an outage","Copy it to another Region","Detach it for 24 hours"],a:0,e:"Elastic Volumes changes the type in place."}},
+ {q:"How far back and forward does AWS Cost Explorer show?",o:["13 months of history and an 18-month forecast","3 months back and 1 month ahead","5 years back, no forecast","Only the current month"],a:0,e:"13 months back; the forecast now covers 18 months (older guides: 12).",
+  r:{q:"A finance team wants to see last year's monthly costs and a forecast for next year in a free console tool. What fits?",o:["Cost Explorer","Cost and Usage Report","Trusted Advisor","AWS Pricing Calculator"],a:0,e:"Cost Explorer shows 13 months of history and forecasts ahead."}},
+ {q:"Which tool gives Savings Plans and RI purchase recommendations based on past usage?",o:["Cost Explorer","CloudWatch billing alarms","AWS Budgets","AWS Config"],a:0,e:"Cost Explorer has RI and SP recommendations and utilization/coverage reports.",
+  r:{q:"Where do you see how much of your eligible usage is covered by your Savings Plans?",o:["Cost Explorer coverage reports (or a Savings Plans coverage budget)","CloudTrail","Compute Optimizer only","The Pricing Calculator"],a:0,e:"Coverage and utilization reports live in Cost Explorer; Budgets can alert on them."}},
+ {q:"Which AWS Budgets types exist?",o:["Cost, usage, RI utilization/coverage and Savings Plans utilization/coverage","Only cost","Only usage and cost","CPU, memory and disk budgets"],a:0,e:"Budgets tracks cost, usage and RI/SP utilization and coverage.",
+  r:{q:"You want an alert when your Reserved Instances are used less than 80%. What do you create?",o:["An RI utilization budget","A cost budget","A CloudWatch billing alarm","A cost allocation tag"],a:0,e:"RI utilization budgets alert when utilization drops below a threshold."}},
+ {q:"What can an AWS Budgets action do when a threshold is crossed?",o:["Apply an IAM policy or SCP, or stop specific EC2 or RDS instances","Delete the account","Terminate every resource in all accounts","Buy Savings Plans automatically"],a:0,e:"Budget actions apply IAM policies or SCPs, or stop chosen EC2/RDS instances.",
+  r:{q:"A team wants new EC2 launches blocked automatically once the dev account hits 100% of its budget. What should they use?",o:["A budget action that applies a deny IAM policy or SCP","A CloudWatch billing alarm","Cost Anomaly Detection","Trusted Advisor"],a:0,e:"Budget actions can apply restrictive policies automatically."}},
+ {q:"In which Region must you create a CloudWatch billing alarm?",o:["us-east-1 (N. Virginia)","The Region with most usage","Any Region","eu-west-1"],a:0,e:"Billing metric data is stored in us-east-1 and covers worldwide charges.",
+  r:{q:"An admin in eu-central-1 can't find the EstimatedCharges metric. What's the likely fix?",o:["Enable billing alerts and switch the console to us-east-1","Install the CloudWatch agent","Enable Cost Explorer","Create a cost allocation tag"],a:0,e:"Billing metrics live only in us-east-1, after billing alerts are enabled."}},
+ {q:"How does Cost Anomaly Detection find unusual spend?",o:["Machine learning learns your normal pattern; no fixed threshold needed","You set a fixed dollar threshold","It compares you to other customers","It only checks Trusted Advisor"],a:0,e:"It uses ML with seasonality and reports a root cause.",
+  r:{q:"A team wants alerts on unexpected cost spikes per linked account, with the likely cause, without picking thresholds. What fits?",o:["Cost Anomaly Detection with a linked-account monitor","AWS Budgets","A CloudWatch billing alarm","AWS Pricing Calculator"],a:0,e:"Anomaly Detection monitors by account, service, tag or cost category."}},
+ {q:"Which billing data source is the most detailed?",o:["Cost and Usage Report (CUR 2.0 in Data Exports)","Cost Explorer graphs","The monthly invoice PDF","AWS Budgets"],a:0,e:"CUR has line items by hour with resource IDs and tags.",
+  r:{q:"Analysts want hourly line items with resource IDs to query with SQL. What should they set up?",o:["A CUR 2.0 export to S3, queried with Athena","Cost Explorer","A billing alarm","Trusted Advisor"],a:0,e:"CUR files land in S3; Athena runs SQL on them."}},
+ {q:"What prefix do user-defined cost allocation tags have in billing reports?",o:["user:","aws:","tag:","cost:"],a:0,e:"User-defined tags show with user:; AWS-generated tags with aws:.",
+  r:{q:"Which is an AWS-generated cost allocation tag?",o:["aws:createdBy","user:Project","Name","CostCenter"],a:0,e:"AWS-generated tags use the aws: prefix."}},
+ {q:"You tagged every resource with Project, but Cost Explorer can't group by it. Why?",o:["The tag must be activated as a cost allocation tag in the Billing console","Tags never appear in Cost Explorer","You must wait 30 days","Only AWS-generated tags work"],a:0,e:"Each cost allocation tag must be activated (up to 24 h to appear).",
+  r:{q:"In an organization, who activates cost allocation tags?",o:["The management account, in the Billing and Cost Management console","Each member account separately","AWS Support","Any IAM user with tag permissions"],a:0,e:"Only the management account (or a standalone account) has the tags manager."}},
+ {q:"What does consolidated billing in AWS Organizations give you?",o:["One bill and combined usage for volume pricing tiers","Free Support plans","Lower prices for every service automatically","Separate bills per account"],a:0,e:"One payer, combined usage, RI/SP sharing; consolidated billing itself is free.",
+  r:{q:"Ten accounts each store a little in S3. How does consolidated billing help?",o:["Their usage is combined so they reach cheaper per-GB tiers together","Each account gets its own free tier for S3","Storage becomes free","S3 moves to one account"],a:0,e:"Combined usage reaches volume discounts sooner."}},
+ {q:"Account A owns an unused Reserved Instance. Account B in the same organization runs a matching instance. What happens by default?",o:["B's usage gets the RI discount through sharing","Nothing, RIs never cross accounts","A is refunded","B pays double"],a:0,e:"RI and SP discounts are shared across the organization unless turned off.",
+  r:{q:"How can the management account stop one member account's RIs from discounting other accounts?",o:["Turn off RI/SP discount sharing for that account","Delete the RI","Move the account to a new OU","Attach an SCP"],a:0,e:"Sharing is on by default and can be turned off per account."}},
+ {q:"Which tool estimates the cost of an architecture before you build it, without an AWS account?",o:["AWS Pricing Calculator (public site)","Cost Explorer","Compute Optimizer","CUR"],a:0,e:"The public Pricing Calculator needs no account.",
+  r:{q:"An architect needs a monthly cost estimate for a planned three-tier app for a proposal. What should they use?",o:["AWS Pricing Calculator","AWS Budgets","Cost Anomaly Detection","Trusted Advisor"],a:0,e:"Estimating before building is the Pricing Calculator's job."}},
+ {q:"What must you do before AWS Compute Optimizer gives recommendations?",o:["Opt in (per account or for the organization)","Buy Business Support+","Install it on every instance","Enable CloudTrail"],a:0,e:"Compute Optimizer analyzes nothing until you opt in.",
+  r:{q:"How many days of metrics does Compute Optimizer analyze by default?",o:["14 days (93 with paid enhanced infrastructure metrics)","1 day","30 days, free","365 days"],a:0,e:"14 days default; enhanced metrics extend to 93."}},
+ {q:"Which are Trusted Advisor's check categories?",o:["Cost optimization, performance, security, fault tolerance, service limits, operational excellence","Compute, storage, network, database","Identity, encryption, logging","Only cost and security"],a:0,e:"Six categories.",
+  r:{q:"Which Trusted Advisor category flags when you're near an EC2 vCPU quota?",o:["Service limits","Fault tolerance","Performance","Cost optimization"],a:0,e:"Quotas are covered under service limits."}},
+ {q:"What do accounts with only Basic Support get in Trusted Advisor?",o:["All service limits checks plus a few security and fault-tolerance checks","Every check and the API","No checks at all","Only cost checks"],a:0,e:"Full checks and the API need a paid plan.",
+  r:{q:"A company wants every Trusted Advisor cost check and API access. What's needed?",o:["A paid plan: Business Support+, Enterprise or Unified Operations","Basic Support","Enabling Cost Explorer","An Organizations SCP"],a:0,e:"Full checks need a paid Support plan."}},
+ {q:"Which AWS Support plan includes a designated Technical Account Manager (TAM)?",o:["Enterprise Support (and Unified Operations)","Basic","Business Support+","Developer"],a:0,e:"A designated TAM is an Enterprise-level benefit.",
+  r:{q:"A company needs a named AWS contact who knows its workloads and joins business reviews. Which plan?",o:["Enterprise Support","Business Support+","Basic","Free Tier"],a:0,e:"That's the TAM in Enterprise Support (or Unified Operations)."}},
+ {q:"What is happening to the Developer, Business and Enterprise On-Ramp Support plans?",o:["They are discontinued on January 1, 2027","They're merging into Basic for free","Nothing, they continue","They become Regional"],a:0,e:"No new customers since Dec 2025; discontinued Jan 1, 2027 (except GovCloud).",
+  r:{q:"Which plans remain after January 1, 2027 (outside GovCloud)?",o:["Basic, Business Support+, Enterprise and Unified Operations","Basic, Developer and Business","Developer and Enterprise On-Ramp","Only Basic"],a:0,e:"Developer, Business and Enterprise On-Ramp end on that date."}},
+ {q:"Which migration strategy moves servers to EC2 with no code changes?",o:["Rehost (lift and shift)","Refactor","Repurchase","Retire"],a:0,e:"Rehost moves as-is; MGN is the tool.",
+  r:{q:"Moving a self-managed MySQL server to Amazon RDS without changing the app's code is which R?",o:["Replatform","Rehost","Refactor","Retain"],a:0,e:"Small change for a managed benefit = replatform (lift, tinker, shift)."}},
+ {q:"Replacing an on-premises CRM with a SaaS CRM is which migration strategy?",o:["Repurchase","Rehost","Relocate","Retain"],a:0,e:"Repurchase = drop and shop.",
+  r:{q:"Rewriting a monolith into Lambda microservices is which R?",o:["Refactor","Replatform","Repurchase","Relocate"],a:0,e:"Re-architecting for cloud-native features is refactor."}},
+ {q:"Which service does lift-and-shift server migration with continuous block-level replication?",o:["AWS Application Migration Service (MGN)","AWS DMS","AWS DataSync","AWS Backup"],a:0,e:"MGN replicates servers block by block, then cuts over.",
+  r:{q:"Which older tools did AWS Application Migration Service replace?",o:["CloudEndure Migration and AWS Server Migration Service","DataSync and Snowball","DMS and SCT","Migration Hub and Config"],a:0,e:"MGN is the successor of CloudEndure Migration and SMS."}},
+ {q:"Which Application Discovery Service option collects running processes and network connections from each server?",o:["The Discovery Agent installed on each server","The agentless collector","AWS Config","VPC Flow Logs"],a:0,e:"The agent sees processes and connections; agentless covers VMware VM data.",
+  r:{q:"A company runs VMware vCenter and wants server inventory without installing software on each VM. What fits?",o:["The Application Discovery Service agentless collector","The Discovery Agent","AWS MGN","AWS DMS"],a:0,e:"The agentless collector works through vCenter."}},
+ {q:"What is the status of AWS Migration Hub?",o:["Closed to new customers since Nov 7, 2025; retires Mar 31, 2027; AWS Transform is the replacement","Brand new in 2026","Free forever with new features","Merged into CloudTrail"],a:0,e:"Migration Hub and Application Discovery Service retire Mar 31, 2027.",
+  r:{q:"Which service does AWS recommend for new migration projects instead of Migration Hub?",o:["AWS Transform","AWS Config","AWS Backup","Amazon Inspector"],a:0,e:"AWS Transform takes over Migration Hub's planning features."}},
+ {q:"Which DMS migration type keeps the source database online and the target in sync until cutover?",o:["Full load + change data capture (CDC)","Full load only","Schema conversion only","Snapshot restore"],a:0,e:"CDC streams ongoing changes after the full load.",
+  r:{q:"What does CDC mean in AWS DMS?",o:["Capturing ongoing changes on the source and applying them to the target","Copying data to CloudFront","Compressing data in S3","Converting the schema"],a:0,e:"Change data capture keeps databases in sync."}},
+ {q:"Migrating from Oracle to Aurora PostgreSQL needs which extra step before DMS moves the data?",o:["Schema conversion with DMS Schema Conversion or AWS SCT","Nothing extra","Enable Multi-AZ on Oracle","A Snowball device"],a:0,e:"Heterogeneous migrations convert schema and code first.",
+  r:{q:"Which migration does NOT need schema conversion?",o:["MySQL on premises to Amazon RDS for MySQL","Oracle to PostgreSQL","SQL Server to Aurora MySQL","Oracle to Aurora PostgreSQL"],a:0,e:"Same engine (homogeneous) needs no conversion."}},
+ {q:"Which are the six pillars of the AWS Well-Architected Framework?",o:["Operational excellence, security, reliability, performance efficiency, cost optimization, sustainability","Compute, storage, network, database, security, cost","Availability, durability, scalability, elasticity, agility, cost","Identity, detection, protection, response, recovery, cost"],a:0,e:"Sustainability became the sixth pillar in 2021.",
+  r:{q:"Which pillar was added most recently to the Well-Architected Framework?",o:["Sustainability","Cost optimization","Reliability","Operational excellence"],a:0,e:"Sustainability was added in 2021."}},
+ {q:"“Stop guessing capacity” and “scale horizontally” are design principles of which pillar?",o:["Reliability","Security","Cost optimization","Sustainability"],a:0,e:"They belong to the reliability pillar.",
+  r:{q:"“Stop spending money on undifferentiated heavy lifting” belongs to which pillar?",o:["Cost optimization","Reliability","Security","Performance efficiency"],a:0,e:"It's a cost optimization design principle."}},
+ {q:"What does the AWS Well-Architected Tool give you after you answer its questions for a workload?",o:["High and medium risk issues with an improvement plan","An automatic fix of all resources","A Savings Plan purchase","A new VPC"],a:0,e:"It flags risks per pillar and tracks milestones.",
+  r:{q:"What is a lens in the Well-Architected Tool?",o:["Extra questions and best practices for a domain such as Serverless or SaaS","A CloudWatch dashboard","A type of IAM policy","A billing report"],a:0,e:"Lenses extend the review; you can also write custom lenses."}},
+ {q:"Private EC2 instances download large amounts of data from S3 through a NAT gateway, and the NAT bill is high. What is the most cost-effective fix?",o:["Add an S3 gateway VPC endpoint and route S3 traffic through it","Add a second NAT gateway","Use an interface endpoint for EC2","Move the instances to a public subnet with Elastic IPs"],a:0,e:"Gateway endpoints for S3 are free and bypass NAT processing charges.",
+  r:{q:"Which change removes NAT gateway data processing charges for DynamoDB traffic from private subnets?",o:["A DynamoDB gateway endpoint","A bigger NAT gateway","CloudFront","A Transit Gateway"],a:0,e:"DynamoDB supports free gateway endpoints too."}},
+ {q:"A company must alert finance by email when any account's spend is forecast to exceed its monthly budget, and automatically block new EC2 launches in dev accounts at 100%. What fits with the least effort?",o:["AWS Budgets with forecast alerts and budget actions applying an SCP or IAM policy","CloudWatch billing alarms in every Region","Cost Explorer reports emailed weekly","Trusted Advisor cost checks"],a:0,e:"Budgets does forecast alerts and actions in one place.",
+  r:{q:"Which single tool both alerts on forecast overspend and can restrict permissions automatically?",o:["AWS Budgets","Cost Anomaly Detection","CloudWatch billing alarm","AWS Pricing Calculator"],a:0,e:"Budget actions can apply IAM policies or SCPs."}},
+ {q:"A company needs per-department cost reports across 30 accounts, including shared resources tagged by department. What should it do?",o:["Tag resources with a Department key, activate it as a cost allocation tag in the management account, and group by it in Cost Explorer or the CUR","Create one budget per resource","Use CloudWatch billing alarms per department","Ask AWS Support for a report"],a:0,e:"Activated cost allocation tags (or cost categories) split the bill.",
+  r:{q:"Tags were activated today. Why are last month's costs still not grouped by them?",o:["Activated tags apply from activation onward (unless backfilled)","Tags take 6 months to appear","Only AWS-generated tags show history","Cost Explorer ignores tags"],a:0,e:"Activation isn't retroactive by default."}},
+ {q:"A company moves 400 on-premises servers to AWS quickly with minimal downtime and no code changes, then plans to modernize later. Which approach fits?",o:["Rehost with AWS Application Migration Service, then replatform or refactor","Refactor everything to Lambda first","Repurchase SaaS for all 400","Retain everything on premises"],a:0,e:"Rehost is fastest at scale; modernize after moving.",
+  r:{q:"Which tool's cutover typically needs only minutes of downtime for server migrations?",o:["AWS Application Migration Service (MGN)","AWS Snowball Edge","AWS Pricing Calculator","AWS Config"],a:0,e:"Continuous replication means only a short cutover."}},
+ {q:"A company must migrate a 5 TB SQL Server database to Aurora MySQL while the app keeps running, with minimal downtime. What should it use?",o:["DMS Schema Conversion (or SCT) for the schema, then DMS full load + CDC","DMS full load only during a weekend outage","Snowball Edge for the data","AWS MGN for the database server"],a:0,e:"Different engines need conversion; CDC keeps the source online.",
+  r:{q:"Why is full load + CDC preferred over full load alone for a busy production database?",o:["The source keeps serving traffic and changes keep flowing until a short cutover","It's always cheaper","It skips schema conversion","It doesn't need a target"],a:0,e:"CDC gives near-zero downtime."}},
+ {q:"Dev and test EC2 instances run 24/7 but are used only during working hours (40 hours a week). What is the simplest large saving?",o:["Stop them outside working hours (scheduled), saving about 75% of compute hours","Buy 3-year Reserved Instances for them","Move them to Dedicated Hosts","Add more instances"],a:0,e:"40 of 168 hours used: stopping the rest cuts about 75%.",
+  r:{q:"Why are Reserved Instances a poor fit for dev servers used only 40 hours a week?",o:["You'd pay for the full commitment while they sit idle most of the week","RIs can't be used for dev","RIs only work on weekends","RIs are more expensive than On-Demand per hour"],a:0,e:"Commitments suit steady 24/7 use; schedule part-time servers instead."}}
+],
+checked:"Dec 2026",
+sources:[["Data transfer charges (CUR guide)","https://docs.aws.amazon.com/cur/latest/userguide/cur-data-transfers-charges.html"],["Public IPv4 charge & free tier (2024)","https://aws.amazon.com/about-aws/whats-new/2024/02/aws-free-tier-750-hours-free-public-ipv4-addresses/"],["Database Savings Plans (Dec 2025)","https://aws.amazon.com/about-aws/whats-new/2025/12/database-savings-plans-savings/"],["Cost Explorer","https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html"],["AWS Budgets & budget actions","https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-controls.html"],["Billing alarms (us-east-1)","https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/monitor_estimated_charges_with_cloudwatch.html"],["Data Exports / CUR 2.0","https://docs.aws.amazon.com/cur/latest/userguide/what-is-data-exports.html"],["RI/SP group sharing (Nov 2025)","https://aws.amazon.com/about-aws/whats-new/2025/11/savings-plans-reserved-instances-group-sharing-generally-available/"],["In-console Pricing Calculator","https://docs.aws.amazon.com/cost-management/latest/userguide/pricing-calculator.html"],["Compute Optimizer","https://docs.aws.amazon.com/compute-optimizer/latest/ug/what-is-compute-optimizer.html"],["Trusted Advisor & Support plans","https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"],["Migration Hub availability change","https://docs.aws.amazon.com/migrationhub/latest/ug/migrationhub-availability-change.html"],["AWS Transform MGN","https://docs.aws.amazon.com/mgn/latest/ug/what-is-application-migration-service.html"],["Well-Architected sustainability principles","https://docs.aws.amazon.com/wellarchitected/latest/framework/sus-design-principles.html"]]
+};
+window.BANK=[];</script>
+<script>
+/* Bible engine: renders window.D (topic data) and window.BANK (bank questions for this topic). */
+(function(){
+const D=window.D,BANK=window.BANK||[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const main=$("main"),rail=$("rail");
+document.title=D.short+" Bible";
+rail.innerHTML=`<a class="home" href="index.html">← All bibles</a><div class="brand">${esc(D.short)} <span>Bible</span></div>`;
+let html=`<header class="hero"><div class="eyebrow">SAA-C03 field guide · ${esc(D.title)}</div><h1>${D.h1}</h1><p>${D.intro}</p>${D.hooks?`<div class="tags">${D.hooks.map(h=>`<span class="tag">${h}</span>`).join("")}</div>`:""}</header>`;
+let n=0;
+const chs=D.chapters.concat(D.mem&&D.mem.length?[{type:"mem",nav:"Memory sheet",title:"Memory sheet: every fact + mnemonic",sub:"Every exam fact in this bible with its mnemonic, in the order taught. Cover the mnemonics to test yourself; tap one to peek."}]:[]).concat([{type:"quiz",title:"Boss quiz",sub:""}]);
+chs.forEach((c,i)=>{n++;const id="c"+n,num=String(n).padStart(2,"0");
+  rail.insertAdjacentHTML("beforeend",`<a href="#${id}"><b>${num}</b>${esc(c.nav||c.title)}</a>`);
+  html+=`<section class="ch t-${c.type}" id="${id}"><div class="num">CHAPTER ${num}</div><h2>${c.title}</h2>${c.sub?`<p class="sub">${c.sub}</p>`:""}<div class="cb" data-i="${i}"></div>${c.scope?`<div class="callout scope"><span class="sl">📍 Where it lives</span>${c.scope}</div>`:""}${c.mn?`<div class="mnem"><span class="ml">🎈 Memory picture</span>${c.mn}</div>`:""}${c.callout?`<div class="callout">${c.callout}</div>`:""}${c.after||""}</section>`;});
+main.innerHTML=html;
+const links=[...rail.querySelectorAll("a[href^='#']")];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle("cur",a.getAttribute("href")==="#"+e.target.id));}),{rootMargin:"-40% 0px -55% 0px"});
+document.querySelectorAll("section.ch").forEach(s=>io.observe(s));
+
+/* Line diagram from {w,h,zones,nodes,wires}. Wires: [fromId,toId,label?,kind?] drawn as arrows clipped to the boxes. Returns the open <svg> (caller closes it). */
+let SV=0;
+function drawSvg(S,label){const uid="ah"+(++SV)+Math.random().toString(36).slice(2,5),R={},ctr={},dot={};
+  S.nodes.forEach(nd=>{R[nd.id]=nd;ctr[nd.id]=[nd.x+nd.w/2,nd.y+nd.h/2];dot[nd.id]=[nd.x+nd.w-14,nd.y+nd.h/2];});
+  const edge=(nd,dx,dy)=>{const hw=nd.w/2+3,hh=nd.h/2+3,t=Math.min(dx?hw/Math.abs(dx):1e9,dy?hh/Math.abs(dy):1e9),c=ctr[nd.id];return [c[0]+dx*t,c[1]+dy*t];};
+  let svg=`<svg viewBox="0 0 ${S.w} ${S.h}" role="img" aria-label="${esc(label||"diagram")}"><defs><marker id="${uid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahd" d="M0,0 L10,5 L0,10 z"/></marker></defs>`;
+  (S.zones||[]).forEach(z=>svg+=`<rect class="zone" x="${z[0]}" y="${z[1]}" width="${z[2]}" height="${z[3]}" rx="12"/><text class="zl" x="${z[0]+10}" y="${z[1]+18}">${esc(z[4])}</text>`);
+  (S.wires||[]).forEach(w=>{if(typeof w==="string"){svg+=`<path class="wire" d="${w}"/>`;return;}
+    const a=R[w[0]],b=R[w[1]];if(!a||!b)return;const dx=ctr[b.id][0]-ctr[a.id][0],dy=ctr[b.id][1]-ctr[a.id][1],p=edge(a,dx,dy),q=edge(b,-dx,-dy);
+    svg+=`<path class="wire a ${w[3]||""}" d="M${p[0].toFixed(1)},${p[1].toFixed(1)} L${q[0].toFixed(1)},${q[1].toFixed(1)}" marker-end="url(#${uid})"/>`;
+    if(w[2]){const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,hz=Math.abs(dx)>=Math.abs(dy);svg+=`<text class="wl" x="${(hz?mx:mx+6).toFixed(0)}" y="${(hz?my-5:my+3).toFixed(0)}"${hz?' text-anchor="middle"':""}>${esc(w[2])}</text>`;}});
+  S.nodes.forEach(nd=>svg+=`<g class="node${nd.k?" k-"+nd.k:""}" data-id="${nd.id}"><rect x="${nd.x}" y="${nd.y}" width="${nd.w}" height="${nd.h}" rx="9"/><text x="${nd.x+10}" y="${nd.y+(nd.s?20:nd.h/2+4)}">${esc(nd.t)}</text>${nd.s?`<text class="s" x="${nd.x+10}" y="${nd.y+37}">${esc(nd.s)}</text>`:""}</g>`);
+  return {svg,ctr,dot};}
+
+const T={
+story(c,el){el.innerHTML=`<div class="story">${c.panels.map(p=>`<div class="panel"><div class="em">${p[0]}</div><b>${p[1]}</b>${p[2]}</div>`).join("")}</div>${c.svg?`<div class="jsvg lsvg">${drawSvg(c.svg,c.title).svg}</svg></div>`:""}${c.body||""}`;},
+html(c,el){el.innerHTML=c.body;},
+lesson(c,el){const sv=c.svgRaw||(c.svg?drawSvg(c.svg,c.title).svg+"</svg>":"");const li=s=>`<li><span class="lt">${s[0]}</span>${s[1]}</li>`;
+  el.innerHTML=`<ol class="lsteps">${li(c.steps[0])}</ol>${sv?`<div class="jsvg lsvg">${sv}</div>`:""}<ol class="lsteps">${c.steps.slice(1).map(li).join("")}</ol>${c.body||""}`;},
+stepper(c,el){const G=drawSvg(c.svg,c.title),ctr=G.ctr,dot=G.dot;
+  const svg=G.svg+`<g class="pkt"><circle r="8" cx="0" cy="0"/></g></svg>`;
+  el.innerHTML=`<div class="jgrid"><div><div class="jsvg">${svg}</div><div class="row" style="margin-top:10px"><button class="btn sp" type="button">← Back</button><button class="btn pri sn" type="button">Next step →</button><button class="btn sr" type="button">Restart</button></div></div><div><div class="kv"></div><div class="jtext"><div class="stepn"></div><h4></h4><div class="jd"></div></div></div></div>`;
+  let k=0;const pk=el.querySelector(".pkt");
+  function go(i){k=Math.max(0,Math.min(c.steps.length-1,i));const s=c.steps[k];
+    if(s.at&&ctr[s.at]){pk.style.opacity=1;pk.style.transform=`translate(${dot[s.at][0]}px,${dot[s.at][1]}px)`;}else pk.style.opacity=0;
+    pk.classList.toggle("bad",!!s.bad);
+    el.querySelectorAll(".node").forEach(g=>g.classList.toggle("on",(s.on||[s.at]).includes(g.dataset.id)));
+    el.querySelector(".kv").innerHTML=s.kv?`<div class="hdr">${s.kv.map(r=>`<div class="r"><div class="k">${esc(r[0])}</div><div class="v${r[2]?" chg":""}">${r[1]}</div></div>`).join("")}</div>`:"";
+    el.querySelector(".stepn").textContent=`STEP ${k+1} OF ${c.steps.length}`;el.querySelector("h4").innerHTML=s.t;el.querySelector(".jd").innerHTML=s.d;
+    el.querySelector(".sp").disabled=k===0;el.querySelector(".sn").disabled=k===c.steps.length-1;}
+  el.querySelector(".sp").onclick=()=>go(k-1);el.querySelector(".sn").onclick=()=>go(k+1);el.querySelector(".sr").onclick=()=>go(0);go(0);},
+numbers(c,el){el.innerHTML=`<div class="nums">${c.cards.map(n=>`<button type="button" class="flip" aria-label="${esc(n[2])}: tap to flip"><div class="in"><div class="fa"><span class="lab">${n[2]}</span><span class="hint">tap to flip</span><span class="big">${n[0]}</span><span class="hint">${n[1]}</span></div><div class="ba">${n[3]}${n[4]?`<i>${n[4]}</i>`:""}</div></div></button>`).join("")}</div>`;
+  el.querySelectorAll(".flip").forEach(f=>f.onclick=()=>f.classList.toggle("f"));},
+tree(c,el){let path=[];function node(){let nd=c.root;path.forEach(i=>nd=nd.opts[i][1]);return nd;}
+  function draw(){const nd=node();let crumbs="";let cur=c.root;path.forEach(i=>{crumbs+=`<span class="crumb">${cur.q} → <b>${cur.opts[i][0]}</b></span>`;cur=cur.opts[i][1];});
+    el.innerHTML=`<div class="tree">${crumbs?`<div class="crumbs">${crumbs}</div>`:""}${nd.a?`<div class="leaf"><div class="src">Answer</div><div class="big2">${nd.a}</div><p>${nd.why||""}</p></div>`:`<div class="tq">${nd.q}</div><div class="row">${nd.opts.map((o,i)=>`<button class="btn" type="button" data-i="${i}">${o[0]}</button>`).join("")}</div>`}<div class="row" style="margin-top:12px">${path.length?`<button class="btn" type="button" data-b="1">← Back</button><button class="btn" type="button" data-r="1">Start over</button>`:""}</div></div>`;
+    el.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{path.push(+b.dataset.i);draw();});
+    const bb=el.querySelector("[data-b]");if(bb)bb.onclick=()=>{path.pop();draw();};const rr=el.querySelector("[data-r]");if(rr)rr.onclick=()=>{path=[];draw();};}
+  draw();},
+compare(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn ox" type="button" aria-pressed="false">Show ★ rows only</button></div><div class="tw"><table class="cmp"><thead><tr><th>Feature</th>${c.cols.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${c.rows.map(r=>`<tr class="${r[1]?"ex":""}"><td>${r[0]}</td>${r.slice(2).map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const b=el.querySelector(".ox");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);el.querySelector(".cmp").classList.toggle("only",on);};},
+deep(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn oa" type="button">Open all</button><button class="btn ca" type="button">Close all</button></div><div class="deep">${c.groups.map(g=>`<details><summary>${g.h}<span class="cnt">${g.items.length} facts</span></summary><ul>${g.items.map(x=>`<li>${x}</li>`).join("")}</ul></details>`).join("")}</div>`;
+  el.querySelector(".oa").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=true);el.querySelector(".ca").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=false);},
+traps(c,el){el.innerHTML=`<div class="traps">${c.cards.map(t=>`<button type="button" class="trap"><span class="t1">${t[0]} · true or false?</span><div class="q">${t[1]}</div><span class="tap">tap to reveal</span><div class="a">${t[2]}</div></button>`).join("")}</div>`;
+  el.querySelectorAll(".trap").forEach(b=>b.onclick=()=>b.classList.toggle("open"));},
+triggers(c,el){el.innerHTML=`<div class="trg">${c.items.map(g=>`<details><summary>${g[0]}</summary><p>→ ${g[1]}</p></details>`).join("")}</div>`;},
+mem(c,el){const g={};D.mem.forEach(x=>(g[x.ch]=g[x.ch]||[]).push(x));
+  el.innerHTML=`<div class="row" style="margin-bottom:6px"><button class="btn mcov" type="button" aria-pressed="false">Cover the mnemonics (self-test)</button></div>`+Object.keys(g).map(k=>`<h3>${k}</h3>${g[k].map(memHTML).join("")}`).join("");
+  const sec=el.closest("section"),b=el.querySelector(".mcov");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);sec.classList.toggle("cov",on);};
+  el.querySelectorAll(".memf").forEach(m=>m.onclick=()=>{if(sec.classList.contains("cov"))m.classList.toggle("rev");});},
+quiz(c,el){quiz(el);}
+};
+/*MEM-ENGINE*/
+const memHTML=x=>`<div class="memf"><p><span class="mk">Knowledge fact to remember:</span> ${x.f}</p><p><span class="mk mm">Mnemonic:</span> ${x.m}</p></div>`;
+function placeMem(){if(!D.mem)return;const secs=[...document.querySelectorAll("section.ch")];
+  const norm=s=>String(s).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().toLowerCase();
+  const findSec=ch=>secs.find(s=>{const cb=s.querySelector(".cb");const c=cb&&chs[+cb.dataset.i];return c&&c.type!=="mem"&&(norm(c.nav||"")===norm(ch)||norm(c.title)===norm(ch));});
+  D.mem.forEach(x=>{const sec=findSec(x.ch);if(!sec)return;const cb=sec.querySelector(".cb");let el=null;
+    if(x.at){const t=norm(x.at);el=[...cb.querySelectorAll("li,.flip,.panel,.trap,tbody tr,.trg details")].find(e=>norm(e.textContent).includes(t));}
+    const h=memHTML(x);
+    if(el&&el.tagName==="LI"){el.insertAdjacentHTML("beforeend",h);return;}
+    const anchor=el?(el.closest(".nums,.story,.traps,.trg,.tw")||el):cb;
+    let box=anchor.nextElementSibling;
+    if(!box||!box.classList.contains("memgrp")){anchor.insertAdjacentHTML("afterend",'<div class="memgrp"></div>');box=anchor.nextElementSibling;}
+    box.insertAdjacentHTML("beforeend",h);});}
+document.querySelectorAll(".cb").forEach(el=>{const c=chs[+el.dataset.i];T[c.type](c,el);});
+placeMem();
+
+/* ---- quiz (question-bank pattern) + reworded retries ----
+   st[id] = {p, ok} for the first try; st[id].r = {p, ok} for the reworded retry (question field r).
+   Accuracy counts first tries; "Missed" counts misses not yet fixed by a correct reworded retry. */
+function quiz(el){
+  const sec=el.closest("section");sec.classList.add("qz");
+  const QB=[];(D.quiz||[]).forEach(q=>QB.push(Object.assign({c:"X"},q)));BANK.forEach(q=>QB.push({c:"B",q:q.q,o:q.o,a:q.a,e:q.e,n:q.n,r:q.r}));
+  QB.forEach((q,i)=>q.id=i);
+  const QC={X:"Bible questions",B:"From your question bank"};
+  const hasBank=BANK.length>0;
+  sec.querySelector(".sub")?.remove();
+  el.innerHTML=`<p class="sub">${hasBank?`${QB.length} questions: ${(D.quiz||[]).length} new ones from this bible, plus all ${BANK.length} from your question bank's "${esc(D.title)}" topic (each shows its bank Q#).`:`${QB.length} questions written for this bible, facts first, then scenarios.`} Miss one and you can retry it in new wording. Progress saves in this browser.</p>
+  <div class="qstats"><div class="qs"><b class="qTotal">0</b><span>Questions</span></div><div class="qs"><b class="qDone">0</b><span>Answered</span></div><div class="qs"><b class="qPct">–</b><span>First-try accuracy</span></div><div class="qs"><b class="qMiss">0</b><span>Missed, not fixed</span></div></div>
+  <div class="bar"><i class="qBar"></i></div>
+  <div class="qctl"><select class="qCat" aria-label="Source"${hasBank?"":" hidden"}><option value="all">All questions (${QB.length})</option><option value="X">Bible questions (${(D.quiz||[]).length})</option><option value="B">From your bank (${BANK.length})</option></select>
+  <select class="qMode" aria-label="Mode"><option value="all">All questions</option><option value="new">Unanswered only</option><option value="miss">Missed only (reworded)</option></select>
+  <button class="btn qShuf" type="button">Shuffle: off</button><button class="btn qReset" type="button">Reset ${D.code} progress</button>
+  <form class="qjump"><input type="number" min="1" inputmode="numeric" placeholder="Go to Q#" aria-label="Go to question number"><button class="btn" type="submit">Go</button></form></div>
+  <div class="qcard"></div><p class="src">Keys (while the quiz is on screen): 1–4 or A–D to answer · ← → to move · Enter for next</p>
+  ${D.sources?`<p class="src" style="margin-top:22px">Sources: ${D.sources.map(s=>`<a href="${s[1]}">${esc(s[0])}</a>`).join(" · ")}. Checked ${D.checked||"Nov 2026"}.</p>`:""}`;
+  const q$=s=>el.querySelector(s);
+  const KEY="bible-"+D.code+"-v1";let st={};try{st=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+  const perm={},alt={};const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const fixed=id=>!!(st[id]&&st[id].r&&st[id].r.ok);
+  const missed=id=>!!(st[id]&&!st[id].ok);
+  /* The card a question shows right now: the original, or its reworded twin. */
+  function view(q){const useAlt=q.r&&missed(q.id)&&(alt[q.id]||q$(".qMode").value==="miss");
+    if(!useAlt)return {alt:false,q,s:st[q.id],pk:q.id};
+    return {alt:true,q:{id:q.id,c:q.c,n:q.n,q:q.r.q,o:q.r.o,a:q.r.a,e:q.r.e||q.e},s:st[q.id].r,pk:"r"+q.id};}
+  const ord=V=>perm[V.pk]||(perm[V.pk]=sh(V.q.o.map((_,i)=>i)));
+  let deck=[],pos=0,shuf=false;
+  function build(){const c=q$(".qCat").value,m=q$(".qMode").value;deck=QB.filter(q=>(c==="all"||q.c===c)&&(m==="all"||(m==="new"&&!st[q.id])||(m==="miss"&&missed(q.id)&&!fixed(q.id))));if(shuf)deck=sh(deck);pos=0;}
+  function stats(){const ans=QB.filter(q=>st[q.id]),ok=ans.filter(q=>st[q.id].ok).length,unfixed=ans.filter(q=>!st[q.id].ok&&!fixed(q.id)).length;q$(".qTotal").textContent=QB.length;q$(".qDone").textContent=ans.length;q$(".qPct").textContent=ans.length?Math.round(ok/ans.length*100)+"%":"–";q$(".qMiss").textContent=unfixed;q$(".qBar").style.width=(ans.length/QB.length*100)+"%";}
+  function render(){stats();const box=q$(".qcard");if(!deck.length){box.innerHTML=`<p>${q$(".qMode").value==="miss"?"No unfixed misses. Nice work.":"No questions match this filter."}</p>`;return;}
+    const base=deck[pos],V=view(base),q=V.q,s=V.s,L="ABCD";
+    let retry="";
+    if(!V.alt&&s&&!s.ok&&base.r)retry=fixed(base.id)?`<span class="fixed">✓ Fixed on a reworded retry</span>`:`<button type="button" class="btn rtry">🔁 Retry in new wording</button>`;
+    if(V.alt&&s&&!s.ok)retry=`<button type="button" class="btn rtry2">🔁 Try the reworded one again</button><button type="button" class="btn rorig">See the original</button>`;
+    if(V.alt&&s&&s.ok)retry=`<span class="fixed">✓ Fixed: you got it in new wording</span><button type="button" class="btn rorig">See the original</button>`;
+    if(V.alt&&!s)retry=`<button type="button" class="btn rorig">See the original</button>`;
+    box.innerHTML=`<div class="qhead"><span class="qtag${V.alt?" alt":""}">${V.alt?"🔁 Reworded retry":QC[q.c]}${q.n?` · bank Q${q.n}`:""}</span><span class="qpos">Q${q.id+1} · ${pos+1} / ${deck.length}</span></div><div class="q">${esc(q.q)}</div>
+    <div class="opts">${ord(V).map((oi,k)=>{let cl="";if(s){if(oi===q.a)cl=" ok";else if(oi===s.p)cl=" no";}return `<button type="button" class="btn opt${cl}" data-o="${oi}"${s?" disabled":""}><span class="L">${L[k]}</span><span>${esc(q.o[oi])}</span></button>`;}).join("")}</div>
+    ${s?`<div class="why ${s.ok?"ok":"no"}"><b>${s.ok?"✓ Correct.":"✗ Not quite."}</b> ${esc(q.e)}</div>`:""}
+    ${retry?`<div class="retry">${retry}</div>`:""}
+    <div class="qnav"><button class="btn qp" type="button"${pos===0?" disabled":""}>← Prev</button><button class="btn pri qn" type="button"${pos===deck.length-1?" disabled":""}>Next →</button></div>`;
+    box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(+b.dataset.o));window.Tutor&&Tutor.attach(box,q,s);box.querySelector(".qp").onclick=()=>go(-1);box.querySelector(".qn").onclick=()=>go(1);
+    const r1=box.querySelector(".rtry");if(r1)r1.onclick=()=>{alt[base.id]=true;render();};
+    const r2=box.querySelector(".rtry2");if(r2)r2.onclick=()=>{delete st[base.id].r;delete perm["r"+base.id];save();render();};
+    const ro=box.querySelector(".rorig");if(ro)ro.onclick=()=>{alt[base.id]=false;if(q$(".qMode").value==="miss"){q$(".qMode").value="all";const id=base.id;build();pos=Math.max(0,deck.findIndex(x=>x.id===id));}render();};}
+  function pick(oi){const base=deck[pos];if(!base)return;const V=view(base);if(V.s)return;const rec={p:oi,ok:oi===V.q.a};
+    if(V.alt)st[base.id].r=rec;else st[base.id]=rec;save();render();}
+  function go(d){const k=pos+d;if(k<0||k>=deck.length)return;pos=k;render();try{history.replaceState(null,"","#q="+(deck[pos].id+1));}catch(e){}}
+  function jump(v){v=parseInt(v,10);if(!(v>=1&&v<=QB.length))return false;let i=deck.findIndex(q=>q.id===v-1);if(i<0){q$(".qCat").value="all";q$(".qMode").value="all";build();i=deck.findIndex(q=>q.id===v-1);}pos=i;render();try{history.replaceState(null,"","#q="+v);}catch(e){}return true;}
+  q$(".qCat").onchange=q$(".qMode").onchange=()=>{build();render();};
+  q$(".qShuf").onclick=()=>{shuf=!shuf;q$(".qShuf").textContent="Shuffle: "+(shuf?"on":"off");build();render();};
+  q$(".qReset").onclick=()=>{if(!confirm("Reset all "+D.code+" quiz answers? Your other bibles keep their progress."))return;st={};save();for(const k in perm)delete perm[k];for(const k in alt)delete alt[k];build();render();};
+  q$(".qjump").onsubmit=e=>{e.preventDefault();const inp=q$(".qjump input");if(jump(inp.value)){inp.value="";q$(".qcard").scrollIntoView({block:"nearest"});}};
+  let vis=false;new IntersectionObserver(es=>es.forEach(e=>vis=e.isIntersecting),{threshold:.2}).observe(sec);
+  document.addEventListener("keydown",e=>{if(!vis||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;const base=deck[pos];if(!base)return;const V=view(base);const k=e.key.toUpperCase();
+    let idx="1234".indexOf(k);if(idx<0)idx="ABCD".indexOf(k);
+    if(k.length===1&&idx>=0){const oi=ord(V)[idx];if(oi!==undefined){pick(oi);e.preventDefault();}}
+    else if(e.key==="ArrowRight"||(e.key==="Enter"&&V.s)){go(1);e.preventDefault();}else if(e.key==="ArrowLeft"){go(-1);e.preventDefault();}});
+  build();const m=(location.hash+"&"+location.search).match(/(?:^|[#?&])(?:q|page)=(\d+)/i);if(m&&jump(m[1]))setTimeout(()=>sec.scrollIntoView(),60);else render();
+}
+})();
+</script>
+</body>
+</html>
