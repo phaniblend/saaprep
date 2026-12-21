@@ -1,0 +1,875 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DEC Bible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky chapter rail (left on desktop, top strip on phones) + one long field guide of interactive chapters. */
+:root{
+  --bg:#f4f1ec; --paper:#fffdf9; --ink:#1b1d22; --muted:#61656e; --line:#ddd6cb; --accent:#e0531f; --accent-soft:#fbe6dc;
+  --teal:#11706a; --teal-soft:#dcf0ee; --bad:#c0392b; --bad-soft:#f8e0dc; --ok:#23784a; --ok-soft:#dff2e6; --code:#f0ece5; --hl:#ffe58f;
+  --display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body)}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1260px;margin:0 auto;gap:28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+nav.rail{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;padding-block:28px;display:flex;flex-direction:column;gap:2px;max-height:100vh;overflow:auto}
+nav.rail .brand{font:800 1.5rem/1 var(--display);margin-bottom:14px}
+nav.rail .brand span{color:var(--accent)}
+nav.rail a{font:500 .9rem var(--body);color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px;display:flex;gap:8px}
+nav.rail a b{font:600 .74rem var(--mono);color:var(--accent);min-width:20px;padding-top:2px}
+nav.rail a:hover,nav.rail a.cur{background:var(--paper);color:var(--ink)}
+main{padding-block:28px 80px;min-width:0}
+.hero{padding:6px 0 18px}
+.hero .eyebrow{font:600 .78rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.hero h1{font:800 clamp(2.4rem,6vw,4.2rem)/.95 var(--display);margin:8px 0 12px;letter-spacing:-.02em;text-wrap:balance}
+.hero p{max-width:62ch;color:var(--muted);font-size:1.08rem;margin:0}
+.hero .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tag{font:600 .76rem var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:5px 10px}
+section.ch{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px 28px;margin-top:22px;scroll-margin-top:16px}
+.ch .num{font:600 .78rem var(--mono);color:var(--accent);letter-spacing:.08em}
+.ch h2{font:800 1.9rem/1.1 var(--display);margin:4px 0 6px;letter-spacing:-.01em;text-wrap:balance}
+.ch .sub{color:var(--muted);margin:0 0 18px;max-width:66ch}
+h3{font:600 1.05rem var(--body);margin:20px 0 6px}
+p{max-width:70ch}
+code{font:.86em var(--mono);background:var(--code);padding:1px 5px;border-radius:4px}
+pre{font:13px/1.55 var(--mono);background:var(--code);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:8px 0}
+.btn{font:600 .88rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0}
+.new{display:inline-block;font:600 .7rem var(--mono);background:var(--teal);color:var(--paper);border-radius:6px;padding:2px 7px;vertical-align:2px}
+/* story */
+.story{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.panel .em{font-size:1.8rem;line-height:1}
+.panel b{display:block;margin:6px 0 2px}
+/* journey */
+.jgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.jsvg{border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
+.jsvg svg{display:block;width:100%;height:auto}
+.node rect{fill:var(--paper);stroke:var(--line);stroke-width:1.6;transition:stroke .3s,fill .3s}
+.node text{fill:var(--ink);font:600 12px var(--mono)}
+.node .s{font:400 10.5px var(--mono);fill:var(--muted)}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.zone{fill:none;stroke:var(--line);stroke-dasharray:5 4}
+.zl{font:600 11px var(--mono);fill:var(--muted)}
+.wire{stroke:var(--line);stroke-width:2;fill:none}
+#pkt{transition:transform .8s cubic-bezier(.5,0,.3,1)}
+#pkt circle{fill:var(--accent)}
+#pkt.bad circle{fill:var(--bad)}
+.hdr{font:13px/1.5 var(--mono);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.hdr .r{display:grid;grid-template-columns:88px 1fr;border-bottom:1px solid var(--line)}
+.hdr .r:last-child{border-bottom:0}
+.hdr .k{background:var(--code);padding:6px 10px;color:var(--muted)}
+.hdr .v{padding:6px 10px;transition:background .4s}
+.hdr .v.chg{background:var(--hl)}
+.ttab{width:100%;border-collapse:collapse;font:12.5px var(--mono);margin-top:10px}
+.ttab th,.ttab td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.ttab th{background:var(--code);color:var(--muted);font-weight:600}
+.jtext{margin-top:12px;min-height:110px}
+.jtext .stepn{font:600 .74rem var(--mono);color:var(--accent)}
+.jtext h4{margin:2px 0 4px;font:700 1.15rem var(--display)}
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;cursor:pointer;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flip.f .in{transform:rotateY(180deg)}
+.flip .fa,.flip .ba{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column}
+.flip .fa{background:var(--bg)}
+.flip .fa .big{font:800 2.1rem/1 var(--display);color:var(--accent);margin-top:auto}
+.flip .fa .lab{font:600 .82rem var(--body)}
+.flip .fa .hint{font:.7rem var(--mono);color:var(--muted)}
+.flip .ba{background:var(--ink);color:var(--paper);transform:rotateY(180deg);font-size:.86rem;line-height:1.45;overflow:auto}
+.flip .ba i{display:block;font-style:normal;color:var(--hl);font-weight:600;margin-top:6px}
+:root[data-theme="dark"] .flip .ba i{color:#ffd76a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .flip .ba i{color:#8a5a00}}
+/* sim */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim input[type=range]{width:100%;accent-color:var(--accent)}
+.gauge{height:26px;border-radius:99px;background:var(--code);overflow:hidden;border:1px solid var(--line);margin-top:8px}
+.gauge i{display:block;height:100%;background:var(--ok);transition:width .3s,background .3s}
+.gauge.over i{background:var(--bad)}
+.big2{font:800 2rem/1.1 var(--display)}
+.status{border-radius:12px;padding:12px 14px;margin-top:12px;font-weight:600}
+.status.ok{background:var(--ok-soft);color:var(--ok)}
+.status.bad{background:var(--bad-soft);color:var(--bad)}
+/* ha */
+.ha svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.az rect.box{fill:var(--paper);stroke:var(--line);stroke-width:1.6}
+.az.down rect.box{fill:var(--bad-soft);stroke:var(--bad)}
+.az text{font:600 12px var(--mono);fill:var(--ink)}
+.natb rect{fill:var(--accent);stroke:none}
+.natb text{fill:#fff;font:600 11px var(--mono)}
+.natb.dead rect{fill:var(--muted)}
+.ec{fill:var(--paper);stroke:var(--ink);stroke-width:1.2}
+.lk{stroke-width:2.4;fill:none;stroke-dasharray:6 5}
+.lk.good{stroke:var(--teal)}
+.lk.cross{stroke:var(--bad)}
+.lk.dead{stroke:var(--muted);opacity:.35}
+.lk.anim{animation:d 1s linear infinite}
+@keyframes d{to{stroke-dashoffset:-22}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.kpi .l{font:600 .72rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.kpi .v{font:800 1.35rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.inline-in{font:inherit;width:110px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+/* compare */
+.cmp{width:100%;border-collapse:collapse;font-size:.92rem}
+.cmp th,.cmp td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+.cmp th{font:600 .74rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.cmp td:first-child{font-weight:600;width:22%}
+.cmp tr.ex td:first-child::after{content:" ★";color:var(--accent)}
+.cmp.only tr:not(.ex){display:none}
+.tw{overflow-x:auto}
+/* lab */
+.lab ol{list-style:none;padding:0;margin:0;counter-reset:s}
+.lab li{counter-increment:s;border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 52px;margin-bottom:10px;position:relative;background:var(--bg)}
+.lab li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:600 .82rem/26px var(--mono);text-align:center}
+.lab li.done{opacity:.6}
+.lab li.done::before{content:"✓";background:var(--ok-soft);color:var(--ok)}
+.lab .cb{position:absolute;right:12px;top:10px}
+.copy{font:600 .72rem var(--mono);border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:6px;padding:3px 8px;cursor:pointer;float:right}
+/* traps */
+.traps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.trap{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg);text-align:left;font:inherit;color:inherit;cursor:pointer}
+.trap .t1{font:600 .72rem var(--mono);color:var(--bad);text-transform:uppercase;letter-spacing:.06em}
+.trap .q{font-weight:600;margin:4px 0}
+.trap .a{display:none;border-top:1px dashed var(--line);margin-top:8px;padding-top:8px;font-size:.92rem}
+.trap .a b{color:var(--ok)}
+.trap.open .a{display:block}
+.trap .tap{font:.72rem var(--mono);color:var(--muted)}
+.trap.open .tap{display:none}
+/* metrics */
+.mx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
+.sym{display:flex;flex-direction:column;gap:6px}
+.sym button{text-align:left}
+.mcard{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);min-height:180px}
+.mcard .mn{font:600 1.15rem var(--mono);color:var(--teal)}
+/* triggers */
+.trg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.trg details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.trg summary{cursor:pointer;font-weight:600}
+.trg details p{margin:6px 0 0;color:var(--teal);font-weight:600}
+/* quiz */
+.bar{height:8px;background:var(--code);border-radius:99px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+/* bank-style quiz */
+.qstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.qs{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.qs b{display:block;font:800 1.5rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.qs span{font:600 .7rem var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.qctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.qctl select,.qjump input{font:500 .9rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.qctl select{flex:1 1 220px;min-width:0}
+.qjump{display:flex;gap:6px}
+.qjump input{width:110px}
+.qcard{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--bg)}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.qtag{font:600 .76rem var(--body);background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:4px 10px}
+.qpos{font:600 .78rem var(--mono);color:var(--muted)}
+.qz .q{font:600 1.1rem var(--body);margin:12px 0 14px}
+.qz .opts{display:grid;gap:8px}
+.qz .opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--paper);font-weight:500}
+.qz .opt .L{flex:none;width:26px;height:26px;border-radius:7px;background:var(--code);font:600 .8rem/26px var(--mono);text-align:center}
+.qz .opt:disabled{opacity:1;cursor:default}
+.qz .opt.ok{background:var(--ok-soft);border-color:var(--ok)}
+.qz .opt.no{background:var(--bad-soft);border-color:var(--bad)}
+.qz .why{margin-top:12px;font-size:.95rem;border-radius:10px;padding:10px 12px}
+.qz .why.ok{background:var(--ok-soft)}.qz .why.no{background:var(--bad-soft)}
+.qnav{display:flex;justify-content:space-between;margin-top:16px}
+@media (max-width:600px){.qstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.src{font-size:.82rem;color:var(--muted)}
+.src a{color:var(--teal)}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:0}nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);flex-direction:row;overflow-x:auto;padding-block:10px;max-height:none;border-bottom:1px solid var(--line)}nav.rail .brand{display:none}nav.rail a{white-space:nowrap}.jgrid,.sim,.mx{grid-template-columns:minmax(0,1fr)}section.ch{padding:20px 16px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#pkt,.flip .in{transition:none}.lk.anim{animation:none}}
+
+nav.rail .home{font:600 .8rem var(--mono);color:var(--teal);margin-bottom:10px;padding:0 10px}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.pkt{transition:transform .8s cubic-bezier(.5,0,.3,1),opacity .3s}
+.pkt circle{fill:var(--accent)}.pkt.bad circle{fill:var(--bad)}
+.kv{margin-bottom:10px}
+.jd{line-height:1.55}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim label select,.sim label input.wide{display:block;margin-top:4px;width:100%;max-width:320px}
+.inline-sel{font:inherit;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.kpis.co{margin-top:0}
+.tree{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.tq{font:700 1.15rem var(--display);margin-bottom:10px}
+.crumbs{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;font-size:.88rem;color:var(--muted)}
+.leaf .big2{color:var(--teal);font-size:1.6rem}
+.deep details{border:1px solid var(--line);border-radius:12px;background:var(--bg);margin-bottom:8px}
+.deep summary{cursor:pointer;padding:12px 14px;font-weight:600;display:flex;justify-content:space-between;gap:10px}
+.deep .cnt{font:600 .72rem var(--mono);color:var(--muted);white-space:nowrap}
+.deep ul{margin:0;padding:0 18px 12px 34px}
+.deep li{margin:5px 0}
+.qz .sub{margin-bottom:14px}
+table.mini{border-collapse:collapse;font-size:.9rem;margin:8px 0}table.mini td,table.mini th{border:1px solid var(--line);padding:5px 9px;text-align:left}
+.kpis.co .v{font:700 1.05rem/1.35 var(--mono);overflow-wrap:anywhere}
+.kpi.w{grid-column:1/-1}.kpi.w .v{font-size:.92rem}
+/*MEM-CSS*/
+.memf{border:1px dashed var(--accent);border-radius:12px;background:var(--paper);padding:9px 13px;margin:8px 0;font-size:.93rem;line-height:1.5}
+.memf p{margin:0;max-width:none}.memf p+p{margin-top:4px}
+.memf .mk{font:600 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--teal);margin-right:4px}
+.memf .mk.mm{color:var(--accent)}
+li .memf{margin:6px 0 2px}
+.memgrp{margin-top:12px;display:grid;gap:2px}
+.t-mem h3{margin:22px 0 6px;font:700 1.1rem var(--display)}
+.t-mem.cov .memf p+p{filter:blur(6px);cursor:pointer;user-select:none}
+.t-mem.cov .memf.rev p+p{filter:none}
+</style>
+<style>
+/* Additions for the new bibles: lesson chapters, scope + mnemonic callouts, arrow diagrams, reworded retries. */
+.callout.scope{border-left-color:var(--teal);background:var(--teal-soft)}
+.callout.scope .sl{display:block;font:600 .72rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--teal);margin-bottom:2px}
+.mnem{border:1px dashed var(--accent);border-radius:12px;padding:10px 14px;margin:12px 0;background:var(--bg)}
+.mnem .ml{display:block;font:600 .72rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.lsvg{max-width:760px;margin:12px 0 14px}
+.lsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.lsteps li{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg);max-width:78ch}
+.lsteps .lt{display:block;font:600 .7rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.lsteps pre{margin:8px 0 2px;font-size:12px}
+.wire.a{stroke:var(--muted);stroke-width:1.5}
+.wire.a.bad{stroke:var(--bad);stroke-dasharray:5 4}
+.wire.a.ok{stroke:var(--teal)}
+.ahd{fill:var(--muted)}
+.wl{font:500 10px var(--mono);fill:var(--muted)}
+.node.k-acc rect{fill:var(--accent-soft);stroke:var(--accent)}
+.node.k-ok rect{fill:var(--ok-soft);stroke:var(--ok)}
+.node.k-bad rect{fill:var(--bad-soft);stroke:var(--bad)}
+.node.k-teal rect{fill:var(--teal-soft);stroke:var(--teal)}
+.node.on rect{stroke:var(--accent);stroke-width:3}
+.retry{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fixed{font:600 .8rem var(--mono);color:var(--ok)}
+.qtag.alt{background:var(--teal-soft);color:var(--teal)}
+</style>
+<script src="explain/tutor.js"></script><script src="explain/practice.js"></script><script src="explain/dec.js"></script>
+</head>
+<body>
+<div class="shell"><nav class="rail" id="rail" aria-label="Chapters"></nav><main id="main"></main></div>
+<script id="bible-data">window.D={
+code:"DEC",short:"DEC",title:"Decoupling: SQS, SNS, EventBridge, Kinesis & MQ",
+tagline:"Sync vs async, SQS standard and FIFO, 1 MiB messages, visibility timeout, long polling, delay queues, DLQs, scaling on backlog, SNS fan-out and filters, FIFO topics, EventBridge rules, Scheduler, archive and replay, Pipes, Kinesis shards and enhanced fan-out, Data Firehose, Amazon MQ, MSK, Managed Flink",
+h1:"How do parts of an app talk without waiting on each other?",
+intro:"When one part of an app calls another and waits, a slow or broken part takes everything down. This bible builds the fix one tiny step at a time: queues (SQS), pub/sub (SNS), event routing (EventBridge), streams (Kinesis and Data Firehose) and managed brokers (Amazon MQ). Every chapter says where each thing lives.",
+hooks:["SQS = pull, SNS = push","4 d default, 14 d max, 30 s cloak","FIFO = .fifo + group + 5 min dedup","Kinesis keeps data, queues delete it"],
+chapters:[
+{type:"story",nav:"Why decouple",title:"Why decouple, in four panels",sub:"The problem first.",panels:[
+ ["📞","Synchronous calls break","Your upload API calls the video encoder and waits. If the encoder is slow or down, the user's request times out and the job is lost."],
+ ["📬","Put a buffer in between","The API drops a job <i>message</i> into a queue and returns 202 Accepted at once. Workers take jobs when they're ready. This is <i>asynchronous</i>."],
+ ["🏭","Producers and consumers","The side that sends messages is the <i>producer</i>. The side that processes them is the <i>consumer</i>. Each side scales, deploys and fails on its own."],
+ ["🔁","Buffering and retries","A traffic spike just makes the queue longer. If a worker crashes mid-job, the message comes back for another try. AWS offers several buffers: SQS, SNS, EventBridge, Kinesis and Amazon MQ."]],
+ svg:{w:640,h:150,nodes:[{id:"user",x:10,y:50,w:110,h:50,t:"browser",s:"uploads"},{id:"api",x:160,y:50,w:140,h:50,t:"web API",s:"producer"},{id:"q",x:340,y:50,w:130,h:50,t:"queue",s:"buffer",k:"acc"},{id:"w",x:510,y:50,w:120,h:50,t:"workers",s:"consumers",k:"ok"}],
+  wires:[["user","api","request"],["api","q","202 fast"],["w","q","take jobs"]]},
+ scope:"These services are <b>Regional</b>: you create a queue, topic, event bus or stream in <b>one Region</b>, and AWS stores the data across <b>several AZs</b> of that Region for you. Amazon MQ is the odd one out: its brokers run in <b>your VPC</b> (last lesson).",
+ mn:"<b>“De-COUPLE the dancing couple”</b>: two dancers let go of each other's hands and pass notes through a mailbox. If one trips, the other keeps dancing.",
+ callout:"<b>Web dev picture:</b> a queue is a background job queue (like BullMQ or Sidekiq) behind your API. The route returns 202, and workers do the heavy lifting later."},
+
+{type:"lesson",nav:"SQS basics",title:"Amazon SQS: the managed queue",sub:"Send, receive, delete.",
+ steps:[
+ ["Context","You want that buffer as a managed service: no Redis or RabbitMQ server to run, patch or scale."],
+ ["What","<b>Amazon SQS</b> (Simple Queue Service) is a fully managed message queue. A producer calls <code>SendMessage</code>. A consumer calls <code>ReceiveMessage</code>, does the work, then calls <code>DeleteMessage</code>."],
+ ["Pull, one consumer","SQS is <b>pull</b>-based: consumers ask for messages, up to <b>10</b> per ReceiveMessage call. SQS never pushes. Each message is for <b>one</b> consumer, which deletes it when done."],
+ ["Standard queue","The default type, a <b>standard queue</b>, gives <b>nearly unlimited throughput</b>, <b>at-least-once delivery</b> (a message can arrive twice) and <b>best-effort ordering</b> (messages can arrive out of order)."],
+ ["Idempotent consumers","Because duplicates can happen, write consumers that are <b>idempotent</b>: like a webhook handler that checks an event ID in the database before charging a card, so a second delivery does no harm."],
+ ["Retention","SQS keeps a message until a consumer deletes it or the <b>retention period</b> ends: <b>1 minute to 14 days</b>, default <b>4 days</b>. Then SQS deletes it, processed or not."],
+ ["Who consumes","Consumers can be EC2 instances, or <b>AWS Lambda</b> functions (Lambda runs your code on demand without servers; full detail in the SLS bible). Lambda polls the queue for you and calls your function with batches."]],
+ svg:{w:640,h:170,nodes:[{id:"prod",x:10,y:60,w:150,h:50,t:"producer",s:"SendMessage"},{id:"q",x:235,y:60,w:170,h:50,t:"SQS queue",s:"standard · Regional",k:"acc"},{id:"cons",x:480,y:10,w:150,h:50,t:"consumer",s:"ReceiveMessage"},{id:"del",x:480,y:110,w:150,h:50,t:"DeleteMessage",s:"when done",k:"ok"}],
+  wires:[["prod","q","send"],["cons","q","poll"],["cons","del","then"]]},
+ scope:"A queue lives in <b>one Region</b> of <b>one account</b>. Its URL shows both: <code>https://sqs.us-east-1.amazonaws.com/111122223333/jobs</code>. SQS stores each message on several servers across <b>multiple AZs</b>; you never pick an AZ.",
+ mn:"<b>“Squirrels stash and fetch”</b>: squirrels (SQS) stash notes in a tree hole; later one squirrel climbs up and PULLS a note out."},
+
+{type:"stepper",nav:"Message lifecycle",title:"One message's journey and the visibility timeout",sub:"Step through what happens between send and delete.",
+ svg:{w:640,h:310,nodes:[{id:"prod",x:10,y:20,w:140,h:50,t:"producer",s:"SendMessage"},{id:"q",x:200,y:20,w:170,h:50,t:"SQS queue",s:"message waits here",k:"acc"},{id:"c1",x:430,y:20,w:200,h:50,t:"consumer A",s:"gets message + handle"},
+  {id:"exp",x:10,y:135,w:170,h:50,t:"retention ends",s:"1 min – 14 days"},{id:"vt",x:200,y:135,w:200,h:50,t:"visibility timeout",s:"30 s default · max 12 h",k:"teal"},{id:"del",x:440,y:135,w:190,h:50,t:"DeleteMessage",s:"gone for good",k:"ok"},
+  {id:"back",x:10,y:250,w:220,h:50,t:"visible again",s:"another consumer gets it",k:"bad"},{id:"chg",x:290,y:250,w:250,h:50,t:"ChangeMessageVisibility",s:"extend while still working"}],
+  wires:[["prod","q","send"],["q","c1","receive"],["c1","del","done"],["q","vt","hides it"],["vt","back","no delete","bad"],["chg","vt","extends"],["q","exp","too old","bad"]]},
+ steps:[
+ {at:"prod",t:"1. Send",d:"The producer calls <code>SendMessage</code>. SQS stores the message redundantly and returns a message ID.",kv:[["API","SendMessage",1]]},
+ {at:"c1",on:["q","c1"],t:"2. Receive",d:"Consumer A calls <code>ReceiveMessage</code> and gets the message plus a <b>receipt handle</b>: a token it needs later to delete the message. Receiving does <b>not</b> remove the message.",kv:[["Returns","body + receipt handle",1]]},
+ {at:"vt",t:"3. The message hides",d:"For the <b>visibility timeout</b>, other consumers can't see the message. Default <b>30 seconds</b>; you can set <b>0 seconds to 12 hours</b>. Like a lock with a TTL on a job row.",kv:[["Default","30 s",1],["Range","0 s – 12 h"]]},
+ {at:"del",on:["c1","del"],t:"4. Success: delete",d:"Consumer A finishes and calls <code>DeleteMessage</code> with the receipt handle. The message is gone for good.",kv:[["API","DeleteMessage",1]]},
+ {at:"back",bad:true,on:["vt","back"],t:"5. Failure: it comes back",d:"If Consumer A crashes, or is slower than the timeout, the timeout ends and the message becomes <b>visible again</b>. Another consumer receives it. So set the timeout <b>longer than your normal processing time</b>, or a slow job runs twice.",kv:[["Too short","duplicate processing",1]]},
+ {at:"chg",on:["chg","vt"],t:"6. Need more time? Extend",d:"A consumer still working calls <code>ChangeMessageVisibility</code> to extend the timeout for <b>that one message</b>, like a heartbeat. The total can't go past 12 hours from the first receive.",kv:[["Scope","one message",1],["Cap","12 h total"]]},
+ {at:"exp",bad:true,on:["q","exp"],t:"7. Retention ends",d:"A message nobody deletes is removed when the <b>retention period</b> ends: 1 minute to 14 days, default <b>4 days</b>.",kv:[["Default","4 days",1],["Max","14 days"]]}],
+ scope:"The visibility timeout is a <b>queue</b> setting (the default for every message), and <code>ChangeMessageVisibility</code> changes it for <b>one message</b>.",
+ mn:"<b>“Invisibility cloak with a stopwatch”</b>: the consumer throws a cloak over the note; when the 30-second stopwatch beeps, the cloak falls off, unless the note was shredded first."},
+
+{type:"lesson",nav:"Polling & size",title:"Polling, delays and message size",sub:"How consumers ask, when messages appear, how big they get.",
+ steps:[
+ ["Context","Consumers poll. How they poll, and when messages become visible, changes your bill and your latency."],
+ ["Short polling","<b>Short polling</b> (WaitTimeSeconds = 0, the default): SQS checks a subset of its servers and answers at once, often with an <b>empty</b> response. You pay for every request, empty ones too."],
+ ["Long polling","<b>Long polling</b>: set <code>WaitTimeSeconds</code> to <b>1–20 seconds</b> on the call, or <code>ReceiveMessageWaitTimeSeconds</code> on the queue. SQS holds the request open until a message arrives or time runs out. Fewer empty responses, lower cost, lower latency. Like HTTP long polling instead of a setInterval fetch loop."],
+ ["Delay queues","A <b>delay queue</b> hides every new message for <b>0–15 minutes</b> (DelaySeconds, default 0) before any consumer can see it. A <b>message timer</b> sets the delay for one message (standard queues only)."],
+ ["🆕 Message size","A message can be up to <b>1 MiB</b> since August 2025. Older study guides say <b>256 KB</b>. Each 64 KB chunk of a message is billed as one request."],
+ ["Bigger payloads","The <b>SQS Extended Client Library</b> (Java, Python) stores a large payload in <b>Amazon S3</b> and sends a small message that points to it, up to <b>2 GB</b>. Like saving a file to object storage and putting only its URL in the job."],
+ ["Batching","Send, receive and delete <b>up to 10 messages per batch call</b>. Fewer calls means lower cost and higher throughput."]],
+ svg:{w:640,h:220,nodes:[{id:"prod",x:10,y:20,w:170,h:50,t:"producer",s:"≤ 1 MiB per message"},{id:"dq",x:240,y:20,w:170,h:50,t:"delay 0–15 min",s:"DelaySeconds",k:"teal"},{id:"q",x:470,y:20,w:160,h:50,t:"queue",s:"then visible",k:"acc"},
+  {id:"s3",x:10,y:150,w:170,h:50,t:"S3 bucket",s:"big payload ≤ 2 GB"},{id:"cons",x:470,y:150,w:160,h:50,t:"consumer",s:"WaitTimeSeconds 20",k:"ok"}],
+  wires:[["prod","dq","send"],["dq","q"],["cons","q","long poll"],["prod","s3","extended client"]]},
+ scope:"Long polling, delay and maximum message size are <b>queue attributes</b> (one queue, one Region). <code>WaitTimeSeconds</code> on a single ReceiveMessage call overrides the queue's setting for that call.",
+ mn:"<b>“Long fishing pole”</b>: a short pole (short polling) keeps pulling up empty hooks; a long pole (long polling) waits up to 20 seconds for a bite."},
+
+{type:"lesson",nav:"FIFO queues",title:"FIFO queues: order and no duplicates",sub:"When “at least once, any order” isn't good enough.",
+ steps:[
+ ["Context","Some jobs must run in order and once: ledger entries, order status changes, stock updates."],
+ ["What","A <b>FIFO queue</b> (first in, first out) keeps order and removes duplicates. Its name must end in <code>.fifo</code>. You pick FIFO when you create the queue; you can't convert a standard queue later."],
+ ["Message groups","Every message needs a <b>MessageGroupId</b>. Order is kept <b>within a group</b>; different groups are processed in parallel. Example: group = customer ID, so each customer's events stay in order."],
+ ["Exactly-once","<b>Exactly-once processing</b>: SQS drops a message whose <b>deduplication ID</b> it already saw in the last <b>5 minutes</b>. Pass a MessageDeduplicationId, or turn on <b>content-based deduplication</b> (a SHA-256 hash of the body)."],
+ ["Throughput","Without high throughput mode: <b>300</b> transactions per second per API action, or <b>3,000 messages per second</b> with batches of 10."],
+ ["🆕 High throughput","<b>High throughput FIFO</b> raises this per Region: up to <b>70,000</b> transactions per second per API action (700,000 messages/s with batching) in N. Virginia, Oregon and Ireland, and 2,400 by default in smaller Regions. Older guides say 3,000. It only helps with <b>many message groups</b>."],
+ ["When to pick it","FIFO costs more and scales less than standard. Pick standard unless the question says <b>order</b> or <b>no duplicates</b>."]],
+ svg:{w:640,h:250,nodes:[{id:"prod",x:10,y:80,w:150,h:50,t:"producer",s:"group + dedup ID"},{id:"q",x:210,y:80,w:190,h:50,t:"orders.fifo",s:"dedup window 5 min",k:"acc"},{id:"gA",x:450,y:20,w:180,h:50,t:"group cust-1",s:"1 → 2 → 3 in order",k:"ok"},{id:"gB",x:450,y:140,w:180,h:50,t:"group cust-2",s:"own order, parallel",k:"ok"},{id:"dup",x:210,y:195,w:190,h:44,t:"duplicate in 5 min",s:"dropped",k:"bad"}],
+  wires:[["prod","q","send"],["q","gA"],["q","gB"],["dup","q","ignored","bad"]]},
+ scope:"FIFO is chosen <b>per queue</b> at creation (name ends in <code>.fifo</code>). Order is kept <b>per message group</b>, not across the whole queue. The 5-minute dedup window is <b>per queue</b>.",
+ mn:"<b>“FIFI the poodle's conga line”</b>: FIFI (FIFO) makes each family (message group) dance in line, and a doorman turns away anyone who tries to rejoin within five minutes."},
+
+{type:"lesson",nav:"Dead-letter queues",title:"Dead-letter queues (DLQs)",sub:"Where poison messages go.",
+ steps:[
+ ["Context","A broken message (bad JSON, a bug) fails every time. Without a limit it comes back forever and wastes workers. It's called a <b>poison message</b>."],
+ ["What","A <b>dead-letter queue (DLQ)</b> is a normal queue that receives messages that failed too often. You set it on the source queue with a <b>redrive policy</b>."],
+ ["maxReceiveCount","<b>maxReceiveCount</b> = how many times a message may be received before SQS moves it to the DLQ. Example: 5. Set it high enough to allow normal retries."],
+ ["Rules","The DLQ must be the same type as its source (FIFO source → FIFO DLQ) and in the <b>same account and Region</b>. A <b>redrive allow policy</b> on the DLQ says which source queues may use it."],
+ ["Retention","For standard queues, a message's age counts from when it was <b>first sent</b>, even in the DLQ. So give the DLQ a <b>longer retention</b> than the source (14 days is common)."],
+ ["Redrive","After you fix the bug, <b>DLQ redrive</b> moves the messages back to the source queue (or another queue) from the console or API. Alarm on the DLQ's depth with <b>Amazon CloudWatch</b> (AWS's metrics and alarms service)."]],
+ svg:{w:640,h:220,nodes:[{id:"src",x:20,y:30,w:200,h:50,t:"source queue",s:"maxReceiveCount = 5"},{id:"cons",x:430,y:30,w:190,h:50,t:"consumer",s:"fails each time",k:"bad"},{id:"fix",x:245,y:95,w:160,h:50,t:"DLQ redrive",s:"move back after fix",k:"ok"},
+  {id:"dlq",x:20,y:160,w:200,h:50,t:"DLQ",s:"same type · account · Region",k:"acc"},{id:"alarm",x:430,y:160,w:190,h:50,t:"CloudWatch alarm",s:"DLQ depth > 0"}],
+  wires:[["src","cons","receive"],["src","dlq","after 5 tries","bad"],["dlq","alarm","metric"],["dlq","fix"],["fix","src"]]},
+ scope:"A DLQ is just another SQS queue, in the <b>same account and Region</b> as its source and of the <b>same type</b> (standard or FIFO).",
+ mn:"<b>“Count Max's dungeon”</b>: Count Max (maxReceiveCount) lets a letter bounce five times, then locks it in the dead-letter dungeon."},
+
+{type:"lesson",nav:"Security & scaling",title:"Queue security and scaling the workers",sub:"Who may use the queue, and how many workers to run.",
+ steps:[
+ ["Context","A queue is an HTTPS API. You control who sends and reads, keep the data encrypted, and size the worker fleet to the backlog."],
+ ["Identity policies","Your own users and roles get access through IAM policies (<code>sqs:SendMessage</code>, <code>sqs:ReceiveMessage</code>…)."],
+ ["Access policy","An <b>SQS access policy</b> is a resource-based policy on the queue. Use it to let <b>another account</b> send messages, or to let <b>SNS</b> or <b>S3 event notifications</b> write to the queue: Principal = the service, condition <code>aws:SourceArn</code> = the topic or bucket."],
+ ["Encryption","In transit: HTTPS. At rest: <b>SSE-SQS</b> (SQS-managed keys, on by default for new queues) or <b>SSE-KMS</b> (a KMS key you control with a key policy). Encryption covers the message <b>body</b>, not metadata such as the queue name or message attributes."],
+ ["Private access","From a VPC with no internet path, use an <b>interface VPC endpoint</b> for SQS (PrivateLink)."],
+ ["Scale on backlog","Scale consumers on <b>backlog per instance</b>: ApproximateNumberOfMessagesVisible ÷ running instances, with a <b>target tracking</b> policy on the Auto Scaling group. Target = acceptable latency ÷ seconds per message. Example: 10 s per message, 100 s allowed → target 10 messages per instance."]],
+ svg:{w:640,h:200,nodes:[{id:"other",x:10,y:20,w:180,h:50,t:"other account",s:"allowed by queue policy"},{id:"sns",x:10,y:135,w:180,h:50,t:"SNS topic / S3",s:"aws:SourceArn match"},{id:"q",x:235,y:78,w:180,h:50,t:"queue",s:"SSE-SQS or SSE-KMS",k:"acc"},
+  {id:"asg",x:460,y:20,w:170,h:50,t:"Auto Scaling group",s:"EC2 consumers"},{id:"cw",x:460,y:135,w:170,h:50,t:"backlog per instance",s:"target tracking",k:"teal"}],
+  wires:[["other","q","SendMessage"],["sns","q","SendMessage"],["asg","q","poll"],["q","cw","queue depth"],["cw","asg","scales"]]},
+ scope:"An access policy is attached to <b>one queue</b>. KMS keys are <b>Regional</b>, so an SSE-KMS queue uses a key in its own Region. The Auto Scaling group spans <b>AZs of one Region</b>, like the queue.",
+ mn:"<b>“Guest list on the squirrel tree”</b>: a list nailed to the tree (access policy) names which foreign squirrels and which sneezers may drop notes in."},
+
+{type:"lesson",nav:"SNS",title:"Amazon SNS: publish once, push to many",sub:"Pub/sub topics and subscriptions.",
+ steps:[
+ ["Context","A queue hands each message to <b>one</b> consumer. Sometimes one event must reach <b>many</b> places at once: email the user, update analytics, start billing."],
+ ["What","<b>Amazon SNS</b> (Simple Notification Service) is pub/sub. Publishers send a message to a <b>topic</b>; SNS <b>pushes</b> a copy to every <b>subscription</b> of that topic. A standard topic doesn't store messages for later."],
+ ["Subscriptions","Subscription protocols: <b>SQS</b>, <b>Lambda</b>, <b>HTTP/HTTPS</b> endpoints, <b>email</b>, <b>SMS</b>, mobile push, and <b>Amazon Data Firehose</b> (taught later in this bible)."],
+ ["Push vs pull","SNS pushes; SQS waits to be pulled. Web dev picture: SNS is a webhook sender that calls many URLs; SQS is a job queue your workers poll."],
+ ["Size","Messages up to <b>256 KiB</b> by default. 🆕 Since September 2026 you can raise a topic's <code>MaximumMessageSize</code> to <b>1 MiB</b> (for SQS, Lambda and Firehose subscriptions). Bigger: the SNS Extended Client Library keeps the payload in S3 (up to 2 GB)."],
+ ["Scale","A standard topic can have up to <b>12,500,000</b> subscriptions, and an account up to <b>100,000</b> standard topics. Failed deliveries are retried; a subscription can send what still fails to an SQS DLQ."],
+ ["FIFO topics","An <b>SNS FIFO topic</b> (name ends <code>.fifo</code>) keeps order per message group and drops duplicates. Only <b>SQS queues</b> (FIFO or standard) can subscribe, up to <b>100</b> per topic; 300 messages/s per message group. FIFO topics can also <b>archive and replay</b> messages."]],
+ svg:{w:640,h:240,nodes:[{id:"pub",x:10,y:95,w:150,h:50,t:"publisher",s:"Publish"},{id:"t",x:210,y:95,w:170,h:50,t:"SNS topic",s:"pushes copies",k:"acc"},
+  {id:"s1",x:450,y:5,w:180,h:40,t:"SQS queue"},{id:"s2",x:450,y:70,w:180,h:40,t:"Lambda function"},{id:"s3",x:450,y:135,w:180,h:40,t:"HTTPS endpoint"},{id:"s4",x:450,y:195,w:180,h:40,t:"email / SMS"}],
+  wires:[["pub","t","publish"],["t","s1","push"],["t","s2"],["t","s3"],["t","s4"]]},
+ scope:"A topic lives in <b>one Region</b> of one account. Subscribers can be elsewhere: an SQS queue in another account or Region, an HTTPS URL anywhere, a phone number.",
+ mn:"<b>“Sneeze to the whole room”</b>: one sneeze (SNS publish) and everyone in the room (every subscriber) gets a copy at once."},
+
+{type:"stepper",nav:"Fan-out",title:"The SNS + SQS fan-out pattern",sub:"One upload, three independent jobs.",
+ svg:{w:640,h:280,nodes:[{id:"s3",x:10,y:110,w:140,h:50,t:"S3 upload",s:"event notification"},{id:"t",x:190,y:110,w:150,h:50,t:"SNS topic",s:"one publish",k:"acc"},{id:"f",x:190,y:220,w:150,h:50,t:"filter policy",s:"per subscription",k:"teal"},
+  {id:"q1",x:400,y:20,w:230,h:50,t:"SQS: thumbnails",s:"own workers"},{id:"q2",x:400,y:110,w:230,h:50,t:"SQS: analytics",s:"own workers"},{id:"q3",x:400,y:200,w:230,h:50,t:"SQS: video jobs",s:"only type = video"}],
+  wires:[["s3","t","event"],["t","q1","copy"],["t","q2","copy"],["t","q3","copy"],["f","q3"]]},
+ steps:[
+ {at:"s3",t:"One event, many jobs",d:"A file upload must make thumbnails, update analytics and start a video job. S3 event notifications (S3 bible) send the event. S3 can't send the same event type and prefix to two destinations, so you fan out through SNS (or EventBridge).",kv:[["Problem","1 event → 3 consumers",1]]},
+ {at:"t",on:["s3","t"],t:"Publish once",d:"S3 sends the event to <b>one SNS topic</b>. The producer doesn't know, or care, how many consumers exist.",kv:[["Producer sends","once",1]]},
+ {at:"q1",on:["t","q1","q2","q3"],t:"SNS pushes a copy to each queue",d:"Each SQS queue gets its own copy and has its own consumers, pace, retries and DLQ. This is the <b>fan-out</b> pattern.",kv:[["Copies","one per subscription",1]]},
+ {at:"q2",t:"Why queues behind the topic?",d:"SNS doesn't keep messages. A queue holds each copy until its workers are ready, so a slow or broken consumer loses nothing. A new consumer = a new queue subscribed to the topic; no change to the producer.",kv:[["Buffer","SQS",1],["Add consumer","subscribe a queue"]]},
+ {at:"q1",t:"Permissions",d:"Each queue's <b>access policy</b> must allow <code>sqs:SendMessage</code> from the topic (condition <code>aws:SourceArn</code> = topic ARN). If the queue uses SSE-KMS, the key policy must let SNS use the key. Cross-account and cross-Region subscriptions work.",kv:[["Queue policy","allow the topic",1]]},
+ {at:"f",on:["f","q3"],t:"Filter policies",d:"A <b>filter policy</b> on a subscription lets only matching messages through, for example <code>type = video</code>. It matches message <b>attributes</b> by default, or the message <b>body</b>. Up to <b>200</b> filter policies per topic.",kv:[["Matches","attributes or body",1],["Per topic","200"]]},
+ {at:"t",t:"Raw message delivery",d:"By default SNS wraps your message in a JSON envelope. Turn on <b>raw message delivery</b> so SQS or HTTP subscribers get just your message body.",kv:[["Raw delivery","no envelope",1]]}],
+ scope:"The topic and the queues can be in <b>different accounts and Regions</b>; each queue's own <b>access policy</b> must allow the topic to send.",
+ mn:"<b>“Desk fan full of mailboxes”</b>: one sneeze into a desk fan blows a copy of the note into every mailbox; a sieve in front of one mailbox lets only “video” notes through."},
+
+{type:"lesson",nav:"EventBridge",title:"Amazon EventBridge: route events by content",sub:"Buses, rules, patterns and targets.",
+ steps:[
+ ["Context","SNS sends everything on a topic to its subscribers. Sometimes you want to <b>route by content</b>: “when an EC2 instance in prod stops, call this function”. And many AWS services and SaaS apps already emit events."],
+ ["What","<b>Amazon EventBridge</b> (formerly CloudWatch Events) is a serverless <b>event bus</b>. Events are JSON documents with fields like <code>source</code>, <code>detail-type</code> and <code>detail</code>."],
+ ["Buses","Three kinds of bus: the <b>default</b> bus (AWS service events arrive here; one per account per Region), <b>custom</b> buses (your apps' events) and <b>partner</b> buses (events from SaaS apps such as Zendesk or Datadog)."],
+ ["Rules","A <b>rule</b> on a bus holds an <b>event pattern</b>: a JSON filter, like a route matcher in Express, e.g. source = aws.ec2 and state = stopped. Matching events go to the rule's targets, <b>up to 5 targets per rule</b>. Default <b>300 rules</b> per bus."],
+ ["Targets","Targets include Lambda, SQS, SNS, Kinesis, Firehose, <b>AWS Step Functions</b> (a workflow service that runs steps in order; SLS bible), another event bus, and <b>API destinations</b> (any HTTPS API)."],
+ ["Retries","If a target fails, EventBridge retries for up to <b>24 hours</b> and <b>185 attempts</b> by default. After that, the event goes to an SQS <b>DLQ</b> set on the target, or is dropped."],
+ ["🆕 Event size","An event can be up to <b>1 MB</b> since early 2026 (one PutEvents call holds up to 10 entries, 1 MB in total). Older study guides say <b>256 KB</b>."]],
+ svg:{w:640,h:230,nodes:[{id:"a1",x:10,y:10,w:150,h:50,t:"AWS services",s:"default bus"},{id:"a2",x:10,y:90,w:150,h:50,t:"your app",s:"custom bus"},{id:"a3",x:10,y:170,w:150,h:50,t:"SaaS partner",s:"partner bus"},
+  {id:"bus",x:200,y:90,w:140,h:50,t:"event bus",s:"JSON events",k:"acc"},{id:"rule",x:375,y:90,w:110,h:50,t:"rule",s:"event pattern",k:"teal"},
+  {id:"t1",x:510,y:10,w:120,h:44,t:"Lambda"},{id:"t2",x:510,y:93,w:120,h:44,t:"SQS queue"},{id:"t3",x:510,y:176,w:120,h:44,t:"Step Functions"}],
+  wires:[["a1","bus"],["a2","bus"],["a3","bus"],["bus","rule","match?"],["rule","t1"],["rule","t2"],["rule","t3"]]},
+ scope:"An event bus is <b>Regional</b>. Each account has one <b>default</b> bus per Region, plus the custom and partner buses you create there. A rule belongs to <b>one bus</b>.",
+ mn:"<b>“Bridge troll with a rule book”</b>: every event must cross the troll's bridge (EventBridge); the troll checks his rule book (event patterns) and points each one at up to five dartboards (targets)."},
+
+{type:"lesson",nav:"EventBridge extras",title:"Scheduler, archive and replay, schemas, Pipes, cross-account",sub:"The extra tools around the bus.",
+ steps:[
+ ["Context","Beyond routing, EventBridge adds scheduling, replay, schemas, point-to-point pipes and multi-account setups."],
+ ["Scheduler","<b>EventBridge Scheduler</b>: one-time or recurring schedules (cron or rate expressions, with time zones) that invoke a target, e.g. “run this Lambda function every weekday at 09:00 Paris time”. Cron without a server. It's the modern replacement for scheduled rules."],
+ ["Archive and replay","An <b>archive</b> stores events from a bus (all of them, or those matching a pattern), for a set time or forever. <b>Replay</b> sends archived events back to the bus, for example after you fix a bug in a target."],
+ ["Schema registry","The <b>schema registry</b> stores the structure of events. <b>Schema discovery</b> can infer schemas from events on a bus, and you can download code bindings (typed classes) for your IDE."],
+ ["Pipes","<b>EventBridge Pipes</b> connect one source to one target, point to point: source (SQS, Kinesis, DynamoDB Streams, Amazon MQ, MSK) → optional <b>filter</b> → optional <b>enrichment</b> (Lambda, Step Functions, an API) → target. No glue code."],
+ ["Cross-account and Region","<b>Cross-account</b>: a rule can target an event bus in another account; that bus needs a <b>resource-based policy</b> allowing the sender, or the whole organization with <code>aws:PrincipalOrgID</code>. <b>Cross-Region</b>: a rule can target a bus in another Region. Common pattern: one central bus for the company."],
+ ["🆕 New bus type","Since September 2026 there is an <b>enhanced custom event bus</b> with <b>subscribers</b> instead of rules, strict ordering, deduplication and built-in retention (24 hours, up to 1 year). Existing buses are now called <b>custom event bus - classic</b>. Exam questions use the rule-and-target model."]],
+ svg:{w:640,h:250,nodes:[{id:"sch",x:10,y:10,w:180,h:50,t:"EventBridge Scheduler",s:"cron · rate · one-time",k:"teal"},{id:"lam",x:450,y:10,w:180,h:50,t:"Lambda target"},
+  {id:"bus",x:10,y:100,w:180,h:50,t:"event bus",s:"account A",k:"acc"},{id:"busB",x:450,y:100,w:180,h:50,t:"event bus",s:"account B (policy)"},
+  {id:"arc",x:10,y:190,w:180,h:50,t:"archive",s:"replay later"},{id:"pipe",x:240,y:190,w:390,h:50,t:"Pipe: SQS → filter → enrich → target",s:"one source, one target",k:"ok"}],
+  wires:[["sch","lam","invokes"],["bus","busB","cross-account rule"],["bus","arc","archive"]]},
+ scope:"Schedules, archives, schemas and pipes are <b>Regional</b> resources in one account. Cross-account and cross-Region delivery go bus to bus, and the receiving bus's <b>resource-based policy</b> must allow the sender.",
+ mn:"<b>“The troll's VCR and alarm clock”</b>: the bridge troll records every crossing on a VCR (archive and replay), sets an alarm clock (Scheduler), and lays a private pipe from one house to one house (Pipes)."},
+
+{type:"lesson",nav:"Kinesis streams",title:"Kinesis Data Streams: an ordered log many apps can read",sub:"Shards, partition keys, retention, capacity modes.",
+ steps:[
+ ["Context","Queues delete a message once it's handled. Clickstreams, IoT telemetry and app logs are different: a huge, continuous, ordered flow that <b>several</b> apps want to read, and maybe <b>re-read</b>."],
+ ["What","<b>Amazon Kinesis Data Streams (KDS)</b> is a real-time stream: an ordered, append-only log, like a Kafka topic or a git commit history. Records are <b>not deleted</b> when read; they expire after the retention period."],
+ ["Shards","A stream is made of <b>shards</b>. Each shard takes in up to <b>1 MB/s or 1,000 records/s</b> and serves up to <b>2 MB/s</b> out (shared by standard consumers, 5 read calls per second). More shards = more throughput."],
+ ["Partition key","Each record has a <b>partition key</b>. Kinesis hashes it to pick a shard, like hashing a user ID to pick a database shard. Same key → same shard, so <b>order is kept per shard</b>. One very busy key overloads one shard (a hot shard)."],
+ ["Retention","Retention: <b>24 hours</b> by default, up to <b>365 days</b>. Within it, any consumer can <b>replay</b> from any point. You can't delete single records; they only expire."],
+ ["Capacity modes","<b>Provisioned</b>: you choose the shard count and pay per shard-hour; scale by splitting or merging shards. <b>On-demand</b>: Kinesis manages shards for you; a new stream starts at 4 MB/s write and scales up to 200 MB/s (10 GB/s in the largest Regions). Pick on-demand for unpredictable traffic."],
+ ["🆕 Record size","A record can be up to <b>10 MiB</b> since October 2025 (you raise the limit per stream). Older guides say <b>1 MB</b>. Per-shard limits didn't change, so big records use burst capacity."]],
+ svg:{w:640,h:230,zones:[[370,8,155,215,"stream"]],nodes:[{id:"prod",x:10,y:90,w:150,h:50,t:"producers",s:"PutRecord(s)"},{id:"hash",x:195,y:90,w:150,h:50,t:"partition key",s:"hash → shard",k:"teal"},
+  {id:"sh1",x:382,y:35,w:130,h:50,t:"shard 1",s:"1 MB/s in",k:"acc"},{id:"sh2",x:382,y:155,w:130,h:50,t:"shard 2",s:"2 MB/s out",k:"acc"},{id:"cA",x:545,y:35,w:85,h:50,t:"app A",s:"reads"},{id:"cB",x:545,y:155,w:85,h:50,t:"app B",s:"replays"}],
+  wires:[["prod","hash"],["hash","sh1"],["hash","sh2"],["sh1","cA"],["sh2","cB"]]},
+ scope:"A stream lives in <b>one Region</b>; AWS stores its data across <b>multiple AZs</b>. Throughput limits are <b>per shard</b>, and ordering is <b>per shard</b>, never across the whole stream.",
+ mn:"<b>“Shark tank conveyor”</b>: a kinetic conveyor belt (Kinesis) runs past shark tanks (shards); a party key (partition key) decides which tank each parcel lands in, and the belt keeps parcels from a day up to a year."},
+
+{type:"lesson",nav:"Stream consumers",title:"Reading a stream: shared, enhanced fan-out, KCL",sub:"How consumers share or own their read speed.",
+ steps:[
+ ["Context","Several apps read the same stream. How they read decides how fast each one gets data."],
+ ["Shared consumers","<b>Shared-throughput consumers</b> pull with <code>GetRecords</code>. They all share <b>2 MB/s per shard</b> and 5 calls per second per shard. With five apps, each gets less, and latency grows (about 200 ms with one app, about 1 s with five)."],
+ ["Enhanced fan-out","With <b>enhanced fan-out</b>, each registered consumer gets its own <b>2 MB/s per shard</b>, pushed over HTTP/2 (<code>SubscribeToShard</code>), about 70 ms latency. Up to <b>20</b> registered consumers per stream in the usual modes. Costs extra."],
+ ["KCL","The <b>Kinesis Client Library (KCL)</b> is a library for consumer apps. It spreads shards across your workers, saves progress (checkpoints) in a <b>DynamoDB</b> table, and handles shard splits. One shard is read by <b>one</b> KCL worker at a time, so useful workers ≤ number of shards."],
+ ["Lambda","<b>Lambda</b> can read a stream for you: it reads batches from each shard in order, and retries a failing batch, which blocks that shard until it succeeds, expires or you configure an on-failure destination."],
+ ["Producers","Producers use the SDK (<code>PutRecord</code>, or <code>PutRecords</code> with up to 500 records per call), the Kinesis Producer Library, or the Kinesis Agent on servers. A <code>ProvisionedThroughputExceeded</code> error means a hot shard: add shards, spread partition keys, retry with backoff."]],
+ svg:{w:640,h:250,nodes:[{id:"sh",x:10,y:100,w:150,h:50,t:"shard",s:"ordered records",k:"acc"},{id:"pA",x:220,y:10,w:190,h:50,t:"shared consumers",s:"pull · 2 MB/s total"},{id:"efo",x:220,y:100,w:190,h:50,t:"enhanced fan-out",s:"push · 2 MB/s each",k:"ok"},{id:"kcl",x:220,y:190,w:190,h:50,t:"KCL worker",s:"1 shard → 1 worker"},
+  {id:"a",x:470,y:10,w:160,h:50,t:"apps A + B",s:"share one pipe"},{id:"c",x:470,y:100,w:160,h:50,t:"apps C + D",s:"one pipe each"},{id:"ddb",x:470,y:190,w:160,h:50,t:"DynamoDB table",s:"checkpoints · leases",k:"teal"}],
+  wires:[["sh","pA","GetRecords"],["sh","efo","push"],["sh","kcl"],["pA","a"],["efo","c"],["kcl","ddb","checkpoint"]]},
+ scope:"Read limits are <b>per shard</b>: 2 MB/s shared, or 2 MB/s <b>per consumer</b> with enhanced fan-out. The KCL's checkpoint table is a DynamoDB table in the consumer app's account and Region.",
+ mn:"<b>“Private desk fan”</b>: shared consumers huddle around one desk fan (2 MB/s per shard in total); enhanced fan-out gives each app its own fan; the kayak club (KCL) gives each paddler exactly one lane (one worker per shard)."},
+
+{type:"lesson",nav:"Data Firehose",title:"Amazon Data Firehose: stream in, files out",sub:"Managed, buffered delivery with no consumer code.",
+ steps:[
+ ["Context","Often you don't want to write consumers at all. You just want the stream to land in S3 or a data warehouse, in batches."],
+ ["🆕 What","<b>Amazon Data Firehose</b> (renamed from Amazon Kinesis Data Firehose in February 2024; APIs unchanged) is a fully managed <b>delivery</b> service. It takes streaming data and loads it into destinations. No shards to size, no consumers to write; it scales by itself."],
+ ["Sources","Sources: <b>Direct PUT</b> from your apps or AWS services (such as SNS or EventBridge), a <b>Kinesis data stream</b>, or an Amazon MSK topic."],
+ ["Destinations","Destinations: Amazon S3, <b>Amazon Redshift</b> (AWS's data warehouse; Firehose writes to S3, then runs COPY), <b>Amazon OpenSearch Service</b> (search and log analytics), <b>Splunk</b> (a third-party log tool), Apache Iceberg tables, and <b>HTTP endpoints</b> such as Datadog or New Relic."],
+ ["Buffering","Near real time: Firehose buffers by size or by time, and delivers when the first one is reached. For S3: size <b>1–128 MB</b> (default 5 MB), interval default <b>300 s</b>. 🆕 The interval can now be <b>0–900 s</b> (zero buffering); older guides say 60 s minimum."],
+ ["Transform","Optional <b>Lambda transformation</b> of each batch (parse logs, mask fields), <b>format conversion</b> to Parquet or ORC (columnar file formats that query faster), compression such as GZIP, and <b>dynamic partitioning</b> into S3 prefixes. Records that fail go to an S3 backup bucket."],
+ ["No storage, no replay","Firehose keeps no copy you can read again: there's no replay. Need replay or several custom consumers? Put Kinesis Data Streams in front and make Firehose one of its consumers. Records up to 1,000 KB; you pay per GB."]],
+ svg:{w:640,h:250,nodes:[{id:"dp",x:10,y:20,w:165,h:50,t:"Direct PUT",s:"apps · AWS services"},{id:"kds",x:10,y:140,w:165,h:50,t:"Kinesis stream",s:"as the source"},{id:"fh",x:215,y:80,w:180,h:50,t:"Data Firehose",s:"buffer: size or time",k:"acc"},{id:"lam",x:215,y:190,w:180,h:50,t:"Lambda transform",s:"optional",k:"teal"},
+  {id:"s3",x:450,y:5,w:180,h:44,t:"S3",s:"Parquet · GZIP"},{id:"rs",x:450,y:65,w:180,h:44,t:"Redshift",s:"via S3 + COPY"},{id:"os",x:450,y:125,w:180,h:44,t:"OpenSearch",s:"search · logs"},{id:"http",x:450,y:185,w:180,h:44,t:"Splunk / HTTP",s:"third-party tools"}],
+  wires:[["dp","fh"],["kds","fh"],["fh","lam","transform"],["fh","s3"],["fh","rs"],["fh","os"],["fh","http"]]},
+ scope:"A Firehose stream is <b>Regional</b>, in one account. It can deliver to destinations in other accounts or Regions when their permissions allow it.",
+ mn:"<b>“Firehose fills the bucket”</b>: a fire hose sprays into a bucket (S3) only once its tank holds 5 MB or 300 seconds have passed; nothing ever flows back up the hose (no replay)."},
+
+{type:"lesson",nav:"MQ & friends",title:"Amazon MQ, MSK and Managed Flink",sub:"When the app already speaks a broker's language.",
+ steps:[
+ ["Context","You're moving an on-premises app that already talks to a message broker with standard protocols. Rewriting it for the SQS and SNS APIs would take months."],
+ ["Amazon MQ","<b>Amazon MQ</b> is a managed message broker for <b>Apache ActiveMQ</b> and <b>RabbitMQ</b>. Apps keep using industry protocols and APIs: <b>JMS</b>, <b>AMQP</b>, <b>MQTT</b>, <b>STOMP</b>, <b>OpenWire</b>, WebSocket. That's the exam's lift-and-shift answer."],
+ ["Where it runs","Brokers run on instances in <b>your VPC</b> (private endpoints, Security Groups). It isn't serverless and doesn't scale like SQS or SNS: you pick broker instance sizes."],
+ ["High availability","ActiveMQ <b>active/standby</b>: two brokers in two AZs sharing storage on Amazon EFS (the network file system from the FS bible); clients use a failover URL. RabbitMQ <b>cluster</b>: three nodes across AZs behind a Network Load Balancer. A single-instance broker sits in one AZ."],
+ ["Amazon MSK","<b>Amazon MSK</b> (Managed Streaming for Apache Kafka): managed clusters of <b>Apache Kafka</b>, the open-source streaming platform. Pick it over Kinesis when the app already uses Kafka APIs."],
+ ["🆕 Managed Flink","<b>Amazon Managed Service for Apache Flink</b> (renamed from Kinesis Data Analytics in August 2023) runs Apache Flink apps (SQL, Java, Python) that analyze streams in real time, e.g. 5-minute rolling averages from Kinesis or MSK."]],
+ svg:{w:640,h:250,zones:[[200,10,430,230,"your VPC: two AZs"]],nodes:[{id:"app",x:10,y:90,w:170,h:50,t:"existing app",s:"JMS · AMQP · MQTT"},{id:"act",x:215,y:45,w:190,h:50,t:"active broker",s:"AZ a",k:"ok"},{id:"stb",x:425,y:45,w:190,h:50,t:"standby broker",s:"AZ b"},{id:"efs",x:320,y:170,w:200,h:50,t:"shared storage",s:"Amazon EFS",k:"teal"}],
+  wires:[["app","act","same protocols"],["act","stb","failover"],["act","efs"],["stb","efs"]]},
+ scope:"Amazon MQ brokers live in <b>your VPC's subnets</b>: one AZ for a single instance, <b>two AZs</b> for ActiveMQ active/standby, three nodes across AZs for a RabbitMQ cluster. MSK clusters also run in your VPC's subnets.",
+ mn:"<b>“The office macaw”</b>: an old office macaw (Amazon MQ) still squawks the old languages (JMS, AMQP, MQTT, STOMP), so legacy apps don't need retraining; it perches in your VPC with a twin perch in another AZ."},
+
+{type:"compare",nav:"Pick the pipe",title:"Every messaging service, side by side",sub:"★ marks rows the exam loves.",cols:["Model","Ordering","Keeps data?","Best for"],rows:[
+ ["SQS standard",1,"Queue, pull; one consumer per message","Best effort","Until deleted; 1 min – 14 days","Decouple and buffer work"],
+ ["SQS FIFO",1,"Queue, pull; name ends .fifo","Per message group; exactly-once processing","Until deleted; 1 min – 14 days","Ordered jobs with no duplicates"],
+ ["SNS",1,"Pub/sub; push to many subscribers","FIFO topics: per message group","No (FIFO topics can archive)","Fan-out and notifications"],
+ ["EventBridge",1,"Event bus; rules route by content","Not guaranteed (classic)","Archive and replay","AWS service events, SaaS events, schedules"],
+ ["Kinesis Data Streams",1,"Stream; many readers pull or get pushed","Per shard (partition key)","24 h default, up to 365 days; replay","Real-time analytics, replay, many consumers"],
+ ["Data Firehose",1,"Managed buffered delivery","Not guaranteed","No replay","Load streams into S3, Redshift, OpenSearch"],
+ ["Amazon MQ",1,"Broker in your VPC (JMS, AMQP, MQTT…)","Broker queues","Broker storage","Lift-and-shift of existing broker apps"],
+ ["Amazon MSK",0,"Managed Kafka cluster","Per Kafka partition","Configurable retention","Apps already built on Kafka"]]},
+
+{type:"tree",nav:"Which service?",title:"Pick the right messaging service",sub:"Answer the questions; get the service with the reason.",root:{q:"What does the data need?",opts:[
+ ["One job, done by one worker",{q:"Do order and duplicates matter?",opts:[["No, just scale and buffer",{a:"SQS standard queue",why:"Nearly unlimited throughput; at-least-once, best-effort order, so make consumers idempotent."}],["Yes: strict order, no duplicates",{a:"SQS FIFO queue (.fifo)",why:"Order per message group; 5-minute dedup; 300 TPS, 3,000 msg/s with batching, more in high throughput mode."}]]}],
+ ["The same message to many receivers",{q:"How is it routed?",opts:[["Broadcast to queues, Lambda, email, SMS",{a:"SNS topic (often SNS → one SQS queue per consumer)",why:"Pub/sub push; fan-out; filter policies trim what each subscriber gets."}],["By event content, from AWS services, SaaS or a schedule",{a:"Amazon EventBridge",why:"Event patterns match any field; the default bus gets AWS events; partner buses take SaaS events; Scheduler does cron."}]]}],
+ ["A continuous high-volume stream",{q:"What happens to it?",opts:[["Several apps read it in real time and may replay",{a:"Kinesis Data Streams",why:"Shards, order per partition key, retention 24 h to 365 days, replay, enhanced fan-out."}],["It just needs to land in S3, Redshift or OpenSearch",{a:"Amazon Data Firehose",why:"Fully managed, buffered near-real-time delivery, optional Lambda transform, no code, no replay."}],["The apps are already written for Kafka",{a:"Amazon MSK",why:"Managed Apache Kafka; keep the Kafka APIs."}]]}],
+ ["An existing app that speaks JMS, AMQP, MQTT or STOMP",{a:"Amazon MQ",why:"Managed ActiveMQ or RabbitMQ; no code rewrite; active/standby across two AZs in your VPC."}]]}},
+
+{type:"numbers",nav:"The numbers",title:"The numbers wall",sub:"Guess, then tap to flip.",cards:[
+ ["Regional","scope","Where SQS, SNS, EventBridge, Kinesis live","One Region, with data stored across several AZs.","Amazon MQ: brokers in your VPC subnets."],
+ ["4 days","default","SQS retention default","Range: 1 minute to 14 days.",""],
+ ["14 days","max","SQS retention maximum","Minimum: 60 seconds.",""],
+ ["30 s","default","Visibility timeout default","Range: 0 seconds to 12 hours.","Extend one message with ChangeMessageVisibility."],
+ ["12 h","max","Visibility timeout maximum","Counted from the first receive.",""],
+ ["20 s","max","Long polling wait","WaitTimeSeconds 1–20; 0 = short polling.",""],
+ ["15 min","max","Delay queue maximum","DelaySeconds 0–900; default 0.",""],
+ ["1 MiB","max","SQS message size","🆕 Since August 2025 (was 256 KB).","Extended Client + S3: up to 2 GB."],
+ ["10","messages","Batch size","Send, receive or delete up to 10 per call.",""],
+ ["5 min","window","FIFO dedup window","A repeat dedup ID within 5 minutes is dropped.",""],
+ ["300","TPS","FIFO per API action","3,000 messages/s with batches of 10.","🆕 High throughput: up to 70,000 TPS in the largest Regions."],
+ ["256 KiB","default","SNS message size","🆕 Raise to 1 MiB per topic (September 2026).",""],
+ ["12.5 M","subs","Subscriptions per SNS standard topic","FIFO topic: 100.","Filter policies: 200 per topic."],
+ ["5","targets","Targets per EventBridge rule","Rules per bus: 300 by default.",""],
+ ["24 h","retries","EventBridge retry window","Up to 185 attempts by default; then the target's DLQ.",""],
+ ["1 MB","max","EventBridge event size","🆕 Since early 2026 (was 256 KB).",""],
+ ["1 MB/s","in","Per-shard write","Or 1,000 records per second.",""],
+ ["2 MB/s","out","Per-shard read","Shared by standard consumers; 2 MB/s each with enhanced fan-out.","5 GetRecords calls per second per shard."],
+ ["24 h","default","Kinesis retention","Up to 365 days.",""],
+ ["10 MiB","max","Kinesis record size","🆕 Since October 2025 (was 1 MB).",""],
+ ["5 MB","default","Firehose buffer size (S3)","1–128 MB; interval default 300 s.","🆕 Interval 0–900 s (zero buffering)."],
+ ["2","AZs","Amazon MQ active/standby","ActiveMQ: two brokers in two AZs.","RabbitMQ cluster: 3 nodes across AZs."]]},
+
+{type:"deep",nav:"Nano facts",title:"Nano facts",sub:"Every small rule, grouped. Open what you need.",groups:[
+ {h:"SQS",items:["Each message goes to one consumer, which must delete it; until then it reappears after the visibility timeout.","Standard: at-least-once, best-effort order, nearly unlimited throughput. FIFO: exactly-once processing, order per message group.","Queue names: up to 80 characters; FIFO names end in .fifo. A queue's type can't be changed after creation.","Up to 10 message attributes (metadata) per message; they count toward the size limit.","PurgeQueue deletes every message in a queue.","Fair queues: in a standard queue, adding a MessageGroupId lets SQS stop one noisy tenant from delaying the others.","Lambda + SQS: Lambda long-polls the queue for you; AWS recommends a queue visibility timeout of at least six times the function timeout.","Interface VPC endpoint (PrivateLink) gives private access to SQS from a VPC."]},
+ {h:"SNS",items:["Push-based pub/sub; standard topics don't store messages; failed deliveries are retried, then can go to a subscription DLQ (an SQS queue).","Filter policies match message attributes (default) or the message body; 200 per topic, 10,000 per account.","Raw message delivery strips the SNS JSON envelope for SQS and HTTP subscribers.","FIFO topics: only SQS subscribers (FIFO or standard); 300 messages/s per message group; 3,000 messages/s per topic by default; archive and replay.","Email delivery: 10 messages per second per email subscription.","Topic access policy: a resource-based policy, e.g. to let S3 or another account publish. Encryption at rest with KMS."]},
+ {h:"EventBridge",items:["Formerly CloudWatch Events; the same service underneath.","Default bus: one per account per Region, receives AWS service events automatically. Custom and partner buses: you create them.","Rules: event pattern or schedule; up to 5 targets per rule; 300 rules per bus by default.","An input transformer reshapes the event before it reaches the target.","API destinations call any HTTPS endpoint, with a connection that stores the auth, rate-limited per destination.","Global endpoints can fail event ingestion over to a secondary Region.","🆕 Enhanced custom event bus (September 2026): subscribers, ordering, deduplication, built-in retention from 24 hours up to 1 year; older buses renamed custom event bus - classic."]},
+ {h:"Kinesis Data Streams",items:["A record = partition key + sequence number + data blob; order is kept per shard.","Provisioned: split shards to scale up, merge to scale down; pay per shard-hour. On-demand: pay per GB, automatic scaling.","You can switch a stream between on-demand and provisioned twice per 24 hours.","PutRecords takes up to 500 records per call.","Server-side encryption with KMS; interface VPC endpoint for private access.","KCL checkpoints live in a DynamoDB table; one KCL worker reads a shard at a time."]},
+ {h:"Data Firehose",items:["🆕 Renamed from Kinesis Data Firehose in February 2024; APIs, CLI and IAM unchanged.","Buffer: the first condition met wins (size or interval). S3: 1–128 MB (default 5), 0–900 s (default 300).","At-least-once delivery to most destinations, so duplicates are possible; failed data goes to an S3 backup prefix.","Redshift delivery goes through an S3 bucket, then a COPY command.","Format conversion turns JSON into Parquet or ORC using a table schema from the AWS Glue Data Catalog (AWS's metadata catalog)."]},
+ {h:"Amazon MQ, MSK, Flink",items:["Amazon MQ engines: ActiveMQ (JMS, AMQP, MQTT, STOMP, OpenWire, WebSocket) and RabbitMQ (AMQP 0-9-1).","Amazon MQ isn't serverless: you choose broker instance types, and brokers run in your VPC.","Amazon MSK: managed Apache Kafka in your VPC subnets; an MSK Serverless option exists.","🆕 Managed Service for Apache Flink (renamed from Kinesis Data Analytics in August 2023) processes streams in real time with SQL, Java or Python."]}]},
+
+{type:"traps",nav:"Trap cards",title:"Trap cards",sub:"Decide true or false, then tap.",cards:[
+ ["SQS","An SQS standard queue never delivers a message twice.","<b>False.</b> Standard is at-least-once, so duplicates happen. Use FIFO, or make consumers idempotent."],
+ ["SQS","A message stays in an SQS queue until someone processes it, however long that takes.","<b>False.</b> Retention is 1 minute to 14 days (default 4 days); then it's deleted, processed or not."],
+ ["Visibility","Receiving a message removes it from the queue.","<b>False.</b> It's only hidden for the visibility timeout; the consumer must call DeleteMessage."],
+ ["Size","The SQS message size limit is 256 KB.","<b>False.</b> 🆕 It's 1 MiB since August 2025. Beyond that, use the Extended Client with S3 (up to 2 GB)."],
+ ["FIFO","You can switch an existing standard queue to FIFO in its settings.","<b>False.</b> Create a new queue whose name ends in .fifo."],
+ ["FIFO","A FIFO queue keeps strict order across all messages, whatever their group.","<b>False.</b> Order is per message group ID; different groups are processed in parallel."],
+ ["DLQ","A FIFO queue can use a standard queue in another Region as its DLQ.","<b>False.</b> The DLQ must be the same type, in the same account and Region."],
+ ["SNS","SNS keeps messages so a subscriber that was offline can read them later.","<b>False.</b> SNS pushes and doesn't store (standard topics). Put an SQS queue behind the topic to buffer."],
+ ["SNS","An SNS FIFO topic can deliver to Lambda and email subscribers.","<b>False.</b> Only SQS queues (FIFO or standard) can subscribe to a FIFO topic."],
+ ["EventBridge","One EventBridge rule can send to as many targets as you like.","<b>False.</b> Up to 5 targets per rule, and that limit can't be raised."],
+ ["Kinesis","Kinesis deletes a record once a consumer reads it.","<b>False.</b> Records stay until retention ends (24 h default, up to 365 days), so many consumers can read and replay."],
+ ["Kinesis","Kinesis keeps order across the whole stream.","<b>False.</b> Order is per shard, so pick the partition key to group what must stay in order."],
+ ["Firehose","Data Firehose can replay the last 7 days of data.","<b>False.</b> Firehose has no replay. Use Kinesis Data Streams when you need replay."],
+ ["MQ","Amazon MQ is the best choice for a brand-new cloud app that needs a simple queue.","<b>False.</b> New apps use SQS or SNS. Amazon MQ is for existing apps using JMS, AMQP, MQTT or STOMP."]]},
+
+{type:"triggers",nav:"Exam triggers",title:"Exam triggers",sub:"When the question says this, think that.",items:[
+ ["“Decouple the web tier from the processing tier” / “absorb traffic spikes”","SQS queue in between; scale workers on backlog per instance"],
+ ["“Process in order, exactly once”","SQS FIFO queue (MessageGroupId + deduplication ID)"],
+ ["“Send one event to several systems in parallel”","SNS topic + one SQS queue per system (fan-out)"],
+ ["“Each subscriber needs only some of the messages”","SNS subscription filter policy"],
+ ["“Messages are processed twice” / “slow jobs reappear”","Raise the visibility timeout (or call ChangeMessageVisibility)"],
+ ["“Many empty receives, high SQS cost”","Long polling (WaitTimeSeconds up to 20)"],
+ ["“Messages fail again and again and block workers”","Dead-letter queue with maxReceiveCount"],
+ ["“Payload bigger than the message limit”","Extended Client Library: payload in S3, pointer in the message"],
+ ["“React to AWS service events” / “run on a schedule”","EventBridge rule / EventBridge Scheduler"],
+ ["“Receive events from a SaaS application”","EventBridge partner event bus"],
+ ["“Real-time clickstream, several consumer apps, replay”","Kinesis Data Streams"],
+ ["“Load streaming data into S3, Redshift or OpenSearch with no code”","Amazon Data Firehose"],
+ ["“Migrate an app that uses JMS, AMQP or MQTT without code changes”","Amazon MQ"],
+ ["“Existing Apache Kafka workloads”","Amazon MSK"]]}
+],
+mem:[
+ {ch:"Why decouple",at:"Put a buffer in between",f:"Decoupling (producer → buffer → consumer; asynchronous; each side scales and fails on its own; failed work is retried)",m:"The DANCING COUPLE lets go of hands (decouple): the PRODUCER drops notes in a MAILBOX (buffer), the CONSUMER reads them later (asynchronous), and a dropped note pops back into the box for another try (retry)."},
+ {ch:"Why decouple",f:"Messaging Scope (SQS, SNS, EventBridge, Kinesis, Firehose are Regional, with data across several AZs; Amazon MQ brokers run in your VPC)",m:"Every MAILBOX (queue, topic, bus, stream) is bolted down in ONE TOWN (Regional) with copies in several BASEMENTS (multi-AZ), except the old MACAW (Amazon MQ), who perches in your own GARDEN (your VPC)."},
+ {ch:"SQS basics",at:"SQS keeps a message until a consumer deletes it",f:"SQS Retention & Visibility (4 Days Default, 14 Days Max; 30 Sec Default Visibility, 12 Hr Max)",m:"SQUIRRELS (SQS) hide nuts for FOUR (4d default) to FOURTEEN (14d max) days, and go blind for THIRTY SECONDS (30s visibility timeout)."},
+ {ch:"SQS basics",at:"The default type, a standard queue",f:"SQS Standard Queue (nearly unlimited throughput; at-least-once delivery; best-effort ordering)",m:"A STANDARD squirrel hole (standard queue) has ENDLESS room (nearly unlimited throughput), sometimes hands you the SAME note TWICE (at-least-once) and in a JUMBLED order (best-effort ordering)."},
+ {ch:"SQS basics",at:"SQS is pull-based",f:"SQS Pull Model (consumers poll; up to 10 messages per ReceiveMessage; each message for one consumer, which deletes it)",m:"Squirrels PULL (poll) at most TEN notes (10 per receive) out of the hole at once; each note is for ONE squirrel (one consumer), who must SHRED it after reading (DeleteMessage)."},
+ {ch:"SQS basics",f:"SQS Scope (one Region, one account; messages stored across multiple AZs)",m:"The squirrels' TREE (queue) grows in ONE TOWN (one Region) on ONE FARM (one account), but its roots copy every note into several BASEMENTS (multiple AZs)."},
+ {ch:"Message lifecycle",f:"Visibility Timeout (message hidden after receive; default 30 s, range 0 s–12 h; reappears if not deleted)",m:"An INVISIBILITY CLOAK (visibility timeout) covers each received note for THIRTY seconds (30 s default), never longer than TWELVE hours (12 h max); if nobody SHREDS the note (DeleteMessage), the cloak drops and another squirrel grabs it (reappears)."},
+ {ch:"Message lifecycle",f:"ChangeMessageVisibility (extends the timeout for one in-flight message; receipt handle needed)",m:"A busy squirrel shows its COAT-CHECK TICKET (receipt handle) and shouts “CHANGE MY CLOAK!” (ChangeMessageVisibility) to keep ONE note hidden a little longer."},
+ {ch:"Polling & size",at:"set WaitTimeSeconds to",f:"Short vs Long Polling (short = WaitTimeSeconds 0, instant, many empty responses; long = 1–20 s wait, fewer empty responses, cheaper)",m:"A SHORT fishing POLE (short polling) keeps pulling up empty hooks (empty responses); a LONG POLE (long polling) waits up to TWENTY seconds (20 s max) for a bite, so fewer casts and a smaller bill."},
+ {ch:"Polling & size",at:"hides every new message",f:"Delay Queue (hides new messages for 0–15 min; default 0; message timer for one message, standard queues only)",m:"A DELAYED TRAIN (delay queue) holds every new note in the tunnel for ZERO to FIFTEEN minutes (0–15 min); a single note can buy its own TIMER ticket (message timer, standard queues)."},
+ {ch:"Polling & size",at:"A message can be up to",f:"🆕 SQS Message Size (1 MiB max since August 2025; was 256 KB; each 64 KB chunk billed as one request)",m:"Since AUGUST (Aug 2025) a squirrel note can fill ONE MEGA-page (1 MiB), up from a TWO-FIFTY-SIX postcard (256 KB), and every SIXTY-FOUR chunk (64 KB) costs one ticket (one request)."},
+ {ch:"Polling & size",at:"Extended Client Library",f:"SQS Extended Client (payload stored in S3, pointer in the message; up to 2 GB; Java and Python)",m:"Too big for the hole? An EXTENSION CORD (Extended Client) runs to SIMON'S SHED (S3), where the parcel waits; the note only says “it's in the shed”, up to TWO GIGA-crates (2 GB)."},
+ {ch:"Polling & size",at:"up to 10 messages per batch call",f:"SQS Batching (up to 10 messages per send, receive or delete call)",m:"Squirrels carry notes in BUNDLES of TEN (10 per batch call), so they make fewer trips (lower cost, more throughput)."},
+ {ch:"FIFO queues",at:"Its name must end in",f:"FIFO Queue Basics (name ends .fifo; chosen at creation, can't convert; exactly-once processing; order per MessageGroupId)",m:"FIFI the poodle (FIFO) wears a .FIFO collar (name suffix) from birth (can't convert), lines up each FAMILY BAND (message group) in its own strict conga line (order per group), and never dances the same step twice (exactly-once)."},
+ {ch:"FIFO queues",at:"Exactly-once processing: SQS drops",f:"FIFO Deduplication (deduplication ID, or content-based SHA-256 hash of the body; 5-minute window)",m:"A DEDUPE DOORMAN checks each note's fingerprint (dedup ID, or a SHA-256 hash of the body) and turns away look-alikes for FIVE minutes (5-minute window)."},
+ {ch:"FIFO queues",at:"Without high throughput mode",f:"FIFO Throughput (300 transactions/s per API action; 3,000 messages/s with batches of 10)",m:"FIFI dances THREE HUNDRED steps a second (300 TPS) alone, or THREE THOUSAND (3,000 msg/s) when she carries TEN partners each time (batches of 10)."},
+ {ch:"FIFO queues",at:"High throughput FIFO raises this",f:"🆕 High Throughput FIFO (up to 70,000 TPS per API action, 700,000 messages/s with batching, in N. Virginia, Oregon, Ireland; needs many message groups)",m:"In the BIG CITIES (N. Virginia, Oregon, Ireland) FIFI's troupe hits SEVENTY THOUSAND steps a second (70,000 TPS), SEVEN HUNDRED THOUSAND with bundles (700,000 msg/s), but only with MANY BANDS (many message groups)."},
+ {ch:"Dead-letter queues",at:"maxReceiveCount = how many times",f:"Dead-Letter Queue (after maxReceiveCount receives, the message moves to the DLQ; set with a redrive policy on the source queue)",m:"COUNT MAX (maxReceiveCount) lets a letter bounce a few times, then drags it down to the DEAD-LETTER DUNGEON (DLQ), following the REDRIVE map pinned on the source tree (redrive policy)."},
+ {ch:"Dead-letter queues",at:"The DLQ must be the same type",f:"DLQ Rules (same type as source, FIFO or standard; same account and Region; longer retention than the source; redrive moves messages back)",m:"The DUNGEON must be the SAME breed (FIFO for FIFO), in the SAME castle and SAME town (account, Region), and keep prisoners LONGER (longer retention); after the fix, the REDRIVE bus takes them home (DLQ redrive)."},
+ {ch:"Security & scaling",at:"An SQS access policy is a resource-based",f:"SQS Access Policy (resource-based policy on the queue; lets other accounts, SNS or S3 send; condition aws:SourceArn)",m:"A GUEST LIST nailed to the squirrel tree (SQS access policy) names FOREIGN squirrels (other accounts) and the SNEEZER or SIMON'S SHED (SNS, S3), checked by their SOURCE badge (aws:SourceArn)."},
+ {ch:"Security & scaling",at:"In transit: HTTPS",f:"SQS Encryption (HTTPS in transit; at rest SSE-SQS by default or SSE-KMS; body encrypted, metadata not)",m:"Notes ride in an ARMORED van (HTTPS) and sleep in a SAFE locked with the squirrels' own lock (SSE-SQS, default) or your KISS-ME key (SSE-KMS); only the LETTER is locked, not the ENVELOPE label (metadata)."},
+ {ch:"Security & scaling",at:"Scale consumers on backlog per instance",f:"Scale on Backlog per Instance (visible messages ÷ running instances; target = acceptable latency ÷ seconds per message)",m:"Count the PILE per WORKER (backlog per instance): notes waiting ÷ squirrels on duty. If a note takes TEN seconds (10 s) and you can wait a HUNDRED (100 s), aim for TEN notes per squirrel (target 10)."},
+ {ch:"SNS",at:"Simple Notification Service) is pub/sub",f:"SNS vs. SQS (SNS = Push Pub/Sub; SQS = Pull Queue)",m:"SNEEZING (SNS) PUSHES germs to everyone (Push Pub/Sub), while SQUATTING (SQS) PULLS weights one by one (Pull Queue)."},
+ {ch:"SNS",at:"Subscription protocols",f:"SNS Subscription Protocols (SQS, Lambda, HTTP/HTTPS, email, SMS, mobile push, Data Firehose)",m:"One SNEEZE reaches the SQUIRRELS (SQS), a LAMB (Lambda), a WEB server (HTTP/S), the MAILMAN (email), a PHONE (SMS, mobile push) and a FIREHOSE (Data Firehose)."},
+ {ch:"SNS",at:"Messages up to",f:"🆕 SNS Message Size (256 KiB default; since Sept 2026 MaximumMessageSize up to 1 MiB for SQS, Lambda, Firehose subscribers; Extended Client up to 2 GB)",m:"A sneeze carries TWO-FIFTY-SIX droplets (256 KiB) by default, but since SEPTEMBER (Sept 2026) a BIG-SNEEZE dial (MaximumMessageSize) blows ONE MEGA-sneeze (1 MiB) at squirrels, lambs and hoses; giant sneezes go through SIMON'S SHED (Extended Client, 2 GB)."},
+ {ch:"SNS",at:"A standard topic can have up to",f:"SNS Quotas (12,500,000 subscriptions per standard topic; 100,000 standard topics per account)",m:"One sneeze can reach TWELVE-AND-A-HALF MILLION noses (12.5 M subscriptions per topic), and one account can own a HUNDRED THOUSAND sneezers (100,000 topics)."},
+ {ch:"SNS",at:"An SNS FIFO topic",f:"SNS FIFO Topic (.fifo; order per message group; dedup; only SQS subscribers; 100 subscriptions; 300 messages/s per group; archive and replay)",m:"FIFI catches a cold: a FIFO SNEEZE (.fifo topic) goes out in conga order (per message group), only into SQUIRREL holes (SQS only), at most a HUNDRED holes (100 subscriptions), THREE HUNDRED per band per second (300 msg/s per group), and FIFI can RECORD and REPLAY it (archive and replay)."},
+ {ch:"Fan-out",f:"SNS + SQS Fan-out (publish once to SNS; one SQS queue per consumer; each queue buffers, retries and scales on its own; each queue policy must allow the topic)",m:"A DESK FAN (fan-out) blows one SNEEZE (SNS publish) into many SQUIRREL holes (one SQS queue per consumer), each at its own pace; every hole's GUEST LIST must name the sneezer (queue access policy)."},
+ {ch:"Fan-out",f:"S3 Event Fan-out (S3 can't send one event type + prefix to two destinations; fan out with SNS or EventBridge)",m:"SIMON'S SHED (S3) can ring only ONE doorbell per event type and prefix, so he rings the SNEEZER (SNS) or the BRIDGE TROLL (EventBridge), who tell everyone."},
+ {ch:"Fan-out",f:"SNS Filter Policy (per subscription; matches attributes by default, or the body; 200 per topic)",m:"A SIEVE (filter policy) in front of one hole lets only matching drops through (attributes, or the body), and one sneezer can hang TWO HUNDRED sieves (200 per topic)."},
+ {ch:"EventBridge",at:"Three kinds of bus",f:"EventBridge Buses (default = AWS service events, one per account per Region; custom = your apps; partner = SaaS)",m:"The BRIDGE TROLL (EventBridge) guards three bridges: the DEFAULT bridge for AWS's own carts (one per account per Region), CUSTOM bridges for your carts, and PARTNER bridges for SaaS carts."},
+ {ch:"EventBridge",at:"up to 5 targets per rule",f:"EventBridge Rules & Targets (event pattern match; up to 5 targets per rule, not adjustable; 300 rules per bus by default)",m:"The troll's RULE BOOK (rules) matches each cart's PATTERN (event pattern) and sends it to at most FIVE dartboards (5 targets per rule), with THREE HUNDRED pages per bridge (300 rules per bus)."},
+ {ch:"EventBridge",at:"If a target fails",f:"EventBridge Retries (default 24 hours and 185 attempts; then the target's SQS DLQ, or dropped)",m:"The troll keeps throwing a missed dart for TWENTY-FOUR hours (24 h) and ONE-EIGHTY-FIVE tries (185 attempts), then drops it in the DEAD-LETTER DUNGEON (target DLQ)."},
+ {ch:"EventBridge",at:"An event can be up to",f:"🆕 EventBridge Event Size (1 MB since early 2026; was 256 KB; PutEvents up to 10 entries)",m:"Since early 2026 a troll cart can carry ONE MEGA-load (1 MB), up from TWO-FIFTY-SIX (256 KB), and one PUT-EVENTS train pulls up to TEN carts (10 entries)."},
+ {ch:"EventBridge extras",at:"one-time or recurring schedules",f:"EventBridge Scheduler (one-time or recurring cron and rate schedules, with time zones; invokes a target; replaces scheduled rules)",m:"The troll's ALARM CLOCK (EventBridge Scheduler) rings ONCE or on REPEAT (one-time, cron, rate), in any TIME ZONE, and pokes a target awake."},
+ {ch:"EventBridge extras",at:"stores events from a bus",f:"Archive & Replay (store a bus's events for a period or forever; replay them to the bus later)",m:"The troll's VCR (archive) records every cart that crosses, for a while or FOREVER, and hits REPLAY to send them across again after a fix."},
+ {ch:"EventBridge extras",at:"stores the structure of events",f:"Schema Registry (event structures; schema discovery; downloadable code bindings)",m:"The troll's BLUEPRINT drawer (schema registry) sketches each cart's shape by itself (schema discovery) and hands builders ready-made parts (code bindings)."},
+ {ch:"EventBridge extras",at:"connect one source to one target",f:"EventBridge Pipes (one source → optional filter → optional enrichment → one target; point to point)",m:"A PLUMBING PIPE (Pipes) runs from ONE house to ONE house: water from a SOURCE (SQS, Kinesis, DynamoDB Streams…) through a SIEVE (filter) and a HEATER (enrichment) into ONE tap (target)."},
+ {ch:"EventBridge extras",at:"a rule can target an event bus in another account",f:"Cross-account / Cross-Region Events (a rule targets a bus in another account or Region; the receiving bus needs a resource-based policy, e.g. aws:PrincipalOrgID)",m:"A troll can roll a cart onto ANOTHER CASTLE'S bridge (cross-account) or ANOTHER TOWN'S bridge (cross-Region), but that bridge's GUEST LIST (resource-based policy) must name you or your whole ORGAN house (aws:PrincipalOrgID)."},
+ {ch:"EventBridge extras",at:"enhanced custom event bus",f:"🆕 Enhanced Custom Event Bus (Sept 2026; subscribers instead of rules; ordering and dedup; retention 24 h up to 1 year; older buses renamed classic)",m:"Since SEPTEMBER (Sept 2026) a NEW troll bridge has SUBSCRIBERS instead of a rule book, keeps carts in ORDER, stops DOUBLES and remembers each cart from ONE DAY up to ONE YEAR (24 h–1 year); the old bridges got a CLASSIC sign."},
+ {ch:"Kinesis streams",at:"is a real-time stream",f:"Kinesis Data Streams (ordered log; records not deleted when read; many consumers; replay)",m:"A KINETIC conveyor belt (Kinesis) keeps every parcel on the belt after someone looks at it (not deleted on read), so MANY workers can read it and REWIND (replay)."},
+ {ch:"Kinesis streams",at:"Each shard takes in up to",f:"Shard Throughput (write 1 MB/s or 1,000 records/s; read 2 MB/s shared; 5 read calls/s)",m:"Each SHARK tank (shard) swallows ONE mega-bucket a second or ONE THOUSAND minnows (1 MB/s or 1,000 records/s in), spits out TWO mega-buckets (2 MB/s out), and allows FIVE grabs a second (5 GetRecords/s)."},
+ {ch:"Kinesis streams",at:"Each record has a partition key",f:"Partition Key (its hash picks the shard; same key = same shard; order per shard; one busy key = hot shard)",m:"A PARTY KEY (partition key) opens exactly one SHARK tank: same key, same tank, same order (order per shard); if everyone brings the same key, one tank overflows (hot shard)."},
+ {ch:"Kinesis streams",at:"Retention: 24 hours by default",f:"Kinesis Retention (24 h default; up to 365 days; replay inside retention; no deleting single records)",m:"The belt keeps parcels for ONE DAY (24 h default), stretchable to a whole YEAR (365 days), and you can REWIND anywhere inside it."},
+ {ch:"Kinesis streams",at:"you choose the shard count",f:"Provisioned vs On-demand (provisioned = you choose shards, pay per shard-hour, split/merge; on-demand = managed, starts at 4 MB/s write, scales to 200 MB/s, 10 GB/s in the largest Regions)",m:"PROVISIONED: you buy the SHARK tanks and SPLIT or MERGE them yourself; ON-DEMAND: the aquarium adds tanks for you, starting at FOUR (4 MB/s) and growing to TWO HUNDRED (200 MB/s), even TEN GIGA (10 GB/s) in the big cities."},
+ {ch:"Kinesis streams",at:"A record can be up to",f:"🆕 Kinesis Record Size (up to 10 MiB since October 2025; was 1 MB; per-shard limits unchanged)",m:"Since OCTOBER (Oct 2025) one parcel can weigh TEN MEGA-pounds (10 MiB) instead of ONE (1 MB), but each SHARK tank still takes the same amount per second (limits unchanged)."},
+ {ch:"Stream consumers",at:"each registered consumer gets its own",f:"Shared vs Enhanced Fan-out (shared: GetRecords pull, 2 MB/s per shard in total; enhanced fan-out: SubscribeToShard push over HTTP/2, 2 MB/s per consumer per shard, ~70 ms, up to 20 consumers)",m:"SHARED readers huddle around ONE desk FAN (2 MB/s per shard, total); ENHANCED FAN-OUT gives each app its OWN fan (2 MB/s each) that blows data at it (push) in about SEVENTY milliseconds (~70 ms), for up to TWENTY apps (20 consumers)."},
+ {ch:"Stream consumers",at:"Kinesis Client Library (KCL)",f:"KCL (Kinesis Client Library; checkpoints and leases in a DynamoDB table; one worker per shard at a time)",m:"The KAYAK CLUB (KCL) gives each paddler exactly ONE lane (one worker per shard) and writes everyone's position in a DINOSAUR logbook (DynamoDB checkpoint table)."},
+ {ch:"Data Firehose",at:"renamed from Amazon Kinesis Data Firehose",f:"🆕 Amazon Data Firehose (renamed from Kinesis Data Firehose in February 2024; fully managed delivery; no shards; APIs unchanged)",m:"In FEBRUARY (Feb 2024) the KINETIC FIREHOSE dropped its first name (now Amazon Data Firehose); same hose, same nozzle (APIs unchanged), and no SHARK tanks to look after."},
+ {ch:"Data Firehose",at:"Destinations: Amazon S3",f:"Firehose Destinations (S3; Redshift via S3 + COPY; OpenSearch; Splunk; Iceberg tables; HTTP endpoints)",m:"The FIREHOSE sprays into SIMON'S SHED (S3), the RED SHIFT warehouse (Redshift, through the shed), the OPEN SEARCHLIGHT tower (OpenSearch), the SPLUNK lab and any HTTP door."},
+ {ch:"Data Firehose",at:"Firehose buffers by size or by time",f:"🆕 Firehose Buffering (S3: size 1–128 MB, default 5 MB; interval 0–900 s, default 300 s; first one reached wins; zero buffering is new, older guides say 60 s minimum)",m:"The hose's TANK opens when it holds FIVE mega-gallons (5 MB default, up to 128) or after THREE HUNDRED seconds (300 s default), whichever comes FIRST; now it can even open after ZERO seconds (0–900 s), where old manuals said SIXTY (60 s)."},
+ {ch:"Data Firehose",at:"No storage, no replay",f:"Firehose Transform & No Replay (Lambda transformation; Parquet/ORC conversion; compression; no replay; records up to 1,000 KB)",m:"A LAMB (Lambda) can reshape the water mid-hose and a PARQUET floor-tile press (Parquet/ORC conversion) packs it, but water that left the hose never comes back (no replay); each splash is at most ONE THOUSAND KB (1,000 KB)."},
+ {ch:"MQ & friends",at:"is a managed message broker",f:"Amazon MQ (managed ActiveMQ and RabbitMQ; standard protocols JMS, AMQP, MQTT, STOMP, OpenWire, WebSocket; lift-and-shift without code changes)",m:"The office MACAW (Amazon MQ), from the ACTIVE family or the RABBIT family (ActiveMQ, RabbitMQ), still squawks the old tongues (JMS, AMQP, MQTT, STOMP, OpenWire), so legacy apps move in without retraining (no code changes)."},
+ {ch:"MQ & friends",at:"two brokers in two AZs",f:"Amazon MQ Placement & HA (runs in your VPC, not serverless; ActiveMQ active/standby in 2 AZs with shared EFS storage; RabbitMQ cluster of 3 nodes)",m:"The macaw's PERCH is in your VPC GARDEN (not serverless); an ACTIVE macaw and a STANDBY twin sit in TWO trees (2 AZs) sharing ONE nest (EFS), while the RABBITS live in a THREE-burrow cluster (3 nodes)."},
+ {ch:"MQ & friends",at:"Managed Streaming for Apache Kafka",f:"Amazon MSK (managed Apache Kafka clusters; pick it when apps already use Kafka)",m:"MASK (MSK) is a KAFKA costume: put it on and your Kafka apps feel at home."},
+ {ch:"MQ & friends",at:"renamed from Kinesis Data Analytics",f:"🆕 Managed Service for Apache Flink (renamed from Kinesis Data Analytics in August 2023; real-time stream processing with SQL, Java, Python)",m:"Since AUGUST (Aug 2023) the KINETIC ANALYST goes by a new name, the FLINT-striking MISFIT (Managed Service for Apache Flink), who sparks real-time sums on the moving belt."},
+ {ch:"Pick the pipe",at:"Decouple and buffer work",f:"SQS vs SNS vs EventBridge vs Kinesis (SQS = one consumer, pull; SNS = push to many; EventBridge = route events by content; Kinesis = ordered stream, many readers, replay)",m:"SQUIRRELS hand each note to ONE friend (queue), the SNEEZER sprays EVERYONE (pub/sub), the BRIDGE TROLL reads each cart and POINTS it the right way (routing), and the KINETIC belt keeps everything for EVERYONE to rewind (stream)."}
+],
+quiz:[
+ {q:"How do consumers get messages from an SQS queue?",o:["They poll the queue with ReceiveMessage (pull)","SQS pushes each message to every consumer","SQS calls an HTTPS webhook on each consumer","They subscribe to the queue like a topic"],a:0,e:"SQS is pull-based. SNS is the push service.",
+  r:{q:"A teammate expects SQS to call their server the moment a message arrives. What's wrong?",o:["SQS never pushes; consumers must poll with ReceiveMessage","Nothing; SQS pushes by default","SQS pushes only to EC2 instances","SQS pushes only from FIFO queues"],a:0,e:"Consumers pull from SQS."}},
+ {q:"Which delivery guarantee does an SQS standard queue give?",o:["At-least-once: a message can be delivered more than once","Exactly-once","At-most-once","Exactly-once and in strict order"],a:0,e:"Standard queues can deliver duplicates, so consumers should be idempotent.",
+  r:{q:"A standard-queue consumer sometimes handles the same message twice. What's the best fix?",o:["Make processing idempotent, or move to a FIFO queue","Lower the retention period","Turn off long polling","Raise the message size limit"],a:0,e:"At-least-once delivery means duplicates can happen."}},
+ {q:"What ordering does an SQS standard queue give?",o:["Best-effort: messages can arrive out of order","Strict first-in, first-out","Order per message group","Order per partition key"],a:0,e:"Only FIFO queues guarantee order (per message group).",
+  r:{q:"Which of these can hand messages to consumers in a different order than they were sent?",o:["An SQS standard queue","An SQS FIFO queue, within one message group","A Kinesis shard","An SNS FIFO topic, within one message group"],a:0,e:"Standard queues only try to keep order."}},
+ {q:"What is the default message retention period of an SQS queue?",o:["4 days","14 days","1 day","7 days"],a:0,e:"Default 4 days; range 1 minute to 14 days.",
+  r:{q:"You create a queue without changing any settings. A message is never read. When is it deleted?",o:["After 4 days","After 14 days","Never","After 30 seconds"],a:0,e:"Default retention is 4 days."}},
+ {q:"What is the maximum SQS message retention period?",o:["14 days","4 days","7 days","365 days"],a:0,e:"Retention can be 1 minute to 14 days.",
+  r:{q:"A batch job reads its queue only every 10 days. What do you change so messages aren't lost?",o:["Raise the retention period (up to 14 days)","Raise the visibility timeout to 10 days","Add a 10-day delay queue","Nothing; messages never expire"],a:0,e:"Retention can go up to 14 days."}},
+ {q:"What is the default visibility timeout of an SQS queue?",o:["30 seconds","12 hours","20 seconds","15 minutes"],a:0,e:"Default 30 s; range 0 s to 12 h.",
+  r:{q:"A consumer receives a message and then crashes. With default settings, when can another consumer get it?",o:["After about 30 seconds","Immediately","After 4 days","Never; it's lost"],a:0,e:"It reappears when the 30-second visibility timeout ends."}},
+ {q:"What is the maximum visibility timeout?",o:["12 hours","15 minutes","14 days","1 hour"],a:0,e:"Up to 12 hours.",
+  r:{q:"Each job takes up to 8 hours. Can an SQS message stay hidden for the whole job?",o:["Yes, the visibility timeout can be up to 12 hours","No, the maximum is 15 minutes","No, the maximum is 1 hour","Only in a FIFO queue"],a:0,e:"The visibility timeout goes up to 12 hours."}},
+ {q:"What must a consumer do after it processes an SQS message successfully?",o:["Call DeleteMessage with the receipt handle","Nothing; receiving removes it","Publish it to an SNS topic","Call ChangeMessageVisibility with 12 hours"],a:0,e:"Receiving only hides the message; delete removes it.",
+  r:{q:"Messages are processed fine but keep coming back again and again. What's the likely bug?",o:["The consumer never calls DeleteMessage","Long polling is on","The queue is encrypted","The retention period is too long"],a:0,e:"Without DeleteMessage, the message reappears after the visibility timeout."}},
+ {q:"What is the longest wait you can set for SQS long polling?",o:["20 seconds","30 seconds","60 seconds","15 minutes"],a:0,e:"WaitTimeSeconds goes from 1 to 20 seconds.",
+  r:{q:"Which queue setting turns on long polling for every receive?",o:["ReceiveMessageWaitTimeSeconds between 1 and 20","VisibilityTimeout of 20","DelaySeconds of 20","MessageRetentionPeriod of 20"],a:0,e:"0 means short polling; 1–20 means long polling."}},
+ {q:"What is the maximum delay of an SQS delay queue?",o:["15 minutes","12 hours","20 seconds","14 days"],a:0,e:"DelaySeconds is 0 to 900 seconds.",
+  r:{q:"New orders must wait 5 minutes before any worker can see them. What do you use?",o:["A delay queue with DelaySeconds = 300","A 5-minute visibility timeout","5-minute long polling","A 5-minute retention period"],a:0,e:"A delay queue hides new messages for up to 15 minutes."}},
+ {q:"🆕 What is the maximum size of one SQS message today?",o:["1 MiB","256 KB","64 KB","2 GB"],a:0,e:"Raised from 256 KB to 1 MiB in August 2025.",
+  r:{q:"An older study guide says SQS messages are capped at 256 KB. What's true now?",o:["The cap is 1 MiB since August 2025","It's still 256 KB","It's 10 MiB","There's no cap"],a:0,e:"Larger payloads use the Extended Client with S3."}},
+ {q:"How do you send a 50 MB payload through SQS?",o:["Use the Extended Client Library: payload in S3, a pointer in the message","Raise the queue's maximum message size to 50 MB","Use a FIFO queue","Split it across one batch of 10 messages"],a:0,e:"The Extended Client handles payloads up to 2 GB.",
+  r:{q:"Where does the SQS Extended Client Library keep a large payload?",o:["In an S3 bucket, with a pointer in the SQS message","In a DynamoDB table","In a second, larger queue","In a Kinesis stream"],a:0,e:"It's the claim-check pattern with S3."}},
+ {q:"What must an SQS FIFO queue's name end with?",o:[".fifo",".queue","-fifo","Nothing special"],a:0,e:"FIFO queues (and FIFO topics) end in .fifo.",
+  r:{q:"You want an existing standard queue to become FIFO. What do you do?",o:["Create a new queue with a .fifo name; the type can't be changed","Change the type in the console","Add a MessageGroupId to each message","Turn on content-based deduplication"],a:0,e:"Queue type is fixed at creation."}},
+ {q:"In an SQS FIFO queue, ordering is guaranteed…",o:["within each message group ID","across the whole queue, always","only with long polling","only per consumer"],a:0,e:"Groups are processed in parallel; order holds inside each group.",
+  r:{q:"Each customer's events must stay in order, but different customers can be processed in parallel. What do you set?",o:["MessageGroupId = customer ID","MessageDeduplicationId = customer ID","A delay per customer","One queue per customer"],a:0,e:"One message group per customer."}},
+ {q:"How long is the SQS FIFO deduplication interval?",o:["5 minutes","30 seconds","1 hour","24 hours"],a:0,e:"A repeat deduplication ID within 5 minutes isn't added again.",
+  r:{q:"A producer retries a FIFO send with the same deduplication ID 3 minutes later. What happens?",o:["The call succeeds, but no duplicate is added to the queue","A second copy is added","The call fails with an error","The first message is replaced"],a:0,e:"It's inside the 5-minute window, so SQS drops the duplicate."}},
+ {q:"Without high throughput mode, how many messages per second can a FIFO queue handle using batches?",o:["3,000","300","30,000","Unlimited"],a:0,e:"300 API calls per second × 10 messages per batch.",
+  r:{q:"A FIFO queue is stuck at 300 single-message sends per second. How can it carry more without high throughput mode?",o:["Send batches of 10 for up to 3,000 messages per second","Turn on long polling","Use a delay queue","Raise the visibility timeout"],a:0,e:"Batching multiplies throughput by up to 10."}},
+ {q:"🆕 In N. Virginia, Oregon and Ireland, up to how many transactions per second per API action can a high throughput FIFO queue reach?",o:["70,000","300","3,000","9,000"],a:0,e:"700,000 messages/s with batching; it needs many message groups.",
+  r:{q:"An older guide says high throughput FIFO tops out at 3,000 messages per second. What's current in the largest Regions?",o:["Up to 70,000 TPS per API action (700,000 messages/s with batching)","Still 3,000 messages/s","300 TPS","Unlimited, like standard queues"],a:0,e:"Limits vary by Region; smaller Regions default to 2,400 TPS."}},
+ {q:"What moves a message from an SQS queue to its dead-letter queue?",o:["Being received more times than maxReceiveCount","Staying longer than the retention period","Being larger than 1 MiB","A visibility timeout of 0"],a:0,e:"The redrive policy sets maxReceiveCount.",
+  r:{q:"A poison message is retried forever and wastes workers. What do you configure?",o:["A redrive policy with a DLQ and maxReceiveCount","A longer retention period","Long polling","A delay queue"],a:0,e:"After maxReceiveCount receives, it moves to the DLQ."}},
+ {q:"Which DLQ is valid for a FIFO queue in us-east-1?",o:["A FIFO queue in us-east-1, in the same account","A standard queue in us-east-1","A FIFO queue in us-west-2","An SNS FIFO topic"],a:0,e:"Same type, same account, same Region.",
+  r:{q:"A standard queue is in us-east-1 in account A. Where can its DLQ be?",o:["A standard queue in us-east-1, in account A","A queue in any Region of account A","A queue in any account of the organization","A FIFO queue in us-west-2"],a:0,e:"The DLQ must match type, account and Region."}},
+ {q:"How do you let an SNS topic deliver to an SQS queue?",o:["Add a queue access policy allowing sqs:SendMessage from the topic (aws:SourceArn)","Create an IAM user for the topic","Turn on long polling","Put both in the same subnet"],a:0,e:"The queue's resource-based policy must allow the topic.",
+  r:{q:"Account B's app must send messages to a queue in account A. What does account A add?",o:["An SQS access policy on the queue that allows account B","An SCP","A permissions boundary","A Security Group rule"],a:0,e:"Cross-account access uses the queue's resource-based policy (plus an Allow in B)."}},
+ {q:"Which SQS encryption option lets you control the key and its key policy?",o:["SSE-KMS with a customer managed key","SSE-SQS","HTTPS only","Base64 encoding"],a:0,e:"SSE-SQS uses keys that SQS manages for you.",
+  r:{q:"Compliance needs a key you can disable and whose policy you write. Which SQS setting?",o:["SSE-KMS with a customer managed KMS key","SSE-SQS (SQS-managed keys)","Long polling over HTTPS","A FIFO queue"],a:0,e:"Only KMS keys give you that control."}},
+ {q:"Which statement about SNS is true?",o:["It pushes each message to every subscription of a topic","Consumers poll it like a queue","It stores messages for up to 14 days","It delivers each message to one subscriber only"],a:0,e:"SNS is push pub/sub; SQS is a pull queue.",
+  r:{q:"One message must reach an email address, a Lambda function and two queues at once. Which service?",o:["SNS","SQS","Kinesis Data Streams","Amazon MQ"],a:0,e:"One publish, many pushes."}},
+ {q:"🆕 What is the default maximum SNS message size?",o:["256 KiB, which a topic can raise to 1 MiB","1 MiB, fixed","64 KB","2 GB"],a:0,e:"Since September 2026, the MaximumMessageSize topic attribute goes up to 1 MiB.",
+  r:{q:"🆕 How can an SNS topic accept 800 KB messages for its SQS subscribers?",o:["Set the topic's MaximumMessageSize up to 1 MiB","It can't; 256 KiB is fixed","Use a FIFO topic","Turn on raw message delivery"],a:0,e:"Supported for SQS, Lambda and Firehose subscriptions."}},
+ {q:"Which subscribers can an SNS FIFO topic deliver to?",o:["SQS queues only (FIFO or standard)","Lambda and email only","Any protocol","HTTP endpoints only"],a:0,e:"FIFO topics deliver only to SQS queues.",
+  r:{q:"A design sends an SNS FIFO topic straight to an email address. What's wrong?",o:["FIFO topics can only deliver to SQS queues","Email needs a FIFO address","Nothing","FIFO topics need a Kinesis stream"],a:0,e:"Use a standard topic for email, or a queue behind the FIFO topic."}},
+ {q:"How can one SNS subscription receive only some of a topic's messages?",o:["With a subscription filter policy","With a delay queue","With a visibility timeout","With a partition key"],a:0,e:"Filter policies match attributes or the message body.",
+  r:{q:"The analytics queue should only get messages where type = video. What do you add?",o:["A filter policy on its SNS subscription","A separate topic per type; nothing else works","A DLQ","An SCP"],a:0,e:"Up to 200 filter policies per topic."}},
+ {q:"Which EventBridge bus receives AWS service events automatically?",o:["The default event bus","A custom event bus","A partner event bus","An SNS topic"],a:0,e:"One default bus per account per Region.",
+  r:{q:"Where do EC2 state-change events show up in EventBridge with no setup?",o:["On the default event bus in that Region","On a custom bus you must create","On a partner bus","In an SQS queue"],a:0,e:"AWS services send their events to the default bus."}},
+ {q:"How many targets can one EventBridge rule have?",o:["5","1","10","100"],a:0,e:"Up to 5, and that limit can't be raised.",
+  r:{q:"Matching events must go to 7 different targets. What do you do?",o:["Use two rules (5 targets max each), or fan out through SNS","Add all 7 to one rule","Request a higher targets-per-rule quota","Use a FIFO bus"],a:0,e:"Targets per rule is a fixed 5."}},
+ {q:"By default, how long does EventBridge keep retrying delivery to a failed target?",o:["24 hours (up to 185 attempts)","5 minutes","14 days","It never retries"],a:0,e:"After that the event goes to the target's DLQ, if one is set.",
+  r:{q:"A target is down for 30 hours. With default retry settings, what happens to events from the first hour?",o:["Retries stop after 24 hours, so they're dropped (or sent to the target's DLQ)","They're delivered when the target recovers","They wait 14 days","They go back to the default bus"],a:0,e:"Default retry: 24 hours, 185 attempts."}},
+ {q:"Which EventBridge feature resends past events after you fix a bug?",o:["Archive and replay","Schema registry","Pipes","Partner event buses"],a:0,e:"Archive keeps events; replay sends them to the bus again.",
+  r:{q:"A target had a bug for 2 hours. How do you process those events again?",o:["Replay them from the bus's archive","Redrive them from SNS","Rewind the default bus","Use a delay queue"],a:0,e:"Needs an archive set up before the events arrived."}},
+ {q:"What do EventBridge Pipes connect?",o:["One source to one target, with optional filtering and enrichment","Many buses across many accounts","SNS topics to email addresses","VPCs to each other"],a:0,e:"Point-to-point integration with no glue code.",
+  r:{q:"Read from an SQS queue, filter, enrich with a Lambda call, then start a Step Functions workflow, with no glue code. Which feature?",o:["EventBridge Pipes","SNS fan-out","Kinesis enhanced fan-out","Archive and replay"],a:0,e:"Source → filter → enrichment → target."}},
+ {q:"How much data can one Kinesis shard take in?",o:["1 MB/s or 1,000 records/s","2 MB/s or 2,000 records/s","10 MB/s","Unlimited"],a:0,e:"Reads are 2 MB/s per shard.",
+  r:{q:"Producers write 3 MB/s to a provisioned stream. What's the minimum number of shards?",o:["3","1","2","6"],a:0,e:"Each shard takes 1 MB/s in."}},
+ {q:"What does enhanced fan-out give each registered Kinesis consumer?",o:["Its own 2 MB/s per shard, pushed over HTTP/2","A shared 2 MB/s per shard","1 MB/s for the whole stream","Exactly-once delivery"],a:0,e:"Shared consumers split 2 MB/s per shard.",
+  r:{q:"Five apps read the same stream and fall behind because they share read throughput. What fixes it?",o:["Register them as enhanced fan-out consumers","Use more partition keys","Turn on long polling","Add a DLQ"],a:0,e:"Each enhanced fan-out consumer gets its own 2 MB/s per shard."}},
+ {q:"How does Kinesis Data Streams keep records in order?",o:["Per shard: records with the same partition key go to the same shard, in order","Across the whole stream","Per consumer","It doesn't keep any order"],a:0,e:"Pick the partition key to group records that must stay in order.",
+  r:{q:"Each device's readings must be processed in order. What's the best partition key?",o:["The device ID","A random UUID per record","The current timestamp","The stream name"],a:0,e:"Same key → same shard → in order."}},
+ {q:"What are Kinesis Data Streams' default and maximum retention?",o:["24 hours default, up to 365 days","4 days default, up to 14 days","7 days, fixed","1 hour default, up to 24 hours"],a:0,e:"Consumers can replay anything within retention.",
+  r:{q:"A team must replay the last 30 days of stream data. What do you set?",o:["Raise the stream's retention to at least 30 days (max 365)","Use SQS with 30-day retention","Use Firehose replay","Nothing; the default is 30 days"],a:0,e:"Default is 24 hours, so you must raise it."}},
+ {q:"With the Kinesis Client Library, how many workers can read one shard at a time?",o:["One","Two","Five","Unlimited"],a:0,e:"The KCL leases each shard to one worker.",
+  r:{q:"A stream has 4 shards and you run 10 KCL workers. How many are actually reading?",o:["4, one per shard","10","1","40"],a:0,e:"Extra workers sit idle until a shard frees up."}},
+ {q:"Which is true of Amazon Data Firehose?",o:["It buffers data and delivers it to destinations like S3 in near real time, with no replay","It keeps records for 365 days for replay","You must size and manage its shards","It needs consumer code built with the KCL"],a:0,e:"Firehose is managed delivery, not a store.",
+  r:{q:"A team needs to replay last week's streaming data. Is Firehose alone enough?",o:["No; Firehose has no replay, so use Kinesis Data Streams","Yes; Firehose keeps 7 days","Yes, with zero buffering","Yes, with Lambda transformation"],a:0,e:"Put Kinesis Data Streams in front if you need replay."}},
+ {q:"When does Firehose deliver a buffered batch to S3?",o:["When the buffer size or the buffer interval is reached, whichever comes first","Only once every 24 hours","Only when a consumer asks for it","After every single record, always"],a:0,e:"S3 defaults: 5 MB or 300 seconds.",
+  r:{q:"A Firehose stream to S3 uses the defaults (5 MB, 300 s) and receives about 100 KB per minute. How often are files written?",o:["About every 5 minutes, because the interval is reached first","Every second","Only when 5 MB arrives, about every 50 minutes","Once a day"],a:0,e:"First condition met wins."}},
+ {q:"How does Amazon MQ for ActiveMQ give high availability?",o:["Active/standby brokers in two AZs with shared storage","One broker copied to every Region","Shards spread over three Regions","It's serverless, so nothing to set up"],a:0,e:"Clients use the failover URL to reach whichever broker is active.",
+  r:{q:"An ActiveMQ broker on Amazon MQ must survive an AZ failure. Which deployment do you choose?",o:["Active/standby (two brokers in two AZs)","Single-instance broker","Single-instance RabbitMQ broker","An SQS FIFO queue"],a:0,e:"A single-instance broker sits in one AZ."}},
+ {q:"A web tier sends video jobs straight to EC2 workers. Spikes overload the workers and jobs are lost. What's the best design?",o:["Put an SQS queue in between and scale the workers' Auto Scaling group on backlog per instance","Call the workers directly from a bigger instance type","Send the jobs as SNS emails","Use a Kinesis stream with one shard"],a:0,e:"The queue absorbs spikes; scaling follows the backlog.",
+  r:{q:"Which metric does AWS recommend for target tracking on SQS consumers?",o:["Backlog per instance (visible messages ÷ running instances)","CPU of the producer","Number of SNS topics","The queue's retention period"],a:0,e:"Target = acceptable latency ÷ processing time per message."}},
+ {q:"An order event must trigger billing, shipping and analytics. Each team works at its own pace, and a slow team must not lose messages. What do you build?",o:["An SNS topic with one SQS queue per team (fan-out)","One SQS queue shared by all three teams","Three direct HTTPS calls from the order service","A Kinesis stream with one shard"],a:0,e:"Each queue buffers its own copy.",
+  r:{q:"Why put SQS queues behind an SNS topic instead of subscribing the apps directly?",o:["Each queue holds messages so its app can process at its own pace, with retries and no loss","SNS can't deliver to apps","It makes every message FIFO","It raises the message size limit"],a:0,e:"SNS doesn't store; queues do."}},
+ {q:"A nightly cron job on an EC2 instance only calls a Lambda function. What serverless replacement fits best?",o:["An EventBridge Scheduler schedule","An SQS delay queue","An SNS email subscription","Amazon MQ"],a:0,e:"Scheduler handles cron and rate schedules with time zones.",
+  r:{q:"Which service runs a target every weekday at 09:00 in a chosen time zone, with no servers?",o:["EventBridge Scheduler","An SQS delay queue","Kinesis Data Streams","An SNS FIFO topic"],a:0,e:"Delay queues max out at 15 minutes."}},
+ {q:"Twenty accounts in an organization must send their events to one central account's event bus. What do you set up?",o:["Rules in each account targeting the central bus, whose resource policy allows the organization (aws:PrincipalOrgID)","An SQS queue in every account","A partner event bus","A Kinesis stream per account"],a:0,e:"Bus-to-bus delivery needs the receiving bus's policy.",
+  r:{q:"Account A's rule sends events to account B's bus, but they're rejected. What's missing?",o:["A resource-based policy on B's bus that allows account A","A FIFO queue in account A","Long polling in account B","A VPC endpoint in account A"],a:0,e:"The receiving bus must allow the sender."}},
+ {q:"A game sends 50,000 click events per second. Three teams must read every event in real time, and one must re-read the last 3 days. Which service?",o:["Kinesis Data Streams with retention of at least 3 days","SQS standard queue","SNS standard topic","Amazon MQ"],a:0,e:"Many readers plus replay = a stream.",
+  r:{q:"Why is SQS a poor fit when several apps must each read every record and replay old ones?",o:["A message is gone once one consumer deletes it, and there's no replay","SQS can't handle high throughput","SQS has no encryption","SQS only works as FIFO"],a:0,e:"Kinesis keeps records for every reader until retention ends."}},
+ {q:"App logs must land in S3 as compressed Parquet files every few minutes, with no servers or consumer code. Which service?",o:["Amazon Data Firehose with format conversion","Kinesis Data Streams with KCL apps","SQS with EC2 workers","Amazon MQ"],a:0,e:"Firehose buffers, converts and delivers for you.",
+  r:{q:"Which service loads streaming data into Amazon Redshift with no consumer code?",o:["Amazon Data Firehose","Kinesis Data Streams on its own","SQS","An SNS email subscription"],a:0,e:"Firehose writes to S3, then runs COPY into Redshift."}},
+ {q:"A company is moving an on-premises app that uses JMS and AMQP with ActiveMQ, and can't change the code. Which service?",o:["Amazon MQ","SQS FIFO","SNS","EventBridge"],a:0,e:"Amazon MQ speaks the same standard protocols.",
+  r:{q:"An app uses MQTT and STOMP with an ActiveMQ broker. The team wants a managed service with minimal code changes. Which one?",o:["Amazon MQ for ActiveMQ","Amazon SQS","Amazon SNS","Kinesis Data Streams"],a:0,e:"SQS and SNS need code rewritten for their APIs."}}
+],
+checked:"Dec 2026",
+sources:[["SQS message quotas","https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html"],["SQS 1 MiB payloads (Aug 2025)","https://aws.amazon.com/about-aws/whats-new/2025/08/amazon-sqs-max-payload-size-1mib/"],["SQS dead-letter queues","https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html"],["SNS quotas","https://docs.aws.amazon.com/general/latest/gr/sns.html"],["SNS 1 MiB payloads (Sep 2026)","https://aws.amazon.com/about-aws/whats-new/2026/09/amazon-sns-1mib-support/"],["EventBridge PutEvents (1 MB)","https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-putevents.html"],["EventBridge quotas","https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-quota.html"],["EventBridge enhanced custom bus (Sep 2026)","https://aws.amazon.com/about-aws/whats-new/2026/09/eventbridge-relaunches-custom-event-buses/"],["Kinesis Data Streams quotas","https://docs.aws.amazon.com/streams/latest/dev/service-sizes-and-limits.html"],["Kinesis 10 MiB records (Oct 2025)","https://aws.amazon.com/about-aws/whats-new/2025/10/amazon-kinesis-data-streams-10x-larger-record-sizes/"],["Data Firehose rename (Feb 2024)","https://aws.amazon.com/about-aws/whats-new/2024/02/amazon-data-firehose-formerly-kinesis-data-firehose/"],["Firehose buffering hints","https://docs.aws.amazon.com/firehose/latest/dev/create-configure-backup.html"],["Managed Service for Apache Flink rename (Aug 2023)","https://aws.amazon.com/about-aws/whats-new/2023/08/amazon-managed-service-apache-flink/"],["Amazon MQ ActiveMQ deployment","https://docs.aws.amazon.com/amazon-mq/latest/developer-guide/amazon-mq-broker-architecture.html"]]
+};
+window.BANK=[];</script>
+<script>
+/* Bible engine: renders window.D (topic data) and window.BANK (bank questions for this topic). */
+(function(){
+const D=window.D,BANK=window.BANK||[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const main=$("main"),rail=$("rail");
+document.title=D.short+" Bible";
+rail.innerHTML=`<a class="home" href="index.html">← All bibles</a><div class="brand">${esc(D.short)} <span>Bible</span></div>`;
+let html=`<header class="hero"><div class="eyebrow">SAA-C03 field guide · ${esc(D.title)}</div><h1>${D.h1}</h1><p>${D.intro}</p>${D.hooks?`<div class="tags">${D.hooks.map(h=>`<span class="tag">${h}</span>`).join("")}</div>`:""}</header>`;
+let n=0;
+const chs=D.chapters.concat(D.mem&&D.mem.length?[{type:"mem",nav:"Memory sheet",title:"Memory sheet: every fact + mnemonic",sub:"Every exam fact in this bible with its mnemonic, in the order taught. Cover the mnemonics to test yourself; tap one to peek."}]:[]).concat([{type:"quiz",title:"Boss quiz",sub:""}]);
+chs.forEach((c,i)=>{n++;const id="c"+n,num=String(n).padStart(2,"0");
+  rail.insertAdjacentHTML("beforeend",`<a href="#${id}"><b>${num}</b>${esc(c.nav||c.title)}</a>`);
+  html+=`<section class="ch t-${c.type}" id="${id}"><div class="num">CHAPTER ${num}</div><h2>${c.title}</h2>${c.sub?`<p class="sub">${c.sub}</p>`:""}<div class="cb" data-i="${i}"></div>${c.scope?`<div class="callout scope"><span class="sl">📍 Where it lives</span>${c.scope}</div>`:""}${c.mn?`<div class="mnem"><span class="ml">🎈 Memory picture</span>${c.mn}</div>`:""}${c.callout?`<div class="callout">${c.callout}</div>`:""}${c.after||""}</section>`;});
+main.innerHTML=html;
+const links=[...rail.querySelectorAll("a[href^='#']")];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle("cur",a.getAttribute("href")==="#"+e.target.id));}),{rootMargin:"-40% 0px -55% 0px"});
+document.querySelectorAll("section.ch").forEach(s=>io.observe(s));
+
+/* Line diagram from {w,h,zones,nodes,wires}. Wires: [fromId,toId,label?,kind?] drawn as arrows clipped to the boxes. Returns the open <svg> (caller closes it). */
+let SV=0;
+function drawSvg(S,label){const uid="ah"+(++SV)+Math.random().toString(36).slice(2,5),R={},ctr={},dot={};
+  S.nodes.forEach(nd=>{R[nd.id]=nd;ctr[nd.id]=[nd.x+nd.w/2,nd.y+nd.h/2];dot[nd.id]=[nd.x+nd.w-14,nd.y+nd.h/2];});
+  const edge=(nd,dx,dy)=>{const hw=nd.w/2+3,hh=nd.h/2+3,t=Math.min(dx?hw/Math.abs(dx):1e9,dy?hh/Math.abs(dy):1e9),c=ctr[nd.id];return [c[0]+dx*t,c[1]+dy*t];};
+  let svg=`<svg viewBox="0 0 ${S.w} ${S.h}" role="img" aria-label="${esc(label||"diagram")}"><defs><marker id="${uid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahd" d="M0,0 L10,5 L0,10 z"/></marker></defs>`;
+  (S.zones||[]).forEach(z=>svg+=`<rect class="zone" x="${z[0]}" y="${z[1]}" width="${z[2]}" height="${z[3]}" rx="12"/><text class="zl" x="${z[0]+10}" y="${z[1]+18}">${esc(z[4])}</text>`);
+  (S.wires||[]).forEach(w=>{if(typeof w==="string"){svg+=`<path class="wire" d="${w}"/>`;return;}
+    const a=R[w[0]],b=R[w[1]];if(!a||!b)return;const dx=ctr[b.id][0]-ctr[a.id][0],dy=ctr[b.id][1]-ctr[a.id][1],p=edge(a,dx,dy),q=edge(b,-dx,-dy);
+    svg+=`<path class="wire a ${w[3]||""}" d="M${p[0].toFixed(1)},${p[1].toFixed(1)} L${q[0].toFixed(1)},${q[1].toFixed(1)}" marker-end="url(#${uid})"/>`;
+    if(w[2]){const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,hz=Math.abs(dx)>=Math.abs(dy);svg+=`<text class="wl" x="${(hz?mx:mx+6).toFixed(0)}" y="${(hz?my-5:my+3).toFixed(0)}"${hz?' text-anchor="middle"':""}>${esc(w[2])}</text>`;}});
+  S.nodes.forEach(nd=>svg+=`<g class="node${nd.k?" k-"+nd.k:""}" data-id="${nd.id}"><rect x="${nd.x}" y="${nd.y}" width="${nd.w}" height="${nd.h}" rx="9"/><text x="${nd.x+10}" y="${nd.y+(nd.s?20:nd.h/2+4)}">${esc(nd.t)}</text>${nd.s?`<text class="s" x="${nd.x+10}" y="${nd.y+37}">${esc(nd.s)}</text>`:""}</g>`);
+  return {svg,ctr,dot};}
+
+const T={
+story(c,el){el.innerHTML=`<div class="story">${c.panels.map(p=>`<div class="panel"><div class="em">${p[0]}</div><b>${p[1]}</b>${p[2]}</div>`).join("")}</div>${c.svg?`<div class="jsvg lsvg">${drawSvg(c.svg,c.title).svg}</svg></div>`:""}${c.body||""}`;},
+html(c,el){el.innerHTML=c.body;},
+lesson(c,el){const sv=c.svgRaw||(c.svg?drawSvg(c.svg,c.title).svg+"</svg>":"");const li=s=>`<li><span class="lt">${s[0]}</span>${s[1]}</li>`;
+  el.innerHTML=`<ol class="lsteps">${li(c.steps[0])}</ol>${sv?`<div class="jsvg lsvg">${sv}</div>`:""}<ol class="lsteps">${c.steps.slice(1).map(li).join("")}</ol>${c.body||""}`;},
+stepper(c,el){const G=drawSvg(c.svg,c.title),ctr=G.ctr,dot=G.dot;
+  const svg=G.svg+`<g class="pkt"><circle r="8" cx="0" cy="0"/></g></svg>`;
+  el.innerHTML=`<div class="jgrid"><div><div class="jsvg">${svg}</div><div class="row" style="margin-top:10px"><button class="btn sp" type="button">← Back</button><button class="btn pri sn" type="button">Next step →</button><button class="btn sr" type="button">Restart</button></div></div><div><div class="kv"></div><div class="jtext"><div class="stepn"></div><h4></h4><div class="jd"></div></div></div></div>`;
+  let k=0;const pk=el.querySelector(".pkt");
+  function go(i){k=Math.max(0,Math.min(c.steps.length-1,i));const s=c.steps[k];
+    if(s.at&&ctr[s.at]){pk.style.opacity=1;pk.style.transform=`translate(${dot[s.at][0]}px,${dot[s.at][1]}px)`;}else pk.style.opacity=0;
+    pk.classList.toggle("bad",!!s.bad);
+    el.querySelectorAll(".node").forEach(g=>g.classList.toggle("on",(s.on||[s.at]).includes(g.dataset.id)));
+    el.querySelector(".kv").innerHTML=s.kv?`<div class="hdr">${s.kv.map(r=>`<div class="r"><div class="k">${esc(r[0])}</div><div class="v${r[2]?" chg":""}">${r[1]}</div></div>`).join("")}</div>`:"";
+    el.querySelector(".stepn").textContent=`STEP ${k+1} OF ${c.steps.length}`;el.querySelector("h4").innerHTML=s.t;el.querySelector(".jd").innerHTML=s.d;
+    el.querySelector(".sp").disabled=k===0;el.querySelector(".sn").disabled=k===c.steps.length-1;}
+  el.querySelector(".sp").onclick=()=>go(k-1);el.querySelector(".sn").onclick=()=>go(k+1);el.querySelector(".sr").onclick=()=>go(0);go(0);},
+numbers(c,el){el.innerHTML=`<div class="nums">${c.cards.map(n=>`<button type="button" class="flip" aria-label="${esc(n[2])}: tap to flip"><div class="in"><div class="fa"><span class="lab">${n[2]}</span><span class="hint">tap to flip</span><span class="big">${n[0]}</span><span class="hint">${n[1]}</span></div><div class="ba">${n[3]}${n[4]?`<i>${n[4]}</i>`:""}</div></div></button>`).join("")}</div>`;
+  el.querySelectorAll(".flip").forEach(f=>f.onclick=()=>f.classList.toggle("f"));},
+tree(c,el){let path=[];function node(){let nd=c.root;path.forEach(i=>nd=nd.opts[i][1]);return nd;}
+  function draw(){const nd=node();let crumbs="";let cur=c.root;path.forEach(i=>{crumbs+=`<span class="crumb">${cur.q} → <b>${cur.opts[i][0]}</b></span>`;cur=cur.opts[i][1];});
+    el.innerHTML=`<div class="tree">${crumbs?`<div class="crumbs">${crumbs}</div>`:""}${nd.a?`<div class="leaf"><div class="src">Answer</div><div class="big2">${nd.a}</div><p>${nd.why||""}</p></div>`:`<div class="tq">${nd.q}</div><div class="row">${nd.opts.map((o,i)=>`<button class="btn" type="button" data-i="${i}">${o[0]}</button>`).join("")}</div>`}<div class="row" style="margin-top:12px">${path.length?`<button class="btn" type="button" data-b="1">← Back</button><button class="btn" type="button" data-r="1">Start over</button>`:""}</div></div>`;
+    el.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{path.push(+b.dataset.i);draw();});
+    const bb=el.querySelector("[data-b]");if(bb)bb.onclick=()=>{path.pop();draw();};const rr=el.querySelector("[data-r]");if(rr)rr.onclick=()=>{path=[];draw();};}
+  draw();},
+compare(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn ox" type="button" aria-pressed="false">Show ★ rows only</button></div><div class="tw"><table class="cmp"><thead><tr><th>Feature</th>${c.cols.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${c.rows.map(r=>`<tr class="${r[1]?"ex":""}"><td>${r[0]}</td>${r.slice(2).map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const b=el.querySelector(".ox");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);el.querySelector(".cmp").classList.toggle("only",on);};},
+deep(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn oa" type="button">Open all</button><button class="btn ca" type="button">Close all</button></div><div class="deep">${c.groups.map(g=>`<details><summary>${g.h}<span class="cnt">${g.items.length} facts</span></summary><ul>${g.items.map(x=>`<li>${x}</li>`).join("")}</ul></details>`).join("")}</div>`;
+  el.querySelector(".oa").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=true);el.querySelector(".ca").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=false);},
+traps(c,el){el.innerHTML=`<div class="traps">${c.cards.map(t=>`<button type="button" class="trap"><span class="t1">${t[0]} · true or false?</span><div class="q">${t[1]}</div><span class="tap">tap to reveal</span><div class="a">${t[2]}</div></button>`).join("")}</div>`;
+  el.querySelectorAll(".trap").forEach(b=>b.onclick=()=>b.classList.toggle("open"));},
+triggers(c,el){el.innerHTML=`<div class="trg">${c.items.map(g=>`<details><summary>${g[0]}</summary><p>→ ${g[1]}</p></details>`).join("")}</div>`;},
+mem(c,el){const g={};D.mem.forEach(x=>(g[x.ch]=g[x.ch]||[]).push(x));
+  el.innerHTML=`<div class="row" style="margin-bottom:6px"><button class="btn mcov" type="button" aria-pressed="false">Cover the mnemonics (self-test)</button></div>`+Object.keys(g).map(k=>`<h3>${k}</h3>${g[k].map(memHTML).join("")}`).join("");
+  const sec=el.closest("section"),b=el.querySelector(".mcov");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);sec.classList.toggle("cov",on);};
+  el.querySelectorAll(".memf").forEach(m=>m.onclick=()=>{if(sec.classList.contains("cov"))m.classList.toggle("rev");});},
+quiz(c,el){quiz(el);}
+};
+/*MEM-ENGINE*/
+const memHTML=x=>`<div class="memf"><p><span class="mk">Knowledge fact to remember:</span> ${x.f}</p><p><span class="mk mm">Mnemonic:</span> ${x.m}</p></div>`;
+function placeMem(){if(!D.mem)return;const secs=[...document.querySelectorAll("section.ch")];
+  const norm=s=>String(s).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().toLowerCase();
+  const findSec=ch=>secs.find(s=>{const cb=s.querySelector(".cb");const c=cb&&chs[+cb.dataset.i];return c&&c.type!=="mem"&&(norm(c.nav||"")===norm(ch)||norm(c.title)===norm(ch));});
+  D.mem.forEach(x=>{const sec=findSec(x.ch);if(!sec)return;const cb=sec.querySelector(".cb");let el=null;
+    if(x.at){const t=norm(x.at);el=[...cb.querySelectorAll("li,.flip,.panel,.trap,tbody tr,.trg details")].find(e=>norm(e.textContent).includes(t));}
+    const h=memHTML(x);
+    if(el&&el.tagName==="LI"){el.insertAdjacentHTML("beforeend",h);return;}
+    const anchor=el?(el.closest(".nums,.story,.traps,.trg,.tw")||el):cb;
+    let box=anchor.nextElementSibling;
+    if(!box||!box.classList.contains("memgrp")){anchor.insertAdjacentHTML("afterend",'<div class="memgrp"></div>');box=anchor.nextElementSibling;}
+    box.insertAdjacentHTML("beforeend",h);});}
+document.querySelectorAll(".cb").forEach(el=>{const c=chs[+el.dataset.i];T[c.type](c,el);});
+placeMem();
+
+/* ---- quiz (question-bank pattern) + reworded retries ----
+   st[id] = {p, ok} for the first try; st[id].r = {p, ok} for the reworded retry (question field r).
+   Accuracy counts first tries; "Missed" counts misses not yet fixed by a correct reworded retry. */
+function quiz(el){
+  const sec=el.closest("section");sec.classList.add("qz");
+  const QB=[];(D.quiz||[]).forEach(q=>QB.push(Object.assign({c:"X"},q)));BANK.forEach(q=>QB.push({c:"B",q:q.q,o:q.o,a:q.a,e:q.e,n:q.n,r:q.r}));
+  QB.forEach((q,i)=>q.id=i);
+  const QC={X:"Bible questions",B:"From your question bank"};
+  const hasBank=BANK.length>0;
+  sec.querySelector(".sub")?.remove();
+  el.innerHTML=`<p class="sub">${hasBank?`${QB.length} questions: ${(D.quiz||[]).length} new ones from this bible, plus all ${BANK.length} from your question bank's "${esc(D.title)}" topic (each shows its bank Q#).`:`${QB.length} questions written for this bible, facts first, then scenarios.`} Miss one and you can retry it in new wording. Progress saves in this browser.</p>
+  <div class="qstats"><div class="qs"><b class="qTotal">0</b><span>Questions</span></div><div class="qs"><b class="qDone">0</b><span>Answered</span></div><div class="qs"><b class="qPct">–</b><span>First-try accuracy</span></div><div class="qs"><b class="qMiss">0</b><span>Missed, not fixed</span></div></div>
+  <div class="bar"><i class="qBar"></i></div>
+  <div class="qctl"><select class="qCat" aria-label="Source"${hasBank?"":" hidden"}><option value="all">All questions (${QB.length})</option><option value="X">Bible questions (${(D.quiz||[]).length})</option><option value="B">From your bank (${BANK.length})</option></select>
+  <select class="qMode" aria-label="Mode"><option value="all">All questions</option><option value="new">Unanswered only</option><option value="miss">Missed only (reworded)</option></select>
+  <button class="btn qShuf" type="button">Shuffle: off</button><button class="btn qReset" type="button">Reset ${D.code} progress</button>
+  <form class="qjump"><input type="number" min="1" inputmode="numeric" placeholder="Go to Q#" aria-label="Go to question number"><button class="btn" type="submit">Go</button></form></div>
+  <div class="qcard"></div><p class="src">Keys (while the quiz is on screen): 1–4 or A–D to answer · ← → to move · Enter for next</p>
+  ${D.sources?`<p class="src" style="margin-top:22px">Sources: ${D.sources.map(s=>`<a href="${s[1]}">${esc(s[0])}</a>`).join(" · ")}. Checked ${D.checked||"Nov 2026"}.</p>`:""}`;
+  const q$=s=>el.querySelector(s);
+  const KEY="bible-"+D.code+"-v1";let st={};try{st=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+  const perm={},alt={};const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const fixed=id=>!!(st[id]&&st[id].r&&st[id].r.ok);
+  const missed=id=>!!(st[id]&&!st[id].ok);
+  /* The card a question shows right now: the original, or its reworded twin. */
+  function view(q){const useAlt=q.r&&missed(q.id)&&(alt[q.id]||q$(".qMode").value==="miss");
+    if(!useAlt)return {alt:false,q,s:st[q.id],pk:q.id};
+    return {alt:true,q:{id:q.id,c:q.c,n:q.n,q:q.r.q,o:q.r.o,a:q.r.a,e:q.r.e||q.e},s:st[q.id].r,pk:"r"+q.id};}
+  const ord=V=>perm[V.pk]||(perm[V.pk]=sh(V.q.o.map((_,i)=>i)));
+  let deck=[],pos=0,shuf=false;
+  function build(){const c=q$(".qCat").value,m=q$(".qMode").value;deck=QB.filter(q=>(c==="all"||q.c===c)&&(m==="all"||(m==="new"&&!st[q.id])||(m==="miss"&&missed(q.id)&&!fixed(q.id))));if(shuf)deck=sh(deck);pos=0;}
+  function stats(){const ans=QB.filter(q=>st[q.id]),ok=ans.filter(q=>st[q.id].ok).length,unfixed=ans.filter(q=>!st[q.id].ok&&!fixed(q.id)).length;q$(".qTotal").textContent=QB.length;q$(".qDone").textContent=ans.length;q$(".qPct").textContent=ans.length?Math.round(ok/ans.length*100)+"%":"–";q$(".qMiss").textContent=unfixed;q$(".qBar").style.width=(ans.length/QB.length*100)+"%";}
+  function render(){stats();const box=q$(".qcard");if(!deck.length){box.innerHTML=`<p>${q$(".qMode").value==="miss"?"No unfixed misses. Nice work.":"No questions match this filter."}</p>`;return;}
+    const base=deck[pos],V=view(base),q=V.q,s=V.s,L="ABCD";
+    let retry="";
+    if(!V.alt&&s&&!s.ok&&base.r)retry=fixed(base.id)?`<span class="fixed">✓ Fixed on a reworded retry</span>`:`<button type="button" class="btn rtry">🔁 Retry in new wording</button>`;
+    if(V.alt&&s&&!s.ok)retry=`<button type="button" class="btn rtry2">🔁 Try the reworded one again</button><button type="button" class="btn rorig">See the original</button>`;
+    if(V.alt&&s&&s.ok)retry=`<span class="fixed">✓ Fixed: you got it in new wording</span><button type="button" class="btn rorig">See the original</button>`;
+    if(V.alt&&!s)retry=`<button type="button" class="btn rorig">See the original</button>`;
+    box.innerHTML=`<div class="qhead"><span class="qtag${V.alt?" alt":""}">${V.alt?"🔁 Reworded retry":QC[q.c]}${q.n?` · bank Q${q.n}`:""}</span><span class="qpos">Q${q.id+1} · ${pos+1} / ${deck.length}</span></div><div class="q">${esc(q.q)}</div>
+    <div class="opts">${ord(V).map((oi,k)=>{let cl="";if(s){if(oi===q.a)cl=" ok";else if(oi===s.p)cl=" no";}return `<button type="button" class="btn opt${cl}" data-o="${oi}"${s?" disabled":""}><span class="L">${L[k]}</span><span>${esc(q.o[oi])}</span></button>`;}).join("")}</div>
+    ${s?`<div class="why ${s.ok?"ok":"no"}"><b>${s.ok?"✓ Correct.":"✗ Not quite."}</b> ${esc(q.e)}</div>`:""}
+    ${retry?`<div class="retry">${retry}</div>`:""}
+    <div class="qnav"><button class="btn qp" type="button"${pos===0?" disabled":""}>← Prev</button><button class="btn pri qn" type="button"${pos===deck.length-1?" disabled":""}>Next →</button></div>`;
+    box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(+b.dataset.o));window.Tutor&&Tutor.attach(box,q,s);box.querySelector(".qp").onclick=()=>go(-1);box.querySelector(".qn").onclick=()=>go(1);
+    const r1=box.querySelector(".rtry");if(r1)r1.onclick=()=>{alt[base.id]=true;render();};
+    const r2=box.querySelector(".rtry2");if(r2)r2.onclick=()=>{delete st[base.id].r;delete perm["r"+base.id];save();render();};
+    const ro=box.querySelector(".rorig");if(ro)ro.onclick=()=>{alt[base.id]=false;if(q$(".qMode").value==="miss"){q$(".qMode").value="all";const id=base.id;build();pos=Math.max(0,deck.findIndex(x=>x.id===id));}render();};}
+  function pick(oi){const base=deck[pos];if(!base)return;const V=view(base);if(V.s)return;const rec={p:oi,ok:oi===V.q.a};
+    if(V.alt)st[base.id].r=rec;else st[base.id]=rec;save();render();}
+  function go(d){const k=pos+d;if(k<0||k>=deck.length)return;pos=k;render();try{history.replaceState(null,"","#q="+(deck[pos].id+1));}catch(e){}}
+  function jump(v){v=parseInt(v,10);if(!(v>=1&&v<=QB.length))return false;let i=deck.findIndex(q=>q.id===v-1);if(i<0){q$(".qCat").value="all";q$(".qMode").value="all";build();i=deck.findIndex(q=>q.id===v-1);}pos=i;render();try{history.replaceState(null,"","#q="+v);}catch(e){}return true;}
+  q$(".qCat").onchange=q$(".qMode").onchange=()=>{build();render();};
+  q$(".qShuf").onclick=()=>{shuf=!shuf;q$(".qShuf").textContent="Shuffle: "+(shuf?"on":"off");build();render();};
+  q$(".qReset").onclick=()=>{if(!confirm("Reset all "+D.code+" quiz answers? Your other bibles keep their progress."))return;st={};save();for(const k in perm)delete perm[k];for(const k in alt)delete alt[k];build();render();};
+  q$(".qjump").onsubmit=e=>{e.preventDefault();const inp=q$(".qjump input");if(jump(inp.value)){inp.value="";q$(".qcard").scrollIntoView({block:"nearest"});}};
+  let vis=false;new IntersectionObserver(es=>es.forEach(e=>vis=e.isIntersecting),{threshold:.2}).observe(sec);
+  document.addEventListener("keydown",e=>{if(!vis||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;const base=deck[pos];if(!base)return;const V=view(base);const k=e.key.toUpperCase();
+    let idx="1234".indexOf(k);if(idx<0)idx="ABCD".indexOf(k);
+    if(k.length===1&&idx>=0){const oi=ord(V)[idx];if(oi!==undefined){pick(oi);e.preventDefault();}}
+    else if(e.key==="ArrowRight"||(e.key==="Enter"&&V.s)){go(1);e.preventDefault();}else if(e.key==="ArrowLeft"){go(-1);e.preventDefault();}});
+  build();const m=(location.hash+"&"+location.search).match(/(?:^|[#?&])(?:q|page)=(\d+)/i);if(m&&jump(m[1]))setTimeout(()=>sec.scrollIntoView(),60);else render();
+}
+})();
+</script>
+</body>
+</html>
