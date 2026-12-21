@@ -1,0 +1,879 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EDGE Bible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky chapter rail (left on desktop, top strip on phones) + one long field guide of interactive chapters. */
+:root{
+  --bg:#f4f1ec; --paper:#fffdf9; --ink:#1b1d22; --muted:#61656e; --line:#ddd6cb; --accent:#e0531f; --accent-soft:#fbe6dc;
+  --teal:#11706a; --teal-soft:#dcf0ee; --bad:#c0392b; --bad-soft:#f8e0dc; --ok:#23784a; --ok-soft:#dff2e6; --code:#f0ece5; --hl:#ffe58f;
+  --display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body)}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1260px;margin:0 auto;gap:28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+nav.rail{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;padding-block:28px;display:flex;flex-direction:column;gap:2px;max-height:100vh;overflow:auto}
+nav.rail .brand{font:800 1.5rem/1 var(--display);margin-bottom:14px}
+nav.rail .brand span{color:var(--accent)}
+nav.rail a{font:500 .9rem var(--body);color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px;display:flex;gap:8px}
+nav.rail a b{font:600 .74rem var(--mono);color:var(--accent);min-width:20px;padding-top:2px}
+nav.rail a:hover,nav.rail a.cur{background:var(--paper);color:var(--ink)}
+main{padding-block:28px 80px;min-width:0}
+.hero{padding:6px 0 18px}
+.hero .eyebrow{font:600 .78rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.hero h1{font:800 clamp(2.4rem,6vw,4.2rem)/.95 var(--display);margin:8px 0 12px;letter-spacing:-.02em;text-wrap:balance}
+.hero p{max-width:62ch;color:var(--muted);font-size:1.08rem;margin:0}
+.hero .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tag{font:600 .76rem var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:5px 10px}
+section.ch{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px 28px;margin-top:22px;scroll-margin-top:16px}
+.ch .num{font:600 .78rem var(--mono);color:var(--accent);letter-spacing:.08em}
+.ch h2{font:800 1.9rem/1.1 var(--display);margin:4px 0 6px;letter-spacing:-.01em;text-wrap:balance}
+.ch .sub{color:var(--muted);margin:0 0 18px;max-width:66ch}
+h3{font:600 1.05rem var(--body);margin:20px 0 6px}
+p{max-width:70ch}
+code{font:.86em var(--mono);background:var(--code);padding:1px 5px;border-radius:4px}
+pre{font:13px/1.55 var(--mono);background:var(--code);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:8px 0}
+.btn{font:600 .88rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0}
+.new{display:inline-block;font:600 .7rem var(--mono);background:var(--teal);color:var(--paper);border-radius:6px;padding:2px 7px;vertical-align:2px}
+/* story */
+.story{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.panel .em{font-size:1.8rem;line-height:1}
+.panel b{display:block;margin:6px 0 2px}
+/* journey */
+.jgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.jsvg{border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
+.jsvg svg{display:block;width:100%;height:auto}
+.node rect{fill:var(--paper);stroke:var(--line);stroke-width:1.6;transition:stroke .3s,fill .3s}
+.node text{fill:var(--ink);font:600 12px var(--mono)}
+.node .s{font:400 10.5px var(--mono);fill:var(--muted)}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.zone{fill:none;stroke:var(--line);stroke-dasharray:5 4}
+.zl{font:600 11px var(--mono);fill:var(--muted)}
+.wire{stroke:var(--line);stroke-width:2;fill:none}
+#pkt{transition:transform .8s cubic-bezier(.5,0,.3,1)}
+#pkt circle{fill:var(--accent)}
+#pkt.bad circle{fill:var(--bad)}
+.hdr{font:13px/1.5 var(--mono);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.hdr .r{display:grid;grid-template-columns:88px 1fr;border-bottom:1px solid var(--line)}
+.hdr .r:last-child{border-bottom:0}
+.hdr .k{background:var(--code);padding:6px 10px;color:var(--muted)}
+.hdr .v{padding:6px 10px;transition:background .4s}
+.hdr .v.chg{background:var(--hl)}
+.ttab{width:100%;border-collapse:collapse;font:12.5px var(--mono);margin-top:10px}
+.ttab th,.ttab td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.ttab th{background:var(--code);color:var(--muted);font-weight:600}
+.jtext{margin-top:12px;min-height:110px}
+.jtext .stepn{font:600 .74rem var(--mono);color:var(--accent)}
+.jtext h4{margin:2px 0 4px;font:700 1.15rem var(--display)}
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;cursor:pointer;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flip.f .in{transform:rotateY(180deg)}
+.flip .fa,.flip .ba{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column}
+.flip .fa{background:var(--bg)}
+.flip .fa .big{font:800 2.1rem/1 var(--display);color:var(--accent);margin-top:auto}
+.flip .fa .lab{font:600 .82rem var(--body)}
+.flip .fa .hint{font:.7rem var(--mono);color:var(--muted)}
+.flip .ba{background:var(--ink);color:var(--paper);transform:rotateY(180deg);font-size:.86rem;line-height:1.45;overflow:auto}
+.flip .ba i{display:block;font-style:normal;color:var(--hl);font-weight:600;margin-top:6px}
+:root[data-theme="dark"] .flip .ba i{color:#ffd76a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .flip .ba i{color:#8a5a00}}
+/* sim */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim input[type=range]{width:100%;accent-color:var(--accent)}
+.gauge{height:26px;border-radius:99px;background:var(--code);overflow:hidden;border:1px solid var(--line);margin-top:8px}
+.gauge i{display:block;height:100%;background:var(--ok);transition:width .3s,background .3s}
+.gauge.over i{background:var(--bad)}
+.big2{font:800 2rem/1.1 var(--display)}
+.status{border-radius:12px;padding:12px 14px;margin-top:12px;font-weight:600}
+.status.ok{background:var(--ok-soft);color:var(--ok)}
+.status.bad{background:var(--bad-soft);color:var(--bad)}
+/* ha */
+.ha svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.az rect.box{fill:var(--paper);stroke:var(--line);stroke-width:1.6}
+.az.down rect.box{fill:var(--bad-soft);stroke:var(--bad)}
+.az text{font:600 12px var(--mono);fill:var(--ink)}
+.natb rect{fill:var(--accent);stroke:none}
+.natb text{fill:#fff;font:600 11px var(--mono)}
+.natb.dead rect{fill:var(--muted)}
+.ec{fill:var(--paper);stroke:var(--ink);stroke-width:1.2}
+.lk{stroke-width:2.4;fill:none;stroke-dasharray:6 5}
+.lk.good{stroke:var(--teal)}
+.lk.cross{stroke:var(--bad)}
+.lk.dead{stroke:var(--muted);opacity:.35}
+.lk.anim{animation:d 1s linear infinite}
+@keyframes d{to{stroke-dashoffset:-22}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.kpi .l{font:600 .72rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.kpi .v{font:800 1.35rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.inline-in{font:inherit;width:110px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+/* compare */
+.cmp{width:100%;border-collapse:collapse;font-size:.92rem}
+.cmp th,.cmp td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+.cmp th{font:600 .74rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.cmp td:first-child{font-weight:600;width:22%}
+.cmp tr.ex td:first-child::after{content:" ★";color:var(--accent)}
+.cmp.only tr:not(.ex){display:none}
+.tw{overflow-x:auto}
+/* lab */
+.lab ol{list-style:none;padding:0;margin:0;counter-reset:s}
+.lab li{counter-increment:s;border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 52px;margin-bottom:10px;position:relative;background:var(--bg)}
+.lab li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:600 .82rem/26px var(--mono);text-align:center}
+.lab li.done{opacity:.6}
+.lab li.done::before{content:"✓";background:var(--ok-soft);color:var(--ok)}
+.lab .cb{position:absolute;right:12px;top:10px}
+.copy{font:600 .72rem var(--mono);border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:6px;padding:3px 8px;cursor:pointer;float:right}
+/* traps */
+.traps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.trap{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg);text-align:left;font:inherit;color:inherit;cursor:pointer}
+.trap .t1{font:600 .72rem var(--mono);color:var(--bad);text-transform:uppercase;letter-spacing:.06em}
+.trap .q{font-weight:600;margin:4px 0}
+.trap .a{display:none;border-top:1px dashed var(--line);margin-top:8px;padding-top:8px;font-size:.92rem}
+.trap .a b{color:var(--ok)}
+.trap.open .a{display:block}
+.trap .tap{font:.72rem var(--mono);color:var(--muted)}
+.trap.open .tap{display:none}
+/* metrics */
+.mx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
+.sym{display:flex;flex-direction:column;gap:6px}
+.sym button{text-align:left}
+.mcard{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);min-height:180px}
+.mcard .mn{font:600 1.15rem var(--mono);color:var(--teal)}
+/* triggers */
+.trg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.trg details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.trg summary{cursor:pointer;font-weight:600}
+.trg details p{margin:6px 0 0;color:var(--teal);font-weight:600}
+/* quiz */
+.bar{height:8px;background:var(--code);border-radius:99px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+/* bank-style quiz */
+.qstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.qs{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.qs b{display:block;font:800 1.5rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.qs span{font:600 .7rem var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.qctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.qctl select,.qjump input{font:500 .9rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.qctl select{flex:1 1 220px;min-width:0}
+.qjump{display:flex;gap:6px}
+.qjump input{width:110px}
+.qcard{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--bg)}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.qtag{font:600 .76rem var(--body);background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:4px 10px}
+.qpos{font:600 .78rem var(--mono);color:var(--muted)}
+.qz .q{font:600 1.1rem var(--body);margin:12px 0 14px}
+.qz .opts{display:grid;gap:8px}
+.qz .opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--paper);font-weight:500}
+.qz .opt .L{flex:none;width:26px;height:26px;border-radius:7px;background:var(--code);font:600 .8rem/26px var(--mono);text-align:center}
+.qz .opt:disabled{opacity:1;cursor:default}
+.qz .opt.ok{background:var(--ok-soft);border-color:var(--ok)}
+.qz .opt.no{background:var(--bad-soft);border-color:var(--bad)}
+.qz .why{margin-top:12px;font-size:.95rem;border-radius:10px;padding:10px 12px}
+.qz .why.ok{background:var(--ok-soft)}.qz .why.no{background:var(--bad-soft)}
+.qnav{display:flex;justify-content:space-between;margin-top:16px}
+@media (max-width:600px){.qstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.src{font-size:.82rem;color:var(--muted)}
+.src a{color:var(--teal)}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:0}nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);flex-direction:row;overflow-x:auto;padding-block:10px;max-height:none;border-bottom:1px solid var(--line)}nav.rail .brand{display:none}nav.rail a{white-space:nowrap}.jgrid,.sim,.mx{grid-template-columns:minmax(0,1fr)}section.ch{padding:20px 16px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#pkt,.flip .in{transition:none}.lk.anim{animation:none}}
+
+nav.rail .home{font:600 .8rem var(--mono);color:var(--teal);margin-bottom:10px;padding:0 10px}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.pkt{transition:transform .8s cubic-bezier(.5,0,.3,1),opacity .3s}
+.pkt circle{fill:var(--accent)}.pkt.bad circle{fill:var(--bad)}
+.kv{margin-bottom:10px}
+.jd{line-height:1.55}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim label select,.sim label input.wide{display:block;margin-top:4px;width:100%;max-width:320px}
+.inline-sel{font:inherit;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.kpis.co{margin-top:0}
+.tree{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.tq{font:700 1.15rem var(--display);margin-bottom:10px}
+.crumbs{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;font-size:.88rem;color:var(--muted)}
+.leaf .big2{color:var(--teal);font-size:1.6rem}
+.deep details{border:1px solid var(--line);border-radius:12px;background:var(--bg);margin-bottom:8px}
+.deep summary{cursor:pointer;padding:12px 14px;font-weight:600;display:flex;justify-content:space-between;gap:10px}
+.deep .cnt{font:600 .72rem var(--mono);color:var(--muted);white-space:nowrap}
+.deep ul{margin:0;padding:0 18px 12px 34px}
+.deep li{margin:5px 0}
+.qz .sub{margin-bottom:14px}
+table.mini{border-collapse:collapse;font-size:.9rem;margin:8px 0}table.mini td,table.mini th{border:1px solid var(--line);padding:5px 9px;text-align:left}
+.kpis.co .v{font:700 1.05rem/1.35 var(--mono);overflow-wrap:anywhere}
+.kpi.w{grid-column:1/-1}.kpi.w .v{font-size:.92rem}
+/*MEM-CSS*/
+.memf{border:1px dashed var(--accent);border-radius:12px;background:var(--paper);padding:9px 13px;margin:8px 0;font-size:.93rem;line-height:1.5}
+.memf p{margin:0;max-width:none}.memf p+p{margin-top:4px}
+.memf .mk{font:600 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--teal);margin-right:4px}
+.memf .mk.mm{color:var(--accent)}
+li .memf{margin:6px 0 2px}
+.memgrp{margin-top:12px;display:grid;gap:2px}
+.t-mem h3{margin:22px 0 6px;font:700 1.1rem var(--display)}
+.t-mem.cov .memf p+p{filter:blur(6px);cursor:pointer;user-select:none}
+.t-mem.cov .memf.rev p+p{filter:none}
+</style>
+<style>
+/* Additions for the new bibles: lesson chapters, scope + mnemonic callouts, arrow diagrams, reworded retries. */
+.callout.scope{border-left-color:var(--teal);background:var(--teal-soft)}
+.callout.scope .sl{display:block;font:600 .72rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--teal);margin-bottom:2px}
+.mnem{border:1px dashed var(--accent);border-radius:12px;padding:10px 14px;margin:12px 0;background:var(--bg)}
+.mnem .ml{display:block;font:600 .72rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.lsvg{max-width:760px;margin:12px 0 14px}
+.lsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.lsteps li{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg);max-width:78ch}
+.lsteps .lt{display:block;font:600 .7rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.lsteps pre{margin:8px 0 2px;font-size:12px}
+.wire.a{stroke:var(--muted);stroke-width:1.5}
+.wire.a.bad{stroke:var(--bad);stroke-dasharray:5 4}
+.wire.a.ok{stroke:var(--teal)}
+.ahd{fill:var(--muted)}
+.wl{font:500 10px var(--mono);fill:var(--muted)}
+.node.k-acc rect{fill:var(--accent-soft);stroke:var(--accent)}
+.node.k-ok rect{fill:var(--ok-soft);stroke:var(--ok)}
+.node.k-bad rect{fill:var(--bad-soft);stroke:var(--bad)}
+.node.k-teal rect{fill:var(--teal-soft);stroke:var(--teal)}
+.node.on rect{stroke:var(--accent);stroke-width:3}
+.retry{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fixed{font:600 .8rem var(--mono);color:var(--ok)}
+.qtag.alt{background:var(--teal-soft);color:var(--teal)}
+</style>
+<script src="explain/tutor.js"></script><script src="explain/practice.js"></script><script src="explain/edge.js"></script>
+</head>
+<body>
+<div class="shell"><nav class="rail" id="rail" aria-label="Chapters"></nav><main id="main"></main></div>
+<script id="bible-data">window.D={
+code:"EDGE",short:"EDGE",title:"Route 53, CloudFront & Global Accelerator",
+tagline:"DNS refresher, hosted zones, alias vs CNAME, routing policies, health checks, failover, CloudFront origins, OAC, VPC origins, caching, signed URLs, edge functions, price classes, Global Accelerator",
+h1:"How does a user far away reach your app fast?",
+intro:"Three Global services sit at the edge of AWS, between your users and your Regions. Route 53 turns names into addresses and picks the best answer. CloudFront keeps copies of your content near users. Global Accelerator gives any TCP or UDP app two fixed IPs and a private fast lane. This bible builds each one in tiny steps and says where everything lives.",
+hooks:["all three are Global","alias at the apex, free","OAC locks S3 to CloudFront","GA = 2 static anycast IPs"],
+chapters:[
+{type:"story",nav:"Why edge",title:"Why the edge matters, in four panels",sub:"The problem first.",panels:[
+ ["🌍","Users are far away","Your app runs in one Region, say us-east-1. A user in Sydney waits while every byte crosses the planet on the public internet."],
+ ["📖","Names before numbers","Browsers need an IP address, but people type <i>example.com</i>. <i>DNS</i> turns names into IP addresses, like a phone book."],
+ ["🗄️","Copies near users","A <i>CDN</i> (content delivery network) keeps copies of your files in cities near users, like a cache in front of your server."],
+ ["🛣️","A private fast lane","Some traffic can't be cached: games, voice calls, live APIs. It can still jump onto AWS's private global network close to the user."]],
+ svg:{w:640,h:245,nodes:[{id:"user",x:10,y:95,w:130,h:50,t:"user",s:"browser in Sydney"},{id:"r53",x:190,y:10,w:190,h:50,t:"Route 53",s:"name → IP address",k:"teal"},{id:"cf",x:190,y:95,w:190,h:50,t:"CloudFront",s:"cache at the edge",k:"acc"},{id:"ga",x:190,y:180,w:190,h:50,t:"Global Accelerator",s:"fast lane, static IPs",k:"acc"},{id:"app",x:450,y:95,w:180,h:50,t:"your app",s:"in one Region"}],
+  wires:[["user","r53","1 lookup"],["user","cf","2 HTTP"],["user","ga","or TCP/UDP"],["cf","app","on a miss"],["ga","app"]]},
+ scope:"All three services in this bible are <b>Global</b>. Route 53, CloudFront and Global Accelerator don't live in one Region. They run on AWS's worldwide <b>edge locations</b> (points of presence in many cities), not inside your VPC.",
+ mn:"<b>“Three guards at the edge of the globe”</b>: a phone book (Route 53), a photocopier (CloudFront) and a race car (Global Accelerator) stand on the rim of a spinning globe.",
+ callout:"<b>Web dev picture:</b> Route 53 is your DNS provider, CloudFront is your CDN (like Cloudflare or Fastly), and Global Accelerator is a worldwide front door for any TCP or UDP app."},
+
+{type:"lesson",nav:"DNS refresher",title:"DNS refresher",sub:"Names, records and caching, in tiny steps.",
+ steps:[
+ ["Context","Computers talk to IP addresses like <code>203.0.113.10</code>. People remember names like <code>www.example.com</code>. <b>DNS</b> (Domain Name System) maps one to the other."],
+ ["Name parts","Read a name right to left. <code>.com</code> is the <b>top-level domain (TLD)</b>. <code>example.com</code> is the <b>domain</b> you register. <code>www.example.com</code> is a <b>subdomain</b>. The bare <code>example.com</code> is called the <b>zone apex</b> (or root domain)."],
+ ["How a lookup works","Your browser asks a <b>resolver</b> (your ISP's, or the VPC's Route 53 Resolver). The resolver asks the root servers, then the <code>.com</code> servers, then the <b>authoritative name servers</b> for example.com, which hold the real answer."],
+ ["Records","Answers are stored as <b>records</b>. <b>A</b> = name → IPv4 address. <b>AAAA</b> = name → IPv6 address. <b>CNAME</b> = name → another name. <b>MX</b> = the mail servers for the domain. <b>TXT</b> = free text, often used to prove you own the domain (like verifying a site for an email service)."],
+ ["Zone records","Two records describe the zone itself. <b>NS</b> lists the authoritative name servers. <b>SOA</b> (start of authority) holds admin data about the zone, such as the primary name server and timers."],
+ ["TTL","Every record has a <b>TTL</b> (time to live) in seconds: how long resolvers may cache the answer. High TTL = fewer queries and lower cost, but changes spread slowly. Low TTL = changes spread fast, but more queries. It's <code>Cache-Control: max-age</code> for DNS."],
+ ["Migration tip","Before you move a site to new IPs, lower the TTL a day ahead so the switch spreads quickly. Raise it again afterwards."]],
+ svg:{w:640,h:235,nodes:[{id:"br",x:10,y:90,w:130,h:50,t:"browser",s:"www.example.com?"},{id:"res",x:180,y:90,w:150,h:50,t:"resolver",s:"caches for TTL",k:"teal"},{id:"root",x:390,y:10,w:240,h:44,t:"root servers"},{id:"tld",x:390,y:93,w:240,h:44,t:"TLD servers (.com)"},{id:"auth",x:390,y:175,w:240,h:50,t:"authoritative NS",s:"holds the records",k:"acc"}],
+  wires:[["br","res","1 ask"],["res","root","2"],["res","tld","3"],["res","auth","4 answer"]]},
+ scope:"DNS is the internet's <b>global</b> phone book. A <b>record</b> lives in a <b>zone</b> (all the records for one domain), and the zone is served by its authoritative name servers.",
+ mn:"<b>“Tattle-tale timer”</b>: a resolver keeps tattling the same cached answer to everyone until its TTL timer rings."},
+
+{type:"lesson",nav:"Route 53 & zones",title:"Route 53, registrars and hosted zones",sub:"Renting a name is one job; answering for it is another.",
+ steps:[
+ ["Context","To put a site online you need two things: the <b>right to use a name</b>, and <b>servers that answer DNS questions</b> for it. Route 53 can do both, separately."],
+ ["What","<b>Amazon Route 53</b> is AWS's DNS service. It does three jobs: <b>domain registration</b>, <b>DNS hosting</b> (answering queries) and <b>health checking</b>. It's named after port 53, the DNS port. It's a <b>Global</b> service: hosted zones and health checks have no Region. It's the only AWS service with a <b>100% availability SLA</b>."],
+ ["Registrar","A <b>registrar</b> sells you the name for a yearly fee, like buying a domain on any domain website. Route 53 is a registrar, but you can keep a domain at another registrar and use Route 53 only for DNS: point the domain's name servers to Route 53."],
+ ["Hosted zone","A <b>hosted zone</b> is a container for the records of one domain, like one DNS config file. When you create one, Route 53 gives it <b>4 name servers</b> (an NS record) and an <b>SOA record</b>. It costs <b>$0.50 per month</b> (for each of the first 25 zones), plus queries."],
+ ["Public vs private","A <b>public hosted zone</b> answers anyone on the internet. A <b>private hosted zone</b> (from the networking bibles) answers only inside the VPCs you associate with it. The same name in both = split-horizon DNS."],
+ ["DNSSEC","<b>DNSSEC signing</b> adds signatures so resolvers can prove an answer wasn't tampered with. Route 53 supports it for <b>public hosted zones only</b>, with a signing key based on a key you own in AWS KMS (AWS's key management service; SEC bible)."]],
+ svg:{w:640,h:215,nodes:[{id:"reg",x:10,y:20,w:180,h:50,t:"registrar",s:"you rent the name"},{id:"pub",x:240,y:20,w:200,h:50,t:"public hosted zone",s:"4 NS + SOA + records",k:"acc"},{id:"net",x:490,y:20,w:140,h:50,t:"internet",s:"anyone asks"},{id:"prv",x:240,y:145,w:200,h:50,t:"private hosted zone",s:"answers your VPCs",k:"teal"},{id:"vpc",x:490,y:145,w:140,h:50,t:"your VPC",s:"associated"}],
+  wires:[["reg","pub","NS points to"],["pub","net","answers"],["prv","vpc","answers"]]},
+ scope:"Route 53 is a <b>Global</b> service: hosted zones, records and health checks have no Region. A hosted zone belongs to <b>one account</b>. A private hosted zone is also <b>associated with one or more VPCs</b>.",
+ mn:"<b>“Route 53 drivers have no passport”</b>: drivers on highway 53 (port 53) cross every border without stopping. Route 53 is Global."},
+
+{type:"lesson",nav:"Alias vs CNAME",title:"Alias records vs CNAME",sub:"How to point example.com at an AWS resource.",
+ steps:[
+ ["Context","Your site sits behind an ALB whose DNS name is long, like <code>my-alb-123.us-east-1.elb.amazonaws.com</code>, and its IPs change. You want <code>example.com</code> to point at it."],
+ ["CNAME","A <b>CNAME</b> points one name to another name. It works for <code>www.example.com</code> and can point to any name anywhere, inside or outside AWS. But the DNS rules forbid a CNAME at the <b>zone apex</b> (<code>example.com</code>), because the apex must also hold the NS and SOA records."],
+ ["Alias","An <b>alias record</b> is Route 53's own extension. It looks like a normal <b>A or AAAA</b> record to the outside world, but Route 53 fills in the target's current IPs itself. It <b>works at the zone apex</b>."],
+ ["Free","Route 53 <b>doesn't charge for alias queries to AWS resources</b>. CNAME queries are charged. You can't set a TTL on an alias to an AWS resource: Route 53 uses the resource's TTL."],
+ ["Targets","Alias targets: ELB load balancers, CloudFront distributions, S3 buckets set up as static websites, API Gateway APIs (AWS's managed API front door; SLS bible), VPC interface endpoints, Global Accelerator, and another record in the same hosted zone (plus a few more services)."],
+ ["Not a target","You <b>can't alias to an EC2 instance's public DNS name</b>. For one EC2 instance, use an A record with its Elastic IP. And an alias can't point outside AWS; a CNAME can."]],
+ svg:{w:640,h:210,nodes:[{id:"apex",x:10,y:20,w:170,h:50,t:"example.com",s:"zone apex"},{id:"alias",x:230,y:20,w:170,h:50,t:"alias A record",s:"free, at apex OK",k:"ok"},{id:"alb",x:450,y:20,w:180,h:50,t:"ALB",s:"IPs change, R53 follows"},{id:"www",x:10,y:140,w:170,h:50,t:"www.example.com",s:"subdomain"},{id:"cname",x:230,y:140,w:170,h:50,t:"CNAME",s:"name → any name",k:"teal"},{id:"any",x:450,y:140,w:180,h:50,t:"any DNS name",s:"AWS or not"}],
+  wires:[["apex","alias"],["alias","alb","current IPs"],["www","cname"],["cname","any"],["apex","cname","✗ not at apex","bad"]]},
+ scope:"An alias record lives in a <b>hosted zone</b> (Global), like any record. Its target can be a <b>Regional</b> resource (an ALB in eu-west-1) or a Global one (a CloudFront distribution).",
+ mn:"<b>“Alice climbs the Ape-X”</b>: Alice (alias) climbs to the mountain top (zone apex) for free; See-Name (CNAME) is stopped at base camp."},
+
+{type:"lesson",nav:"Routing basics",title:"Routing policies: simple, weighted, latency, multivalue",sub:"One name, many possible answers.",
+ steps:[
+ ["Context","One name can have several records. A <b>routing policy</b> tells Route 53 which answer to give each time someone asks. The policies: simple, weighted, latency, failover, geolocation, geoproximity, IP-based and multivalue answer (plus a 🆕 AZ-affinity policy, see Geo routing)."],
+ ["Simple","<b>Simple</b>: one record with one or more values. With several IPs, Route 53 returns <b>all</b> of them in random order and the client picks one. <b>No health checks.</b>"],
+ ["Weighted","<b>Weighted</b>: several records with the same name, each with a <b>weight from 0 to 255</b>. Each gets weight ÷ total of the answers. Weight 0 = no traffic (unless all are 0). Use it for canary releases and A/B tests, like a feature flag at DNS level."],
+ ["Latency","<b>Latency</b>: one record per AWS Region. Route 53 answers with the Region that has the <b>lowest measured network latency</b> for that user, which isn't always the nearest one on a map."],
+ ["Multivalue","<b>Multivalue answer</b>: like simple, but with health checks. Route 53 returns <b>up to 8 healthy records</b> at random. It spreads load on the client side; it's not a replacement for a load balancer."],
+ ["Health checks","Weighted, latency, failover, geo and multivalue records can each have a <b>health check</b>, so Route 53 stops returning unhealthy ones. That's the next chapter."]],
+ svg:{w:640,h:250,nodes:[{id:"q",x:10,y:100,w:120,h:44,t:"DNS query"},{id:"r53",x:160,y:97,w:150,h:50,t:"Route 53",s:"routing policy",k:"teal"},{id:"a",x:430,y:5,w:200,h:44,t:"weighted: v1 weight 90"},{id:"b",x:430,y:70,w:200,h:44,t:"weighted: v2 weight 10",k:"acc"},{id:"c",x:430,y:135,w:200,h:44,t:"latency: fastest Region"},{id:"d",x:430,y:200,w:200,h:44,t:"multivalue: 8 healthy max",k:"ok"}],
+  wires:[["q","r53"],["r53","a","90%"],["r53","b","10%"],["r53","c"],["r53","d"]]},
+ scope:"A routing policy is set <b>per record</b> in a hosted zone (Global). Latency records each name one <b>AWS Region</b>.",
+ mn:"<b>“Weight-lifters at the DNS gym”</b>: one lifter holds a 90 kg bar and one holds 10 kg, and the crowd splits by bar weight."},
+
+{type:"lesson",nav:"Health checks",title:"Route 53 health checks",sub:"Know who is alive before you answer.",
+ steps:[
+ ["Context","Sending users to a dead server is worse than not answering. Route 53 needs to know which endpoints are alive."],
+ ["Endpoint checks","An <b>endpoint health check</b> sends requests (HTTP, HTTPS or TCP) to an IP or domain name every <b>30 seconds</b> (standard) or <b>10 seconds</b> (fast). After a set number of failures in a row (the <b>failure threshold</b>, default <b>3</b>), it turns unhealthy."],
+ ["Healthy means","For HTTP and HTTPS, healthy means a <b>2xx or 3xx</b> status code. Optional <b>string matching</b>: your text must appear in the first <b>5,120 bytes</b> of the response body. Route 53 calls the endpoint healthy if <b>more than 18%</b> of its health checkers agree."],
+ ["Outside the VPC","Route 53 <b>health checkers live on the internet, outside your VPC</b>. They can only reach <b>public</b> endpoints, and your security groups and firewalls must allow Route 53's health checker IP ranges."],
+ ["Calculated","A <b>calculated health check</b> combines other health checks (up to 255 children) with rules like “all”, “any” or “at least N healthy”, like a status page that rolls up many services."],
+ ["CloudWatch alarm","For <b>private resources</b> (like a database in a private subnet), make a health check that watches a <b>CloudWatch alarm</b>. (Amazon CloudWatch is AWS's monitoring service; an alarm fires when a metric crosses a threshold.) Alarm state OK = healthy, ALARM = unhealthy."],
+ ["🆕 Private endpoints","Since November 2026, <b>private endpoint health checks</b> run from a <b>health check source</b> (ENIs you create in your VPC), so private IPs can be checked directly. Older guides say only the CloudWatch alarm method works for private resources."]],
+ svg:{w:640,h:210,nodes:[{id:"chk",x:10,y:20,w:180,h:50,t:"health checkers",s:"worldwide, on internet",k:"teal"},{id:"pub",x:250,y:20,w:180,h:50,t:"public endpoint",s:"2xx/3xx = healthy",k:"ok"},{id:"r53",x:480,y:20,w:150,h:50,t:"Route 53 records",s:"skip unhealthy",k:"acc"},{id:"calc",x:10,y:140,w:180,h:50,t:"calculated check",s:"up to 255 children"},{id:"cw",x:250,y:140,w:180,h:50,t:"CloudWatch alarm",s:"watches a metric"},{id:"db",x:480,y:140,w:150,h:50,t:"private DB",s:"in private subnet"}],
+  wires:[["chk","pub","every 10/30 s"],["pub","r53","status"],["calc","chk","rolls up"],["db","cw","metric"],["cw","r53","status"]]},
+ scope:"Health checks are <b>Global</b> Route 53 resources. Standard health checkers run in many AWS locations on the <b>public internet</b>, outside every VPC. 🆕 A private endpoint health check runs from a source in <b>one VPC</b>, in the <b>same Region and account</b>.",
+ mn:"<b>“Doctors on the sidewalk”</b>: the health-check doctors stand on the public sidewalk. They can't walk into the private hospital (VPC), so they read its alarm light through the window (CloudWatch alarm)."},
+
+{type:"stepper",nav:"Failover",title:"Failover routing, step by step",sub:"Active-passive: one main answer, one backup.",
+ svg:{w:640,h:250,nodes:[{id:"user",x:10,y:110,w:120,h:44,t:"user"},{id:"hc",x:170,y:10,w:160,h:50,t:"health check",s:"on the primary"},{id:"r53",x:170,y:107,w:160,h:50,t:"Route 53",s:"failover policy",k:"teal"},{id:"prim",x:390,y:30,w:240,h:50,t:"primary: us-east-1 ALB",s:"active",k:"ok"},{id:"sec",x:390,y:180,w:240,h:50,t:"secondary: S3 sorry page",s:"passive"},{id:"arc",x:170,y:200,w:160,h:44,t:"ARC",k:"acc"}],
+  wires:[["user","r53","query"],["hc","prim","checks"],["hc","r53","status"],["r53","prim","if healthy","ok"],["r53","sec","if primary fails"]]},
+ steps:[
+ {at:"user",t:"A user asks for the app's name",d:"A resolver asks Route 53 for <code>app.example.com</code>. There are two failover records with that name: a <b>primary</b> and a <b>secondary</b>.",kv:[["Records","primary + secondary",1]]},
+ {at:"hc",t:"A health check watches the primary",d:"The <b>primary must have a health check</b>. The secondary's health check is optional.",kv:[["Primary","health check required",1],["Secondary","health check optional"]]},
+ {at:"prim",on:["r53","prim"],t:"Healthy: answer with the primary",d:"While the health check says healthy, Route 53 always answers with the primary.",kv:[["Answer","primary",1]]},
+ {at:"prim",bad:true,t:"The primary fails",d:"After the failure threshold (default 3 failed checks in a row), the health check turns <b>unhealthy</b>.",kv:[["Trigger","failure threshold reached",1]]},
+ {at:"sec",on:["r53","sec"],t:"Route 53 answers with the secondary",d:"This is <b>active-passive</b> failover. Clients that cached the old answer keep using it until their TTL runs out, so keep TTLs low on failover records.",kv:[["Answer","secondary",1],["Delay","health check + cached TTL"]]},
+ {at:"sec",t:"What the secondary usually is",d:"Often an <b>S3 static website</b> with a “we'll be back” page, or a full standby copy of the app in <b>another Region</b> for disaster recovery.",kv:[["Cheap","S3 static sorry page",1],["Full DR","standby Region"]]},
+ {at:"r53",t:"Private hosted zones too",d:"Failover records also work in <b>private hosted zones</b>. Use health checks on CloudWatch alarms (or 🆕 private endpoint health checks) for private targets.",kv:[["Private targets","CloudWatch alarm check",1]]},
+ {at:"arc",t:"The bigger tool: ARC",d:"<b>Amazon Application Recovery Controller (ARC)</b>, formerly Route 53 ARC, adds <b>routing controls</b> (on/off switches for failover), <b>zonal shift</b> (move traffic away from one AZ), and 🆕 <b>Region switch</b> (Aug 2025) to run a whole multi-Region failover plan.",kv:[["Routing controls","manual failover switches",1],["Zonal shift","away from one AZ"]]}],
+ scope:"Failover is a <b>record-level</b> setting in a hosted zone (Global). The primary and secondary can be in <b>different Regions</b>, which makes this a classic disaster-recovery pattern.",
+ mn:"<b>“Fall over, jump the fence”</b>: when the star player (primary) falls over, the substitute (secondary) jumps the fence onto the field."},
+
+{type:"lesson",nav:"Geo routing",title:"Geolocation, geoproximity and IP-based routing",sub:"Answers that depend on where the user is.",
+ steps:[
+ ["Context","Sometimes the answer must depend on <b>where the user is</b>: laws, languages, licences, or shifting load between Regions."],
+ ["Geolocation","<b>Geolocation</b> answers by the user's <b>location</b>: continent, country or US state. The most specific match wins. Add a <b>Default</b> record for everyone else; without it, unmatched users get <b>no answer</b>. Use it for content rights and localisation (a German site for users in Germany)."],
+ ["Geoproximity","<b>Geoproximity</b> answers with the <b>nearest resource</b> (by AWS Region, Local Zone or latitude/longitude; a Local Zone is a small extension of a Region in a city). A <b>bias</b> grows or shrinks a resource's area: <b>+1 to +99</b> pulls in more users, <b>-1 to -99</b> pushes them away."],
+ ["🆕 Traffic Flow","<b>Traffic Flow</b> is Route 53's visual editor for complex routing trees (traffic policies), and it draws geoproximity maps. Since January 2024 you can also create geoproximity as a <b>normal record</b>. Older guides say it needs Traffic Flow."],
+ ["IP-based","<b>IP-based</b> routing: you upload <b>CIDR collections</b> (lists of IP ranges, like one ISP's ranges) and map each to an endpoint. Use it when you know where users come from by their IP."],
+ ["Which one?","Latency = fastest network path. Geolocation = the user's place, for rules. Geoproximity = distance, with a bias dial. IP-based = the user's IP range."],
+ ["🆕 AZ-affinity","Since November 2026, <b>AZ-affinity routing</b> answers a query from inside a VPC with the record in the <b>same Availability Zone</b>, and falls back to wider areas (up to Global). It's too new for most practice exams."]],
+ svg:{w:640,h:260,nodes:[{id:"de",x:10,y:20,w:170,h:44,t:"user in Germany"},{id:"geo",x:220,y:17,w:200,h:50,t:"geolocation",s:"country: DE → de site",k:"acc"},{id:"des",x:470,y:20,w:160,h:44,t:"German site"},{id:"tx",x:10,y:110,w:170,h:44,t:"user in Texas"},{id:"gp",x:220,y:107,w:200,h:50,t:"geoproximity",s:"bias +25 on Oregon",k:"teal"},{id:"or",x:470,y:110,w:160,h:44,t:"us-west-2"},{id:"isp",x:10,y:200,w:170,h:44,t:"ISP user"},{id:"ip",x:220,y:197,w:200,h:50,t:"IP-based",s:"CIDR collection",k:"ok"},{id:"near",x:470,y:200,w:160,h:44,t:"nearby endpoint"}],
+  wires:[["de","geo"],["geo","des"],["tx","gp"],["gp","or","pulled in"],["isp","ip"],["ip","near"]]},
+ scope:"Geo routing is set per record in a hosted zone (Global). Geolocation matches <b>continent, country or US state</b>. Geoproximity uses <b>AWS Regions, Local Zones or coordinates</b>.",
+ mn:"<b>“Passport vs magnet”</b>: geolocation checks your passport country; geoproximity is a magnet with a bias dial that pulls nearby users harder."},
+
+{type:"lesson",nav:"CloudFront basics",title:"CloudFront basics",sub:"AWS's CDN: copies close to users.",
+ steps:[
+ ["Context","Your images, JS bundles and videos live in one Region. Users worldwide download them again and again over long internet paths. A CDN keeps copies close to them."],
+ ["What","<b>Amazon CloudFront</b> is AWS's CDN. It caches content at <b>edge locations</b> (points of presence: hundreds, worldwide). DNS sends each user to the best edge location, usually the one with the lowest latency."],
+ ["Distribution","You create a <b>distribution</b>: one CDN config with its own domain like <code>d111111abcdef8.cloudfront.net</code>. You can add your own domain (an <b>alternate domain name</b>) and point Route 53 at it with an alias record."],
+ ["Origins","Each distribution has one or more <b>origins</b>: where the original files live. Cache hit = served from the edge. Cache miss = CloudFront fetches from the origin, keeps a copy, and returns it."],
+ ["Regional edge caches","Between edge locations and origins sit <b>regional edge caches</b>: bigger caches that keep less-popular files longer, so fewer requests reach your origin. Dynamic requests and PUT, POST, PATCH, OPTIONS and DELETE skip them and go straight to the origin."],
+ ["Not only static","CloudFront also speeds up <b>dynamic</b> pages and APIs: it reuses warm connections to the origin over the AWS network, and supports WebSockets and HTTP/3."],
+ ["Security","AWS Shield Standard (free DDoS protection) is always on for CloudFront. You can attach AWS WAF (a web application firewall: rules that block bad HTTP requests, like SQL injection) to a distribution."]],
+ svg:{w:640,h:190,nodes:[{id:"user",x:10,y:110,w:110,h:44,t:"user"},{id:"edge",x:160,y:107,w:160,h:50,t:"edge location",s:"cache, near user",k:"acc"},{id:"rec",x:360,y:15,w:160,h:50,t:"regional cache",s:"bigger, keeps longer",k:"teal"},{id:"origin",x:530,y:107,w:100,h:50,t:"origin",s:"S3 / ALB"}],
+  wires:[["user","edge","GET"],["edge","rec","miss"],["rec","origin","miss"],["edge","origin","PUT, dynamic"]]},
+ scope:"CloudFront is a <b>Global</b> service. A distribution has <b>no Region</b> and serves from every edge location (unless a price class narrows it). Its <b>origins</b> are Regional resources (an S3 bucket, an ALB) or any HTTP server.",
+ mn:"<b>“Cloudy copies behind every hedge”</b>: Cloudy (CloudFront) keeps photocopies behind every garden hedge (edge location), and a bigger copy shop sits in each town (regional edge cache)."},
+
+{type:"lesson",nav:"Origins & OAC",title:"Origins and how to lock them",sub:"Users must not skip CloudFront and hit the origin directly.",
+ steps:[
+ ["Context","An origin is where CloudFront fetches the real file on a cache miss. The kind of origin decides how you lock it, so users can't go around CloudFront."],
+ ["S3 origin","A normal <b>S3 bucket</b> origin stays <b>private</b>. Lock it with <b>Origin Access Control (OAC)</b>: CloudFront signs its requests, and the bucket policy allows only the service principal <code>cloudfront.amazonaws.com</code> when the request comes from <b>your distribution's ARN</b> (condition <code>AWS:SourceArn</code>)."],
+ ["OAC vs OAI","<b>OAI</b> (origin access identity) is the <b>legacy</b> way. OAC replaced it and adds what OAI lacks: objects encrypted with <b>SSE-KMS</b> (S3 encryption with AWS KMS keys), <b>PUT and DELETE</b> requests, and every Region, including ones launched after December 2022."],
+ ["Custom origin","A <b>custom origin</b> is any HTTP server: an <b>ALB</b>, an EC2 instance, an on-premises server, or an <b>S3 static website endpoint</b>. A website endpoint is always a custom origin, so OAC can't be used with it."],
+ ["Lock a public ALB","For a public ALB origin, allow only the <b>CloudFront managed prefix list</b> in its security group, and add a secret <b>custom header</b> that the ALB checks. Then nobody can skip CloudFront."],
+ ["🆕 VPC origins","Since November 2024, <b>VPC origins</b> let CloudFront reach an <b>internal ALB, NLB or EC2 instance in a private subnet</b>. The origin needs no public IP. The VPC must still have an internet gateway attached (it isn't used for this traffic). Gateway Load Balancers can't be origins. Older guides say origins must be public."],
+ ["Origin groups","An <b>origin group</b> is a <b>primary</b> and a <b>secondary</b> origin. If the primary returns a status code you chose (such as 500, 502, 503, 504, 403 or 404) or times out, CloudFront retries on the secondary. Only for <b>GET, HEAD and OPTIONS</b> requests."]],
+ svg:{w:640,h:250,nodes:[{id:"cf",x:10,y:100,w:160,h:50,t:"CloudFront",s:"distribution",k:"acc"},{id:"oac",x:220,y:10,w:150,h:50,t:"OAC",s:"signs requests",k:"ok"},{id:"s3",x:420,y:10,w:210,h:50,t:"private S3 bucket",s:"policy: your dist ARN"},{id:"alb",x:420,y:100,w:210,h:50,t:"public ALB",s:"CloudFront prefix list"},{id:"vpc",x:420,y:190,w:210,h:50,t:"🆕 VPC origin",s:"internal ALB/NLB/EC2",k:"teal"}],
+  wires:[["cf","oac","S3 origin"],["oac","s3"],["cf","alb","custom"],["cf","vpc","private path"]]},
+ scope:"An OAC is a <b>Global</b> CloudFront setting attached to an origin. The S3 bucket and its bucket policy live in the bucket's <b>Region</b>. A VPC origin lives in <b>one VPC in one Region</b>, in a private subnet.",
+ mn:"<b>“Bodyguard at the back door”</b>: the S3 vault's back door opens only for a bodyguard (OAC) wearing your distribution's badge."},
+
+{type:"stepper",nav:"Request journey",title:"One request's journey through CloudFront",sub:"Behaviors, cache keys and origin failover.",
+ svg:{w:640,h:310,nodes:[{id:"viewer",x:10,y:20,w:130,h:50,t:"viewer",s:"browser or app"},{id:"edge",x:190,y:20,w:170,h:50,t:"edge location",s:"match a behavior",k:"acc"},{id:"b1",x:420,y:10,w:210,h:44,t:"/api/* → ALB"},{id:"b2",x:420,y:70,w:210,h:44,t:"/images/* → S3",k:"ok"},{id:"def",x:420,y:130,w:210,h:44,t:"Default (*) → S3"},{id:"key",x:190,y:130,w:170,h:50,t:"cache key",s:"URL + chosen parts",k:"teal"},{id:"og",x:190,y:240,w:170,h:50,t:"origin group",s:"primary → secondary"},{id:"org",x:420,y:240,w:210,h:50,t:"origin",s:"fetch on a miss"}],
+  wires:[["viewer","edge","GET /images/a.png"],["edge","b2","matches"],["edge","key"],["key","og","miss"],["og","org"]]},
+ steps:[
+ {at:"viewer",t:"A request arrives",d:"The <b>viewer</b> is the user's browser or app. The behavior's <b>viewer protocol policy</b> decides: allow HTTP and HTTPS, <b>redirect HTTP to HTTPS</b>, or HTTPS only.",kv:[["Viewer protocol","HTTP+HTTPS · redirect · HTTPS only",1]]},
+ {at:"edge",on:["edge","b2"],t:"Match a cache behavior",d:"A <b>cache behavior</b> is a route rule. CloudFront checks the <b>path patterns</b> in order; the <b>first match wins</b>; <b>Default (*)</b> is always last. Each behavior picks its origin, allowed HTTP methods, cache policy, signed-URL rule and edge functions.",kv:[["Order","first match wins",1],["Last","Default (*)"]]},
+ {at:"key",t:"Build the cache key",d:"The <b>cache key</b> decides when two requests are “the same file”. By default it's the distribution's domain plus the URL path. A cache policy can add chosen query strings, headers or cookies.",kv:[["Default key","domain + path",1]]},
+ {at:"key",t:"Keep the key small",d:"Every extra value in the key splits the cache into more copies, so the <b>cache hit ratio</b> drops. If the origin needs a header but the cache doesn't, send it with an <b>origin request policy</b> instead.",kv:[["More key parts","lower hit ratio",1]]},
+ {at:"edge",t:"Hit or miss",d:"<b>Hit</b>: the edge returns its copy at once. <b>Miss</b>: the edge asks its regional edge cache, then the origin.",kv:[["Hit","served at the edge",1],["Miss","regional cache → origin"]]},
+ {at:"og",on:["og","org"],t:"Origin failover",d:"If the behavior uses an <b>origin group</b>, CloudFront tries the primary. On a chosen error code or timeout (for GET, HEAD or OPTIONS) it retries the secondary.",kv:[["Failover on","chosen status codes, timeouts",1]]},
+ {at:"org",t:"Store and return",d:"The response is cached for its TTL (next chapter) at the edge and regional cache, then returned to the viewer.",kv:[["Cached for","TTL rules",1]]}],
+ scope:"Cache behaviors belong to <b>one distribution</b> (Global). Cache and origin request policies are Global CloudFront objects that you can reuse across distributions.",
+ mn:"<b>“Path-pattern post office”</b>: letters for /api/* go to window 1, /images/* to window 2, and everything else to the Default window (*)."},
+
+{type:"lesson",nav:"Cache & TTL",title:"Cache policies, TTLs and invalidations",sub:"Keep the right copy for the right time.",
+ steps:[
+ ["Context","A cache is only useful if it keeps the right things for the right time, and lets you throw out old copies when you deploy."],
+ ["Cache policy","A <b>cache policy</b> sets the <b>cache key</b> (which query strings, headers and cookies count) and the <b>TTLs</b>. Values in the cache key are also sent to the origin. AWS gives managed policies such as <i>CachingOptimized</i> and <i>CachingDisabled</i>."],
+ ["Origin request policy","An origin request policy sends extra values (headers, cookies, query strings) to the origin <b>without</b> adding them to the cache key, like reading a header in middleware without changing the route. A <b>response headers policy</b> adds headers such as CORS or security headers to responses."],
+ ["TTLs","CloudFront caches an object for the origin's <code>Cache-Control: max-age</code> (or <code>s-maxage</code>, or <code>Expires</code>), kept between the <b>minimum TTL</b> and <b>maximum TTL</b>. With no header it uses the default TTL: <b>24 hours</b> unless you change it. Minimum is 0 and maximum is 1 year by default."],
+ ["Invalidations","An <b>invalidation</b> removes files from every edge cache before they expire: <code>/index.html</code> or <code>/images/*</code>. The first 1,000 paths per month are free; a wildcard path counts as one path."],
+ ["Versioned names","Better for deploys: put a version or hash in the file name (<code>app.3f9c.js</code>), like a webpack build does. New name = new cache key, so no invalidation is needed."],
+ ["Errors","CloudFront also caches error responses (like 404) for a short time, and can return your own <b>custom error pages</b>."]],
+ svg:{w:640,h:200,nodes:[{id:"hdr",x:10,y:20,w:200,h:50,t:"origin header",s:"Cache-Control max-age"},{id:"clamp",x:260,y:20,w:180,h:50,t:"min ≤ TTL ≤ max",s:"CloudFront clamps it",k:"acc"},{id:"edge",x:490,y:20,w:140,h:50,t:"edge cache",s:"keeps a copy"},{id:"none",x:10,y:130,w:200,h:50,t:"no header?",s:"default TTL 24 h"},{id:"inv",x:260,y:130,w:180,h:50,t:"invalidation",s:"/images/* = 1 path",k:"bad"}],
+  wires:[["hdr","clamp"],["none","clamp"],["clamp","edge","TTL"],["inv","edge","removes"]]},
+ scope:"Policies are <b>Global</b> CloudFront objects attached to <b>cache behaviors</b>. An invalidation applies to <b>one distribution</b>, across every edge location.",
+ mn:"<b>“TTL thermometer”</b>: the origin writes a number on the thermometer (max-age), but CloudFront's glass only runs from the min mark to the max mark."},
+
+{type:"lesson",nav:"Lock it down",title:"Private content, geo restriction and HTTPS",sub:"Who may get which file, from where, and how securely.",
+ steps:[
+ ["Context","Some files are for paying or logged-in users only: course videos, invoices, premium downloads. CloudFront must check each request before serving from its cache."],
+ ["Signed URL","A <b>signed URL</b> carries an expiry time and a signature in its query string. Use it for <b>one file</b> (one download link), or when the client can't store cookies. It's like an S3 presigned URL, but checked at the edge."],
+ ["Signed cookies","<b>Signed cookies</b> carry the same proof in cookies. Use them for <b>many files</b> (a whole members area, or a video split into many segments) when you don't want to change the URLs."],
+ ["Key groups","Your app signs with a <b>private key</b>. CloudFront checks with the matching <b>public key</b> in a <b>trusted key group</b> on the cache behavior. Key groups are the recommended signer: IAM users can manage them through the API. The legacy signer, a CloudFront key pair, needs the <b>root user</b>."],
+ ["Canned vs custom","A <b>canned policy</b> sets only an expiry time. A <b>custom policy</b> can also set a start time, an allowed <b>IP range</b>, and a wildcard path for many files."],
+ ["Geo restriction","<b>Geo restriction</b> blocks or allows whole <b>countries</b> with an allow list or a block list (for example, for licence rules). Blocked users get HTTP 403."],
+ ["Field-level encryption","<b>Field-level encryption</b> encrypts up to <b>10 specific form fields</b> (like a card number) at the edge with your <b>public key</b>. Only the back-end service with the private key can read them, even after HTTPS ends."],
+ ["HTTPS","Set the viewer protocol policy to <b>Redirect HTTP to HTTPS</b> or <b>HTTPS only</b>. For your own domain, the ACM certificate must be in <b>us-east-1</b> (N. Virginia), whatever Region your origin is in. An ALB origin's own certificate stays in the ALB's Region."]],
+ svg:{w:640,h:200,nodes:[{id:"app",x:10,y:20,w:180,h:50,t:"your app",s:"signs with private key"},{id:"user",x:10,y:130,w:180,h:50,t:"user",s:"signed URL or cookie"},{id:"edge",x:240,y:75,w:170,h:50,t:"edge location",s:"checks signature",k:"acc"},{id:"kg",x:460,y:10,w:170,h:50,t:"trusted key group",s:"public keys",k:"teal"},{id:"file",x:460,y:130,w:170,h:50,t:"private file",s:"served if valid",k:"ok"}],
+  wires:[["app","user","gives link"],["user","edge","request"],["kg","edge","verifies"],["edge","file","allow"]]},
+ scope:"Signers, key groups and geo restriction are <b>Global</b> CloudFront settings: signers attach to a <b>cache behavior</b>, geo restriction to a <b>distribution</b>. The viewer certificate in ACM must be in <b>us-east-1</b>.",
+ mn:"<b>“Ticket or wristband”</b>: a ticket (signed URL) opens one door; a wristband the browser keeps opens every door at the festival."},
+
+{type:"lesson",nav:"Edge code",title:"CloudFront Functions vs Lambda@Edge",sub:"Middleware that runs in every city.",
+ steps:[
+ ["Context","Sometimes you want a little code at the edge: redirect old URLs, add security headers, check a token, pick a language. Like Express middleware, but running near every user."],
+ ["CloudFront Functions","<b>CloudFront Functions</b>: lightweight <b>JavaScript</b> that runs on <b>viewer request</b> and <b>viewer response</b> only. Sub-millisecond, up to <b>millions of requests per second</b>, max <b>2 MB</b> memory and <b>10 KB</b> of code. No request body, no file system. The cheapest option."],
+ ["Lambda@Edge","<b>Lambda@Edge</b> runs <b>Node.js or Python</b> functions (AWS Lambda runs your code without servers; SLS bible). It runs on <b>all four events</b>: viewer request and response, plus <b>origin request and origin response</b>. It can call other services over the network, read the request body, and use more memory (up to 10 GB on origin events)."],
+ ["Where it's written","You create Lambda@Edge functions in <b>us-east-1</b>, and CloudFront copies them worldwide. CloudFront Functions are built and tested inside CloudFront itself."],
+ ["Duration","Lambda@Edge times out after <b>5 seconds</b> on viewer events and <b>30 seconds</b> on origin events. So: Lambda@Edge for <b>milliseconds-to-seconds</b> work, CloudFront Functions for <b>sub-millisecond</b> work."],
+ ["Pick","Header changes, redirects, URL rewrites, cache-key clean-up, simple JWT checks → <b>CloudFront Functions</b>. Calling a database or API, reading the body, image resizing, big libraries → <b>Lambda@Edge</b>."],
+ ["KeyValueStore","<b>CloudFront KeyValueStore</b> gives CloudFront Functions a small global key-value store (up to 5 MB) for things like redirect maps or feature flags."]],
+ svg:{w:640,h:240,nodes:[{id:"viewer",x:10,y:98,w:110,h:44,t:"viewer"},{id:"vreq",x:160,y:20,w:170,h:50,t:"viewer request",s:"CF Functions + L@E",k:"ok"},{id:"vres",x:160,y:170,w:170,h:50,t:"viewer response",s:"CF Functions + L@E",k:"ok"},{id:"cache",x:370,y:98,w:100,h:44,t:"cache",k:"acc"},{id:"oreq",x:500,y:20,w:130,h:50,t:"origin request",s:"Lambda@Edge only",k:"teal"},{id:"ores",x:500,y:170,w:130,h:50,t:"origin response",s:"Lambda@Edge only",k:"teal"}],
+  wires:[["viewer","vreq"],["vreq","cache"],["cache","oreq","miss"],["ores","cache"],["cache","vres"],["vres","viewer"]]},
+ scope:"CloudFront Functions live inside <b>CloudFront (Global)</b>. Lambda@Edge functions are written in <b>us-east-1</b> and replicated worldwide. Both attach to a <b>cache behavior</b>.",
+ mn:"<b>“Funky cloud vs lamb at the edge”</b>: Cloudy Funks (CloudFront Functions) dance two quick steps at the front door; a lamb at the edge (Lambda@Edge) walks all four doors, slower but stronger."},
+
+{type:"lesson",nav:"Price & uploads",title:"Price classes, Transfer Acceleration and new options",sub:"Saving money, and what about uploads?",
+ steps:[
+ ["Context","CloudFront charges for data out and for requests, and prices differ by part of the world. Two more questions: how do you save money, and how do you speed up uploads?"],
+ ["Price classes","A <b>price class</b> limits which edge locations serve your distribution. <b>All</b> = every location (best speed). <b>Price Class 200</b> = most locations, minus the most expensive. <b>Price Class 100</b> = only the cheapest (mainly North America and Europe). Users elsewhere are still served, from a farther location."],
+ ["Transfer Acceleration","<b>S3 Transfer Acceleration</b> (S3 bible) speeds up uploads and downloads to one bucket by entering the AWS network at the nearest edge location. It doesn't cache anything. Use it for big uploads from far away."],
+ ["vs CloudFront","CloudFront <b>caches</b> and serves the same files to many users. Transfer Acceleration makes <b>each</b> transfer to or from one bucket faster. Rule of thumb: global <b>downloads</b> of the same content → CloudFront; global <b>uploads</b> into S3 → Transfer Acceleration."],
+ ["🆕 Flat-rate plans","Since November 2025, CloudFront also offers flat-rate plans (Free, Pro, Business, Premium) that bundle the CDN, WAF and DDoS protection for one monthly price, next to normal pay-as-you-go pricing."],
+ ["🆕 Static IPs","Since November 2024, CloudFront can give you an Anycast static IP list (a fixed set of IPs announced from every edge location), for networks that must allow-list IPs. The classic exam answer for “static IPs” is still Global Accelerator."]],
+ svg:{w:640,h:210,nodes:[{id:"all",x:10,y:20,w:190,h:50,t:"Price Class All",s:"every edge, fastest"},{id:"p200",x:225,y:20,w:190,h:50,t:"Price Class 200",s:"most edges"},{id:"p100",x:440,y:20,w:190,h:50,t:"Price Class 100",s:"cheapest only",k:"ok"},{id:"up",x:10,y:140,w:190,h:50,t:"uploader far away"},{id:"ta",x:225,y:140,w:190,h:50,t:"Transfer Accel.",s:"edge → AWS network",k:"acc"},{id:"bkt",x:440,y:140,w:190,h:50,t:"one S3 bucket",s:"in one Region"}],
+  wires:[["all","p200","cheaper"],["p200","p100","cheaper"],["up","ta","PUT"],["ta","bkt"]]},
+ scope:"A price class is a <b>per-distribution</b> setting (Global). Transfer Acceleration is a <b>per-bucket</b> setting, on a bucket in <b>one Region</b>.",
+ mn:"<b>“Price Class 100 = economy seats”</b>: the cheapest ticket (100) flies only the cheap routes; All is first class everywhere."},
+
+{type:"lesson",nav:"Global Accelerator",title:"AWS Global Accelerator",sub:"Two fixed IPs and a private fast lane for any TCP or UDP app.",
+ steps:[
+ ["Context","Some apps can't be cached: a multiplayer game over UDP, voice calls, IoT devices, or an API that must answer on fixed IPs. They still suffer from slow, jumpy internet paths."],
+ ["What","<b>AWS Global Accelerator</b> gives you <b>2 static anycast IPv4 addresses</b> (4 with dual-stack: 2 IPv4 + 2 IPv6). <b>Anycast</b> means the same IP is announced from many edge locations, so each user enters at the nearest one, then rides the <b>AWS global network</b> to your app."],
+ ["Endpoints","Listeners accept <b>TCP or UDP</b> on the ports you choose. Each <b>endpoint group</b> is for <b>one Region</b> and holds endpoints: <b>ALB, NLB, EC2 instances or Elastic IPs</b>."],
+ ["Health and failover","Global Accelerator health-checks the endpoints and sends <b>new connections</b> to healthy ones at once. There's no DNS cache to wait for: the IPs never change, so clients don't wait for a TTL to expire."],
+ ["Traffic dial","Each endpoint group has a <b>traffic dial</b> (0–100%, default 100) to shift traffic between Regions, for blue/green deployments or maintenance. Inside a group, each endpoint has a <b>weight</b> (0–255, default 128)."],
+ ["Client IP","<b>Client IP preservation</b> keeps the user's real IP address for <b>ALB, EC2 and NLB-with-security-group</b> endpoints. Not for Elastic IP endpoints."],
+ ["Custom routing","A <b>custom routing accelerator</b> sends each user to a <b>specific EC2 instance and port</b> (for game sessions). A standard accelerator picks the best healthy endpoint."],
+ ["vs CloudFront","Both use edge locations and the AWS network, and both are protected by AWS Shield. <b>CloudFront</b>: HTTP(S), <b>caches</b> content. <b>Global Accelerator</b>: any TCP/UDP, <b>no cache</b>, <b>static IPs</b>, fast Regional failover."]],
+ svg:{w:640,h:240,nodes:[{id:"user",x:10,y:98,w:110,h:44,t:"user"},{id:"ips",x:160,y:95,w:170,h:50,t:"2 anycast IPs",s:"nearest edge",k:"acc"},{id:"eg1",x:390,y:20,w:240,h:50,t:"endpoint group us-east-1",s:"dial 100% · ALB, NLB",k:"ok"},{id:"eg2",x:390,y:170,w:240,h:50,t:"endpoint group eu-west-1",s:"dial 0% · standby"}],
+  wires:[["user","ips","TCP/UDP"],["ips","eg1","AWS network"],["ips","eg2","if unhealthy"]]},
+ scope:"Global Accelerator is <b>Global</b>; its IPs are announced from <b>edge locations</b> worldwide. Each <b>endpoint group</b> belongs to <b>one Region</b>, and endpoints are Regional resources (ALB, NLB, EC2, Elastic IP).",
+ mn:"<b>“Two lighthouses on every coast”</b>: two lighthouse lights (2 static IPs) shine from every coast at once (anycast); ships dock at the nearest one and sail the private canal (AWS network)."},
+
+{type:"compare",nav:"Side by side",title:"Route 53 vs CloudFront vs Global Accelerator",sub:"★ marks rows the exam loves.",cols:["Route 53","CloudFront","Global Accelerator"],rows:[
+ ["What it is",0,"DNS: name → IP","CDN: caches HTTP content","Anycast front door, AWS network"],
+ ["Protocols",1,"DNS queries","HTTP, HTTPS, WebSocket","Any TCP or UDP"],
+ ["Caches content?",1,"Only DNS answers (TTL)","<b>Yes</b>, files at the edge","<b>No</b>"],
+ ["Static IPs",1,"No (answers with your IPs)","🆕 optional Anycast static IP list","<b>Yes</b>: 2 anycast IPv4"],
+ ["Failover",1,"Health check, then clients wait for TTL","Origin group retries per request","New connections move at once, no DNS"],
+ ["Traffic shifting",0,"Weighted records","Behaviors, origin groups","Traffic dial + endpoint weights"],
+ ["Scope",1,"Global","Global","Global (endpoint groups Regional)"],
+ ["Typical exam use",1,"Routing policies, alias at apex","Static/dynamic web, S3 + OAC","Gaming, IoT, VoIP, fixed IPs"]]},
+
+{type:"tree",nav:"Which tool?",title:"Pick the right edge tool",sub:"Answer the questions; get the tool with the reason.",root:{q:"What do you need?",opts:[
+ ["Point a name at something",{q:"Which name, to what?",opts:[["The zone apex (example.com) to an AWS resource",{a:"Route 53 alias record (A/AAAA)",why:"CNAME isn't allowed at the apex; alias is, and queries to AWS targets are free."}],["A subdomain to a non-AWS name",{a:"CNAME record",why:"Alias targets must be AWS resources or records in the same hosted zone."}],["One EC2 instance",{a:"A record with its Elastic IP",why:"You can't alias to an EC2 public DNS name."}]]}],
+ ["Choose answers by a rule",{q:"Based on what?",opts:[["A percentage split",{a:"Weighted routing",why:"Weights 0–255; good for canary releases."}],["Fastest Region for each user",{a:"Latency routing",why:"Uses measured latency to AWS Regions."}],["The user's country (rules, licences)",{a:"Geolocation routing",why:"Continent, country or US state; add a Default record."}],["Distance, with a dial to shift load",{a:"Geoproximity routing",why:"Bias -99 to +99 grows or shrinks a resource's area."}],["The user's IP range",{a:"IP-based routing",why:"CIDR collections map IP ranges to endpoints."}],["Primary down, use the backup",{a:"Failover routing + health check",why:"Active-passive; the primary needs a health check."}]]}],
+ ["Speed up delivery",{q:"What kind of traffic?",opts:[["The same files to many users (HTTP)",{a:"CloudFront",why:"Caches at edge locations; S3 + OAC or ALB origins."}],["TCP/UDP, static IPs, fast failover",{a:"Global Accelerator",why:"2 anycast IPs, the AWS network, no caching."}],["Big uploads into one S3 bucket",{a:"S3 Transfer Acceleration",why:"Enters AWS at the nearest edge; no cache."}]]}]]}},
+
+{type:"numbers",nav:"The numbers",title:"The numbers wall",sub:"Guess, then tap to flip.",cards:[
+ ["Global","scope","Route 53, CloudFront, GA","None of the three lives in a Region.","Origins and GA endpoint groups are Regional."],
+ ["100%","SLA","Route 53 availability SLA","The only AWS service with a 100% SLA.",""],
+ ["4","name servers","Name servers per hosted zone","Every new hosted zone gets 4 name servers (NS) and an SOA.",""],
+ ["$0.50","per month","Hosted zone price","For each of the first 25 hosted zones; queries extra.","Alias queries to AWS resources are free."],
+ ["0–255","weight","Weighted record range","Weight 0 = no traffic (unless all are 0).","GA endpoint weights: also 0–255, default 128."],
+ ["8","records","Multivalue answer","Up to 8 healthy records per answer.",""],
+ ["±99","bias","Geoproximity bias","+1 to +99 grows the area; -1 to -99 shrinks it.",""],
+ ["10 / 30","seconds","Health check interval","Fast = 10 s, standard = 30 s.","Failure threshold: 3 by default."],
+ ["18%","checkers","Healthy threshold","Healthy if more than 18% of health checkers say so.",""],
+ ["5,120","bytes","String matching","The search string must be in the first 5,120 bytes of the body.",""],
+ ["255","children","Calculated health check","One parent can watch up to 255 child health checks.",""],
+ ["24 h","default TTL","CloudFront default TTL","Used when the origin sends no Cache-Control or Expires.","Min 0 and max 1 year by default."],
+ ["1,000","paths/month","Free invalidations","A wildcard like /images/* counts as 1 path.",""],
+ ["us-east-1","Region","ACM certificate for CloudFront","The viewer certificate must be in N. Virginia.","Lambda@Edge functions are written there too."],
+ ["10","fields","Field-level encryption","Up to 10 fields per request.",""],
+ ["2 MB","memory","CloudFront Functions limits","2 MB memory, 10 KB code, sub-millisecond.","Lambda@Edge: up to 10 GB memory on origin events."],
+ ["5 / 4","keys / groups","Key group limits","5 public keys per key group; 4 key groups per cache behavior.",""],
+ ["2","static IPs","Global Accelerator IPs","2 anycast IPv4 (4 with dual-stack).","Traffic dial 0–100% per endpoint group."]]},
+
+{type:"deep",nav:"Nano facts",title:"Nano facts",sub:"Every small rule, grouped. Open what you need.",groups:[
+ {h:"DNS & Route 53 basics",items:["Route 53 = domain registrar + DNS hosting + health checks; named after port 53.","Registrar and DNS host can be different companies: point the domain's name servers at the hosted zone's 4 Route 53 name servers.","Record types: A (IPv4), AAAA (IPv6), CNAME (name → name, never at the apex), MX (mail), TXT (text, ownership checks), NS (name servers), SOA (zone admin data), plus CAA, SRV, PTR and others.","TTL is in seconds. An alias record to an AWS resource uses that resource's TTL; you can't set one.","Public hosted zone = internet; private hosted zone = associated VPCs only; the same name in both = split-horizon DNS.","DNSSEC signing: public hosted zones only; its key-signing key is based on an asymmetric customer managed KMS key you own.","Route 53 Resolver (networking bibles) answers queries inside VPCs; hosted zones hold the records it serves."]},
+ {h:"Routing & health",items:["Simple: no health checks; several values come back together in random order.","Multivalue answer: up to 8 healthy records; not a load balancer.","Geolocation: the most specific match wins (US state, then country, then continent); add a Default record or unmatched users get no answer.","Latency: based on measured latency between users and AWS Regions.","Failover: active-passive; the primary record needs a health check.","IP-based: CIDR collections map client IP ranges to endpoints.","🆕 (Jan 2024) Geoproximity can be a normal record; before, it was only in Traffic Flow.","🆕 (Nov 2026) AZ-affinity routing answers with the record in the caller's own AZ, falling back to wider areas.","Health checks use HTTP, HTTPS or TCP. HTTPS checks don't validate the certificate.","Standard health checkers are on the internet: allow Route 53's health checker IP ranges in security groups and firewalls.","Amazon Application Recovery Controller (ARC, formerly Route 53 ARC): routing controls, zonal shift and autoshift, 🆕 Region switch (Aug 2025)."]},
+ {h:"CloudFront",items:["Global service; distribution domain like d111111abcdef8.cloudfront.net; alternate domain names need a matching certificate.","Regional edge caches are skipped for dynamic requests and for PUT, POST, PATCH, OPTIONS and DELETE.","Largest cacheable file per GET response: 50 GB.","Cache behaviors: path patterns checked in order; Default (*) is last.","An origin request policy forwards values without adding them to the cache key.","Origin groups fail over only for GET, HEAD and OPTIONS; you choose the codes from 400, 403, 404, 416, 429, 500, 502, 503, 504.","An S3 website endpoint is a custom origin and can't use OAC.","OAC needs a bucket policy for cloudfront.amazonaws.com with AWS:SourceArn = your distribution, and S3 Object Ownership set to Bucket owner enforced (the default).","🆕 (Nov 2024) VPC origins: internal ALB, NLB (with a security group) or EC2 in a private subnet; no Gateway Load Balancers.","Geo restriction works per country; for finer rules use a third-party geolocation service in your app.","The viewer certificate (ACM) must be in us-east-1; an ALB origin's certificate stays in the ALB's Region.","AWS WAF web ACLs attach to a distribution; AWS Shield Standard protects every distribution for free."]},
+ {h:"Global Accelerator",items:["2 static anycast IPv4 addresses (or bring your own IPs); dual-stack adds 2 IPv6.","Standard accelerator endpoints: ALB, NLB, EC2, Elastic IP. Custom routing endpoints: EC2 instances in VPC subnets.","Endpoint groups are per Region; traffic dial 0–100%, default 100.","Endpoint weights 0–255, default 128.","Client IP preservation: ALB, EC2, NLB with security groups (not Elastic IP).","Idle timeout: TCP 340 s, UDP 30 s (not configurable).","The static IPs stay with the accelerator until you delete it."]}]},
+
+{type:"traps",nav:"Trap cards",title:"Trap cards",sub:"Decide true or false, then tap.",cards:[
+ ["Alias","You can create a CNAME record for example.com (the zone apex).","<b>False.</b> CNAME isn't allowed at the apex. Use an alias A or AAAA record."],
+ ["Alias","An alias record can point to an EC2 instance's public DNS name.","<b>False.</b> It's not a valid alias target. Use an A record with an Elastic IP, or put a load balancer in front."],
+ ["Alias","Route 53 charges for alias queries to an ALB.","<b>False.</b> Alias queries to AWS resources are free."],
+ ["Scope","You create a Route 53 hosted zone in a Region.","<b>False.</b> Route 53 is Global."],
+ ["Health","Standard Route 53 health checkers can reach an instance's private IP in a private subnet.","<b>False.</b> They run on the internet. Use a CloudWatch alarm health check (or 🆕 private endpoint health checks)."],
+ ["Routing","Simple routing can return several IPs for one name.","<b>True.</b> All values come back in random order, but there are no health checks."],
+ ["Routing","Latency routing always sends users to the nearest Region on a map.","<b>False.</b> It uses measured network latency, which isn't always the nearest place."],
+ ["Routing","Without a Default record, geolocation sends unmatched users to the closest Region.","<b>False.</b> They get no answer."],
+ ["Multivalue","Multivalue answer routing replaces an Elastic Load Balancer.","<b>False.</b> It returns up to 8 healthy IPs for the client to pick from; it doesn't balance load."],
+ ["CloudFront","The ACM certificate for a CloudFront distribution can be in any Region.","<b>False.</b> It must be in us-east-1."],
+ ["CloudFront","OAC can protect an S3 static website endpoint.","<b>False.</b> A website endpoint is a custom origin; OAC works with regular S3 bucket origins."],
+ ["Edge code","CloudFront Functions can run on origin request events.","<b>False.</b> Viewer request and viewer response only. Use Lambda@Edge for origin events."],
+ ["GA","Global Accelerator caches content at the edge like CloudFront.","<b>False.</b> It doesn't cache. It carries TCP/UDP over the AWS network to healthy endpoints."],
+ ["GA","When you change Global Accelerator endpoints, clients get new IPs.","<b>False.</b> The 2 static anycast IPs stay the same for the accelerator's whole life."]]},
+
+{type:"triggers",nav:"Exam triggers",title:"Exam triggers",sub:"When the question says this, think that.",items:[
+ ["“Point the root domain (example.com) to an ALB or CloudFront”","Route 53 alias record"],
+ ["“Send 10% of users to the new version”","Weighted routing"],
+ ["“Lowest latency for global users, app in several Regions”","Latency routing (or Global Accelerator)"],
+ ["“Show a static page if the main site is down”","Failover routing; secondary = S3 static website"],
+ ["“Content only for users in certain countries”","Geolocation routing or CloudFront geo restriction"],
+ ["“Shift more users toward one Region by area”","Geoproximity with a bias"],
+ ["“Route one ISP's users by their IP ranges”","IP-based routing (CIDR collections)"],
+ ["“Health check for a resource in a private subnet”","Health check on a CloudWatch alarm (🆕 or a private endpoint health check)"],
+ ["“Users must reach S3 only through CloudFront”","Origin Access Control + bucket policy"],
+ ["“Private content for paying users, many files”","Signed cookies (one file: signed URL)"],
+ ["“Lightweight header rewrite or redirect at the edge”","CloudFront Functions"],
+ ["“Static IPs, TCP/UDP, gaming or IoT, fast Regional failover”","Global Accelerator"],
+ ["“Fast uploads into one S3 bucket from far away”","S3 Transfer Acceleration"],
+ ["“Protect sensitive form fields all the way to one back end”","CloudFront field-level encryption"]]}
+],
+mem:[
+ {ch:"Why edge",f:"Edge Services Scope (Route 53, CloudFront and Global Accelerator are all Global; they run on edge locations, not in your VPC)",m:"Three GLOBE-trotters (Global) stand on the HEDGE of the world (edge locations): a PHONE BOOK (Route 53), a PHOTOCOPIER (CloudFront) and a RACE CAR (Global Accelerator), and none of them has a home Region."},
+ {ch:"DNS refresher",at:"is called the zone apex",f:"Zone Apex (the bare domain, e.g. example.com, with nothing in front; also called the root domain)",m:"The APE-X (zone apex) is the APE sitting on the very top of the name with nobody in front of it (example.com, no www)."},
+ {ch:"DNS refresher",at:"name → IPv4 address",f:"Record Types (A = IPv4; AAAA = IPv6; CNAME = name → name; MX = mail; TXT = text/ownership; NS = name servers; SOA = zone admin data)",m:"ONE A (A = IPv4) is small and FOUR A's (AAAA = IPv6) are big; SEE-NAME (CNAME) points at another name; MAIL-X (MX) carries letters; TEXT (TXT) carries notes; the NAME-SERVER badge (NS) lists who answers; and the SOAP-BOX boss (SOA) holds the zone's rules."},
+ {ch:"DNS refresher",at:"how long resolvers may cache the answer",f:"TTL (seconds resolvers cache an answer; high = fewer queries but slow changes; low = fast changes, more queries)",m:"The TATTLE-TALE timer (TTL) lets the resolver repeat old gossip until it rings: a LONG timer (high TTL) saves calls but spreads news slowly; a SHORT timer (low TTL) spreads news fast but costs more calls."},
+ {ch:"Route 53 & zones",at:"It does three jobs",f:"Route 53 Jobs (domain registration + DNS hosting + health checks; port 53; 100% availability SLA)",m:"ROUTE 53 drivers do THREE jobs: SELL street names (registration), GIVE directions (DNS) and CHECK pulses (health checks) on highway FIFTY-THREE (port 53), and they promise ONE HUNDRED percent on-time arrival (100% SLA)."},
+ {ch:"Route 53 & zones",at:"It's a Global service",f:"Route 53 Scope (Global; hosted zones, records and health checks have no Region)",m:"ROUTE 53 drivers have NO home Region (Global): their road map (hosted zone) covers the whole GLOBE."},
+ {ch:"Route 53 & zones",at:"A registrar sells you the name",f:"Registrar vs Hosted Zone (registrar = you rent the name yearly; hosted zone = the records that answer; they can be at different companies via NS records)",m:"REGGIE STAR (registrar) rents you the street NAME each year, while the HOSTESS ZONE (hosted zone) gives the directions; Reggie can live at another company as long as his sign points to the hostess (NS records)."},
+ {ch:"Route 53 & zones",at:"Route 53 gives it 4 name servers",f:"Hosted Zone (4 name servers via NS record + SOA record; $0.50/month each for the first 25)",m:"Every HOSTESS ZONE (hosted zone) hires FOUR doormen (4 name servers) and one SOAP-BOX boss (SOA), and costs FIFTY CENTS a month ($0.50)."},
+ {ch:"Route 53 & zones",at:"A public hosted zone answers anyone",f:"Public vs Private Hosted Zone (public = internet; private = only associated VPCs; same name in both = split-horizon)",m:"The PUBLIC hostess shouts directions to the whole street (internet); the PRIVATE hostess whispers only inside the VPC house (associated VPCs); both using one name is a SPLIT HORIZON."},
+ {ch:"Route 53 & zones",at:"for public hosted zones only",f:"DNSSEC Signing (public hosted zones only; signing key based on a customer managed KMS key)",m:"DNS-SEC wax SEALS (DNSSEC) stamp only PUBLIC letters (public hosted zones only), pressed with your own KISS-ME key (customer managed KMS key)."},
+ {ch:"Alias vs CNAME",at:"forbid a CNAME at the zone apex",f:"CNAME (name → any name, anywhere; not allowed at the zone apex; queries are charged)",m:"SEE-NAME (CNAME) can point to ANY name in the world, but is banned from the APE-X summit (zone apex) and pays a TOLL on every query (charged)."},
+ {ch:"Alias vs CNAME",at:"It looks like a normal A or AAAA",f:"Alias Record (Route 53 extension; A/AAAA to AWS resources; works at the zone apex; free queries to AWS resources; uses the target's TTL)",m:"ALICE (alias) climbs the APE-X (zone apex) for FREE (no query charge) wearing an A or AAAA badge, and she follows her target's own clock (target's TTL)."},
+ {ch:"Alias vs CNAME",at:"Alias targets: ELB load balancers",f:"Alias Targets (ELB, CloudFront, S3 website, API Gateway, VPC interface endpoint, Global Accelerator, record in the same zone; NOT an EC2 public DNS name)",m:"ALICE visits the LOAD-BALANCER gym (ELB), CLOUDY's house (CloudFront), the S3 web stall (S3 website), the API ape (API Gateway), the INTERFACE door (VPC endpoint) and the RACE track (Global Accelerator), but never an EC2 doorbell name (no EC2 public DNS name)."},
+ {ch:"Routing basics",at:"A routing policy tells Route 53",f:"Route 53 Routing Policies (Simple, Weighted, Latency, Failover, Geolocation, Geoproximity, Multi-Value; + IP-based, see below)",m:"ROUTE 53 drivers take SIMPLE roads (Simple), carry WEIGHTS (Weighted), race FAST (Latency), dodge CRASHES (Failover), check MAPS (Geolocation), use BIAS sliders (Geoproximity), and bring EIGHT (up to 8 healthy IPs) spares (Multi-Value)."},
+ {ch:"Routing basics",at:"one record with one or more values",f:"Simple Routing (one record, several values returned together in random order; no health checks)",m:"SIMPLE SIMON hands out ALL his IPs in a shuffled pile (random order) and never checks whether anyone is alive (no health checks)."},
+ {ch:"Routing basics",at:"each with a weight from 0 to 255",f:"Weighted Routing (weights 0–255; share = weight ÷ total; weight 0 = no traffic; canary and A/B tests)",m:"WEIGHT-lifters hold bars from ZERO to TWO-FIFTY-FIVE kg (0–255); the crowd splits by bar weight (weight ÷ total), and the ZERO-kg lifter gets nobody (no traffic)."},
+ {ch:"Routing basics",at:"lowest measured network latency",f:"Latency Routing (one record per Region; picks the lowest measured latency, not map distance)",m:"The LATE-SEE racer (latency) picks the FASTEST lane on the stopwatch (measured latency), not the shortest line on the map."},
+ {ch:"Routing basics",at:"up to 8 healthy records",f:"Multivalue Answer (up to 8 healthy records at random; health checks; not a load balancer)",m:"MULTI-VALUE brings EIGHT healthy spare tyres (up to 8 healthy records), but it's still not a tow truck (not a load balancer)."},
+ {ch:"Health checks",at:"every 30 seconds (standard)",f:"Health Check Interval & Threshold (standard 30 s, fast 10 s; failure threshold default 3)",m:"The DOCTOR checks your pulse every THIRTY seconds (standard), or every TEN if you pay extra (fast), and declares you sick after THREE missed beats (failure threshold 3)."},
+ {ch:"Health checks",at:"a 2xx or 3xx status code",f:"Healthy Response (HTTP 2xx/3xx; search string in the first 5,120 bytes; healthy if more than 18% of checkers agree)",m:"The patient must say TWO or THREE hundred (2xx/3xx), with the password in the first FIVE-ONE-TWO-OH letters (5,120 bytes), and more than EIGHTEEN percent of the doctors (18%) must nod."},
+ {ch:"Health checks",at:"health checkers live on the internet",f:"Health Checker Location (on the public internet, outside your VPC; reach public endpoints only; allow their IP ranges)",m:"The DOCTORS stand on the public SIDEWALK (internet, outside the VPC), so they only examine patients at the window (public endpoints), and the gate must let the doctors' badges in (allow checker IP ranges)."},
+ {ch:"Health checks",at:"combines other health checks",f:"Calculated Health Check (a parent combines up to 255 child checks)",m:"The CALCULATOR doctor (calculated check) adds up the reports of TWO-FIFTY-FIVE junior doctors (255 children) before deciding."},
+ {ch:"Health checks",at:"make a health check that watches",f:"Private Resource Health (health check on a CloudWatch alarm: OK = healthy, ALARM = unhealthy)",m:"For the private hospital, the sidewalk doctor reads the CLOCK-WATCH ALARM light through the window (CloudWatch alarm): green OK = healthy, red ALARM = sick."},
+ {ch:"Health checks",at:"private endpoint health checks run",f:"🆕 Private Endpoint Health Checks (Nov 2026; run from a health check source of ENIs in your VPC; same Region and account)",m:"Since NOVEMBER (Nov 2026) a HOUSE DOCTOR (health check source) lives inside the VPC house with her own ANNIE badge (ENI), checking private rooms directly (private endpoint checks) in the same town and family (same Region, same account)."},
+ {ch:"Failover",f:"Failover Routing (active-passive; primary needs a health check; secondary's is optional; secondary is often an S3 static sorry page or a standby Region)",m:"When the STAR player (primary) falls OVER (failover), the SUBSTITUTE (secondary) jumps the fence; only the star must wear a heart monitor (primary needs a health check), and the sub is often a cardboard cutout from S3 (static sorry page)."},
+ {ch:"Failover",f:"Amazon Application Recovery Controller (ARC; formerly Route 53 ARC; routing controls, zonal shift, 🆕 Region switch Aug 2025)",m:"The ARK captain (ARC) flips manual SWITCHES (routing controls), steers away from one flooded island (zonal shift), and since AUGUST (Aug 2025) can move the whole fleet to another sea (Region switch)."},
+ {ch:"Geo routing",at:"answers by the user's location",f:"Geolocation Routing (continent, country or US state; most specific wins; add a Default record or unmatched users get no answer)",m:"GEO-LOCATION checks your passport MAP (Geolocation): STATE beats COUNTRY beats CONTINENT (most specific wins), and without a DEFAULT stamp you're left at the border with no answer."},
+ {ch:"Geo routing",at:"grows or shrinks a resource's area",f:"Geoproximity Bias (bias +1 to +99 grows the area; -1 to -99 shrinks it; by Region, Local Zone or coordinates)",m:"The GEO-PROXIMITY magnet's BIAS slider goes up to PLUS NINETY-NINE (+99, pull more users) and down to MINUS NINETY-NINE (-99, push them away)."},
+ {ch:"Geo routing",at:"Since January 2024 you can also create",f:"🆕 Geoproximity without Traffic Flow (Jan 2024; a normal record; Traffic Flow = visual editor for traffic policies)",m:"Since JANUARY (Jan 2024) the magnet works without the TRAFFIC-FLOW drawing board (Traffic Flow), though the board still draws the nicest maps."},
+ {ch:"Geo routing",at:"you upload CIDR collections",f:"IP-based Routing (CIDR collections map client IP ranges, e.g. one ISP's, to endpoints)",m:"I-SPY (IP-based) reads each car's number plate (client IP), looks it up in the SIDER COLLECTION album (CIDR collection) and waves that ISP's cars to the nearest garage (endpoint)."},
+ {ch:"Geo routing",at:"AZ-affinity routing",f:"🆕 AZ-affinity Routing (Nov 2026; answers with the record in the caller's own AZ, then falls back to wider areas up to Global)",m:"Since NOVEMBER (Nov 2026) the A-TO-Z neighbour (AZ-affinity) answers from your own STREET first (same AZ), then the wider TOWN, and finally the GLOBE (fallback to Global)."},
+ {ch:"CloudFront basics",at:"It caches content at edge locations",f:"CloudFront (Global CDN; caches at edge locations; distribution = one CDN config with a cloudfront.net domain)",m:"CLOUDY (CloudFront) keeps photocopies behind every garden HEDGE (edge location) on the GLOBE (Global), and each copy job is one DISTRIBUTION truck with its own cloudfront.net number plate."},
+ {ch:"CloudFront basics",at:"bigger caches that keep less-popular files",f:"Regional Edge Caches (between edge locations and origin; keep less-popular files longer; skipped for dynamic requests and PUT/POST/PATCH/OPTIONS/DELETE)",m:"The REGIONAL HEDGE CASH-vault (regional edge cache) is a bigger storeroom between the hedges and the factory, but WRITE orders (PUT/POST/DELETE) and LIVE news (dynamic) drive straight past it to the origin."},
+ {ch:"CloudFront basics",at:"Shield Standard (free DDoS protection)",f:"CloudFront Protection (AWS Shield Standard always on, free; attach an AWS WAF web ACL)",m:"CLOUDY's house has a free SHIELD wall (Shield Standard, always on), and you can add a WOOF guard dog (AWS WAF) that bites bad requests."},
+ {ch:"Origins & OAC",at:"Lock it with Origin Access Control",f:"CloudFront Origin Access (OAC replaces OAI for S3)",m:"CLOUDY (CloudFront) kicks out the OLD (OAI) and hires an OAC (Origin Access Control) bodyguard for S3."},
+ {ch:"Origins & OAC",at:"OAC replaced it and adds",f:"OAC vs OAI (OAI = legacy; OAC adds SSE-KMS, PUT/DELETE, and all Regions incl. those launched after Dec 2022)",m:"The OLD guard (OAI) can't open KISS-ME-locked boxes (SSE-KMS), can't carry boxes IN or OUT (PUT/DELETE) and doesn't know the NEW towns (Regions after Dec 2022); the OAC bodyguard does all three."},
+ {ch:"Origins & OAC",at:"the bucket policy allows only the service principal",f:"OAC Bucket Policy (Principal = cloudfront.amazonaws.com service; Condition AWS:SourceArn = your distribution's ARN)",m:"The vault door lets in only the CLOUDY uniform (cloudfront.amazonaws.com) wearing YOUR distribution's name tag (AWS:SourceArn)."},
+ {ch:"Origins & OAC",at:"A website endpoint is always a custom origin",f:"Custom Origin (any HTTP server: ALB, EC2, on-premises, S3 website endpoint; a website endpoint can't use OAC)",m:"A CUSTOM tailor (custom origin) sews for anyone with an HTTP shop: ALB, EC2, your own server, or the S3 WEBSITE stall, which the OAC bodyguard never guards."},
+ {ch:"Origins & OAC",at:"allow only the CloudFront managed prefix list",f:"Locking a Public ALB Origin (security group allows the CloudFront managed prefix list + a secret custom header)",m:"The ALB door lets in only CLOUDY's PREFIX-LIST passengers (managed prefix list) who whisper the SECRET handshake (custom header)."},
+ {ch:"Origins & OAC",at:"VPC origins let CloudFront reach",f:"🆕 VPC Origins (Nov 2024; internal ALB, NLB or EC2 in private subnets; no public IP; VPC needs an IGW attached; no Gateway LB)",m:"Since NOVEMBER (Nov 2024) CLOUDY has a private TUNNEL (VPC origins) into the back room (private subnet) to meet ALB, NLB and EC2, though the house must still have a front door fitted (IGW attached), and the GATEKEEPER (GWLB) isn't invited."},
+ {ch:"Origins & OAC",at:"is a primary and a secondary origin",f:"Origin Groups (primary + secondary; fail over on chosen status codes or timeouts; only GET, HEAD, OPTIONS)",m:"An ORIGAMI GROUP (origin group) has a FIRST folder and a BACKUP folder (primary + secondary), but only swaps them for READ-only orders (GET, HEAD, OPTIONS)."},
+ {ch:"Request journey",f:"Cache Behaviors (path patterns checked in order; first match wins; Default (*) last; each picks origin, methods and policies)",m:"The PATH-PATTERN post office sends /api/* to window ONE and /images/* to window TWO; the first matching window wins, and the DEFAULT star window (*) takes the rest."},
+ {ch:"Request journey",f:"Cache Key (decides when two requests are the same object; default = domain + URL path; more parts = lower hit ratio)",m:"The CASH KEY (cache key) opens one locker per unique URL; every extra header or query string cuts a NEW key (more lockers, lower hit ratio)."},
+ {ch:"Cache & TTL",at:"An origin request policy sends extra values",f:"Cache Policy vs Origin Request Policy (cache policy = cache key + TTLs; origin request policy = forward to origin without caching on it)",m:"The CASH policy (cache policy) decides which keys open lockers and for how long; the ORIGAMI REQUEST note (origin request policy) passes extra info to the factory without making new lockers."},
+ {ch:"Cache & TTL",at:"With no header it uses the default TTL",f:"CloudFront TTLs (default TTL 24 h; min 0; max 1 year by default; origin max-age kept between min and max)",m:"The TTL thermometer reads TWENTY-FOUR hours by default (24 h); its glass runs from ZERO (min 0) to ONE YEAR (max), and the origin's MAX-AGE mark must stay inside the glass."},
+ {ch:"Cache & TTL",at:"The first 1,000 paths per month are free",f:"Invalidations (first 1,000 paths/month free; a wildcard path = 1 path; versioned file names avoid them)",m:"The ERASER (invalidation) is free for ONE THOUSAND swipes a month (1,000 paths), one WILD swipe (/images/*) counts as ONE, and smart coders just rename the file (versioned names)."},
+ {ch:"Lock it down",at:"Use it for one file",f:"Signed URL vs Signed Cookies (URL = one file, or clients that can't store cookies; cookies = many files, URLs unchanged)",m:"A SIGNED TICKET (signed URL) opens ONE door (one file); a SIGNED WRISTBAND kept by the browser (the second option) opens EVERY door at the festival (many files) without reprinting the map (URLs unchanged)."},
+ {ch:"Lock it down",at:"in a trusted key group",f:"Trusted Key Groups (recommended signer; managed with IAM and the API; up to 5 public keys per group; legacy CloudFront key pairs need the root user)",m:"The TRUSTED KEY GANG (trusted key group) of up to FIVE public keys (5 per group) is run by normal staff (IAM, API), while the OLD key pairs needed the ROOSTER (root user)."},
+ {ch:"Lock it down",at:"A custom policy can also set",f:"Canned vs Custom Policy (canned = expiry only; custom = start time, IP range, wildcard path)",m:"A CANNED ticket has only an END date (expiry only); a CUSTOM ticket adds a START time, an IP neighbourhood (IP range) and a WILD path (wildcard)."},
+ {ch:"Lock it down",at:"blocks or allows whole countries",f:"Geo Restriction (country-level allow list or block list per distribution; blocked users get 403)",m:"The GEO BOUNCER checks only the COUNTRY flag (country level) against an ALLOW list or a BLOCK list and says FOUR-OH-THREE (403) to the rest."},
+ {ch:"Lock it down",at:"encrypts up to 10 specific form fields",f:"Field-level Encryption (up to 10 fields encrypted at the edge with your public key; only the back end with the private key can read them)",m:"FIELD-LEVEL ENCRYPTION seals TEN envelopes (10 fields) at the edge with a PUBLIC padlock; only the vault in the back office with the PRIVATE key opens them."},
+ {ch:"Lock it down",at:"the ACM certificate must be in",f:"CloudFront HTTPS (viewer protocol policy: redirect or HTTPS only; ACM certificate must be in us-east-1; an ALB origin's certificate stays in its own Region)",m:"The ACME certificate (ACM) for CLOUDY must be printed in VIRGINIA (us-east-1); the ALB's own certificate stays in the ALB's home town (its Region)."},
+ {ch:"Edge code",at:"lightweight JavaScript that runs",f:"CloudFront Functions (JavaScript; viewer request/response only; sub-millisecond; millions of requests/s; 2 MB memory; 10 KB code; no request body)",m:"CLOUDY FUNKS (CloudFront Functions) dance in JAVASCRIPT shoes only at the FRONT door (viewer request/response), in under a MILLISECOND, with TWO MB of memory and a TEN-KB backpack (10 KB code)."},
+ {ch:"Edge code",at:"It runs on all four events",f:"Lambda@Edge (Node.js/Python; all 4 events incl. origin request/response; network calls and request body; up to 10 GB memory on origin events; authored in us-east-1)",m:"The LAMB AT THE EDGE (Lambda@Edge) speaks NODE and PYTHON, walks ALL FOUR doors (viewer + origin events), can phone other services (network calls), carries up to TEN GB on the origin doors, and was born in VIRGINIA (us-east-1)."},
+ {ch:"Edge code",at:"times out after 5 seconds on viewer events",f:"Lambda@Edge Timeout (viewer events 5 s; origin events 30 s)",m:"The LAMB waits only FIVE seconds (5 s) at the FRONT door (viewer events) but THIRTY seconds (30 s) at the BACK door (origin events)."},
+ {ch:"Price & uploads",at:"Price Class 100 = only the cheapest",f:"Price Classes (All = every edge; 200 = most, minus the priciest; 100 = cheapest only, mainly North America & Europe)",m:"PRICE CLASS ALL flies FIRST class everywhere, TWO HUNDRED (200) skips the priciest airports, and ONE HUNDRED (100) flies economy to the cheapest ones only (North America, Europe)."},
+ {ch:"Price & uploads",at:"speeds up uploads and downloads to one bucket",f:"S3 Transfer Acceleration vs CloudFront (TA = faster transfers to/from one bucket via the edge, no cache, great for uploads; CloudFront = caches the same content for many users)",m:"TRANSFER ACCELERATION is a SKATEBOARD ramp into ONE bucket (one bucket, no cache, uploads), while CLOUDY is a PHOTOCOPIER for crowds (caches downloads)."},
+ {ch:"Price & uploads",at:"Anycast static IP list",f:"🆕 CloudFront Anycast Static IPs (Nov 2024; a fixed IP list for all edge locations; the classic static-IP answer is still Global Accelerator)",m:"Since NOVEMBER (Nov 2024) CLOUDY can wear fixed NUMBER plates too (Anycast static IP list), but the exam's STATIC-IP champion is still the RACE CAR (Global Accelerator)."},
+ {ch:"Price & uploads",at:"CloudFront also offers flat-rate plans",f:"🆕 CloudFront Flat-rate Plans (Nov 2025; Free, Pro, Business, Premium bundle CDN + WAF + DDoS protection; next to pay-as-you-go)",m:"Since NOVEMBER (Nov 2025) CLOUDY sells FLAT monthly passes, FREE, PRO, BUSINESS and PREMIUM, with the WOOF dog (WAF) and the SHIELD included."},
+ {ch:"Global Accelerator",at:"2 static anycast IPv4 addresses",f:"Global Accelerator IPs (2 static anycast IPv4; 4 with dual-stack = 2 IPv4 + 2 IPv6; kept until the accelerator is deleted)",m:"The GLOBE ACCELERATOR race car has TWO fixed number plates (2 static anycast IPv4), FOUR with the twin-engine option (dual-stack), and keeps them until the car is scrapped (deleted)."},
+ {ch:"Global Accelerator",at:"Each endpoint group is for one Region",f:"GA Endpoints (TCP/UDP listeners; one endpoint group per Region; ALB, NLB, EC2, Elastic IP)",m:"The race car takes any TCP or UDP passenger, parks at ONE garage per Region (endpoint group), and the garages hold ALB, NLB, EC2 and ELASTIC IP cars."},
+ {ch:"Global Accelerator",at:"sends new connections to healthy ones",f:"GA Failover (health checks; new connections go to healthy endpoints at once; no DNS TTL wait because the IPs never change)",m:"When a garage catches fire (unhealthy), the race car sends NEW passengers elsewhere at once (instant failover), with no TATTLE-TALE timer to wait for (no DNS TTL)."},
+ {ch:"Global Accelerator",at:"traffic dial (0–100%, default 100)",f:"Traffic Dial & Weights (dial 0–100% per endpoint group, default 100; endpoint weight 0–255, default 128)",m:"The TRAFFIC DIAL on each garage turns from ZERO to ONE HUNDRED percent (0–100%, default 100), and each car inside gets a WEIGHT from ZERO to TWO-FIFTY-FIVE, starting at ONE-TWENTY-EIGHT (default 128)."},
+ {ch:"Global Accelerator",at:"keeps the user's real IP address",f:"GA Client IP Preservation (ALB, EC2, NLB with security groups; not Elastic IP endpoints)",m:"The race car remembers each passenger's FACE (client IP) when dropping them at ALB, EC2 or a GUARDED NLB (with security groups), but forgets it at the ELASTIC IP stop."},
+ {ch:"Global Accelerator",at:"Both use edge locations",f:"Global Accelerator vs CloudFront (GA = any TCP/UDP, no cache, static IPs, fast Regional failover; CloudFront = HTTP(S), caches content)",m:"CLOUDY photocopies HTTP pages (caches HTTP), while the RACE CAR carries ANY passenger (TCP/UDP) with fixed plates (static IPs) and never copies anything (no cache)."}
+],
+quiz:[
+ {q:"What is the scope of a Route 53 hosted zone?",o:["Global","One Region","One Availability Zone","One VPC only"],a:0,e:"Route 53 is a Global service; hosted zones have no Region.",
+  r:{q:"You create a public hosted zone while the console shows eu-west-1. Where do its records answer?",o:["Everywhere: Route 53 is Global","Only in eu-west-1","Only in the VPC you chose","Only in the AZ you chose"],a:0,e:"The console Region doesn't matter for Route 53."}},
+ {q:"What does a DNS record's TTL control?",o:["How long resolvers may cache the answer","How long the domain registration lasts","How often health checks run","How long CloudFront keeps a file"],a:0,e:"TTL is the cache time, in seconds, for a DNS answer.",
+  r:{q:"You will move a site to new IPs tomorrow and want the change to spread fast. What do you do today?",o:["Lower the record's TTL","Raise the record's TTL","Delete the NS record","Turn on DNSSEC"],a:0,e:"A low TTL makes resolvers ask again sooner."}},
+ {q:"Which record type maps a name to an IPv6 address?",o:["AAAA","A","CNAME","MX"],a:0,e:"A is IPv4; AAAA is IPv6.",
+  r:{q:"Which record type lists the mail servers for a domain?",o:["MX","TXT","NS","AAAA"],a:0,e:"MX = mail exchange."}},
+ {q:"Which two records does Route 53 create automatically in a new hosted zone?",o:["NS and SOA","A and AAAA","MX and TXT","CNAME and alias"],a:0,e:"NS lists the zone's 4 name servers; SOA holds zone admin data.",
+  r:{q:"How many name servers does Route 53 assign to a new hosted zone?",o:["4","1","2","8"],a:0,e:"Each hosted zone gets 4 name servers in its NS record."}},
+ {q:"Your domain is registered at another registrar. Can Route 53 answer its DNS queries?",o:["Yes: create a hosted zone and point the domain's name servers to Route 53","No, you must transfer the domain first","Only with a private hosted zone","Only if you use alias records"],a:0,e:"Registration and DNS hosting are separate jobs.",
+  r:{q:"What is the difference between a registrar and a hosted zone?",o:["A registrar rents you the name; a hosted zone holds the records that answer queries","They are the same thing","A hosted zone rents the name; a registrar holds the records","A registrar is only for private DNS"],a:0,e:"Route 53 can be both, but they're separate jobs."}},
+ {q:"Which kind of hosted zone answers queries from anyone on the internet?",o:["A public hosted zone","A private hosted zone","A Route 53 Resolver inbound endpoint","A VPC interface endpoint"],a:0,e:"Private hosted zones answer only inside associated VPCs.",
+  r:{q:"Where does a private hosted zone answer queries from?",o:["Only from the VPCs associated with it","From the whole internet","From any VPC in the Region","From any account in the organization"],a:0,e:"You associate a private hosted zone with specific VPCs."}},
+ {q:"Why can't you create a CNAME record for example.com (the zone apex)?",o:["DNS rules forbid a CNAME at the zone apex, where the NS and SOA records live","CNAMEs only work for IPv6","Route 53 doesn't support CNAME records","CNAMEs can only point to AWS resources"],a:0,e:"A CNAME can't share its name with other records, and the apex must hold NS and SOA.",
+  r:{q:"You need example.com (no www) to point at an ALB. Which record works?",o:["An alias A record","A CNAME record","An MX record","A TXT record"],a:0,e:"Alias records work at the zone apex."}},
+ {q:"How does Route 53 charge for alias queries to AWS resources such as an ALB?",o:["They're free","Double, like two queries","The same as CNAME queries","Per health check"],a:0,e:"Alias queries to AWS resources cost nothing; CNAME queries are charged.",
+  r:{q:"Which is true about alias and CNAME pricing in Route 53?",o:["Alias queries to AWS resources are free; CNAME queries are charged","Both are free","Both cost the same","CNAME queries are free; alias queries are charged"],a:0,e:"That's one more reason to prefer alias for AWS targets."}},
+ {q:"Which of these can't be an alias record target?",o:["An EC2 instance's public DNS name","A CloudFront distribution","An Application Load Balancer","An S3 bucket set up as a static website"],a:0,e:"EC2 DNS names aren't valid alias targets.",
+  r:{q:"You want example.com to point at one EC2 instance. What do you use?",o:["An A record with the instance's Elastic IP","An alias record to the instance's public DNS name","A CNAME at the zone apex","An alias to the instance ID"],a:0,e:"Alias can't target EC2 directly; a fixed Elastic IP in an A record works."}},
+ {q:"Which routing policy returns all of a record's values in random order, with no health checks?",o:["Simple","Multivalue answer","Weighted","Latency"],a:0,e:"Multivalue is the one that adds health checks.",
+  r:{q:"A simple record has three IPs and one server dies. What does Route 53 do?",o:["It still returns all three IPs, because simple routing has no health checks","It drops the dead IP automatically","It fails over to a secondary record","It returns no answer"],a:0,e:"Use multivalue answer (or another policy with health checks) to skip dead IPs."}},
+ {q:"What range can a weighted record's weight have?",o:["0 to 255","1 to 100","0 to 99","1 to 10"],a:0,e:"Each record gets weight ÷ total of the answers.",
+  r:{q:"Two weighted records have weights 3 and 1. What share of answers does the first get?",o:["75%","25%","50%","100%"],a:0,e:"3 ÷ (3 + 1) = 75%."}},
+ {q:"How does latency routing choose a Region?",o:["By the lowest measured network latency between the user and AWS Regions","By the nearest Region on a map","By the user's country","At random"],a:0,e:"Measured latency isn't always the same as map distance.",
+  r:{q:"A user is closer on the map to Region X but gets lower latency to Region Y. What does latency routing return?",o:["Region Y","Region X","Both, at random","Neither; it uses geolocation"],a:0,e:"Latency routing follows measured latency."}},
+ {q:"How many healthy records can a multivalue answer return per query?",o:["Up to 8","Up to 2","Up to 16","No limit"],a:0,e:"Up to 8 healthy records, picked at random.",
+  r:{q:"What is true about multivalue answer routing?",o:["It returns up to 8 healthy records and doesn't replace a load balancer","It replaces an Elastic Load Balancer","It never uses health checks","It returns one record per Region"],a:0,e:"It's client-side spreading with health checks."}},
+ {q:"What are the two request intervals for a Route 53 endpoint health check?",o:["30 seconds (standard) and 10 seconds (fast)","60 seconds and 5 seconds","1 minute and 5 minutes","15 seconds and 45 seconds"],a:0,e:"Fast checks cost more.",
+  r:{q:"With default settings, after how many failed checks in a row does an endpoint turn unhealthy?",o:["3","1","5","10"],a:0,e:"The failure threshold defaults to 3."}},
+ {q:"Which HTTP responses count as healthy for a Route 53 HTTP health check?",o:["2xx and 3xx","Only 200","2xx, 3xx and 4xx","Anything except 5xx"],a:0,e:"2xx or 3xx within the time limit.",
+  r:{q:"With string matching, where must the search string appear?",o:["In the first 5,120 bytes of the response body","Anywhere in the body","In a response header","In the HTML title only"],a:0,e:"The string must be fully inside the first 5,120 bytes."}},
+ {q:"Where do Route 53's standard health checkers run?",o:["On the public internet, outside your VPC","Inside your VPC","In your on-premises data center","On the instance being checked"],a:0,e:"So they can only reach public endpoints.",
+  r:{q:"A standard health check on an instance's private IP in a private subnet keeps failing. Why?",o:["Standard health checkers are on the internet and can't reach private IPs","Private IPs need fast checks","The failure threshold is too low","Private subnets block DNS"],a:0,e:"Use a CloudWatch alarm health check (or 🆕 a private endpoint health check)."}},
+ {q:"What is the classic way to health-check a resource in a private subnet?",o:["Make a CloudWatch alarm on its metric and a health check that watches the alarm","Give the health check a private IP","Use a calculated health check only","Use multivalue answer routing"],a:0,e:"Alarm OK = healthy; ALARM = unhealthy.",
+  r:{q:"Which newer Route 53 feature (Nov 2026) can check private endpoints directly?",o:["Private endpoint health checks, run from a health check source in your VPC","AZ-affinity routing","IP-based routing","Traffic Flow"],a:0,e:"Before it, the CloudWatch alarm method was the way."}},
+ {q:"What does a calculated health check do?",o:["Combines the status of other health checks (up to 255)","Measures only response time","Checks DNS records for errors","Calculates the cost of queries"],a:0,e:"A parent health check rolls up child checks.",
+  r:{q:"An endpoint should count as healthy only if at least 2 of its 3 component checks are healthy. What do you use?",o:["A calculated health check","A string-matching check","A TCP check","A weighted record"],a:0,e:"Calculated checks support “at least N healthy”."}},
+ {q:"Which routing policy gives active-passive failover?",o:["Failover","Weighted","Multivalue answer","Geoproximity"],a:0,e:"Primary while healthy, secondary otherwise.",
+  r:{q:"In failover routing, which record must have a health check?",o:["The primary","The secondary","Both, always","Neither"],a:0,e:"The secondary's health check is optional."}},
+ {q:"With geolocation routing and no Default record, what do users from an unmatched location get?",o:["No answer","The nearest Region","A random record","The record with the highest weight"],a:0,e:"Always add a Default record.",
+  r:{q:"Geolocation records exist for Europe (continent) and Germany (country). A user in Berlin asks. Which answer?",o:["The Germany record, because the most specific match wins","The Europe record","Both","A random one"],a:0,e:"Country beats continent."}},
+ {q:"What does a positive bias do in geoproximity routing?",o:["Grows the area that routes to that resource","Shrinks that area","Raises the TTL","Raises the record's weight"],a:0,e:"Bias +1 to +99 pulls in more users; -1 to -99 pushes them away.",
+  r:{q:"What is the bias range for geoproximity routing?",o:["-99 to +99","0 to 255","-1 to +1","0 to 100"],a:0,e:"Change it in small steps to avoid big traffic swings."}},
+ {q:"Which routing policy uses CIDR collections of client IP ranges?",o:["IP-based","Geolocation","Latency","Multivalue answer"],a:0,e:"You map IP ranges to endpoints.",
+  r:{q:"Users of one ISP come from known IP ranges, and you want them sent to a nearby endpoint. Which policy?",o:["IP-based routing","Geoproximity routing","Weighted routing","Simple routing"],a:0,e:"IP-based routing uses the user's IP range directly."}},
+ {q:"Where does CloudFront serve cached content from?",o:["Edge locations around the world","Only the origin's Region","Only us-east-1","Inside your VPC"],a:0,e:"Edge locations are close to users.",
+  r:{q:"What is the scope of a CloudFront distribution?",o:["Global","Regional","One Availability Zone","One VPC"],a:0,e:"A distribution has no Region."}},
+ {q:"Which requests skip regional edge caches and go straight to the origin?",o:["Dynamic requests and methods like PUT, POST and DELETE","All GET requests","Requests for images","Requests from Europe"],a:0,e:"Regional edge caches help cacheable content.",
+  r:{q:"What is a regional edge cache?",o:["A bigger cache between edge locations and the origin that keeps less-popular files longer","A cache inside your VPC","A DNS cache for Route 53","A cache for Lambda functions"],a:0,e:"It cuts the number of requests that reach the origin."}},
+ {q:"What is the recommended way to let only CloudFront read a private S3 bucket?",o:["Origin Access Control (OAC) with a bucket policy for the CloudFront service principal","Origin access identity (OAI)","Make the bucket public","A signed URL for every object"],a:0,e:"OAC is the current way; OAI is legacy.",
+  r:{q:"Which does OAC support that the legacy OAI doesn't?",o:["Objects encrypted with SSE-KMS","GET requests","Buckets in us-east-1","Bucket policies"],a:0,e:"OAC also supports PUT/DELETE and all Regions."}},
+ {q:"How must an S3 static website endpoint be added as a CloudFront origin?",o:["As a custom origin, without OAC","As an S3 origin with OAC","As a VPC origin","Only inside an origin group"],a:0,e:"Website endpoints are plain HTTP servers to CloudFront.",
+  r:{q:"Why can't OAC protect an S3 website endpoint origin?",o:["A website endpoint is treated as a custom (HTTP) origin","Website endpoints only support HTTPS","OAC only works with EC2","Website endpoints need signed URLs"],a:0,e:"OAC works with regular S3 bucket origins."}},
+ {q:"When does a CloudFront origin group fail over to the secondary origin?",o:["When the primary returns a chosen error code or times out, for GET, HEAD or OPTIONS requests","For every POST request","When the TTL expires","When the price class changes"],a:0,e:"You choose the status codes that trigger failover.",
+  r:{q:"A POST to the primary origin returns 503. Does the origin group fail over?",o:["No, failover only applies to GET, HEAD and OPTIONS","Yes, always","Only for 404 errors","Only if the secondary is S3"],a:0,e:"Writes aren't retried on the secondary."}},
+ {q:"How does CloudFront choose a cache behavior for a request?",o:["By path pattern, in order; the first match wins and Default (*) is last","At random","By the user's country","By the origin's Region"],a:0,e:"Behaviors work like ordered routes.",
+  r:{q:"Behaviors are /images/* (S3 origin) and Default (*) (ALB origin). Where does /images/logo.png go?",o:["To the S3 origin, through the /images/* behavior","To the ALB","To both origins","To neither"],a:0,e:"The first matching path pattern wins."}},
+ {q:"The origin needs a header, but you don't want that header to split the cache. What do you use?",o:["An origin request policy","A cache policy","A response headers policy","Geo restriction"],a:0,e:"Origin request policies forward values without adding them to the cache key.",
+  r:{q:"What usually happens to the cache hit ratio when you add more headers to the cache key?",o:["It drops, because more variations are cached separately","It rises","Nothing changes","Caching turns off"],a:0,e:"Keep the cache key small."}},
+ {q:"With no Cache-Control or Expires header from the origin, how long does CloudFront cache an object by default?",o:["24 hours","1 hour","5 minutes","1 year"],a:0,e:"The default TTL is 24 hours unless you change it.",
+  r:{q:"The origin sends a Cache-Control max-age above the behavior's maximum TTL. What does CloudFront use?",o:["The maximum TTL","The max-age value","The default TTL","Zero"],a:0,e:"CloudFront keeps max-age between the minimum and maximum TTL."}},
+ {q:"How many invalidation paths per month are free?",o:["1,000","100","10,000","None"],a:0,e:"Across all distributions in the account.",
+  r:{q:"You invalidate /images/*, which removes 5,000 files. How many paths is that billed as?",o:["1","5,000","1,000","0"],a:0,e:"A wildcard path counts as one path."}},
+ {q:"What is the recommended signer for CloudFront signed URLs and signed cookies?",o:["A trusted key group","A CloudFront key pair made by the root user","An IAM access key","An ACM certificate"],a:0,e:"Key groups don't need the root user.",
+  r:{q:"Why are trusted key groups better than legacy CloudFront key pairs?",o:["They don't need the root user and can be managed with IAM and the API","They don't need private keys","They never expire","They only work in us-east-1"],a:0,e:"CloudFront key pairs can only be made by the root user."}},
+ {q:"Your distribution serves example.com over HTTPS. In which Region must its ACM certificate be?",o:["us-east-1","The origin's Region","Any Region","The Region nearest most users"],a:0,e:"CloudFront reads viewer certificates from us-east-1.",
+  r:{q:"Your ALB origin is in eu-west-1. Where do the ALB's certificate and the CloudFront viewer certificate live?",o:["ALB certificate in eu-west-1; CloudFront viewer certificate in us-east-1","Both in eu-west-1","Both in us-east-1","Both in any Region"],a:0,e:"ACM certificates are Regional; CloudFront needs us-east-1."}},
+ {q:"Which CloudFront feature encrypts specific form fields at the edge so only one back-end service can read them?",o:["Field-level encryption","Signed cookies","Origin Access Control","Geo restriction"],a:0,e:"It uses your public key; the back end decrypts with the private key.",
+  r:{q:"How many fields can CloudFront field-level encryption protect per request?",o:["Up to 10","Up to 2","Up to 100","No limit"],a:0,e:"Up to 10 fields."}},
+ {q:"Which runs only on viewer request and viewer response events?",o:["CloudFront Functions","Lambda@Edge","Both","Neither"],a:0,e:"Lambda@Edge also runs on origin request and origin response.",
+  r:{q:"Which edge code option can run on origin request and origin response events?",o:["Lambda@Edge","CloudFront Functions","A cache policy","An origin group"],a:0,e:"CloudFront Functions are viewer-only."}},
+ {q:"Which price class uses only the cheapest edge locations?",o:["Price Class 100","Price Class 200","Price Class All","Price Class 50"],a:0,e:"Mainly North America and Europe.",
+  r:{q:"Most users are in North America and Europe, and you want to cut CloudFront costs. What do you set?",o:["Price Class 100","Price Class All","A longer default TTL only","Geo restriction blocking everyone else"],a:0,e:"Other users are still served, from farther locations."}},
+ {q:"How many static IPv4 addresses does a Global Accelerator accelerator give you?",o:["2","1","4","8"],a:0,e:"Dual-stack adds 2 IPv6, for 4 in total.",
+  r:{q:"What does anycast mean for Global Accelerator's IPs?",o:["The same IPs are announced from many edge locations, so users enter at the nearest one","Each user gets a different IP","The IPs change every hour","The IPs work only inside a VPC"],a:0,e:"Then traffic rides the AWS global network."}},
+ {q:"What does a Global Accelerator traffic dial control?",o:["The percentage of traffic an endpoint group (one Region) accepts","The weight of one EC2 instance","The DNS TTL","The cache duration"],a:0,e:"Dials are per endpoint group; weights are per endpoint.",
+  r:{q:"Which can't be a standard Global Accelerator endpoint?",o:["An S3 bucket","An ALB","An NLB","An Elastic IP address"],a:0,e:"Endpoints are ALB, NLB, EC2 instances and Elastic IPs."}},
+ {q:"Users worldwide upload large files into one S3 bucket. What speeds this up?",o:["S3 Transfer Acceleration","CloudFront caching","Route 53 latency routing","Price Class 100"],a:0,e:"Transfer Acceleration enters AWS at the nearest edge location.",
+  r:{q:"What is the key difference between S3 Transfer Acceleration and CloudFront?",o:["Transfer Acceleration speeds transfers to one bucket without caching; CloudFront caches content for many users","They are the same","CloudFront can't use S3 origins","Transfer Acceleration caches at the edge"],a:0,e:"Uploads into S3 → Transfer Acceleration; cached downloads → CloudFront."}},
+ {q:"A members area has hundreds of private files, and their URLs must not change. How do you protect them with CloudFront?",o:["Signed cookies","Signed URLs","Geo restriction","Price Class 100"],a:0,e:"Signed cookies cover many files without changing URLs.",
+  r:{q:"When is a signed URL the better choice over signed cookies?",o:["For one file, or when the client can't store cookies","For a whole site of files","To block countries","To encrypt form fields"],a:0,e:"One link, one file."}},
+ {q:"An app must add a security header and redirect old URLs on every request, at the lowest cost and latency. What fits?",o:["CloudFront Functions","Lambda@Edge","An origin group","Route 53 weighted routing"],a:0,e:"Lightweight viewer-side work is what CloudFront Functions are for.",
+  r:{q:"An edge function must read the request body and call a database. What fits?",o:["Lambda@Edge","CloudFront Functions","A cache policy","Geo restriction"],a:0,e:"CloudFront Functions can't read the body or call arbitrary services."}},
+ {q:"An internal ALB in a private subnet must serve users through CloudFront, with no public IP on the ALB. What do you use?",o:["CloudFront VPC origins","An origin access identity","A public custom origin with geo restriction","Route 53 failover routing"],a:0,e:"🆕 VPC origins (Nov 2024) reach internal ALB, NLB and EC2 origins.",
+  r:{q:"Which of these can't be a CloudFront VPC origin?",o:["A Gateway Load Balancer","An internal ALB","An internal NLB with a security group","An EC2 instance in a private subnet"],a:0,e:"Gateway Load Balancers aren't supported as origins."}},
+ {q:"A multiplayer game uses UDP and needs fixed IPs and fast Regional failover. What fits?",o:["Global Accelerator","CloudFront","Route 53 simple routing","S3 Transfer Acceleration"],a:0,e:"Any TCP/UDP, 2 static anycast IPs, instant failover for new connections.",
+  r:{q:"Which service caches HTTP content at the edge, unlike Global Accelerator?",o:["CloudFront","Global Accelerator","Route 53","Transit Gateway"],a:0,e:"Global Accelerator never caches."}},
+ {q:"You want to send 5% of users to a new app version using DNS. What do you set up?",o:["Weighted records with weights 5 and 95","Latency records","Failover records","Geolocation records"],a:0,e:"Weights set the share of answers.",
+  r:{q:"A blue/green release must move traffic gradually between two ALBs with Route 53. What fits?",o:["Weighted routing, changing the weights over time","Simple routing","Multivalue answer routing","Geolocation routing"],a:0,e:"Change weights step by step."}},
+ {q:"If the main site in us-east-1 fails, users must see a static maintenance page. What's the simplest design?",o:["Route 53 failover: primary ALB with a health check, secondary S3 static website","Weighted routing 50/50","Latency routing","Multivalue answer with 2 records"],a:0,e:"Classic active-passive with a cheap S3 sorry page.",
+  r:{q:"Which Route 53 setup sends users to a backup only when the main site is unhealthy?",o:["Failover routing with a health check on the primary","Weighted routing without health checks","Simple routing with two IPs","Geolocation with a Default record"],a:0,e:"Failover = active-passive."}}
+],
+checked:"Dec 2026",
+sources:[["Route 53: alias vs CNAME","https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resource-record-sets-choosing-alias-non-alias.html"],["Route 53: routing policies","https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html"],["Geoproximity as a standard policy (Jan 2024)","https://aws.amazon.com/about-aws/whats-new/2024/01/amazon-route-53-expands-geoproximity-routing"],["Route 53: how health checks decide","https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-determining-health-of-endpoints.html"],["Private endpoint health checks (Nov 2026)","https://aws.amazon.com/about-aws/whats-new/2026/11/route-53-private-endpoint-health-checks/"],["AZ-affinity routing (Nov 2026)","https://aws.amazon.com/about-aws/whats-new/2026/11/route-53-affinity-routing/"],["CloudFront: OAC for S3","https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html"],["CloudFront: VPC origins","https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-vpc-origins.html"],["CloudFront: certificate requirements","https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cnames-and-https-requirements.html"],["CloudFront Functions vs Lambda@Edge","https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/edge-functions-choosing.html"],["CloudFront quotas","https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-limits.html"],["CloudFront Anycast static IPs (Nov 2024)","https://aws.amazon.com/about-aws/whats-new/2024/11/amazon-cloudfront-anycast-static-ips/"],["CloudFront flat-rate plans (Nov 2025)","https://aws.amazon.com/about-aws/whats-new/2025/11/aws-flat-rate-pricing-plans/"],["How Global Accelerator works","https://docs.aws.amazon.com/global-accelerator/latest/dg/introduction-how-it-works.html"],]
+};
+window.BANK=[];</script>
+<script>
+/* Bible engine: renders window.D (topic data) and window.BANK (bank questions for this topic). */
+(function(){
+const D=window.D,BANK=window.BANK||[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const main=$("main"),rail=$("rail");
+document.title=D.short+" Bible";
+rail.innerHTML=`<a class="home" href="index.html">← All bibles</a><div class="brand">${esc(D.short)} <span>Bible</span></div>`;
+let html=`<header class="hero"><div class="eyebrow">SAA-C03 field guide · ${esc(D.title)}</div><h1>${D.h1}</h1><p>${D.intro}</p>${D.hooks?`<div class="tags">${D.hooks.map(h=>`<span class="tag">${h}</span>`).join("")}</div>`:""}</header>`;
+let n=0;
+const chs=D.chapters.concat(D.mem&&D.mem.length?[{type:"mem",nav:"Memory sheet",title:"Memory sheet: every fact + mnemonic",sub:"Every exam fact in this bible with its mnemonic, in the order taught. Cover the mnemonics to test yourself; tap one to peek."}]:[]).concat([{type:"quiz",title:"Boss quiz",sub:""}]);
+chs.forEach((c,i)=>{n++;const id="c"+n,num=String(n).padStart(2,"0");
+  rail.insertAdjacentHTML("beforeend",`<a href="#${id}"><b>${num}</b>${esc(c.nav||c.title)}</a>`);
+  html+=`<section class="ch t-${c.type}" id="${id}"><div class="num">CHAPTER ${num}</div><h2>${c.title}</h2>${c.sub?`<p class="sub">${c.sub}</p>`:""}<div class="cb" data-i="${i}"></div>${c.scope?`<div class="callout scope"><span class="sl">📍 Where it lives</span>${c.scope}</div>`:""}${c.mn?`<div class="mnem"><span class="ml">🎈 Memory picture</span>${c.mn}</div>`:""}${c.callout?`<div class="callout">${c.callout}</div>`:""}${c.after||""}</section>`;});
+main.innerHTML=html;
+const links=[...rail.querySelectorAll("a[href^='#']")];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle("cur",a.getAttribute("href")==="#"+e.target.id));}),{rootMargin:"-40% 0px -55% 0px"});
+document.querySelectorAll("section.ch").forEach(s=>io.observe(s));
+
+/* Line diagram from {w,h,zones,nodes,wires}. Wires: [fromId,toId,label?,kind?] drawn as arrows clipped to the boxes. Returns the open <svg> (caller closes it). */
+let SV=0;
+function drawSvg(S,label){const uid="ah"+(++SV)+Math.random().toString(36).slice(2,5),R={},ctr={},dot={};
+  S.nodes.forEach(nd=>{R[nd.id]=nd;ctr[nd.id]=[nd.x+nd.w/2,nd.y+nd.h/2];dot[nd.id]=[nd.x+nd.w-14,nd.y+nd.h/2];});
+  const edge=(nd,dx,dy)=>{const hw=nd.w/2+3,hh=nd.h/2+3,t=Math.min(dx?hw/Math.abs(dx):1e9,dy?hh/Math.abs(dy):1e9),c=ctr[nd.id];return [c[0]+dx*t,c[1]+dy*t];};
+  let svg=`<svg viewBox="0 0 ${S.w} ${S.h}" role="img" aria-label="${esc(label||"diagram")}"><defs><marker id="${uid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahd" d="M0,0 L10,5 L0,10 z"/></marker></defs>`;
+  (S.zones||[]).forEach(z=>svg+=`<rect class="zone" x="${z[0]}" y="${z[1]}" width="${z[2]}" height="${z[3]}" rx="12"/><text class="zl" x="${z[0]+10}" y="${z[1]+18}">${esc(z[4])}</text>`);
+  (S.wires||[]).forEach(w=>{if(typeof w==="string"){svg+=`<path class="wire" d="${w}"/>`;return;}
+    const a=R[w[0]],b=R[w[1]];if(!a||!b)return;const dx=ctr[b.id][0]-ctr[a.id][0],dy=ctr[b.id][1]-ctr[a.id][1],p=edge(a,dx,dy),q=edge(b,-dx,-dy);
+    svg+=`<path class="wire a ${w[3]||""}" d="M${p[0].toFixed(1)},${p[1].toFixed(1)} L${q[0].toFixed(1)},${q[1].toFixed(1)}" marker-end="url(#${uid})"/>`;
+    if(w[2]){const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,hz=Math.abs(dx)>=Math.abs(dy);svg+=`<text class="wl" x="${(hz?mx:mx+6).toFixed(0)}" y="${(hz?my-5:my+3).toFixed(0)}"${hz?' text-anchor="middle"':""}>${esc(w[2])}</text>`;}});
+  S.nodes.forEach(nd=>svg+=`<g class="node${nd.k?" k-"+nd.k:""}" data-id="${nd.id}"><rect x="${nd.x}" y="${nd.y}" width="${nd.w}" height="${nd.h}" rx="9"/><text x="${nd.x+10}" y="${nd.y+(nd.s?20:nd.h/2+4)}">${esc(nd.t)}</text>${nd.s?`<text class="s" x="${nd.x+10}" y="${nd.y+37}">${esc(nd.s)}</text>`:""}</g>`);
+  return {svg,ctr,dot};}
+
+const T={
+story(c,el){el.innerHTML=`<div class="story">${c.panels.map(p=>`<div class="panel"><div class="em">${p[0]}</div><b>${p[1]}</b>${p[2]}</div>`).join("")}</div>${c.svg?`<div class="jsvg lsvg">${drawSvg(c.svg,c.title).svg}</svg></div>`:""}${c.body||""}`;},
+html(c,el){el.innerHTML=c.body;},
+lesson(c,el){const sv=c.svgRaw||(c.svg?drawSvg(c.svg,c.title).svg+"</svg>":"");const li=s=>`<li><span class="lt">${s[0]}</span>${s[1]}</li>`;
+  el.innerHTML=`<ol class="lsteps">${li(c.steps[0])}</ol>${sv?`<div class="jsvg lsvg">${sv}</div>`:""}<ol class="lsteps">${c.steps.slice(1).map(li).join("")}</ol>${c.body||""}`;},
+stepper(c,el){const G=drawSvg(c.svg,c.title),ctr=G.ctr,dot=G.dot;
+  const svg=G.svg+`<g class="pkt"><circle r="8" cx="0" cy="0"/></g></svg>`;
+  el.innerHTML=`<div class="jgrid"><div><div class="jsvg">${svg}</div><div class="row" style="margin-top:10px"><button class="btn sp" type="button">← Back</button><button class="btn pri sn" type="button">Next step →</button><button class="btn sr" type="button">Restart</button></div></div><div><div class="kv"></div><div class="jtext"><div class="stepn"></div><h4></h4><div class="jd"></div></div></div></div>`;
+  let k=0;const pk=el.querySelector(".pkt");
+  function go(i){k=Math.max(0,Math.min(c.steps.length-1,i));const s=c.steps[k];
+    if(s.at&&ctr[s.at]){pk.style.opacity=1;pk.style.transform=`translate(${dot[s.at][0]}px,${dot[s.at][1]}px)`;}else pk.style.opacity=0;
+    pk.classList.toggle("bad",!!s.bad);
+    el.querySelectorAll(".node").forEach(g=>g.classList.toggle("on",(s.on||[s.at]).includes(g.dataset.id)));
+    el.querySelector(".kv").innerHTML=s.kv?`<div class="hdr">${s.kv.map(r=>`<div class="r"><div class="k">${esc(r[0])}</div><div class="v${r[2]?" chg":""}">${r[1]}</div></div>`).join("")}</div>`:"";
+    el.querySelector(".stepn").textContent=`STEP ${k+1} OF ${c.steps.length}`;el.querySelector("h4").innerHTML=s.t;el.querySelector(".jd").innerHTML=s.d;
+    el.querySelector(".sp").disabled=k===0;el.querySelector(".sn").disabled=k===c.steps.length-1;}
+  el.querySelector(".sp").onclick=()=>go(k-1);el.querySelector(".sn").onclick=()=>go(k+1);el.querySelector(".sr").onclick=()=>go(0);go(0);},
+numbers(c,el){el.innerHTML=`<div class="nums">${c.cards.map(n=>`<button type="button" class="flip" aria-label="${esc(n[2])}: tap to flip"><div class="in"><div class="fa"><span class="lab">${n[2]}</span><span class="hint">tap to flip</span><span class="big">${n[0]}</span><span class="hint">${n[1]}</span></div><div class="ba">${n[3]}${n[4]?`<i>${n[4]}</i>`:""}</div></div></button>`).join("")}</div>`;
+  el.querySelectorAll(".flip").forEach(f=>f.onclick=()=>f.classList.toggle("f"));},
+tree(c,el){let path=[];function node(){let nd=c.root;path.forEach(i=>nd=nd.opts[i][1]);return nd;}
+  function draw(){const nd=node();let crumbs="";let cur=c.root;path.forEach(i=>{crumbs+=`<span class="crumb">${cur.q} → <b>${cur.opts[i][0]}</b></span>`;cur=cur.opts[i][1];});
+    el.innerHTML=`<div class="tree">${crumbs?`<div class="crumbs">${crumbs}</div>`:""}${nd.a?`<div class="leaf"><div class="src">Answer</div><div class="big2">${nd.a}</div><p>${nd.why||""}</p></div>`:`<div class="tq">${nd.q}</div><div class="row">${nd.opts.map((o,i)=>`<button class="btn" type="button" data-i="${i}">${o[0]}</button>`).join("")}</div>`}<div class="row" style="margin-top:12px">${path.length?`<button class="btn" type="button" data-b="1">← Back</button><button class="btn" type="button" data-r="1">Start over</button>`:""}</div></div>`;
+    el.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{path.push(+b.dataset.i);draw();});
+    const bb=el.querySelector("[data-b]");if(bb)bb.onclick=()=>{path.pop();draw();};const rr=el.querySelector("[data-r]");if(rr)rr.onclick=()=>{path=[];draw();};}
+  draw();},
+compare(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn ox" type="button" aria-pressed="false">Show ★ rows only</button></div><div class="tw"><table class="cmp"><thead><tr><th>Feature</th>${c.cols.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${c.rows.map(r=>`<tr class="${r[1]?"ex":""}"><td>${r[0]}</td>${r.slice(2).map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const b=el.querySelector(".ox");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);el.querySelector(".cmp").classList.toggle("only",on);};},
+deep(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn oa" type="button">Open all</button><button class="btn ca" type="button">Close all</button></div><div class="deep">${c.groups.map(g=>`<details><summary>${g.h}<span class="cnt">${g.items.length} facts</span></summary><ul>${g.items.map(x=>`<li>${x}</li>`).join("")}</ul></details>`).join("")}</div>`;
+  el.querySelector(".oa").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=true);el.querySelector(".ca").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=false);},
+traps(c,el){el.innerHTML=`<div class="traps">${c.cards.map(t=>`<button type="button" class="trap"><span class="t1">${t[0]} · true or false?</span><div class="q">${t[1]}</div><span class="tap">tap to reveal</span><div class="a">${t[2]}</div></button>`).join("")}</div>`;
+  el.querySelectorAll(".trap").forEach(b=>b.onclick=()=>b.classList.toggle("open"));},
+triggers(c,el){el.innerHTML=`<div class="trg">${c.items.map(g=>`<details><summary>${g[0]}</summary><p>→ ${g[1]}</p></details>`).join("")}</div>`;},
+mem(c,el){const g={};D.mem.forEach(x=>(g[x.ch]=g[x.ch]||[]).push(x));
+  el.innerHTML=`<div class="row" style="margin-bottom:6px"><button class="btn mcov" type="button" aria-pressed="false">Cover the mnemonics (self-test)</button></div>`+Object.keys(g).map(k=>`<h3>${k}</h3>${g[k].map(memHTML).join("")}`).join("");
+  const sec=el.closest("section"),b=el.querySelector(".mcov");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);sec.classList.toggle("cov",on);};
+  el.querySelectorAll(".memf").forEach(m=>m.onclick=()=>{if(sec.classList.contains("cov"))m.classList.toggle("rev");});},
+quiz(c,el){quiz(el);}
+};
+/*MEM-ENGINE*/
+const memHTML=x=>`<div class="memf"><p><span class="mk">Knowledge fact to remember:</span> ${x.f}</p><p><span class="mk mm">Mnemonic:</span> ${x.m}</p></div>`;
+function placeMem(){if(!D.mem)return;const secs=[...document.querySelectorAll("section.ch")];
+  const norm=s=>String(s).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().toLowerCase();
+  const findSec=ch=>secs.find(s=>{const cb=s.querySelector(".cb");const c=cb&&chs[+cb.dataset.i];return c&&c.type!=="mem"&&(norm(c.nav||"")===norm(ch)||norm(c.title)===norm(ch));});
+  D.mem.forEach(x=>{const sec=findSec(x.ch);if(!sec)return;const cb=sec.querySelector(".cb");let el=null;
+    if(x.at){const t=norm(x.at);el=[...cb.querySelectorAll("li,.flip,.panel,.trap,tbody tr,.trg details")].find(e=>norm(e.textContent).includes(t));}
+    const h=memHTML(x);
+    if(el&&el.tagName==="LI"){el.insertAdjacentHTML("beforeend",h);return;}
+    const anchor=el?(el.closest(".nums,.story,.traps,.trg,.tw")||el):cb;
+    let box=anchor.nextElementSibling;
+    if(!box||!box.classList.contains("memgrp")){anchor.insertAdjacentHTML("afterend",'<div class="memgrp"></div>');box=anchor.nextElementSibling;}
+    box.insertAdjacentHTML("beforeend",h);});}
+document.querySelectorAll(".cb").forEach(el=>{const c=chs[+el.dataset.i];T[c.type](c,el);});
+placeMem();
+
+/* ---- quiz (question-bank pattern) + reworded retries ----
+   st[id] = {p, ok} for the first try; st[id].r = {p, ok} for the reworded retry (question field r).
+   Accuracy counts first tries; "Missed" counts misses not yet fixed by a correct reworded retry. */
+function quiz(el){
+  const sec=el.closest("section");sec.classList.add("qz");
+  const QB=[];(D.quiz||[]).forEach(q=>QB.push(Object.assign({c:"X"},q)));BANK.forEach(q=>QB.push({c:"B",q:q.q,o:q.o,a:q.a,e:q.e,n:q.n,r:q.r}));
+  QB.forEach((q,i)=>q.id=i);
+  const QC={X:"Bible questions",B:"From your question bank"};
+  const hasBank=BANK.length>0;
+  sec.querySelector(".sub")?.remove();
+  el.innerHTML=`<p class="sub">${hasBank?`${QB.length} questions: ${(D.quiz||[]).length} new ones from this bible, plus all ${BANK.length} from your question bank's "${esc(D.title)}" topic (each shows its bank Q#).`:`${QB.length} questions written for this bible, facts first, then scenarios.`} Miss one and you can retry it in new wording. Progress saves in this browser.</p>
+  <div class="qstats"><div class="qs"><b class="qTotal">0</b><span>Questions</span></div><div class="qs"><b class="qDone">0</b><span>Answered</span></div><div class="qs"><b class="qPct">–</b><span>First-try accuracy</span></div><div class="qs"><b class="qMiss">0</b><span>Missed, not fixed</span></div></div>
+  <div class="bar"><i class="qBar"></i></div>
+  <div class="qctl"><select class="qCat" aria-label="Source"${hasBank?"":" hidden"}><option value="all">All questions (${QB.length})</option><option value="X">Bible questions (${(D.quiz||[]).length})</option><option value="B">From your bank (${BANK.length})</option></select>
+  <select class="qMode" aria-label="Mode"><option value="all">All questions</option><option value="new">Unanswered only</option><option value="miss">Missed only (reworded)</option></select>
+  <button class="btn qShuf" type="button">Shuffle: off</button><button class="btn qReset" type="button">Reset ${D.code} progress</button>
+  <form class="qjump"><input type="number" min="1" inputmode="numeric" placeholder="Go to Q#" aria-label="Go to question number"><button class="btn" type="submit">Go</button></form></div>
+  <div class="qcard"></div><p class="src">Keys (while the quiz is on screen): 1–4 or A–D to answer · ← → to move · Enter for next</p>
+  ${D.sources?`<p class="src" style="margin-top:22px">Sources: ${D.sources.map(s=>`<a href="${s[1]}">${esc(s[0])}</a>`).join(" · ")}. Checked ${D.checked||"Nov 2026"}.</p>`:""}`;
+  const q$=s=>el.querySelector(s);
+  const KEY="bible-"+D.code+"-v1";let st={};try{st=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+  const perm={},alt={};const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const fixed=id=>!!(st[id]&&st[id].r&&st[id].r.ok);
+  const missed=id=>!!(st[id]&&!st[id].ok);
+  /* The card a question shows right now: the original, or its reworded twin. */
+  function view(q){const useAlt=q.r&&missed(q.id)&&(alt[q.id]||q$(".qMode").value==="miss");
+    if(!useAlt)return {alt:false,q,s:st[q.id],pk:q.id};
+    return {alt:true,q:{id:q.id,c:q.c,n:q.n,q:q.r.q,o:q.r.o,a:q.r.a,e:q.r.e||q.e},s:st[q.id].r,pk:"r"+q.id};}
+  const ord=V=>perm[V.pk]||(perm[V.pk]=sh(V.q.o.map((_,i)=>i)));
+  let deck=[],pos=0,shuf=false;
+  function build(){const c=q$(".qCat").value,m=q$(".qMode").value;deck=QB.filter(q=>(c==="all"||q.c===c)&&(m==="all"||(m==="new"&&!st[q.id])||(m==="miss"&&missed(q.id)&&!fixed(q.id))));if(shuf)deck=sh(deck);pos=0;}
+  function stats(){const ans=QB.filter(q=>st[q.id]),ok=ans.filter(q=>st[q.id].ok).length,unfixed=ans.filter(q=>!st[q.id].ok&&!fixed(q.id)).length;q$(".qTotal").textContent=QB.length;q$(".qDone").textContent=ans.length;q$(".qPct").textContent=ans.length?Math.round(ok/ans.length*100)+"%":"–";q$(".qMiss").textContent=unfixed;q$(".qBar").style.width=(ans.length/QB.length*100)+"%";}
+  function render(){stats();const box=q$(".qcard");if(!deck.length){box.innerHTML=`<p>${q$(".qMode").value==="miss"?"No unfixed misses. Nice work.":"No questions match this filter."}</p>`;return;}
+    const base=deck[pos],V=view(base),q=V.q,s=V.s,L="ABCD";
+    let retry="";
+    if(!V.alt&&s&&!s.ok&&base.r)retry=fixed(base.id)?`<span class="fixed">✓ Fixed on a reworded retry</span>`:`<button type="button" class="btn rtry">🔁 Retry in new wording</button>`;
+    if(V.alt&&s&&!s.ok)retry=`<button type="button" class="btn rtry2">🔁 Try the reworded one again</button><button type="button" class="btn rorig">See the original</button>`;
+    if(V.alt&&s&&s.ok)retry=`<span class="fixed">✓ Fixed: you got it in new wording</span><button type="button" class="btn rorig">See the original</button>`;
+    if(V.alt&&!s)retry=`<button type="button" class="btn rorig">See the original</button>`;
+    box.innerHTML=`<div class="qhead"><span class="qtag${V.alt?" alt":""}">${V.alt?"🔁 Reworded retry":QC[q.c]}${q.n?` · bank Q${q.n}`:""}</span><span class="qpos">Q${q.id+1} · ${pos+1} / ${deck.length}</span></div><div class="q">${esc(q.q)}</div>
+    <div class="opts">${ord(V).map((oi,k)=>{let cl="";if(s){if(oi===q.a)cl=" ok";else if(oi===s.p)cl=" no";}return `<button type="button" class="btn opt${cl}" data-o="${oi}"${s?" disabled":""}><span class="L">${L[k]}</span><span>${esc(q.o[oi])}</span></button>`;}).join("")}</div>
+    ${s?`<div class="why ${s.ok?"ok":"no"}"><b>${s.ok?"✓ Correct.":"✗ Not quite."}</b> ${esc(q.e)}</div>`:""}
+    ${retry?`<div class="retry">${retry}</div>`:""}
+    <div class="qnav"><button class="btn qp" type="button"${pos===0?" disabled":""}>← Prev</button><button class="btn pri qn" type="button"${pos===deck.length-1?" disabled":""}>Next →</button></div>`;
+    box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(+b.dataset.o));window.Tutor&&Tutor.attach(box,q,s);box.querySelector(".qp").onclick=()=>go(-1);box.querySelector(".qn").onclick=()=>go(1);
+    const r1=box.querySelector(".rtry");if(r1)r1.onclick=()=>{alt[base.id]=true;render();};
+    const r2=box.querySelector(".rtry2");if(r2)r2.onclick=()=>{delete st[base.id].r;delete perm["r"+base.id];save();render();};
+    const ro=box.querySelector(".rorig");if(ro)ro.onclick=()=>{alt[base.id]=false;if(q$(".qMode").value==="miss"){q$(".qMode").value="all";const id=base.id;build();pos=Math.max(0,deck.findIndex(x=>x.id===id));}render();};}
+  function pick(oi){const base=deck[pos];if(!base)return;const V=view(base);if(V.s)return;const rec={p:oi,ok:oi===V.q.a};
+    if(V.alt)st[base.id].r=rec;else st[base.id]=rec;save();render();}
+  function go(d){const k=pos+d;if(k<0||k>=deck.length)return;pos=k;render();try{history.replaceState(null,"","#q="+(deck[pos].id+1));}catch(e){}}
+  function jump(v){v=parseInt(v,10);if(!(v>=1&&v<=QB.length))return false;let i=deck.findIndex(q=>q.id===v-1);if(i<0){q$(".qCat").value="all";q$(".qMode").value="all";build();i=deck.findIndex(q=>q.id===v-1);}pos=i;render();try{history.replaceState(null,"","#q="+v);}catch(e){}return true;}
+  q$(".qCat").onchange=q$(".qMode").onchange=()=>{build();render();};
+  q$(".qShuf").onclick=()=>{shuf=!shuf;q$(".qShuf").textContent="Shuffle: "+(shuf?"on":"off");build();render();};
+  q$(".qReset").onclick=()=>{if(!confirm("Reset all "+D.code+" quiz answers? Your other bibles keep their progress."))return;st={};save();for(const k in perm)delete perm[k];for(const k in alt)delete alt[k];build();render();};
+  q$(".qjump").onsubmit=e=>{e.preventDefault();const inp=q$(".qjump input");if(jump(inp.value)){inp.value="";q$(".qcard").scrollIntoView({block:"nearest"});}};
+  let vis=false;new IntersectionObserver(es=>es.forEach(e=>vis=e.isIntersecting),{threshold:.2}).observe(sec);
+  document.addEventListener("keydown",e=>{if(!vis||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;const base=deck[pos];if(!base)return;const V=view(base);const k=e.key.toUpperCase();
+    let idx="1234".indexOf(k);if(idx<0)idx="ABCD".indexOf(k);
+    if(k.length===1&&idx>=0){const oi=ord(V)[idx];if(oi!==undefined){pick(oi);e.preventDefault();}}
+    else if(e.key==="ArrowRight"||(e.key==="Enter"&&V.s)){go(1);e.preventDefault();}else if(e.key==="ArrowLeft"){go(-1);e.preventDefault();}});
+  build();const m=(location.hash+"&"+location.search).match(/(?:^|[#?&])(?:q|page)=(\d+)/i);if(m&&jump(m[1]))setTimeout(()=>sec.scrollIntoView(),60);else render();
+}
+})();
+</script>
+</body>
+</html>
