@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FS Bible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky chapter rail (left on desktop, top strip on phones) + one long field guide of interactive chapters. */
+:root{
+  --bg:#f4f1ec; --paper:#fffdf9; --ink:#1b1d22; --muted:#61656e; --line:#ddd6cb; --accent:#e0531f; --accent-soft:#fbe6dc;
+  --teal:#11706a; --teal-soft:#dcf0ee; --bad:#c0392b; --bad-soft:#f8e0dc; --ok:#23784a; --ok-soft:#dff2e6; --code:#f0ece5; --hl:#ffe58f;
+  --display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body)}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1260px;margin:0 auto;gap:28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+nav.rail{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;padding-block:28px;display:flex;flex-direction:column;gap:2px;max-height:100vh;overflow:auto}
+nav.rail .brand{font:800 1.5rem/1 var(--display);margin-bottom:14px}
+nav.rail .brand span{color:var(--accent)}
+nav.rail a{font:500 .9rem var(--body);color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px;display:flex;gap:8px}
+nav.rail a b{font:600 .74rem var(--mono);color:var(--accent);min-width:20px;padding-top:2px}
+nav.rail a:hover,nav.rail a.cur{background:var(--paper);color:var(--ink)}
+main{padding-block:28px 80px;min-width:0}
+.hero{padding:6px 0 18px}
+.hero .eyebrow{font:600 .78rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.hero h1{font:800 clamp(2.4rem,6vw,4.2rem)/.95 var(--display);margin:8px 0 12px;letter-spacing:-.02em;text-wrap:balance}
+.hero p{max-width:62ch;color:var(--muted);font-size:1.08rem;margin:0}
+.hero .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tag{font:600 .76rem var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:5px 10px}
+section.ch{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px 28px;margin-top:22px;scroll-margin-top:16px}
+.ch .num{font:600 .78rem var(--mono);color:var(--accent);letter-spacing:.08em}
+.ch h2{font:800 1.9rem/1.1 var(--display);margin:4px 0 6px;letter-spacing:-.01em;text-wrap:balance}
+.ch .sub{color:var(--muted);margin:0 0 18px;max-width:66ch}
+h3{font:600 1.05rem var(--body);margin:20px 0 6px}
+p{max-width:70ch}
+code{font:.86em var(--mono);background:var(--code);padding:1px 5px;border-radius:4px}
+pre{font:13px/1.55 var(--mono);background:var(--code);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:8px 0}
+.btn{font:600 .88rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0}
+.new{display:inline-block;font:600 .7rem var(--mono);background:var(--teal);color:var(--paper);border-radius:6px;padding:2px 7px;vertical-align:2px}
+/* story */
+.story{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.panel .em{font-size:1.8rem;line-height:1}
+.panel b{display:block;margin:6px 0 2px}
+/* journey */
+.jgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.jsvg{border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
+.jsvg svg{display:block;width:100%;height:auto}
+.node rect{fill:var(--paper);stroke:var(--line);stroke-width:1.6;transition:stroke .3s,fill .3s}
+.node text{fill:var(--ink);font:600 12px var(--mono)}
+.node .s{font:400 10.5px var(--mono);fill:var(--muted)}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.zone{fill:none;stroke:var(--line);stroke-dasharray:5 4}
+.zl{font:600 11px var(--mono);fill:var(--muted)}
+.wire{stroke:var(--line);stroke-width:2;fill:none}
+#pkt{transition:transform .8s cubic-bezier(.5,0,.3,1)}
+#pkt circle{fill:var(--accent)}
+#pkt.bad circle{fill:var(--bad)}
+.hdr{font:13px/1.5 var(--mono);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.hdr .r{display:grid;grid-template-columns:88px 1fr;border-bottom:1px solid var(--line)}
+.hdr .r:last-child{border-bottom:0}
+.hdr .k{background:var(--code);padding:6px 10px;color:var(--muted)}
+.hdr .v{padding:6px 10px;transition:background .4s}
+.hdr .v.chg{background:var(--hl)}
+.ttab{width:100%;border-collapse:collapse;font:12.5px var(--mono);margin-top:10px}
+.ttab th,.ttab td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.ttab th{background:var(--code);color:var(--muted);font-weight:600}
+.jtext{margin-top:12px;min-height:110px}
+.jtext .stepn{font:600 .74rem var(--mono);color:var(--accent)}
+.jtext h4{margin:2px 0 4px;font:700 1.15rem var(--display)}
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;cursor:pointer;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flip.f .in{transform:rotateY(180deg)}
+.flip .fa,.flip .ba{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column}
+.flip .fa{background:var(--bg)}
+.flip .fa .big{font:800 2.1rem/1 var(--display);color:var(--accent);margin-top:auto}
+.flip .fa .lab{font:600 .82rem var(--body)}
+.flip .fa .hint{font:.7rem var(--mono);color:var(--muted)}
+.flip .ba{background:var(--ink);color:var(--paper);transform:rotateY(180deg);font-size:.86rem;line-height:1.45;overflow:auto}
+.flip .ba i{display:block;font-style:normal;color:var(--hl);font-weight:600;margin-top:6px}
+:root[data-theme="dark"] .flip .ba i{color:#ffd76a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .flip .ba i{color:#8a5a00}}
+/* sim */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim input[type=range]{width:100%;accent-color:var(--accent)}
+.gauge{height:26px;border-radius:99px;background:var(--code);overflow:hidden;border:1px solid var(--line);margin-top:8px}
+.gauge i{display:block;height:100%;background:var(--ok);transition:width .3s,background .3s}
+.gauge.over i{background:var(--bad)}
+.big2{font:800 2rem/1.1 var(--display)}
+.status{border-radius:12px;padding:12px 14px;margin-top:12px;font-weight:600}
+.status.ok{background:var(--ok-soft);color:var(--ok)}
+.status.bad{background:var(--bad-soft);color:var(--bad)}
+/* ha */
+.ha svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.az rect.box{fill:var(--paper);stroke:var(--line);stroke-width:1.6}
+.az.down rect.box{fill:var(--bad-soft);stroke:var(--bad)}
+.az text{font:600 12px var(--mono);fill:var(--ink)}
+.natb rect{fill:var(--accent);stroke:none}
+.natb text{fill:#fff;font:600 11px var(--mono)}
+.natb.dead rect{fill:var(--muted)}
+.ec{fill:var(--paper);stroke:var(--ink);stroke-width:1.2}
+.lk{stroke-width:2.4;fill:none;stroke-dasharray:6 5}
+.lk.good{stroke:var(--teal)}
+.lk.cross{stroke:var(--bad)}
+.lk.dead{stroke:var(--muted);opacity:.35}
+.lk.anim{animation:d 1s linear infinite}
+@keyframes d{to{stroke-dashoffset:-22}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.kpi .l{font:600 .72rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.kpi .v{font:800 1.35rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.inline-in{font:inherit;width:110px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+/* compare */
+.cmp{width:100%;border-collapse:collapse;font-size:.92rem}
+.cmp th,.cmp td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+.cmp th{font:600 .74rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.cmp td:first-child{font-weight:600;width:22%}
+.cmp tr.ex td:first-child::after{content:" ★";color:var(--accent)}
+.cmp.only tr:not(.ex){display:none}
+.tw{overflow-x:auto}
+/* lab */
+.lab ol{list-style:none;padding:0;margin:0;counter-reset:s}
+.lab li{counter-increment:s;border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 52px;margin-bottom:10px;position:relative;background:var(--bg)}
+.lab li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:600 .82rem/26px var(--mono);text-align:center}
+.lab li.done{opacity:.6}
+.lab li.done::before{content:"✓";background:var(--ok-soft);color:var(--ok)}
+.lab .cb{position:absolute;right:12px;top:10px}
+.copy{font:600 .72rem var(--mono);border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:6px;padding:3px 8px;cursor:pointer;float:right}
+/* traps */
+.traps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.trap{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg);text-align:left;font:inherit;color:inherit;cursor:pointer}
+.trap .t1{font:600 .72rem var(--mono);color:var(--bad);text-transform:uppercase;letter-spacing:.06em}
+.trap .q{font-weight:600;margin:4px 0}
+.trap .a{display:none;border-top:1px dashed var(--line);margin-top:8px;padding-top:8px;font-size:.92rem}
+.trap .a b{color:var(--ok)}
+.trap.open .a{display:block}
+.trap .tap{font:.72rem var(--mono);color:var(--muted)}
+.trap.open .tap{display:none}
+/* metrics */
+.mx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
+.sym{display:flex;flex-direction:column;gap:6px}
+.sym button{text-align:left}
+.mcard{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);min-height:180px}
+.mcard .mn{font:600 1.15rem var(--mono);color:var(--teal)}
+/* triggers */
+.trg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.trg details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.trg summary{cursor:pointer;font-weight:600}
+.trg details p{margin:6px 0 0;color:var(--teal);font-weight:600}
+/* quiz */
+.bar{height:8px;background:var(--code);border-radius:99px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+/* bank-style quiz */
+.qstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.qs{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.qs b{display:block;font:800 1.5rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.qs span{font:600 .7rem var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.qctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.qctl select,.qjump input{font:500 .9rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.qctl select{flex:1 1 220px;min-width:0}
+.qjump{display:flex;gap:6px}
+.qjump input{width:110px}
+.qcard{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--bg)}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.qtag{font:600 .76rem var(--body);background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:4px 10px}
+.qpos{font:600 .78rem var(--mono);color:var(--muted)}
+.qz .q{font:600 1.1rem var(--body);margin:12px 0 14px}
+.qz .opts{display:grid;gap:8px}
+.qz .opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--paper);font-weight:500}
+.qz .opt .L{flex:none;width:26px;height:26px;border-radius:7px;background:var(--code);font:600 .8rem/26px var(--mono);text-align:center}
+.qz .opt:disabled{opacity:1;cursor:default}
+.qz .opt.ok{background:var(--ok-soft);border-color:var(--ok)}
+.qz .opt.no{background:var(--bad-soft);border-color:var(--bad)}
+.qz .why{margin-top:12px;font-size:.95rem;border-radius:10px;padding:10px 12px}
+.qz .why.ok{background:var(--ok-soft)}.qz .why.no{background:var(--bad-soft)}
+.qnav{display:flex;justify-content:space-between;margin-top:16px}
+@media (max-width:600px){.qstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.src{font-size:.82rem;color:var(--muted)}
+.src a{color:var(--teal)}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:0}nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);flex-direction:row;overflow-x:auto;padding-block:10px;max-height:none;border-bottom:1px solid var(--line)}nav.rail .brand{display:none}nav.rail a{white-space:nowrap}.jgrid,.sim,.mx{grid-template-columns:minmax(0,1fr)}section.ch{padding:20px 16px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#pkt,.flip .in{transition:none}.lk.anim{animation:none}}
+
+nav.rail .home{font:600 .8rem var(--mono);color:var(--teal);margin-bottom:10px;padding:0 10px}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.pkt{transition:transform .8s cubic-bezier(.5,0,.3,1),opacity .3s}
+.pkt circle{fill:var(--accent)}.pkt.bad circle{fill:var(--bad)}
+.kv{margin-bottom:10px}
+.jd{line-height:1.55}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim label select,.sim label input.wide{display:block;margin-top:4px;width:100%;max-width:320px}
+.inline-sel{font:inherit;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.kpis.co{margin-top:0}
+.tree{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.tq{font:700 1.15rem var(--display);margin-bottom:10px}
+.crumbs{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;font-size:.88rem;color:var(--muted)}
+.leaf .big2{color:var(--teal);font-size:1.6rem}
+.deep details{border:1px solid var(--line);border-radius:12px;background:var(--bg);margin-bottom:8px}
+.deep summary{cursor:pointer;padding:12px 14px;font-weight:600;display:flex;justify-content:space-between;gap:10px}
+.deep .cnt{font:600 .72rem var(--mono);color:var(--muted);white-space:nowrap}
+.deep ul{margin:0;padding:0 18px 12px 34px}
+.deep li{margin:5px 0}
+.qz .sub{margin-bottom:14px}
+table.mini{border-collapse:collapse;font-size:.9rem;margin:8px 0}table.mini td,table.mini th{border:1px solid var(--line);padding:5px 9px;text-align:left}
+.kpis.co .v{font:700 1.05rem/1.35 var(--mono);overflow-wrap:anywhere}
+.kpi.w{grid-column:1/-1}.kpi.w .v{font-size:.92rem}
+/*MEM-CSS*/
+.memf{border:1px dashed var(--accent);border-radius:12px;background:var(--paper);padding:9px 13px;margin:8px 0;font-size:.93rem;line-height:1.5}
+.memf p{margin:0;max-width:none}.memf p+p{margin-top:4px}
+.memf .mk{font:600 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--teal);margin-right:4px}
+.memf .mk.mm{color:var(--accent)}
+li .memf{margin:6px 0 2px}
+.memgrp{margin-top:12px;display:grid;gap:2px}
+.t-mem h3{margin:22px 0 6px;font:700 1.1rem var(--display)}
+.t-mem.cov .memf p+p{filter:blur(6px);cursor:pointer;user-select:none}
+.t-mem.cov .memf.rev p+p{filter:none}
+</style>
+<style>
+/* Additions for the new bibles: lesson chapters, scope + mnemonic callouts, arrow diagrams, reworded retries. */
+.callout.scope{border-left-color:var(--teal);background:var(--teal-soft)}
+.callout.scope .sl{display:block;font:600 .72rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--teal);margin-bottom:2px}
+.mnem{border:1px dashed var(--accent);border-radius:12px;padding:10px 14px;margin:12px 0;background:var(--bg)}
+.mnem .ml{display:block;font:600 .72rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.lsvg{max-width:760px;margin:12px 0 14px}
+.lsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.lsteps li{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg);max-width:78ch}
+.lsteps .lt{display:block;font:600 .7rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.lsteps pre{margin:8px 0 2px;font-size:12px}
+.wire.a{stroke:var(--muted);stroke-width:1.5}
+.wire.a.bad{stroke:var(--bad);stroke-dasharray:5 4}
+.wire.a.ok{stroke:var(--teal)}
+.ahd{fill:var(--muted)}
+.wl{font:500 10px var(--mono);fill:var(--muted)}
+.node.k-acc rect{fill:var(--accent-soft);stroke:var(--accent)}
+.node.k-ok rect{fill:var(--ok-soft);stroke:var(--ok)}
+.node.k-bad rect{fill:var(--bad-soft);stroke:var(--bad)}
+.node.k-teal rect{fill:var(--teal-soft);stroke:var(--teal)}
+.node.on rect{stroke:var(--accent);stroke-width:3}
+.retry{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fixed{font:600 .8rem var(--mono);color:var(--ok)}
+.qtag.alt{background:var(--teal-soft);color:var(--teal)}
+</style>
+<script src="explain/tutor.js"></script><script src="explain/practice.js"></script><script src="explain/fs.js"></script>
+</head>
+<body>
+<div class="shell"><nav class="rail" id="rail" aria-label="Chapters"></nav><main id="main"></main></div>
+<script id="bible-data">window.D={
+code:"FS",short:"FS",title:"File Storage, Hybrid Storage & Data Transfer",
+tagline:"EFS (mount targets, modes, storage classes, access points, replication), FSx for Windows, Lustre, ONTAP and OpenZFS, Storage Gateway, DataSync, Snow Family, Transfer Family, choosing a transfer path",
+h1:"One shared folder for many servers, and how to get your data into it",
+intro:"EBS is a disk for one server. S3 is objects behind an HTTP API. Many apps need something else: a shared folder that many servers mount at once. This bible builds AWS's file services one tiny step at a time (EFS, then the four FSx flavours), then the hybrid and transfer tools that connect your data center to them. Every chapter says where each thing lives.",
+hooks:["EFS = Linux NFS, Regional","FSx = Windows SMB, Lustre HPC, ONTAP, OpenZFS","Gateway = on-prem door to AWS storage","online = DataSync · offline = Snow 🆕"],
+chapters:[
+{type:"story",nav:"Why file storage",title:"Why file storage exists, in four panels",sub:"The problem first.",panels:[
+ ["💽","A disk belongs to one server","An EBS volume attaches to one instance in one AZ. Two web servers can't both write to it, like two laptops can't share one internal SSD."],
+ ["🪣","S3 is not a folder","S3 stores whole objects behind an HTTP API. Your code calls PUT and GET; it can't open a file and change line 40, the way a normal program expects."],
+ ["📂","Apps want a shared folder","Many apps (CMS uploads, home directories, build caches, ML datasets) expect a mounted path such as <i>/mnt/shared</i>, visible to every server at once, like a network drive in an office."],
+ ["🗄️","AWS rents you file systems","A <i>file system</i> service gives that shared folder as a managed service: <i>EFS</i> for Linux, <i>FSx</i> for Windows, HPC and NetApp or ZFS fans. Hybrid and transfer tools then connect your data center to it."]],
+ svg:{w:640,h:180,nodes:[{id:"ebs",x:10,y:20,w:190,h:50,t:"Block: EBS",s:"1 instance · 1 AZ"},{id:"s3",x:225,y:20,w:190,h:50,t:"Object: S3",s:"HTTP API · whole objects"},{id:"fs",x:440,y:20,w:190,h:50,t:"File: EFS / FSx",s:"folders · many servers",k:"acc"},
+  {id:"c",x:55,y:120,w:100,h:40,t:"server"},{id:"a",x:400,y:120,w:100,h:40,t:"server A"},{id:"b",x:530,y:120,w:100,h:40,t:"server B"}],
+  wires:[["c","ebs","attach"],["a","fs","mount"],["b","fs","mount"]]},
+ scope:"Three storage shapes, three scopes: an <b>EBS volume</b> lives in <b>one AZ</b>; an <b>S3 bucket</b> lives in <b>one Region</b>; a file system lives in <b>one Region</b> (EFS Regional) or <b>one AZ</b> (One Zone and Single-AZ options). This bible repeats the scope for every service.",
+ mn:"<b>“Block, Bucket, Binder”</b>: a block of wood for one server, a bucket of objects, and a shared ring binder everyone can open at once.",
+ callout:"<b>Web dev picture:</b> EBS is your laptop's SSD, S3 is a CDN-style object API, and a file system is the shared network drive that every container mounts at the same path."},
+
+{type:"lesson",nav:"EFS basics",title:"Amazon EFS: the Linux shared folder",sub:"Elastic File System, step by step.",
+ steps:[
+ ["Context","Three Linux web servers in three AZs must all see the same <code>/uploads</code> folder. You need one file system that all of them mount."],
+ ["What","<b>Amazon EFS</b> (Elastic File System) is a managed file system that many Linux servers mount at the same time. It speaks <b>NFS</b> (Network File System, versions 4.0 and 4.1): the standard Linux protocol for mounting a folder over the network."],
+ ["Linux only","EFS works with <b>Linux</b> clients only. Using EFS with Microsoft Windows is <b>not supported</b>. Windows needs FSx for Windows (later chapter)."],
+ ["Elastic","You never pick a size. EFS <b>grows and shrinks automatically</b> as you add and delete files, up to petabytes. You pay for the storage you actually use, like a serverless database instead of a fixed disk."],
+ ["Who mounts it","EC2 instances, containers (Amazon ECS and EKS, AWS's container services), AWS Lambda functions (serverless code; SLS bible) and on-premises servers over Direct Connect or VPN."],
+ ["Many at once","Thousands of clients can connect at the same time (up to 25,000 connections per file system). Every client sees the same files, with normal file locking."]],
+ svg:{w:640,h:240,zones:[[10,10,620,220,"Region"]],nodes:[{id:"i1",x:30,y:40,w:150,h:44,t:"EC2 Linux AZ a"},{id:"i2",x:245,y:40,w:150,h:44,t:"EC2 Linux AZ b"},{id:"i3",x:460,y:40,w:150,h:44,t:"EC2 Linux AZ c"},
+  {id:"efs",x:220,y:150,w:200,h:50,t:"EFS file system",s:"NFS · grows by itself",k:"acc"},{id:"win",x:470,y:150,w:140,h:50,t:"Windows",s:"not supported",k:"bad"}],
+  wires:[["i1","efs","NFS"],["i2","efs","NFS"],["i3","efs","NFS"],["win","efs","✗","bad"]]},
+ scope:"A standard EFS file system is <b>Regional</b>: it belongs to <b>one Region</b> and stores data across <b>multiple AZs</b> of it. It is reached inside <b>one VPC</b> at a time (through mount targets, next chapter).",
+ mn:"ELVES (EFS) love LINUX: picture elves in Linux penguin suits all reading the same magic book at once (shared, Linux only)."},
+
+{type:"lesson",nav:"Mount targets",title:"Mount targets: the door in each AZ",sub:"How a server in a subnet reaches EFS.",
+ steps:[
+ ["Context","EFS lives in the Region, but your EC2 instances live in subnets. They need a network door to reach it."],
+ ["What","A <b>mount target</b> is that door: an IP address (on an ENI) inside <b>one subnet</b> of your VPC. Clients send NFS traffic to it."],
+ ["One per AZ","You create <b>one mount target per AZ</b>, in one subnet of that AZ. The quota is exactly 1 per AZ per file system. Instances in other subnets of that AZ use the same mount target."],
+ ["Security groups","Each mount target has <b>security groups</b>. They must allow inbound <b>NFS on TCP port 2049</b> from the clients' security group. Forget this and the mount hangs."],
+ ["DNS name","Clients mount one DNS name, e.g. <code>fs-123.efs.us-east-1.amazonaws.com</code>. It resolves to the mount target in the client's own AZ, so traffic stays local and avoids cross-AZ charges."],
+ ["One VPC","Mount targets of one file system all sit in <b>one VPC</b>. Clients in other VPCs or accounts reach them through VPC peering or a transit gateway; on-premises clients come in over Direct Connect or VPN."]],
+ svg:{w:640,h:300,zones:[[10,10,300,210,"AZ a · subnet"],[330,10,300,210,"AZ b · subnet"]],nodes:[{id:"e1",x:30,y:45,w:120,h:40,t:"EC2"},{id:"g1",x:180,y:45,w:120,h:50,t:"SG",s:"TCP 2049"},{id:"m1",x:30,y:140,w:150,h:50,t:"mount target",s:"IP · ENI",k:"teal"},
+  {id:"e2",x:350,y:45,w:120,h:40,t:"EC2"},{id:"g2",x:500,y:45,w:120,h:50,t:"SG",s:"TCP 2049"},{id:"m2",x:350,y:140,w:150,h:50,t:"mount target",s:"IP · ENI",k:"teal"},
+  {id:"efs",x:220,y:240,w:200,h:50,t:"EFS (Regional)",s:"one DNS name",k:"acc"}],
+  wires:[["e1","m1","NFS"],["g1","m1","guards"],["e2","m2","NFS"],["g2","m2","guards"],["m1","efs"],["m2","efs"]]},
+ scope:"A mount target lives in <b>one subnet</b> (so in <b>one AZ</b>), has an <b>ENI and IP</b>, and is protected by <b>security groups</b>. Maximum <b>one per AZ</b> per file system, all in <b>one VPC</b>.",
+ mn:"MOUNTAIN TARGETS (mount targets): ONE archery target on each MOUNTAIN (one per AZ), with a SECURITY GUARD (security group) who only lets arrows numbered TWO-OH-FOUR-NINE through (TCP 2049)."},
+
+{type:"lesson",nav:"Regional vs One Zone",title:"Regional vs One Zone file systems",sub:"Pay less, or survive an AZ outage.",
+ steps:[
+ ["Context","Not every folder needs to survive the loss of a whole data center. Dev copies and re-creatable caches can live in one place for less money."],
+ ["Regional","A <b>Regional</b> file system (recommended) stores data redundantly across <b>3 or more AZs</b>. It keeps working if an AZ goes down. Availability SLA 99.99%."],
+ ["One Zone","A <b>One Zone</b> file system stores data in <b>a single AZ</b>. It costs less, but if that AZ is damaged, the data <b>may be lost</b>. Availability SLA 99.9%."],
+ ["Same durability design","Both are designed for 99.999999999% (11 nines) durability against disk, host and rack failures. Only One Zone is exposed to losing a whole AZ."],
+ ["Backups on by default","One Zone file systems get <b>automatic backups with AWS Backup</b> (AWS's central backup service). You can restore to any AZ or another Region."],
+ ["Limits","One Zone always uses the General Purpose performance mode and has one mount target (in its own AZ). Clients in other AZs can still mount it, but pay cross-AZ data charges."]],
+ svg:{w:640,h:200,zones:[[10,10,300,180,"Regional: 3+ AZs"],[330,10,300,180,"One Zone: 1 AZ"]],nodes:[{id:"d1",x:25,y:50,w:85,h:40,t:"AZ a",k:"ok"},{id:"d2",x:118,y:50,w:85,h:40,t:"AZ b",k:"ok"},{id:"d3",x:211,y:50,w:85,h:40,t:"AZ c",k:"ok"},
+  {id:"r",x:40,y:130,w:240,h:44,t:"survives an AZ outage",k:"ok"},{id:"one",x:350,y:50,w:120,h:40,t:"AZ a"},{id:"lost",x:350,y:130,w:260,h:44,t:"AZ lost = data may be lost",k:"bad"},{id:"bk",x:490,y:40,w:130,h:50,t:"AWS Backup",s:"on by default",k:"teal"}],
+  wires:[["d2","r"],["one","lost","fire","bad"],["bk","one","protects","ok"]]},
+ scope:"<b>Regional</b> = one Region, data in <b>3+ AZs</b>. <b>One Zone</b> = data in <b>one AZ</b> you choose. Both are reached through mount targets in <b>one VPC</b>.",
+ mn:"A REGIONAL choir sings in THREE halls (3+ AZs); a ONE-ZONE soloist sings in ONE hall, cheaper, but if that hall burns the song is gone."},
+
+{type:"lesson",nav:"Performance & throughput",title:"Performance modes and throughput modes",sub:"Two separate dials.",
+ steps:[
+ ["Context","EFS has two settings that sound alike. The <b>performance mode</b> sets latency style. The <b>throughput mode</b> sets how many MiB per second you can push."],
+ ["Performance mode","<b>General Purpose</b> is the default and has the lowest latency per operation; AWS recommends it for every file system. <b>Max I/O</b> is a previous-generation mode for very parallel jobs that accept higher latency. Max I/O isn't available with Elastic throughput or One Zone."],
+ ["Elastic throughput","<b>Elastic</b> is the default and recommended throughput mode. Throughput scales up and down automatically; you pay per GB read and written. Best for <b>spiky or unpredictable</b> load, like autoscaling for a website."],
+ ["Provisioned throughput","<b>Provisioned</b>: you set a fixed MiB/s, whatever the size of your data. Best when load is <b>steady and known</b>. After switching to it or lowering it, you wait 24 hours before lowering it again or leaving it."],
+ ["Bursting throughput","<b>Bursting</b>: throughput grows with the amount stored in Standard: a baseline of <b>50 KiB/s per GiB</b> (50 MiB/s per TiB). Idle time earns <b>burst credits</b> to go faster for a while. A small file system can run out of credits and slow down."],
+ ["🆕 How fast now","Elastic now reaches up to <b>60 GiB/s read and 5 GiB/s write</b> per file system in the largest Regions (20 and 1 GiB/s elsewhere), and up to <b>1,500 MiB/s per client</b> with the EFS client (efs-utils) version 2.0+. Older guides quote 3 GiB/s and 500 MiB/s."]],
+ svg:{w:640,h:265,nodes:[{id:"pm",x:10,y:10,w:200,h:40,t:"Performance mode"},{id:"gp",x:10,y:75,w:200,h:50,t:"General Purpose",s:"default · lowest latency",k:"ok"},{id:"mx",x:10,y:160,w:200,h:50,t:"Max I/O",s:"previous gen · avoid",k:"bad"},
+  {id:"tm",x:300,y:10,w:330,h:40,t:"Throughput mode"},{id:"el",x:300,y:70,w:330,h:50,t:"Elastic",s:"default · spiky · pay per use",k:"ok"},{id:"pr",x:300,y:135,w:330,h:50,t:"Provisioned",s:"you set MiB/s · steady load"},{id:"bu",x:300,y:200,w:330,h:50,t:"Bursting",s:"scales with size · credits"}],
+  wires:[["pm","gp"],["tm","el"]]},
+ scope:"Both modes are settings of <b>one file system</b>. Throughput limits are <b>per file system</b> (all clients together) and <b>per client</b>.",
+ mn:"A GENERAL (General Purpose) salutes fastest, while MAX-YO-YO (Max I/O) spins slowly. An ELASTIC BAND (Elastic) stretches by itself, PRE-VISION goggles (Provisioned) see a fixed speed ahead, and BURSTING balloons (Bursting) grow with the pile of stuff inside."},
+
+{type:"stepper",nav:"Storage classes",title:"Storage classes and lifecycle",sub:"Step through a file's life from hot to frozen.",
+ svg:{w:640,h:215,nodes:[{id:"std",x:10,y:30,w:180,h:50,t:"Standard",s:"SSD · ~1 ms",k:"ok"},{id:"ia",x:230,y:30,w:180,h:50,t:"Infrequent Access",s:"tens of ms"},{id:"ar",x:450,y:30,w:180,h:50,t:"Archive",s:"Elastic only · 90 d min",k:"teal"},
+  {id:"meta",x:10,y:150,w:180,h:50,t:"metadata",s:"always in Standard"},{id:"back",x:230,y:150,w:180,h:50,t:"on first access",s:"optional: back to Std"},{id:"min",x:450,y:150,w:180,h:50,t:"128 KiB min",s:"billed per file IA/Arch"}],
+  wires:[["std","ia","30 d idle"],["ia","ar","90 d idle"],["ia","back"],["back","std","read","ok"]]},
+ steps:[
+ {at:"std",t:"Every file starts in Standard",d:"New data is written to <b>EFS Standard</b>: SSD storage with first-byte latency around <b>1 ms</b>. It's the most expensive class per GB.",kv:[["Class","Standard",1],["Latency","~1 ms read"]]},
+ {at:"ia",t:"Idle files move to Infrequent Access",d:"A <b>lifecycle policy</b> moves files that nobody has read for a while into <b>EFS Infrequent Access (IA)</b>, for data read a few times a quarter. Default: after <b>30 days</b> without access. Reads cost a small per-GB fee and take tens of milliseconds.",kv:[["Default","30 days idle",1],["Latency","tens of ms"]]},
+ {at:"ar",t:"Cold files move to Archive",d:"<b>EFS Archive</b> (launched late 2023) is for data read a few times a year or less. Default: after <b>90 days</b> without access. It has a <b>90-day minimum storage duration</b> and works only on file systems with <b>Elastic throughput</b>.",kv:[["Default","90 days idle",1],["Minimum duration","90 days"],["Needs","Elastic throughput"]]},
+ {at:"back",t:"Back to Standard on access (optional)",d:"The third policy says what happens when someone reads a file in IA or Archive. Default: it <b>stays</b> there. Choose <b>On first access</b> to move it back to Standard, for latency-sensitive apps.",kv:[["Default","stay in IA/Archive",1],["Option","on first access"]]},
+ {at:"min",t:"Small print",d:"IA and Archive bill at least <b>128 KiB per file</b>. File <b>metadata</b> (names, owners, folders) always stays in Standard. The policy applies to the <b>whole file system</b>, and the classes are invisible to apps: the path never changes.",kv:[["Min billed size","128 KiB",1],["Metadata","Standard"]]},
+ {at:"std",t:"S3 comparison",d:"Same idea as S3 lifecycle rules (S3 bible), but EFS moves files based on <b>last access</b>, not age, and the file keeps the same path.",kv:[["Trigger","last access time",1]]}],
+ scope:"Storage classes and lifecycle policies are set <b>per file system</b>. Regional and One Zone file systems both have the classes.",
+ mn:"STANDARD bearer runs on SSD sneakers; idle files take an EYE-AH nap (IA) after THIRTY days and get locked in the ARK (Archive) after NINETY."},
+
+{type:"lesson",nav:"EFS security",title:"Encryption, policies and access points",sub:"Who may mount, and as whom.",
+ steps:[
+ ["Context","A shared folder is a big target. EFS protects it in layers: the network, encryption, IAM and per-app entry doors."],
+ ["Network","<b>Security groups</b> on the mount targets decide which clients can reach port 2049 at all (previous chapter)."],
+ ["Encryption at rest","Uses <b>AWS KMS</b> (Key Management Service: AWS's managed encryption keys; SEC bible). You choose it <b>when you create</b> the file system; you can't turn it on later for an existing one. To encrypt an unencrypted file system, create a new encrypted one and copy the data."],
+ ["Encryption in transit","Mount with the <b>EFS mount helper</b> (<code>amazon-efs-utils</code>) and the <code>tls</code> option. Traffic then travels inside TLS, like HTTPS for your files."],
+ ["IAM","A <b>file system policy</b> (a resource-based policy on the file system) plus IAM can require TLS, block root access or allow only certain roles to mount, like middleware that checks a JWT before serving files."],
+ ["Access points","An <b>access point</b> is an app-specific door into the file system. It forces a <b>POSIX user and group</b> (the Linux user ID and group ID that own files) and a <b>root directory</b>. App A sees only <code>/app-a</code> and always writes as user 1001, whatever the client says."],
+ ["Why access points","Great for containers and Lambda functions sharing one file system: each app is jailed in its own folder. Default quota: 10,000 access points per file system."]],
+ svg:{w:640,h:195,nodes:[{id:"client",x:10,y:20,w:170,h:50,t:"EC2 client",s:"efs-utils · TLS"},{id:"sg",x:235,y:20,w:170,h:50,t:"security group",s:"allow TCP 2049"},{id:"fsp",x:460,y:20,w:170,h:50,t:"file system policy",s:"IAM-style JSON"},
+  {id:"ap",x:235,y:130,w:170,h:50,t:"access point",s:"user + root dir",k:"acc"},{id:"efs",x:460,y:130,w:170,h:50,t:"EFS",s:"KMS at rest",k:"teal"}],
+  wires:[["client","sg","TLS"],["sg","ap"],["ap","efs"],["fsp","efs","allows"]]},
+ scope:"Access points and the file system policy belong to <b>one file system</b>. The KMS key lives in the <b>same Region</b> as the file system.",
+ mn:"ACCESS POINTERS (access points): a laser pointer that forces every visitor to wear badge 1001 (POSIX user) and only lights up ONE room (root directory). KISS-ME locks (KMS) can only be fitted on BUILD day (encryption at rest only at creation)."},
+
+{type:"lesson",nav:"EFS replication",title:"EFS replication across Regions",sub:"A standby copy for disaster recovery.",
+ steps:[
+ ["Context","A Regional file system survives an AZ outage. To survive a whole Region problem, or to keep a copy near users far away, you need a second file system elsewhere."],
+ ["What","<b>EFS replication</b> keeps a <b>destination</b> file system in sync with the <b>source</b>, automatically and continuously, in another Region (or the same Region)."],
+ ["RPO","After the first full sync, EFS keeps a <b>recovery point objective (RPO) of 15 minutes</b> for most file systems: you lose at most about 15 minutes of changes. (RPO = how much recent data you can afford to lose.)"],
+ ["Read-only replica","The destination is <b>read-only</b> while replication runs. To fail over, you delete the replication; the replica becomes writable."],
+ ["Failback","Later you can replicate back to the original file system (reverse the direction) and return there."],
+ ["🆕 Across accounts","Replication can now also target a file system in <b>another AWS account</b>; then you must supply an IAM role (the service-linked role isn't allowed)."]],
+ svg:{w:640,h:220,zones:[[10,10,290,130,"Region A"],[340,10,290,130,"Region B"]],nodes:[{id:"src",x:40,y:55,w:230,h:50,t:"source EFS",s:"read + write",k:"ok"},{id:"dst",x:370,y:55,w:230,h:50,t:"replica EFS",s:"read-only until failover",k:"teal"},
+  {id:"fb",x:40,y:160,w:230,h:50,t:"failback",s:"reverse the direction"},{id:"fo",x:370,y:160,w:230,h:50,t:"failover",s:"make replica writable",k:"acc"}],
+  wires:[["src","dst","RPO ~15 min"],["dst","fo"],["fo","fb","later"]]},
+ scope:"Replication links <b>two file systems</b>: the source in one Region, the destination in the <b>same or another Region</b> (🆕 or another account).",
+ mn:"REPLICANT robots (replication) copy the book to a far-away library every FIFTEEN minutes (RPO 15 min), and the copy is under GLASS (read-only) until the alarm rings (failover)."},
+
+{type:"lesson",nav:"FSx for Windows",title:"Amazon FSx for Windows File Server",sub:"The Windows network drive, managed.",
+ steps:[
+ ["Context","Windows apps and users expect a Windows file share: <code>\\\\server\\share</code>, NTFS permissions, sign-in with company accounts. EFS can't do that."],
+ ["FSx in general","<b>Amazon FSx</b> is a family of managed file systems built on popular third-party software: Windows File Server, Lustre, NetApp ONTAP and OpenZFS. AWS runs the servers, patches and backups."],
+ ["What","<b>FSx for Windows File Server</b> is a real Windows file server. It speaks <b>SMB</b> (Server Message Block: the Windows file-sharing protocol) and supports NTFS permissions (ACLs), shadow copies (users restore earlier versions) and data deduplication."],
+ ["Active Directory","It joins <b>Active Directory</b> (Microsoft's directory of users, groups and computers): <b>AWS Managed Microsoft AD</b> or your <b>self-managed</b> AD. Users sign in with their company accounts."],
+ ["DFS","<b>DFS Namespaces</b> (Distributed File System) groups shares from many file systems under one path, like one URL router in front of many backends."],
+ ["Single-AZ vs Multi-AZ","<b>Single-AZ</b>: one file server, cheaper, about 30 minutes of downtime when it recovers from a failure. <b>Multi-AZ</b>: an active and a standby file server in <b>two AZs</b>, data copied synchronously, automatic failover in <b>under 30 seconds</b>. AWS recommends Multi-AZ for production."],
+ ["Storage","SSD for low latency (databases, home folders under load) or HDD for cheaper, general shares. Linux and macOS clients can also mount it over SMB. It's never exposed to the internet; on-premises users connect over VPN or Direct Connect."]],
+ svg:{w:640,h:245,zones:[[10,15,620,95,"Multi-AZ file system · one VPC"]],nodes:[{id:"pref",x:30,y:45,w:220,h:50,t:"file server AZ a",s:"preferred (active)",k:"ok"},{id:"stby",x:390,y:45,w:220,h:50,t:"file server AZ b",s:"standby",k:"teal"},
+  {id:"cl",x:30,y:180,w:220,h:50,t:"Windows clients",s:"SMB · same DNS name"},{id:"ad",x:390,y:180,w:220,h:50,t:"Active Directory",s:"Managed or self-managed"}],
+  wires:[["pref","stby","sync · failover <30 s"],["cl","pref","SMB"],["ad","pref","joins"]]},
+ scope:"Single-AZ = <b>one subnet in one AZ</b>. Multi-AZ = <b>two subnets in two AZs</b> of one Region (one ENI each). A file system lives in <b>one VPC</b>.",
+ mn:"FOXES (FSx) run WINDOWS: a fox in a suit dances the SAMBA (SMB) with the ACTIVE DIRECTOR (Active Directory), with a TWIN fox in the next ZONE (Multi-AZ) ready to cut in within THIRTY seconds."},
+
+{type:"lesson",nav:"FSx for Lustre",title:"Amazon FSx for Lustre",sub:"Supercomputer storage for HPC and machine learning.",
+ steps:[
+ ["Context","<b>HPC</b> (high-performance computing: thousands of servers crunching one job, such as weather models or genome analysis) and ML training read huge datasets very fast. A normal file server would be the bottleneck."],
+ ["What","<b>FSx for Lustre</b> runs <b>Lustre</b>, the parallel file system used by supercomputers. It spreads each file across many storage servers, giving sub-millisecond latency, hundreds of GB/s and millions of IOPS. Clients are <b>Linux</b> with the Lustre client."],
+ ["S3 link","A <b>data repository association</b> links a folder to an <b>S3 bucket</b>. Files show up instantly; their content is <b>lazy-loaded</b> from S3 on first read. Results can be <b>exported</b> back to S3. Think: S3 is the git remote, Lustre is the fast local checkout."],
+ ["Scratch","<b>Scratch</b> file systems are for temporary, short jobs: cheapest, burst up to 6× a 200 MB/s-per-TiB baseline, but data is <b>not replicated</b>, and a failed server isn't replaced."],
+ ["Persistent","<b>Persistent</b> file systems are for long-running work: data is <b>replicated</b> (within the AZ for SSD and HDD) and failed servers are replaced automatically."],
+ ["🆕 Intelligent-Tiering","Since December 2024, a <b>persistent Intelligent-Tiering</b> storage class (no size to pick) moves cold data to cheaper tiers automatically and replicates across AZs. Older guides only mention SSD and HDD."]],
+ svg:{w:640,h:205,nodes:[{id:"s3",x:10,y:20,w:170,h:50,t:"S3 bucket",s:"the data lake"},{id:"lus",x:235,y:20,w:170,h:50,t:"FSx for Lustre",s:"sub-ms · huge GB/s",k:"acc"},{id:"hpc",x:460,y:20,w:170,h:50,t:"HPC / ML nodes",s:"Linux Lustre client"},
+  {id:"scr",x:120,y:140,w:180,h:50,t:"scratch",s:"temp · not replicated",k:"bad"},{id:"per",x:340,y:140,w:180,h:50,t:"persistent",s:"replicated · long-term",k:"ok"}],
+  wires:[["s3","lus","lazy load / export"],["lus","hpc","mount"],["lus","scr"],["lus","per"]]},
+ scope:"An FSx for Lustre file system lives in <b>one AZ</b> (one subnet) of one VPC, except Intelligent-Tiering, which replicates data across AZs. The S3 bucket it links to is <b>Regional</b>.",
+ mn:"FOXES (FSx) also run SUPERCOMPUTERS: a LUSTROUS gold fox (Lustre) sprints between thousands of computers, borrowing books from the S3 BUCKET only when asked (lazy load). Its SCRATCH paper is thrown away (not replicated); its PERSISTENT parrot remembers forever (replicated)."},
+
+{type:"lesson",nav:"ONTAP & OpenZFS",title:"FSx for NetApp ONTAP and FSx for OpenZFS",sub:"Lift and shift an existing NAS.",
+ steps:[
+ ["Context","Many companies already run a <b>NAS</b> (network-attached storage: a storage box that serves files on the network) from NetApp, or a Linux ZFS file server. Moving to AWS is easiest with the same software."],
+ ["ONTAP: what","<b>FSx for NetApp ONTAP</b> is NetApp's ONTAP, managed. It's <b>multi-protocol</b>: <b>NFS</b>, <b>SMB</b>, <b>iSCSI</b> (block disks over the network) and NVMe/TCP. Linux, Windows and macOS clients can share the same data."],
+ ["ONTAP: features","Snapshots, instant <b>FlexClone</b> copies, <b>SnapMirror</b> replication (from on-premises NetApp or across Regions), compression and deduplication, and automatic tiering of cold data to a cheaper <b>capacity pool</b>. Single-AZ or Multi-AZ."],
+ ["OpenZFS: what","<b>FSx for OpenZFS</b> runs the open-source ZFS file system and serves it over <b>NFS</b> (v3 to v4.2) to Linux, Windows and macOS clients. Very low latency, snapshots and instant clones. Single-AZ or Multi-AZ."],
+ ["OpenZFS: why","Move a Linux ZFS or other NFS file server to AWS without changing apps. Clones give each developer a full copy of test data in seconds, like a git branch for a whole disk."],
+ ["🆕 New tricks","FSx for OpenZFS got the <b>Intelligent-Tiering</b> storage class (Dec 2024) and, since June 2025, <b>S3 Access Points</b> attached to the file system, so S3 APIs and analytics tools can read the files as if they were in S3."]],
+ svg:{w:640,h:195,nodes:[{id:"on",x:10,y:20,w:300,h:50,t:"FSx for NetApp ONTAP",s:"NFS · SMB · iSCSI · NVMe",k:"acc"},{id:"lin",x:10,y:140,w:90,h:40,t:"Linux"},{id:"win",x:115,y:140,w:90,h:40,t:"Windows"},{id:"mac",x:220,y:140,w:90,h:40,t:"macOS"},
+  {id:"oz",x:340,y:20,w:290,h:50,t:"FSx for OpenZFS",s:"NFS · snapshots · clones",k:"teal"},{id:"lin2",x:340,y:140,w:130,h:40,t:"Linux"},{id:"mac2",x:500,y:140,w:130,h:40,t:"Win / mac (NFS)"}],
+  wires:[["on","lin"],["on","win"],["on","mac"],["oz","lin2"],["oz","mac2"]]},
+ scope:"Both live in <b>one VPC</b> of one Region: <b>Single-AZ</b> (one subnet) or <b>Multi-AZ</b> (two subnets in two AZs).",
+ mn:"ON-TAP (ONTAP) is a magic wand that answers in every language with ONE TAP (NFS, SMB, iSCSI: multi-protocol), while OPEN ZEBRAS (OpenZFS) gallop only on the NIFTY FAST SAVANNA (NFS) and clone themselves instantly."},
+
+{type:"compare",nav:"EFS vs FSx",title:"EFS and the four FSx flavours, side by side",sub:"★ marks rows the exam loves.",cols:["Protocol","Clients","Pick it when","AZ options"],rows:[
+ ["EFS",1,"NFS v4","Linux only","Shared Linux folder that grows by itself, Lambda and containers","Regional (3+ AZs) or One Zone"],
+ ["FSx for Windows File Server",1,"SMB","Windows (also Linux, macOS)","Windows shares, Active Directory, NTFS ACLs, DFS","Single-AZ or Multi-AZ"],
+ ["FSx for Lustre",1,"Lustre","Linux","HPC and ML, fast access to S3 data","One AZ (scratch or persistent)"],
+ ["FSx for NetApp ONTAP",1,"NFS, SMB, iSCSI, NVMe","Linux, Windows, macOS","Multi-protocol, move NetApp, SnapMirror","Single-AZ or Multi-AZ"],
+ ["FSx for OpenZFS",0,"NFS","Linux, Windows, macOS","Move ZFS or Linux NAS, snapshots and clones","Single-AZ or Multi-AZ"]]},
+
+{type:"lesson",nav:"Storage Gateway",title:"Storage Gateway and S3 File Gateway",sub:"A door from your data center into AWS storage.",
+ steps:[
+ ["Context","Some servers must stay on-premises, but you want their data in AWS: cheaper, durable, and ready for cloud apps. You need a translator between local protocols and AWS storage."],
+ ["What","<b>AWS Storage Gateway</b> is a <b>hybrid</b> service: a gateway <b>VM</b> you run on-premises (VMware, Hyper-V, KVM, Nutanix), a hardware appliance, or an EC2 instance. Local servers talk normal storage protocols to it; it stores the data in AWS."],
+ ["Three types","<b>File</b> gateways (S3 File Gateway; FSx File Gateway), <b>Volume</b> Gateway and <b>Tape</b> Gateway. This chapter covers the file type; the next covers volumes and tapes."],
+ ["S3 File Gateway","Local servers mount a share over <b>NFS</b> (v3, v4.1) or <b>SMB</b> (v2, v3). Each file is stored as <b>one object</b> in an S3 bucket, so cloud apps can read the same data with the S3 API. SMB shares can use Active Directory sign-in."],
+ ["Local cache","The gateway keeps recently used data in a <b>local cache</b>, so reads are fast (low latency), like a CDN edge cache in your own building."],
+ ["S3 features","Because the data is ordinary S3 objects, you can use S3 lifecycle rules, versioning and replication on it."],
+ ["🆕 FSx File Gateway","<b>Amazon FSx File Gateway</b> (a local cache in front of FSx for Windows File Server) is <b>no longer available to new customers</b>; existing customers can keep using it. Older guides still list it as an option."]],
+ svg:{w:640,h:220,zones:[[10,10,280,200,"On-premises"],[350,10,280,200,"AWS Region"]],nodes:[{id:"app",x:30,y:45,w:240,h:50,t:"app servers",s:"NFS or SMB clients"},{id:"gw",x:30,y:140,w:240,h:50,t:"S3 File Gateway",s:"VM · local cache",k:"acc"},
+  {id:"s3",x:370,y:140,w:240,h:50,t:"S3 bucket",s:"1 file = 1 object",k:"teal"},{id:"life",x:370,y:45,w:240,h:50,t:"S3 lifecycle",s:"to IA or Glacier classes"}],
+  wires:[["app","gw","NFS / SMB"],["gw","s3","HTTPS"],["life","s3","applies"]]},
+ scope:"The gateway appliance runs <b>on-premises</b> (or on EC2). Its data lands in AWS storage in <b>one Region</b> (an S3 bucket for S3 File Gateway). It's managed from the Storage Gateway service in that Region.",
+ mn:"STORAGE GUARDS (Storage Gateway) stand at the door of your building, take FILES in NIFTY or SAMBA envelopes (NFS/SMB) and post each one into the S3 BUCKET as ONE object (1 file = 1 object)."},
+
+{type:"lesson",nav:"Volume & Tape Gateway",title:"Volume Gateway and Tape Gateway",sub:"Block disks and backup tapes, backed by AWS.",
+ steps:[
+ ["Context","Not every on-premises app uses files. Databases want <b>block disks</b>, and old backup software writes to <b>tape libraries</b>."],
+ ["iSCSI","Both gateways present storage over <b>iSCSI</b>: a protocol that makes a disk on the network look like a local disk, like EBS for on-premises servers."],
+ ["Cached volumes","<b>Cached</b> Volume Gateway: the <b>primary copy lives in S3</b>; the gateway caches only recently used data. Volumes from 1 GiB to <b>32 TiB</b>, up to 32 volumes, 1 PiB per gateway. Saves local disk."],
+ ["Stored volumes","<b>Stored</b> Volume Gateway: the <b>primary copy stays on-premises</b> for low latency on the whole dataset; it's backed up to AWS <b>asynchronously</b>. Volumes up to <b>16 TiB</b>, up to 32 volumes, 512 TiB per gateway."],
+ ["Snapshots","Both take point-in-time backups as <b>EBS snapshots</b> (stored in S3). You can restore a snapshot to a gateway volume, or create an EBS volume from it and attach it to an EC2 instance: a quick path to recover in AWS."],
+ ["Tape Gateway","<b>Tape Gateway</b> is a <b>virtual tape library</b> (VTL) over iSCSI. Existing backup software (Veeam, NetBackup and others) writes to virtual tapes stored in S3; when you eject (archive) a tape it moves to <b>S3 Glacier Flexible Retrieval or S3 Glacier Deep Archive</b>. No more trucks of physical tapes."]],
+ svg:{w:640,h:205,nodes:[{id:"cached",x:10,y:20,w:200,h:50,t:"cached volume",s:"primary data in S3",k:"acc"},{id:"stored",x:220,y:20,w:200,h:50,t:"stored volume",s:"primary data on-prem",k:"teal"},{id:"tape",x:430,y:20,w:200,h:50,t:"Tape Gateway",s:"virtual tape library"},
+  {id:"snap",x:115,y:140,w:200,h:50,t:"EBS snapshots",s:"stored in S3"},{id:"glac",x:430,y:140,w:200,h:50,t:"Glacier archive",s:"Flexible or Deep Archive"}],
+  wires:[["cached","snap","backup"],["stored","snap","async backup"],["tape","glac","eject"]]},
+ scope:"The gateway runs <b>on-premises</b>; volumes, snapshots and tapes are stored in AWS in the gateway's <b>Region</b>. Snapshots become EBS snapshots in that Region.",
+ mn:"STORAGE GUARDS (Storage Gateway) sort FILES (S3 File GW), block VOLUMES (iSCSI Volume GW), and old VHS TAPES (Tape GW / Glacier)."},
+
+{type:"stepper",nav:"DataSync",title:"AWS DataSync: moving data online",sub:"Follow one transfer task from your NAS into AWS.",
+ svg:{w:640,h:225,zones:[[10,10,250,200,"On-premises"]],nodes:[{id:"nfs",x:30,y:45,w:210,h:50,t:"NFS / SMB share",s:"or HDFS, object store"},{id:"agent",x:30,y:140,w:210,h:50,t:"DataSync agent",s:"VM near the source",k:"acc"},
+  {id:"svc",x:310,y:140,w:140,h:50,t:"DataSync",s:"task · schedule",k:"teal"},{id:"s3",x:500,y:20,w:130,h:40,t:"S3"},{id:"efs",x:500,y:95,w:130,h:40,t:"EFS"},{id:"fsx",x:500,y:170,w:130,h:40,t:"FSx"}],
+  wires:[["nfs","agent","reads"],["agent","svc","TLS"],["svc","s3"],["svc","efs"],["svc","fsx"]]},
+ steps:[
+ {at:"nfs",t:"The job: copy a lot of files",d:"You have tens of TB on an on-premises NFS or SMB share (or HDFS, or other object storage) and want it in AWS, once or on a schedule. Hand-written <code>rsync</code> scripts are slow and fragile.",kv:[["Sources","NFS · SMB · HDFS · object storage",1]]},
+ {at:"agent",t:"Deploy an agent",d:"<b>AWS DataSync</b> is an online transfer service. For on-premises sources you deploy a <b>DataSync agent</b>: a VM next to your storage that reads the files.",kv:[["Agent","VM on-premises",1]]},
+ {at:"svc",t:"Create a task",d:"A <b>task</b> = source location + destination location + options. Run it once, or <b>schedule</b> it (hourly, daily, weekly) for ongoing sync. You can limit bandwidth so users aren't slowed down.",kv:[["Task","source → destination",1],["Schedule","yes"],["Bandwidth limit","yes"]]},
+ {at:"svc",t:"Fast and safe transfer",d:"Data travels encrypted with <b>TLS</b>, in parallel, with compression and only changed files sent on later runs. DataSync <b>verifies integrity</b>. A single task can fill a <b>10 Gbps</b> link. Use Direct Connect or VPN, or the internet.",kv:[["Encryption","TLS in transit",1],["Per task","up to 10 Gbps"]]},
+ {at:"s3",on:["svc","s3","efs","fsx"],t:"Destinations",d:"Writes into <b>Amazon S3</b> (any storage class, including Glacier classes), <b>Amazon EFS</b>, or any <b>Amazon FSx</b> file system. It also copies <b>between AWS storage services</b> (for example EFS to EFS in another Region), with no agent needed.",kv:[["To","S3 · EFS · FSx",1]]},
+ {at:"efs",t:"Keeps metadata",d:"DataSync <b>preserves file metadata</b>: permissions, ownership and timestamps (POSIX or Windows ACLs) when copying between file systems.",kv:[["Preserves","permissions · timestamps",1]]},
+ {at:"svc",t:"🆕 Enhanced mode",d:"<b>Enhanced mode</b> (from late 2024, extended through 2025–2026) transfers virtually unlimited numbers of files in parallel. Cross-cloud copies (for example from another cloud's object storage) need <b>no agent</b> in Enhanced mode. Older guides only describe the original (Basic) mode.",kv:[["Enhanced","more parallel, unlimited files",1]]}],
+ scope:"The agent runs <b>on-premises</b> (or on EC2 for in-cloud sources that need one). A DataSync task belongs to <b>one Region</b>, the Region of the AWS destination or source location.",
+ mn:"A DATA SINK (DataSync) pipe with a PLUMBER AGENT (agent) at the far end pumps files on a TIMER (scheduled sync) into BUCKETS, ELVES or FOXES (S3, EFS, FSx), keeping every name tag (metadata) attached."},
+
+{type:"lesson",nav:"Snow Family",title:"The Snow Family: moving data offline",sub:"When the network is too slow, ship a box.",
+ steps:[
+ ["Context","Network math first: <b>1 Gbps ≈ 10 TB per day</b> at full speed (1 Gbit/s × 86,400 s ≈ 10.8 TB). 500 TB over a 1 Gbps line is about 7 weeks, before any other traffic."],
+ ["What","The <b>AWS Snow Family</b> are rugged devices AWS ships to you. You copy data onto the device locally, ship it back, and AWS loads it into <b>Amazon S3</b> in your Region. Data is always encrypted."],
+ ["Snowball Edge Storage Optimized","For <b>migrations</b>: <b>210 TB</b> of storage per device, network up to 100 Gbps. Order several devices for petabytes."],
+ ["Snowball Edge Compute Optimized","For <b>edge computing</b> in places with poor connectivity (ships, mines, field sites): lots of vCPUs, runs EC2-compatible instances, with some storage."],
+ ["Into Glacier?","A Snowball job imports into <b>S3</b>, not directly into Glacier. To end up in Glacier, add an S3 <b>lifecycle rule</b> that moves the objects to a Glacier class."],
+ ["🆕 Discontinued devices","<b>Snowcone</b> (the small 8–14 TB device) was discontinued in November 2024, and <b>Snowmobile</b> (the truck) was retired in 2024. Older Snowball Edge models (80 TB) were replaced by the 210 TB model."],
+ ["🆕 No new customers","Since <b>7 November 2025</b>, <b>Snowball Edge is no longer available to new customers</b>; existing customers can keep using it. AWS now points new customers to <b>DataSync</b> (online), <b>AWS Data Transfer Terminal</b> (bring your own drives to an AWS upload site) or partners, and to <b>AWS Outposts</b> for edge computing. The exam may still name Snowball as the offline answer."]],
+ svg:{w:640,h:205,nodes:[{id:"dc",x:10,y:30,w:170,h:50,t:"data center",s:"100s of TB"},{id:"dev",x:235,y:30,w:170,h:50,t:"Snowball Edge",s:"210 TB · shipped",k:"acc"},{id:"s3",x:460,y:30,w:170,h:50,t:"S3 bucket",s:"imported by AWS"},
+  {id:"gl",x:460,y:140,w:170,h:50,t:"Glacier class",s:"via lifecycle rule"},{id:"new",x:10,y:140,w:395,h:50,t:"🆕 no new customers since Nov 2025",s:"use DataSync or Data Transfer Terminal",k:"bad"}],
+  wires:[["dc","dev","copy"],["dev","s3","ship back"],["s3","gl","lifecycle"]]},
+ scope:"A Snow job is ordered in <b>one Region</b>; the device travels to <b>your site</b> and back, and data is imported into an S3 bucket in <b>that Region</b>.",
+ mn:"A SNOWBALL holds TWO-TEN (210 TB) tons of files and rolls into the BUCKET (S3), not straight into the GLACIER; since NOVEMBER (Nov 2025) the snow factory takes no NEW customers, and the little SNOW traffic CONE (Snowcone) melted in 2024."},
+
+{type:"lesson",nav:"Transfer Family",title:"AWS Transfer Family",sub:"SFTP and friends, straight into S3 or EFS.",
+ steps:[
+ ["Context","Partners, banks and old systems send files with <b>SFTP</b>, <b>FTPS</b> or <b>FTP</b>, and business partners exchange documents with <b>AS2</b>. Running your own SFTP server means patching, scaling and storage chores."],
+ ["What","<b>AWS Transfer Family</b> is a managed file-transfer endpoint. Partners keep their existing clients (FileZilla, WinSCP, scripts); the files land directly in <b>Amazon S3</b> or <b>Amazon EFS</b>."],
+ ["Protocols","<b>SFTP</b> (over SSH), <b>FTPS</b> (FTP over TLS), <b>FTP</b> (plain, unencrypted) and <b>AS2</b> (a business-to-business standard with signed receipts). 🆕 <b>Web apps</b> (Dec 2024) add browser-based uploads to S3."],
+ ["FTP is internal only","Plain FTP sends passwords in clear text, so it's allowed only on a <b>VPC endpoint</b> inside your network, never on a public endpoint."],
+ ["Who signs in","Users can be <b>service-managed</b> (SSH keys stored in the service), come from <b>AWS Directory Service</b> (Active Directory), or a <b>custom identity provider</b> through AWS Lambda or API Gateway, like plugging your own auth middleware in."],
+ ["Extras","Managed workflows can process uploads (copy, tag, decrypt, scan). Endpoints run across up to 3 AZs. You pay per hour per protocol enabled plus per GB transferred."]],
+ svg:{w:640,h:205,nodes:[{id:"partner",x:10,y:20,w:180,h:50,t:"partners",s:"SFTP · FTPS · AS2"},{id:"tf",x:235,y:20,w:180,h:50,t:"Transfer Family",s:"managed endpoint",k:"acc"},{id:"s3",x:460,y:20,w:170,h:40,t:"S3"},{id:"efs",x:460,y:100,w:170,h:40,t:"EFS"},
+  {id:"idp",x:235,y:140,w:180,h:50,t:"identity provider",s:"service · AD · Lambda"},{id:"ftp",x:10,y:140,w:180,h:50,t:"FTP (plain)",s:"inside VPC only",k:"bad"}],
+  wires:[["partner","tf","upload"],["tf","s3"],["tf","efs"],["idp","tf","auth"],["ftp","tf"]]},
+ scope:"A Transfer Family server lives in <b>one Region</b>; its endpoint is <b>public</b> or inside <b>one VPC</b> (optionally internet-facing with Elastic IPs). It writes to S3 or EFS in that Region.",
+ mn:"The TRANSFER FAMILY minivan carries SAFE-FTP (SFTP), FTP-SUIT (FTPS) and A-S-TWO twin aces (AS2) straight to the BUCKET or the ELVES (S3, EFS), but plain FTP rides only inside the private garage (VPC only)."},
+
+{type:"tree",nav:"Which service?",title:"Pick the right file, hybrid or transfer service",sub:"Answer the questions; get the service with the reason.",root:{q:"What do you need?",opts:[
+ ["A shared file system in AWS",{q:"Who are the clients?",opts:[["Linux servers, containers or Lambda",{a:"Amazon EFS",why:"NFS, Linux only, elastic size. Regional for HA; One Zone to save money."}],["Windows apps with Active Directory",{a:"FSx for Windows File Server (Multi-AZ for production)",why:"SMB, NTFS ACLs, AD join, DFS Namespaces."}],["HPC or ML on data in S3",{a:"FSx for Lustre (scratch for short jobs, persistent for long)",why:"Parallel file system with lazy loading from S3."}],["Mixed Linux and Windows, or moving NetApp",{a:"FSx for NetApp ONTAP",why:"NFS + SMB + iSCSI on the same data; SnapMirror from on-premises."}],["Moving a ZFS or Linux NFS server",{a:"FSx for OpenZFS",why:"NFS with snapshots and instant clones."}]]}],
+ ["On-premises servers keep running, data in AWS",{q:"What do the servers speak?",opts:[["Files (NFS or SMB), data as S3 objects",{a:"S3 File Gateway",why:"Each file becomes an S3 object; local cache for fast reads."}],["Block disks (iSCSI)",{a:"Volume Gateway: cached (primary in S3) or stored (primary on-prem)",why:"Backups become EBS snapshots."}],["Backup software writing tape",{a:"Tape Gateway",why:"Virtual tape library; archive to Glacier Flexible Retrieval or Deep Archive."}]]}],
+ ["Move a lot of data into AWS",{q:"Is the network fast enough? (1 Gbps ≈ 10 TB/day)",opts:[["Yes, or ongoing sync is needed",{a:"AWS DataSync",why:"Online, scheduled, preserves metadata, into S3, EFS or FSx."}],["No, it would take weeks",{a:"Offline: Snowball Edge (existing customers) or 🆕 Data Transfer Terminal",why:"Ship or carry the data; it's loaded into S3."}]]}],
+ ["Partners upload with SFTP, FTPS, FTP or AS2",{a:"AWS Transfer Family",why:"Managed endpoint into S3 or EFS; FTP only inside a VPC."}]]}},
+
+{type:"numbers",nav:"The numbers",title:"The numbers wall",sub:"Guess, then tap to flip.",cards:[
+ ["Regional","scope","Where EFS lives","Data across 3+ AZs of one Region.","One Zone = 1 AZ."],
+ ["1","per AZ","Mount targets per AZ","One mount target per AZ per file system, in one subnet, with SGs.","All in one VPC."],
+ ["2049","TCP","NFS port","The mount target's SG must allow inbound TCP 2049 from clients.",""],
+ ["25,000","conns","Connections per EFS","Hard limit per file system.",""],
+ ["47.9","TiB","EFS max file size","52,673,613,135,872 bytes.",""],
+ ["50","KiB/s per GiB","Bursting baseline","= 50 MiB/s per TiB stored in Standard.","Burst credits allow more for a while."],
+ ["60","GiB/s","🆕 Elastic max read","Per file system in the largest Regions; 5 GiB/s write.","Other Regions: 20 read / 1 write."],
+ ["1,500","MiB/s","🆕 Per-client max","With Elastic and efs-utils 2.0+; otherwise 500 MiB/s.",""],
+ ["30","days","Default to IA","Files not accessed for 30 days move to Infrequent Access.","Archive default: 90 days."],
+ ["90","days","Archive min duration","EFS Archive has a 90-day minimum storage duration.","Needs Elastic throughput."],
+ ["128","KiB","IA/Archive min billed","Each file in IA or Archive is billed at least 128 KiB.",""],
+ ["15","min","EFS replication RPO","For most file systems after the initial sync.","Replica is read-only."],
+ ["10,000","APs","Access points per EFS","Default quota per file system.",""],
+ ["30","s","FSx Windows failover","Multi-AZ fails over to the standby in under 30 seconds.","Single-AZ recovery ~30 min."],
+ ["32","TiB","Cached volume max","Up to 32 volumes, 1 PiB per gateway.",""],
+ ["16","TiB","Stored volume max","Up to 32 volumes, 512 TiB per gateway.",""],
+ ["10","Gbps","DataSync per task","One task can fill a 10 Gbps link.",""],
+ ["210","TB","Snowball Edge Storage Optimized","Per device; up to 100 Gbps networking.","🆕 No new customers since Nov 2025."],
+ ["10","TB/day","1 Gbps rule of thumb","1 Gbps at full speed ≈ 10.8 TB per day.","100 TB ≈ 10 days on 1 Gbps."]]},
+
+{type:"deep",nav:"Nano facts",title:"Nano facts",sub:"Every small rule, grouped. Open what you need.",groups:[
+ {h:"EFS",items:["NFS v4.0 and v4.1 only; Linux only; Windows clients are not supported.","Pay for storage used (no size to pick); Elastic throughput also bills per GB read and written.","Mount targets: 1 per AZ, in one subnet, with security groups allowing TCP 2049; all mount targets in one VPC.","Mount from other VPCs or accounts via VPC peering or transit gateway; from on-premises via Direct Connect or VPN.","General Purpose performance mode is the default and recommended; Max I/O is previous generation and not allowed with Elastic or One Zone.","Elastic throughput is the default; Provisioned suits steady known load; Bursting scales with data in Standard.","After switching to Provisioned or lowering it, you must wait 24 hours before lowering again or switching away.","Encryption at rest (KMS) is chosen at creation; encryption in transit uses the mount helper with TLS.","Access points enforce a POSIX user, group and root directory per app.","Use the CloudWatch metric PercentIOLimit (CloudWatch: AWS's metrics and alarms service) to see whether a General Purpose file system is near its IOPS limit.","AWS Backup protects EFS; One Zone file systems have automatic backups on by default."]},
+ {h:"EFS storage classes",items:["Standard (SSD, ~1 ms), Infrequent Access and Archive (tens of ms).","Lifecycle defaults: to IA after 30 days without access; to Archive after 90 days; stay in IA or Archive when read unless you choose On first access.","Archive: 90-day minimum storage duration; Elastic throughput only.","IA and Archive: 128 KiB minimum billed size per file; reads cost a per-GB access fee.","Metadata always stays in Standard; the file path never changes."]},
+ {h:"FSx",items:["FSx for Windows: SMB, NTFS ACLs, shadow copies, data deduplication, Active Directory (AWS Managed Microsoft AD or self-managed) required.","FSx for Windows Multi-AZ: two subnets in two AZs; failover and failback each under 30 seconds; recommended for production.","DFS Namespaces group many FSx for Windows shares under one path.","FSx for Lustre: Linux clients; data repository association with S3 (lazy load in, export out).","Lustre scratch: temporary, not replicated, failed servers not replaced; persistent: replicated, self-healing.","🆕 FSx Intelligent-Tiering storage class (Dec 2024): FSx for OpenZFS first, also FSx for Lustre.","FSx for ONTAP: NFS, SMB, iSCSI, NVMe/TCP; SnapMirror, FlexClone, tiering to a capacity pool; Single-AZ or Multi-AZ.","FSx for OpenZFS: NFS v3–v4.2; snapshots and clones; Single-AZ or Multi-AZ; 🆕 S3 Access Points attachable (June 2025).","FSx file systems are never exposed to the public internet; on-premises access is over VPN or Direct Connect."]},
+ {h:"Storage Gateway",items:["Runs as a VM (VMware ESXi, Hyper-V, KVM, Nutanix), a hardware appliance, or an EC2 instance.","S3 File Gateway: NFS v3/v4.1 and SMB v2/v3; 1 file = 1 S3 object; local cache; S3 lifecycle, versioning and replication work on the objects.","🆕 FSx File Gateway: no longer available to new customers.","Volume Gateway: iSCSI; cached (primary in S3, up to 32 TiB per volume) or stored (primary on-prem, up to 16 TiB); backups are EBS snapshots.","Tape Gateway: iSCSI virtual tape library for existing backup software; archived tapes go to S3 Glacier Flexible Retrieval or Deep Archive."]},
+ {h:"DataSync and Transfer Family",items:["DataSync: agent on-premises for NFS, SMB, HDFS or object storage sources; no agent between AWS storage services.","DataSync: schedules, bandwidth limits, TLS, integrity checks, incremental copies; preserves permissions and timestamps.","DataSync destinations: S3 (any class), EFS, all FSx types.","🆕 DataSync Enhanced mode: more parallelism, virtually unlimited files; agentless cross-cloud transfers (2025).","Transfer Family: SFTP, FTPS, FTP, AS2 and 🆕 browser web apps; storage in S3 or EFS.","Transfer Family identity: service-managed, AWS Directory Service, or custom (Lambda or API Gateway). FTP only on a VPC endpoint."]},
+ {h:"Snow Family and choosing",items:["1 Gbps ≈ 10 TB per day; if the transfer would take more than about a week, consider offline transfer.","Snowball Edge imports into S3; use a lifecycle rule to reach Glacier.","Snowball Edge Storage Optimized: 210 TB; Compute Optimized: for edge computing.","🆕 Snowcone discontinued (Nov 2024); Snowmobile retired (2024).","🆕 Snowball Edge closed to new customers on 7 November 2025; alternatives: DataSync, AWS Data Transfer Terminal, partners; AWS Outposts for edge compute.","One-time online migration or ongoing sync: DataSync. On-premises apps that keep running with data in AWS: Storage Gateway."]}]},
+
+{type:"traps",nav:"Trap cards",title:"Trap cards",sub:"Decide true or false, then tap.",cards:[
+ ["EFS","Windows EC2 instances can mount EFS over SMB.","<b>False.</b> EFS is NFS and Linux only. Use FSx for Windows File Server."],
+ ["EFS","You can create two mount targets in the same AZ for one file system.","<b>False.</b> One mount target per AZ per file system."],
+ ["EFS","You must choose the size of an EFS file system when you create it.","<b>False.</b> EFS grows and shrinks automatically."],
+ ["EFS","A One Zone file system keeps your data if its AZ is destroyed.","<b>False.</b> One Zone data may be lost with the AZ. Use Regional for that, or rely on backups."],
+ ["EFS","Max I/O is the recommended performance mode for most file systems.","<b>False.</b> General Purpose is the default and recommended; Max I/O is previous generation."],
+ ["EFS","You can turn on encryption at rest for an existing unencrypted EFS file system.","<b>False.</b> Choose it at creation; otherwise create a new encrypted file system and copy the data."],
+ ["EFS","The EFS Archive class works with any throughput mode.","<b>False.</b> Archive needs Elastic throughput."],
+ ["EFS","An EFS replica can be written to while replication is running.","<b>False.</b> It's read-only until you fail over."],
+ ["FSx","FSx for Lustre scratch file systems replicate your data.","<b>False.</b> Scratch is temporary and not replicated. Use persistent for durability."],
+ ["FSx","FSx for NetApp ONTAP can serve the same data over NFS and SMB.","<b>True.</b> It's multi-protocol: NFS, SMB, iSCSI and NVMe/TCP."],
+ ["Gateway","With stored volumes, the primary copy of the data lives in S3.","<b>False.</b> That's cached volumes. Stored keeps the primary copy on-premises."],
+ ["Gateway","New customers can still create an FSx File Gateway.","<b>False.</b> 🆕 FSx File Gateway is no longer available to new customers."],
+ ["Snow","A Snowball import job can write straight into S3 Glacier Deep Archive.","<b>False.</b> It imports into S3; a lifecycle rule then moves objects to a Glacier class."],
+ ["Transfer","Transfer Family can offer plain FTP on a public internet endpoint.","<b>False.</b> FTP is allowed only on a VPC endpoint."]]},
+
+{type:"triggers",nav:"Exam triggers",title:"Exam triggers",sub:"When the question says this, think that.",items:[
+ ["“Shared file storage for Linux instances in multiple AZs”","Amazon EFS (Regional)"],
+ ["“POSIX-compliant shared storage that scales automatically”","Amazon EFS"],
+ ["“Windows file shares, SMB, Active Directory, NTFS permissions”","FSx for Windows File Server"],
+ ["“High-performance computing, ML training, process data in S3”","FSx for Lustre linked to S3"],
+ ["“Multi-protocol NFS and SMB / migrate NetApp”","FSx for NetApp ONTAP"],
+ ["“Migrate a ZFS-based or Linux NFS file server”","FSx for OpenZFS"],
+ ["“On-premises apps access S3 as files with a local cache”","S3 File Gateway"],
+ ["“On-premises iSCSI volumes backed up to AWS as EBS snapshots”","Volume Gateway (cached or stored)"],
+ ["“Replace physical tape backups without changing backup software”","Tape Gateway"],
+ ["“Migrate or regularly sync NFS/SMB data to S3, EFS or FSx, keep metadata”","AWS DataSync"],
+ ["“Petabytes, slow or no network, ship the data”","Snowball Edge (🆕 existing customers) / Data Transfer Terminal"],
+ ["“Partners upload over SFTP into S3, no servers to manage”","AWS Transfer Family"],
+ ["“Each app must see only its own directory as a fixed user”","EFS access points"],
+ ["“Cheapest EFS for rarely read files”","Lifecycle to EFS IA or Archive"]]}
+],
+mem:[
+ {ch:"Why file storage",f:"Storage Shapes (Block = EBS, one instance, one AZ; Object = S3, HTTP API, Regional; File = EFS/FSx, shared folders mounted by many servers)",m:"A BLOCK of wood (EBS block) fits ONE server in ONE AZ, a BUCKET (S3 object) answers by HTTP mail, and a shared BINDER (file system: EFS/FSx) opens on many desks at once."},
+ {ch:"EFS basics",at:"EFS works with Linux clients only",f:"EFS vs. FSx (EFS = NFS/Linux; FSx Windows = SMB; FSx Lustre = HPC)",m:"ELVES (EFS) love LINUX (Linux/NFS), FOXES (FSx) run WINDOWS (SMB) or SUPERCOMPUTERS (Lustre/HPC)."},
+ {ch:"EFS basics",at:"You never pick a size",f:"EFS Sizing & Billing (no size to pick; grows and shrinks automatically; pay for storage used)",m:"The ELVES' magic book grows a page for every new story and drops pages you tear out (elastic size), and you pay only for pages written (storage used)."},
+ {ch:"EFS basics",at:"Thousands of clients can connect",f:"EFS Connections (up to 25,000 connections per file system)",m:"TWENTY-FIVE THOUSAND (25,000 connections) penguins read the ELVES' book at the same time."},
+ {ch:"Mount targets",at:"You create one mount target per AZ",f:"Mount Targets (1 per AZ per file system; in one subnet; IP on an ENI; all in one VPC)",m:"ONE MOUNTAIN TARGET (1 mount target per AZ) per MOUNTAIN, nailed to ONE SUBMARINE pipe (subnet), wearing ANNIE's badge (ENI), and every mountain is in ONE VALLEY (one VPC)."},
+ {ch:"Mount targets",at:"They must allow inbound",f:"EFS Security Groups (mount target SG must allow inbound NFS TCP 2049 from clients)",m:"The SECURITY GUARD at the mountain target only lets arrows numbered TWO-OH-FOUR-NINE (TCP 2049) through."},
+ {ch:"Regional vs One Zone",at:"stores data redundantly across",f:"Regional vs One Zone (Regional = 3+ AZs, survives AZ loss, 99.99%; One Zone = 1 AZ, cheaper, data may be lost with the AZ, 99.9%)",m:"A REGIONAL choir sings in THREE halls (3+ AZs) at FOUR-NINES volume (99.99%); a ONE-ZONE soloist sings in ONE hall (1 AZ), THREE-NINES (99.9%), and if that hall burns the song is gone."},
+ {ch:"Regional vs One Zone",at:"automatic backups with AWS Backup",f:"One Zone Backups (AWS Backup on by default; restore to any AZ or Region)",m:"The ONE-ZONE soloist carries a BACKUP TAPE recorder that is always ON (automatic AWS Backup)."},
+ {ch:"Performance & throughput",at:"is the default and has the lowest latency",f:"Performance Modes (General Purpose = default, lowest latency, recommended; Max I/O = previous gen, higher latency, not with Elastic or One Zone)",m:"The GENERAL (General Purpose) salutes fastest and leads every army (default, recommended); old MAX-YO-YO (Max I/O) spins slowly and can't join the ELASTIC band or the ONE-ZONE soloist."},
+ {ch:"Performance & throughput",at:"is the default and recommended throughput",f:"Throughput Modes (Elastic = default, spiky, pay per use; Provisioned = fixed MiB/s for steady known load; Bursting = scales with size, credits)",m:"An ELASTIC BAND (Elastic) stretches by itself for SPIKY jumps, PRE-VISION goggles (Provisioned) lock a FIXED speed, and BURSTING balloons (Bursting) grow with the stuff inside."},
+ {ch:"Performance & throughput",at:"a baseline of 50 KiB/s per GiB",f:"Bursting Baseline (50 KiB/s per GiB = 50 MiB/s per TiB in Standard; credits for bursts)",m:"Each GIGANTIC gift (GiB) inflates the BURSTING balloon by FIFTY puffs a second (50 KiB/s per GiB), and saved-up puffs (burst credits) let it pop bigger for a while."},
+ {ch:"Performance & throughput",at:"Elastic now reaches up to",f:"🆕 Elastic Throughput Limits (up to 60 GiB/s read and 5 GiB/s write per file system in large Regions; 1,500 MiB/s per client with efs-utils 2.0+)",m:"The ELASTIC BAND now flings SIXTY (60 GiB/s read) paper planes and catches FIVE (5 GiB/s write), and each penguin can throw FIFTEEN HUNDRED (1,500 MiB/s per client) if it wears the NEW gloves (efs-utils 2.0+)."},
+ {ch:"Storage classes",f:"EFS Storage Classes (Standard = SSD ~1 ms; Infrequent Access and Archive = tens of ms, cheaper storage, per-GB read fee)",m:"The STANDARD bearer runs on SSD sneakers (~1 ms), while the EYE-AH napper (IA) and the ARK keeper (Archive) take tens of seconds to wake and charge a toll to open (per-GB read fee)."},
+ {ch:"Storage classes",f:"EFS Lifecycle Defaults (to IA after 30 days without access; to Archive after 90 days; stays there when read unless On first access)",m:"Idle files take an EYE-AH nap (IA) after THIRTY days and get locked in the ARK (Archive) after NINETY; they stay asleep when touched unless you ring the FIRST-ACCESS bell (back to Standard)."},
+ {ch:"Storage classes",f:"EFS Archive Rules (90-day minimum storage duration; Elastic throughput only; 128 KiB minimum billed per file in IA/Archive)",m:"Once in the ARK (Archive) you pay for NINETY days (90-day minimum), the ark only floats on the ELASTIC river (Elastic only), and even a tiny file pays a ONE-TWO-EIGHT ticket (128 KiB min)."},
+ {ch:"EFS security",at:"You choose it when you create",f:"EFS Encryption (at rest with KMS, chosen only at creation; in transit with TLS via the EFS mount helper)",m:"KISS-ME locks (KMS) can only be fitted on BUILD day (at rest, at creation), and the MOUNT HELPER wraps every page in a TLS tunnel (in transit)."},
+ {ch:"EFS security",at:"is an app-specific door",f:"EFS Access Points (per-app entry: enforce POSIX user/group and root directory; 10,000 per file system)",m:"ACCESS POINTERS (access points) force every visitor to wear badge 1001 (POSIX user) and light up only ONE room (root directory); TEN THOUSAND pointers per book (10,000 per file system)."},
+ {ch:"EFS replication",at:"EFS keeps a recovery point objective",f:"EFS Replication (to the same or another Region, 🆕 or account; RPO 15 min; destination read-only until failover)",m:"REPLICANT robots (replication) copy the book to a far library every FIFTEEN minutes (RPO 15 min), and the copy stays under GLASS (read-only) until the alarm rings (failover)."},
+ {ch:"FSx for Windows",at:"It joins Active Directory",f:"FSx for Windows File Server (SMB; NTFS ACLs; shadow copies; dedup; joins AWS Managed Microsoft AD or self-managed AD)",m:"FOXES (FSx) run WINDOWS: a fox in a suit dances the SAMBA (SMB) with the ACTIVE DIRECTOR (Active Directory), keeping SHADOW copies of every step."},
+ {ch:"FSx for Windows",at:"one file server, cheaper",f:"FSx Windows Single-AZ vs Multi-AZ (Single-AZ: 1 server, ~30 min recovery; Multi-AZ: active + standby in 2 AZs, sync copy, failover under 30 s)",m:"A SINGLE fox takes THIRTY minutes to get up after a fall (Single-AZ), but TWIN foxes in TWO dens (Multi-AZ) swap places in under THIRTY seconds (failover < 30 s)."},
+ {ch:"FSx for Windows",at:"groups shares from many",f:"DFS Namespaces (one path in front of many FSx for Windows shares)",m:"DIFFERENT FOXES' SHELTERS (DFS) share ONE street address (one namespace path)."},
+ {ch:"FSx for Lustre",at:"links a folder to an",f:"FSx for Lustre + S3 (data repository association; lazy load on first read; export back to S3)",m:"A LUSTROUS gold fox (Lustre) borrows books from the S3 BUCKET only when a page is opened (lazy load) and returns its notes to the bucket (export)."},
+ {ch:"FSx for Lustre",at:"file systems are for temporary",f:"Lustre Scratch vs Persistent (scratch = temporary, not replicated, cheapest, 200 MB/s per TiB baseline; persistent = replicated, long-term, self-healing)",m:"SCRATCH paper (scratch) is cheap and tossed when torn (not replicated), while the PERSISTENT parrot (persistent) repeats everything twice (replicated) and never forgets."},
+ {ch:"FSx for Lustre",at:"Since December 2024",f:"🆕 FSx Intelligent-Tiering (Dec 2024; FSx for OpenZFS and Lustre; auto-tiers cold data, no size to pick)",m:"Since DECEMBER (Dec 2024) a CLEVER TIER-LADDER (Intelligent-Tiering) carries cold boxes down to the cheap basement by itself."},
+ {ch:"ONTAP & OpenZFS",at:"multi-protocol: NFS, SMB",f:"FSx for NetApp ONTAP (multi-protocol NFS, SMB, iSCSI, NVMe/TCP; Linux, Windows, macOS; SnapMirror, FlexClone, capacity pool tiering)",m:"ON-TAP (ONTAP) is a magic wand that speaks NIFTY, SAMBA and I-SKY (NFS, SMB, iSCSI) with ONE TAP, MIRRORS itself to far towns (SnapMirror) and clones in a FLASH (FlexClone)."},
+ {ch:"ONTAP & OpenZFS",at:"runs the open-source ZFS",f:"FSx for OpenZFS (NFS v3–v4.2; snapshots and instant clones; move ZFS/Linux NAS; 🆕 S3 Access Points June 2025)",m:"OPEN ZEBRAS (OpenZFS) gallop only on the NIFTY savanna (NFS), clone themselves instantly (clones), and since JUNE (June 2025) they also answer BUCKET calls (S3 Access Points)."},
+ {ch:"Storage Gateway",at:"is a hybrid service",f:"Storage Gateway Deployment (VM on-premises on VMware/Hyper-V/KVM/Nutanix, hardware appliance, or EC2)",m:"STORAGE GUARDS (Storage Gateway) are VIRTUAL guards (VM) who can stand in your lobby, arrive as a HARDWARE robot, or guard from the cloud (EC2)."},
+ {ch:"Storage Gateway",at:"This chapter covers the file type",f:"Storage Gateway (File = S3/SMB/NFS, Volume = iSCSI/EBS, Tape = VTL/Glacier)",m:"STORAGE GUARDS (Storage Gateway) sort FILES (S3 File GW), block VOLUMES (iSCSI Volume GW), and old VHS TAPES (Tape GW / Glacier)."},
+ {ch:"Storage Gateway",at:"Local servers mount a share",f:"S3 File Gateway (NFS v3/v4.1 or SMB v2/v3; 1 file = 1 S3 object; local cache for low latency)",m:"The FILE GUARD takes NIFTY or SAMBA envelopes (NFS/SMB), posts each as ONE parcel (1 file = 1 object) into the BUCKET, and keeps copies of recent mail on the lobby shelf (local cache)."},
+ {ch:"Storage Gateway",at:"FSx File Gateway",f:"🆕 FSx File Gateway (no longer available to new customers; existing customers continue)",m:"The FOX-FILE GUARD (FSx File Gateway) has a CLOSED sign for NEW visitors, though old friends still get in (existing customers only)."},
+ {ch:"Volume & Tape Gateway",at:"the primary copy lives in S3",f:"Cached Volumes (primary data in S3; recent data cached on-prem; 1 GiB–32 TiB per volume; 32 volumes; 1 PiB per gateway)",m:"CASHED volumes (cached) keep the MONEY in the S3 BANK (primary in S3) and only pocket change at home (cache), up to THIRTY-TWO (32 TiB) coins per pocket."},
+ {ch:"Volume & Tape Gateway",at:"the primary copy stays on-premises",f:"Stored Volumes (primary data on-prem; async backup to AWS; up to 16 TiB per volume; 32 volumes; 512 TiB per gateway)",m:"STORED volumes keep the whole STORE at home (primary on-prem) and mail a LATE copy to the cloud (async backup), up to SIXTEEN (16 TiB) shelves each."},
+ {ch:"Volume & Tape Gateway",at:"Both take point-in-time backups",f:"Volume Gateway Backups (point-in-time EBS snapshots stored in S3; restore to a gateway or create an EBS volume)",m:"Both volume guards take EVERYBODY'S BUS photos (EBS snapshots) that can be turned back into a bus in the cloud (new EBS volume)."},
+ {ch:"Volume & Tape Gateway",at:"is a virtual tape library",f:"Tape Gateway (iSCSI virtual tape library; works with existing backup software; archived tapes go to Glacier Flexible Retrieval or Deep Archive)",m:"Old VHS TAPES (Tape Gateway) live in a VIRTUAL library (VTL), and EJECTED tapes slide down to the GLACIER or the DEEP-sea archive (Glacier Flexible / Deep Archive)."},
+ {ch:"DataSync",f:"AWS DataSync (online transfer; agent on-prem for NFS/SMB/HDFS/object; scheduled sync; TLS; integrity checks; to S3, EFS, FSx; preserves metadata)",m:"A DATA SINK (DataSync) pipe with a PLUMBER AGENT (agent) at the far end pumps files on a TIMER (scheduled sync) into BUCKETS, ELVES or FOXES (S3, EFS, FSx), keeping every name tag (metadata) attached."},
+ {ch:"DataSync",f:"DataSync Speed & Agentless Cases (one task up to 10 Gbps; no agent between AWS storage services; 🆕 Enhanced mode, agentless cross-cloud)",m:"One DATA SINK pipe gushes TEN (10 Gbps), needs NO PLUMBER between cloud tanks (AWS to AWS), and the NEW ENHANCED pump (Enhanced mode) pulls from other clouds with no plumber at all."},
+ {ch:"Snow Family",at:"Network math first",f:"Network Transfer Rule (1 Gbps ≈ 10 TB per day at full speed)",m:"ONE GIANT BALLOON PIPE (1 Gbps) fills TEN TRUCKS a day (≈10 TB/day)."},
+ {ch:"Snow Family",at:"For migrations: 210 TB",f:"Snowball Edge Storage Optimized vs Compute Optimized (Storage = 210 TB for migration; Compute = edge computing with EC2-compatible instances)",m:"The STORAGE SNOWBALL carries TWO-TEN tons (210 TB) of boxes, while the COMPUTE SNOWBALL carries a tiny computer lab to ships and mines (edge computing)."},
+ {ch:"Snow Family",at:"A Snowball job imports into",f:"Snowball Import Target (imports into S3, not Glacier; use a lifecycle rule to reach Glacier)",m:"The SNOWBALL always rolls into the BUCKET (S3) first, and only a LIFE-CYCLE bike (lifecycle rule) rides it up to the GLACIER."},
+ {ch:"Snow Family",at:"Since 7 November 2025",f:"🆕 Snow Family Status (Snowcone discontinued Nov 2024; Snowmobile retired 2024; Snowball Edge closed to new customers 7 Nov 2025; alternatives DataSync, Data Transfer Terminal, Outposts)",m:"The SNOW traffic CONE (Snowcone) melted in NOVEMBER 2024, the SNOW TRUCK (Snowmobile) parked for good, and on the SEVENTH of NOVEMBER 2025 the SNOWBALL factory closed to NEW kids, who now use the DATA SINK (DataSync) or fly to the airport TERMINAL (Data Transfer Terminal)."},
+ {ch:"Transfer Family",at:"SFTP (over SSH), FTPS",f:"AWS Transfer Family (SFTP, FTPS, FTP, AS2, 🆕 web apps; into S3 or EFS; FTP only on a VPC endpoint)",m:"The TRANSFER FAMILY minivan carries SAFE-FTP (SFTP), FTP-SUIT (FTPS) and A-S-TWO twin aces (AS2) straight to the BUCKET or the ELVES (S3, EFS), but plain FTP rides only inside the private garage (VPC only)."},
+ {ch:"Transfer Family",at:"Users can be service-managed",f:"Transfer Family Identity (service-managed SSH keys, AWS Directory Service, or custom IdP via Lambda/API Gateway)",m:"Minivan passengers show a HOUSE pass (service-managed), an ACTIVE DIRECTOR pass (Directory Service), or a CUSTOM LAMB-DA ticket (Lambda/API Gateway)."},
+ {ch:"The numbers",at:"EFS max file size",f:"EFS Max File Size (47.9 TiB)",m:"The biggest scroll the ELVES can store is FORTY-SEVEN-point-NINE (47.9 TiB) miles long."},
+ {ch:"Nano facts",at:"After switching to Provisioned",f:"Provisioned Throughput Cooldown (after switching to Provisioned or lowering it, wait 24 hours to lower again or switch away)",m:"Once you put on the PRE-VISION goggles (Provisioned), they stay glued for TWENTY-FOUR hours (24 h before lowering or switching)."}
+],
+quiz:[
+ {q:"Which protocol do clients use to mount Amazon EFS?",o:["NFS (v4.0 and v4.1)","SMB","iSCSI","HTTP REST API"],a:0,e:"EFS is an NFS file system.",
+  r:{q:"A Linux admin adds an EFS file system to /etc/fstab. Which network file protocol will the mount use?",o:["NFS","SMB","FTP","Lustre"],a:0,e:"EFS speaks NFS v4.x; SMB is for Windows shares."}},
+ {q:"Which client operating systems does Amazon EFS support?",o:["Linux only","Windows only","Linux and Windows","Any OS with a web browser"],a:0,e:"Using EFS with Microsoft Windows isn't supported.",
+  r:{q:"A team wants Windows Server instances to share a folder. Why is EFS the wrong choice?",o:["EFS supports Linux clients only","EFS is limited to one AZ","EFS can't hold more than 1 TB","EFS needs a Storage Gateway"],a:0,e:"Windows shares need FSx for Windows File Server."}},
+ {q:"Where does a Regional EFS file system store its data?",o:["Across multiple (3+) AZs in one Region","In one AZ only","In every Region","On the EC2 instance's disk"],a:0,e:"Regional = redundant across AZs in one Region.",
+  r:{q:"An AZ goes down. Linux servers in the other AZs use a Regional EFS file system. What happens to the data?",o:["It stays available from the other AZs","It's lost","It becomes read-only","It moves to another Region"],a:0,e:"Regional file systems survive the loss of an AZ."}},
+ {q:"How many EFS mount targets can one file system have in a single AZ?",o:["1","2","One per subnet","Unlimited"],a:0,e:"Exactly one per AZ; instances in other subnets of that AZ share it.",
+  r:{q:"An AZ has three private subnets with EC2 instances that mount EFS. How many mount targets do you create in that AZ?",o:["One, in one of the subnets","Three, one per subnet","None, EFS needs no mount targets","Two, for redundancy"],a:0,e:"The limit is one mount target per AZ per file system."}},
+ {q:"EC2 instances can't mount EFS; the mount command hangs. What should you check first?",o:["The mount target's security group allows inbound TCP 2049 from the instances","The S3 bucket policy","The instance's EBS volume type","The IAM password policy"],a:0,e:"NFS uses port 2049; the mount target's SG must allow it.",
+  r:{q:"Which rule must a mount target's security group have so clients can mount EFS?",o:["Inbound NFS (TCP 2049) from the clients","Inbound HTTPS (443) from anywhere","Outbound SSH (22)","Inbound RDP (3389)"],a:0,e:"Port 2049 is NFS."}},
+ {q:"What's the main risk of an EFS One Zone file system?",o:["Data may be lost if that one AZ is lost","It can't be mounted by more than one instance","It doesn't support encryption","It's limited to 1 GiB"],a:0,e:"One Zone stores data in a single AZ: cheaper, but not AZ-resilient.",
+  r:{q:"Why is EFS One Zone cheaper than Regional?",o:["It stores data in one AZ instead of 3+ AZs","It uses HDDs only","It has no snapshots","It's read-only"],a:0,e:"Fewer copies across AZs, lower price, AZ-loss risk."}},
+ {q:"Which EFS performance mode does AWS recommend for all file systems?",o:["General Purpose","Max I/O","Provisioned","Bursting"],a:0,e:"General Purpose is the default with the lowest latency; Max I/O is previous generation.",
+  r:{q:"A guide suggests Max I/O for a new EFS file system with Elastic throughput. What's wrong?",o:["Max I/O isn't supported with Elastic throughput, and General Purpose is recommended","Max I/O is the only mode for Elastic","Max I/O is required for Linux","Nothing, it's the default"],a:0,e:"Max I/O can't be used with Elastic or One Zone."}},
+ {q:"Which EFS throughput mode fits spiky, unpredictable workloads best?",o:["Elastic","Provisioned","Bursting","Max I/O"],a:0,e:"Elastic scales automatically and you pay per use; it's the default.",
+  r:{q:"A file system is idle most of the day, then gets sudden heavy traffic at random times. Which throughput mode?",o:["Elastic","Provisioned at the peak rate","Bursting on a tiny file system","General Purpose"],a:0,e:"Elastic suits a low average-to-peak ratio. General Purpose is a performance mode, not a throughput mode."}},
+ {q:"With Bursting throughput, what decides the baseline throughput?",o:["The amount of data stored in EFS Standard (50 KiB/s per GiB)","A fixed MiB/s you choose","The number of mount targets","The instance type of the clients"],a:0,e:"Bursting scales with size; small file systems rely on burst credits.",
+  r:{q:"A 50 GiB EFS file system on Bursting throughput is slow after a busy hour. Why?",o:["Its baseline is small and its burst credits ran out","It has too many mount targets","Its security group blocks 2049","Bursting only works on One Zone"],a:0,e:"Baseline = 50 KiB/s per GiB; credits run out. Switch to Elastic."}},
+ {q:"Which EFS storage class is the cheapest for files read a few times a year or less?",o:["EFS Archive","EFS Infrequent Access","EFS Standard","EFS One Zone Standard"],a:0,e:"Archive is for data read a few times a year or less.",
+  r:{q:"What must be true of a file system to use the EFS Archive storage class?",o:["It uses Elastic throughput","It uses Max I/O","It's a One Zone file system","It has no access points"],a:0,e:"Archive is supported only with Elastic throughput."}},
+ {q:"By default, after how long without access does an EFS lifecycle policy move a file to Infrequent Access?",o:["30 days","7 days","90 days","365 days"],a:0,e:"Default to IA is 30 days; to Archive is 90 days.",
+  r:{q:"With default lifecycle settings, a file nobody opens for 40 days is in which class?",o:["Infrequent Access","Standard","Archive","Deleted"],a:0,e:"Past 30 days it's IA; Archive by default only after 90 days."}},
+ {q:"What is the minimum storage duration charge for EFS Archive?",o:["90 days","30 days","180 days","No minimum"],a:0,e:"Archive has a 90-day minimum storage duration.",
+  r:{q:"A file moves into EFS Archive and is deleted 10 days later. How long are you billed for?",o:["90 days","10 days","30 days","180 days"],a:0,e:"Deleting early still costs the 90-day minimum."}},
+ {q:"When can you turn on encryption at rest for an EFS file system?",o:["Only when you create it","Any time, with one click","Only after taking a backup","Only for One Zone file systems"],a:0,e:"To encrypt an existing unencrypted file system, create a new encrypted one and copy the data.",
+  r:{q:"An old EFS file system was created without encryption at rest. Auditors require encryption. What do you do?",o:["Create a new encrypted file system and copy the data (e.g. with DataSync)","Enable encryption on the existing file system","Add a security group rule","Turn on TLS in the mount options"],a:0,e:"At-rest encryption is set at creation. TLS only covers data in transit."}},
+ {q:"What does an EFS access point do?",o:["Forces a POSIX user/group and a root directory for every client that uses it","Adds a mount target in another AZ","Copies the file system to another Region","Opens the file system to the internet"],a:0,e:"Each app gets its own folder and identity.",
+  r:{q:"Several container apps share one EFS file system. Each must see only its own folder and write as a fixed user. What do you use?",o:["One EFS access point per app","One mount target per app","One file system per AZ","Max I/O performance mode"],a:0,e:"Access points enforce a root directory and POSIX identity."}},
+ {q:"What recovery point objective does EFS replication target for most file systems?",o:["15 minutes","1 second","24 hours","1 hour"],a:0,e:"After the initial sync, EFS replication aims for an RPO of 15 minutes.",
+  r:{q:"During EFS replication, what can applications do on the destination file system?",o:["Read only, until you fail over","Read and write","Nothing, it's hidden","Write only"],a:0,e:"The replica is read-only while replication runs."}},
+ {q:"Which protocol does FSx for Windows File Server use?",o:["SMB","NFS only","iSCSI only","Lustre"],a:0,e:"It's a Windows file server: SMB, NTFS ACLs, Active Directory.",
+  r:{q:"What must FSx for Windows File Server join so users sign in with their company accounts?",o:["Active Directory (AWS Managed Microsoft AD or self-managed)","An S3 bucket","An EFS access point","A Storage Gateway"],a:0,e:"FSx for Windows integrates with Active Directory."}},
+ {q:"How does a Multi-AZ FSx for Windows File Server file system handle an AZ failure?",o:["It fails over automatically to the standby file server in the other AZ, usually in under 30 seconds","It restores from backup in about 30 minutes","It needs a manual DNS change","It can't survive an AZ failure"],a:0,e:"Multi-AZ has an active and a standby server in two AZs.",
+  r:{q:"A production Windows file share must keep working if an AZ fails. Which FSx for Windows deployment type?",o:["Multi-AZ","Single-AZ 1","Single-AZ 2","Scratch"],a:0,e:"Single-AZ has about 30 minutes of downtime during recovery."}},
+ {q:"What do DFS Namespaces add to FSx for Windows File Server?",o:["One shared path that groups shares from many file systems","Encryption at rest","Linux NFS support","Replication to S3"],a:0,e:"DFS Namespaces put many shares behind one namespace.",
+  r:{q:"Users must reach shares on five FSx for Windows file systems through one path. Which feature?",o:["DFS Namespaces","EFS access points","S3 File Gateway","SnapMirror"],a:0,e:"DFS Namespaces unify the paths."}},
+ {q:"Which workload is FSx for Lustre built for?",o:["HPC and machine learning that need very high throughput, often on S3 data","Windows home folders","Static website hosting","Tape backups"],a:0,e:"Lustre is the parallel file system of supercomputers.",
+  r:{q:"How does FSx for Lustre work with an S3 bucket linked by a data repository association?",o:["Files appear at once and their content is lazy-loaded from S3 on first read; results can be exported back","It copies S3 to EBS","It turns S3 into SMB shares","It deletes objects after reading"],a:0,e:"S3 is the durable store; Lustre is the fast working copy."}},
+ {q:"What's the key difference between FSx for Lustre scratch and persistent file systems?",o:["Scratch isn't replicated and is for temporary jobs; persistent is replicated for long-term use","Scratch is Multi-Region","Persistent is read-only","Scratch supports Windows"],a:0,e:"Scratch is cheapest but data doesn't survive server failures.",
+  r:{q:"A 6-hour ML training job reads a dataset from S3 and writes results back to S3. The cheapest FSx for Lustre option?",o:["Scratch file system","Persistent SSD","Persistent HDD","Multi-AZ persistent"],a:0,e:"Short, re-creatable work fits scratch."}},
+ {q:"Which FSx type serves the same data over NFS, SMB and iSCSI?",o:["FSx for NetApp ONTAP","FSx for OpenZFS","FSx for Lustre","FSx for Windows File Server"],a:0,e:"ONTAP is multi-protocol.",
+  r:{q:"Linux and Windows users must edit the same files, and a database needs block storage from the same system. Which service?",o:["FSx for NetApp ONTAP","Amazon EFS","FSx for Lustre","S3 File Gateway"],a:0,e:"ONTAP gives NFS, SMB and iSCSI from one file system."}},
+ {q:"Which protocol does FSx for OpenZFS use to serve files?",o:["NFS","SMB","iSCSI","AS2"],a:0,e:"OpenZFS serves NFS v3–v4.2, with snapshots and clones.",
+  r:{q:"A team runs a Linux ZFS file server and wants a managed AWS version with snapshots and instant clones. Which service?",o:["FSx for OpenZFS","FSx for Windows File Server","Amazon EFS One Zone","Tape Gateway"],a:0,e:"FSx for OpenZFS keeps ZFS features."}},
+ {q:"How is AWS Storage Gateway deployed?",o:["As a VM on-premises (or a hardware appliance or EC2 instance) connected to AWS storage","As an S3 bucket setting","As an EFS mount target","As a Lambda function only"],a:0,e:"It's a hybrid service: a local gateway in front of AWS storage.",
+  r:{q:"What makes Storage Gateway a hybrid service?",o:["A local appliance serves on-premises apps while the data is stored in AWS","It runs in two Regions","It mixes HDD and SSD","It uses both IAM and SCPs"],a:0,e:"Local protocols on one side, AWS storage on the other."}},
+ {q:"With S3 File Gateway, how are files stored in AWS?",o:["Each file becomes one object in an S3 bucket","As blocks in EBS volumes","As virtual tapes","In an EFS file system"],a:0,e:"1 file = 1 object, readable by cloud apps with the S3 API.",
+  r:{q:"On-premises apps write files over NFS to S3 File Gateway. How can a Lambda function in AWS read those files?",o:["Directly as S3 objects","Only by mounting the gateway","Only after restoring an EBS snapshot","It can't"],a:0,e:"The files are ordinary objects in the bucket."}},
+ {q:"What is the current status of Amazon FSx File Gateway?",o:["No longer available to new customers; existing customers can keep using it","Available to everyone with no changes","Replaced by Tape Gateway","Only available on Snowball"],a:0,e:"🆕 AWS closed FSx File Gateway to new customers.",
+  r:{q:"A new AWS customer wants an on-premises cache for FSx for Windows File Server shares. What's true?",o:["FSx File Gateway isn't offered to new customers","FSx File Gateway is the standard choice","Use Tape Gateway instead","Use EFS access points"],a:0,e:"AWS recommends accessing FSx for Windows directly instead."}},
+ {q:"In Volume Gateway, where is the primary copy of data for cached volumes?",o:["In Amazon S3, with recent data cached on-premises","On-premises, backed up to S3","In an EFS file system","On a Snowball device"],a:0,e:"Cached = primary in S3; stored = primary on-premises.",
+  r:{q:"A company wants low-latency access to its whole dataset on-premises, with asynchronous backups to AWS. Which Volume Gateway mode?",o:["Stored volumes","Cached volumes","Tape Gateway","S3 File Gateway"],a:0,e:"Stored volumes keep the full dataset locally."}},
+ {q:"What is the maximum size of a stored volume in Volume Gateway?",o:["16 TiB","32 TiB","64 TiB","1 PiB"],a:0,e:"Stored: up to 16 TiB; cached: up to 32 TiB.",
+  r:{q:"What is the maximum size of a cached volume in Volume Gateway?",o:["32 TiB","16 TiB","5 TiB","512 TiB"],a:0,e:"Cached volumes go up to 32 TiB each."}},
+ {q:"In what form does Volume Gateway store point-in-time backups?",o:["EBS snapshots","S3 Glacier tapes","EFS replicas","AMIs only"],a:0,e:"Snapshots can restore a gateway volume or become an EBS volume for EC2.",
+  r:{q:"After an on-premises outage, you need the data from a Volume Gateway on an EC2 instance. What do you do?",o:["Create an EBS volume from the gateway's snapshot and attach it","Mount the gateway over NFS from EC2","Order a Snowball","Restore a virtual tape"],a:0,e:"Volume Gateway snapshots are EBS snapshots."}},
+ {q:"Where do archived virtual tapes from Tape Gateway go?",o:["S3 Glacier Flexible Retrieval or S3 Glacier Deep Archive","EBS snapshots","An EFS Archive class","A Snowball Edge"],a:0,e:"Tape Gateway is a virtual tape library backed by S3 and Glacier.",
+  r:{q:"What does Tape Gateway present to backup software?",o:["A virtual tape library over iSCSI","An NFS share","An S3 API endpoint","An SFTP server"],a:0,e:"Existing tape-based backup software keeps working."}},
+ {q:"What does AWS DataSync need to copy data from an on-premises NFS server?",o:["A DataSync agent deployed near the source","A Snowball device","A Tape Gateway","An EFS access point"],a:0,e:"The agent reads local storage and sends data over TLS.",
+  r:{q:"Which DataSync feature lets you sync an on-premises share to AWS every night without scripts?",o:["Task scheduling","Lifecycle policies","DFS Namespaces","Lazy loading"],a:0,e:"DataSync tasks can run on a schedule."}},
+ {q:"Which destinations can AWS DataSync write to?",o:["Amazon S3, Amazon EFS and Amazon FSx","Only Amazon S3","Only EBS volumes","Only Snowball devices"],a:0,e:"DataSync covers S3 (any class), EFS and all FSx types.",
+  r:{q:"What does DataSync preserve when copying between file systems?",o:["File metadata such as permissions, ownership and timestamps","Only file names","Nothing but the data","The source server's IP address"],a:0,e:"Metadata is kept, unlike a plain object upload."}},
+ {q:"How much storage does a Snowball Edge Storage Optimized device hold?",o:["210 TB","8 TB","80 PB","1 PB"],a:0,e:"The current Storage Optimized model has 210 TB.",
+  r:{q:"About how many Snowball Edge Storage Optimized devices do you need for 600 TB?",o:["3","1","30","300"],a:0,e:"210 TB each: 3 devices give 630 TB."}},
+ {q:"What changed for the AWS Snow Family in November 2025?",o:["Snowball Edge became unavailable to new customers","Snowball Edge doubled its capacity","Snowcone was relaunched","Snowmobile became available in every Region"],a:0,e:"🆕 Since 7 Nov 2025, no Snow devices for new customers; Snowcone ended in 2024.",
+  r:{q:"Which offline option does AWS now point new customers to instead of Snowball Edge?",o:["AWS Data Transfer Terminal","Snowcone","Snowmobile","Tape Gateway"],a:0,e:"Data Transfer Terminal is a physical upload site; DataSync for online."}},
+ {q:"A Snowball Edge import job finishes. Where is the data?",o:["In an S3 bucket; a lifecycle rule can move it to Glacier","Directly in S3 Glacier Deep Archive","On an EBS volume","In an EFS file system"],a:0,e:"Snowball imports into S3.",
+  r:{q:"Data shipped on Snowball must end up in S3 Glacier Deep Archive. How?",o:["Import into S3, then use a lifecycle rule to transition to Deep Archive","Choose Deep Archive as the Snowball target","Copy it with Tape Gateway","Use EFS Archive"],a:0,e:"No direct import into Glacier classes."}},
+ {q:"Which protocols does AWS Transfer Family support?",o:["SFTP, FTPS, FTP and AS2","Only HTTP","NFS and SMB","iSCSI only"],a:0,e:"Transfer Family also offers browser web apps (🆕).",
+  r:{q:"Which storage services can AWS Transfer Family write uploaded files to?",o:["Amazon S3 and Amazon EFS","Amazon EBS only","Amazon RDS","FSx for Lustre only"],a:0,e:"S3 or EFS."}},
+ {q:"About how long does it take to send 100 TB over a 1 Gbps link at full speed?",o:["About 10 days","About 10 hours","About 1 day","About 100 days"],a:0,e:"1 Gbps ≈ 10 TB per day.",
+  r:{q:"Using the 1 Gbps ≈ 10 TB/day rule, how much can a fully used 10 Gbps link move per day?",o:["About 100 TB","About 10 TB","About 1 TB","About 1 PB"],a:0,e:"10× the bandwidth, 10× the data."}},
+ {q:"Linux web servers in an Auto Scaling group across 3 AZs must share uploaded images with no capacity planning. What's best?",o:["Amazon EFS (Regional) mounted on every instance","One EBS volume attached to every instance","FSx for Windows File Server","Instance store on each server"],a:0,e:"Shared, Linux, multi-AZ, elastic: EFS.",
+  r:{q:"Containers on several hosts in different AZs need the same POSIX folder that grows automatically. Which service?",o:["Amazon EFS","Amazon EBS","S3 Glacier Deep Archive","Tape Gateway"],a:0,e:"EBS is one instance, one AZ; EFS is shared and Regional."}},
+ {q:"A .NET app on Windows EC2 instances needs a highly available shared drive with Active Directory permissions. What fits?",o:["FSx for Windows File Server, Multi-AZ","Amazon EFS One Zone","FSx for Lustre scratch","S3 with a bucket policy"],a:0,e:"SMB + AD + HA = FSx for Windows Multi-AZ.",
+  r:{q:"A company moves Windows file servers with NTFS permissions to AWS and needs automatic failover between AZs. Which service and option?",o:["FSx for Windows File Server with Multi-AZ","EFS Regional","FSx for OpenZFS Single-AZ","S3 File Gateway"],a:0,e:"Multi-AZ fails over in under 30 seconds."}},
+ {q:"Genomics jobs on hundreds of Linux nodes must read a 200 TB dataset from S3 with sub-millisecond latency, then write results back to S3. What's best?",o:["FSx for Lustre linked to the S3 bucket","Amazon EFS with Bursting throughput","FSx for Windows File Server","Volume Gateway cached volumes"],a:0,e:"Lustre is built for HPC and integrates with S3.",
+  r:{q:"An ML team wants a parallel file system that presents S3 training data as files to many GPU instances. Which service?",o:["FSx for Lustre","S3 File Gateway","Tape Gateway","AWS Transfer Family"],a:0,e:"Lustre plus a data repository association."}},
+ {q:"On-premises apps write files over SMB. The company wants those files in S3 for analytics, with fast local access to recent files. What's best?",o:["S3 File Gateway","Snowball Edge","Volume Gateway stored volumes","EFS replication"],a:0,e:"Files become S3 objects; the local cache keeps recent data fast.",
+  r:{q:"Which service lets on-premises NFS clients store files as S3 objects while keeping a local cache?",o:["S3 File Gateway","DataSync","FSx for Lustre","Transfer Family"],a:0,e:"DataSync copies data; it doesn't serve a live share to clients."}},
+ {q:"A company must migrate 50 TB from an on-premises NAS to Amazon EFS over a 10 Gbps Direct Connect link, keep file permissions, then sync changes weekly until cutover. What's best?",o:["AWS DataSync with a scheduled task","Snowball Edge","S3 File Gateway","AWS Transfer Family"],a:0,e:"Online, scheduled, preserves metadata, writes to EFS.",
+  r:{q:"Which service is best for a one-time online migration of millions of files from an SMB share to FSx for Windows, keeping ACLs?",o:["AWS DataSync","Tape Gateway","Snowcone","EFS lifecycle management"],a:0,e:"DataSync preserves Windows ACLs and verifies the copy."}},
+ {q:"External partners upload daily files with SFTP. The company wants them in S3 without managing servers. What's best?",o:["AWS Transfer Family with an SFTP endpoint backed by S3","An EC2 instance running an SFTP daemon","S3 File Gateway","AWS DataSync"],a:0,e:"Managed SFTP straight into S3; partners keep their clients.",
+  r:{q:"A retailer exchanges B2B documents with suppliers over AS2 and wants them stored in S3. Which service?",o:["AWS Transfer Family","Storage Gateway","Amazon EFS","FSx for NetApp ONTAP"],a:0,e:"Transfer Family supports AS2."}},
+ {q:"A company's backup software writes to an on-premises tape library. They want to stop handling physical tapes without changing the software. What's best?",o:["Tape Gateway","S3 File Gateway","Volume Gateway cached volumes","Snowball Edge"],a:0,e:"A virtual tape library the software already understands.",
+  r:{q:"Which service lets existing backup applications archive to S3 Glacier Deep Archive using virtual tapes?",o:["Tape Gateway","DataSync","FSx for Lustre","EFS Archive"],a:0,e:"Ejected virtual tapes go to Glacier Flexible Retrieval or Deep Archive."}},
+ {q:"A company runs NetApp storage on-premises and wants to replicate volumes to AWS with the same tools, serving NFS and SMB clients. What's best?",o:["FSx for NetApp ONTAP with SnapMirror","Amazon EFS with replication","FSx for Lustre","Volume Gateway stored volumes"],a:0,e:"Same ONTAP features, multi-protocol.",
+  r:{q:"Which AWS service supports NetApp SnapMirror for replicating from an on-premises NetApp system?",o:["FSx for NetApp ONTAP","FSx for OpenZFS","Amazon EFS","AWS DataSync agent"],a:0,e:"SnapMirror is an ONTAP feature."}}
+],
+checked:"Dec 2026",
+sources:[["EFS quotas","https://docs.aws.amazon.com/efs/latest/ug/limits.html"],["EFS performance","https://docs.aws.amazon.com/efs/latest/ug/performance.html"],["EFS features and storage classes","https://docs.aws.amazon.com/efs/latest/ug/features.html"],["EFS lifecycle management","https://docs.aws.amazon.com/efs/latest/ug/lifecycle-management-efs.html"],["EFS replication","https://docs.aws.amazon.com/efs/latest/ug/efs-replication.html"],["FSx for Windows Single-AZ and Multi-AZ","https://docs.aws.amazon.com/fsx/latest/WindowsGuide/high-availability-multiAZ.html"],["FSx for Lustre deployment types","https://docs.aws.amazon.com/fsx/latest/LustreGuide/using-fsx-lustre.html"],["FSx for NetApp ONTAP","https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/what-is-fsx-ontap.html"],["FSx Intelligent-Tiering (Dec 2024)","https://aws.amazon.com/about-aws/whats-new/2024/12/amazon-fsx-intelligent-tiering-storage-class-fsx"],["FSx for OpenZFS S3 access (Jun 2025)","https://aws.amazon.com/about-aws/whats-new/2025/06/amazon-fsx-openzfs-amazon-s3-access"],["S3 File Gateway","https://docs.aws.amazon.com/filegateway/latest/files3/what-is-file-s3.html"],["FSx File Gateway availability","https://docs.aws.amazon.com/filegateway/latest/filefsxw/what-is-file-fsxw.html"],["Volume Gateway","https://docs.aws.amazon.com/storagegateway/latest/vgw/StorageGatewayConcepts.html"],["Tape Gateway","https://docs.aws.amazon.com/storagegateway/latest/tgw/WhatIsStorageGateway.html"],["Snowball Edge availability change","https://docs.aws.amazon.com/snowball/latest/developer-guide/snowball-edge-availability-change.html"],["DataSync Enhanced mode cross-cloud (2025)","https://aws.amazon.com/about-aws/whats-new/2025/05/aws-datasync-accelerates-cross-cloud-data-transfers"],["AWS Transfer Family","https://docs.aws.amazon.com/transfer/latest/userguide/what-is-aws-transfer-family.html"]]
+};
+window.BANK=[];</script>
+<script>
+/* Bible engine: renders window.D (topic data) and window.BANK (bank questions for this topic). */
+(function(){
+const D=window.D,BANK=window.BANK||[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const main=$("main"),rail=$("rail");
+document.title=D.short+" Bible";
+rail.innerHTML=`<a class="home" href="index.html">← All bibles</a><div class="brand">${esc(D.short)} <span>Bible</span></div>`;
+let html=`<header class="hero"><div class="eyebrow">SAA-C03 field guide · ${esc(D.title)}</div><h1>${D.h1}</h1><p>${D.intro}</p>${D.hooks?`<div class="tags">${D.hooks.map(h=>`<span class="tag">${h}</span>`).join("")}</div>`:""}</header>`;
+let n=0;
+const chs=D.chapters.concat(D.mem&&D.mem.length?[{type:"mem",nav:"Memory sheet",title:"Memory sheet: every fact + mnemonic",sub:"Every exam fact in this bible with its mnemonic, in the order taught. Cover the mnemonics to test yourself; tap one to peek."}]:[]).concat([{type:"quiz",title:"Boss quiz",sub:""}]);
+chs.forEach((c,i)=>{n++;const id="c"+n,num=String(n).padStart(2,"0");
+  rail.insertAdjacentHTML("beforeend",`<a href="#${id}"><b>${num}</b>${esc(c.nav||c.title)}</a>`);
+  html+=`<section class="ch t-${c.type}" id="${id}"><div class="num">CHAPTER ${num}</div><h2>${c.title}</h2>${c.sub?`<p class="sub">${c.sub}</p>`:""}<div class="cb" data-i="${i}"></div>${c.scope?`<div class="callout scope"><span class="sl">📍 Where it lives</span>${c.scope}</div>`:""}${c.mn?`<div class="mnem"><span class="ml">🎈 Memory picture</span>${c.mn}</div>`:""}${c.callout?`<div class="callout">${c.callout}</div>`:""}${c.after||""}</section>`;});
+main.innerHTML=html;
+const links=[...rail.querySelectorAll("a[href^='#']")];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle("cur",a.getAttribute("href")==="#"+e.target.id));}),{rootMargin:"-40% 0px -55% 0px"});
+document.querySelectorAll("section.ch").forEach(s=>io.observe(s));
+
+/* Line diagram from {w,h,zones,nodes,wires}. Wires: [fromId,toId,label?,kind?] drawn as arrows clipped to the boxes. Returns the open <svg> (caller closes it). */
+let SV=0;
+function drawSvg(S,label){const uid="ah"+(++SV)+Math.random().toString(36).slice(2,5),R={},ctr={},dot={};
+  S.nodes.forEach(nd=>{R[nd.id]=nd;ctr[nd.id]=[nd.x+nd.w/2,nd.y+nd.h/2];dot[nd.id]=[nd.x+nd.w-14,nd.y+nd.h/2];});
+  const edge=(nd,dx,dy)=>{const hw=nd.w/2+3,hh=nd.h/2+3,t=Math.min(dx?hw/Math.abs(dx):1e9,dy?hh/Math.abs(dy):1e9),c=ctr[nd.id];return [c[0]+dx*t,c[1]+dy*t];};
+  let svg=`<svg viewBox="0 0 ${S.w} ${S.h}" role="img" aria-label="${esc(label||"diagram")}"><defs><marker id="${uid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahd" d="M0,0 L10,5 L0,10 z"/></marker></defs>`;
+  (S.zones||[]).forEach(z=>svg+=`<rect class="zone" x="${z[0]}" y="${z[1]}" width="${z[2]}" height="${z[3]}" rx="12"/><text class="zl" x="${z[0]+10}" y="${z[1]+18}">${esc(z[4])}</text>`);
+  (S.wires||[]).forEach(w=>{if(typeof w==="string"){svg+=`<path class="wire" d="${w}"/>`;return;}
+    const a=R[w[0]],b=R[w[1]];if(!a||!b)return;const dx=ctr[b.id][0]-ctr[a.id][0],dy=ctr[b.id][1]-ctr[a.id][1],p=edge(a,dx,dy),q=edge(b,-dx,-dy);
+    svg+=`<path class="wire a ${w[3]||""}" d="M${p[0].toFixed(1)},${p[1].toFixed(1)} L${q[0].toFixed(1)},${q[1].toFixed(1)}" marker-end="url(#${uid})"/>`;
+    if(w[2]){const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,hz=Math.abs(dx)>=Math.abs(dy);svg+=`<text class="wl" x="${(hz?mx:mx+6).toFixed(0)}" y="${(hz?my-5:my+3).toFixed(0)}"${hz?' text-anchor="middle"':""}>${esc(w[2])}</text>`;}});
+  S.nodes.forEach(nd=>svg+=`<g class="node${nd.k?" k-"+nd.k:""}" data-id="${nd.id}"><rect x="${nd.x}" y="${nd.y}" width="${nd.w}" height="${nd.h}" rx="9"/><text x="${nd.x+10}" y="${nd.y+(nd.s?20:nd.h/2+4)}">${esc(nd.t)}</text>${nd.s?`<text class="s" x="${nd.x+10}" y="${nd.y+37}">${esc(nd.s)}</text>`:""}</g>`);
+  return {svg,ctr,dot};}
+
+const T={
+story(c,el){el.innerHTML=`<div class="story">${c.panels.map(p=>`<div class="panel"><div class="em">${p[0]}</div><b>${p[1]}</b>${p[2]}</div>`).join("")}</div>${c.svg?`<div class="jsvg lsvg">${drawSvg(c.svg,c.title).svg}</svg></div>`:""}${c.body||""}`;},
+html(c,el){el.innerHTML=c.body;},
+lesson(c,el){const sv=c.svgRaw||(c.svg?drawSvg(c.svg,c.title).svg+"</svg>":"");const li=s=>`<li><span class="lt">${s[0]}</span>${s[1]}</li>`;
+  el.innerHTML=`<ol class="lsteps">${li(c.steps[0])}</ol>${sv?`<div class="jsvg lsvg">${sv}</div>`:""}<ol class="lsteps">${c.steps.slice(1).map(li).join("")}</ol>${c.body||""}`;},
+stepper(c,el){const G=drawSvg(c.svg,c.title),ctr=G.ctr,dot=G.dot;
+  const svg=G.svg+`<g class="pkt"><circle r="8" cx="0" cy="0"/></g></svg>`;
+  el.innerHTML=`<div class="jgrid"><div><div class="jsvg">${svg}</div><div class="row" style="margin-top:10px"><button class="btn sp" type="button">← Back</button><button class="btn pri sn" type="button">Next step →</button><button class="btn sr" type="button">Restart</button></div></div><div><div class="kv"></div><div class="jtext"><div class="stepn"></div><h4></h4><div class="jd"></div></div></div></div>`;
+  let k=0;const pk=el.querySelector(".pkt");
+  function go(i){k=Math.max(0,Math.min(c.steps.length-1,i));const s=c.steps[k];
+    if(s.at&&ctr[s.at]){pk.style.opacity=1;pk.style.transform=`translate(${dot[s.at][0]}px,${dot[s.at][1]}px)`;}else pk.style.opacity=0;
+    pk.classList.toggle("bad",!!s.bad);
+    el.querySelectorAll(".node").forEach(g=>g.classList.toggle("on",(s.on||[s.at]).includes(g.dataset.id)));
+    el.querySelector(".kv").innerHTML=s.kv?`<div class="hdr">${s.kv.map(r=>`<div class="r"><div class="k">${esc(r[0])}</div><div class="v${r[2]?" chg":""}">${r[1]}</div></div>`).join("")}</div>`:"";
+    el.querySelector(".stepn").textContent=`STEP ${k+1} OF ${c.steps.length}`;el.querySelector("h4").innerHTML=s.t;el.querySelector(".jd").innerHTML=s.d;
+    el.querySelector(".sp").disabled=k===0;el.querySelector(".sn").disabled=k===c.steps.length-1;}
+  el.querySelector(".sp").onclick=()=>go(k-1);el.querySelector(".sn").onclick=()=>go(k+1);el.querySelector(".sr").onclick=()=>go(0);go(0);},
+numbers(c,el){el.innerHTML=`<div class="nums">${c.cards.map(n=>`<button type="button" class="flip" aria-label="${esc(n[2])}: tap to flip"><div class="in"><div class="fa"><span class="lab">${n[2]}</span><span class="hint">tap to flip</span><span class="big">${n[0]}</span><span class="hint">${n[1]}</span></div><div class="ba">${n[3]}${n[4]?`<i>${n[4]}</i>`:""}</div></div></button>`).join("")}</div>`;
+  el.querySelectorAll(".flip").forEach(f=>f.onclick=()=>f.classList.toggle("f"));},
+tree(c,el){let path=[];function node(){let nd=c.root;path.forEach(i=>nd=nd.opts[i][1]);return nd;}
+  function draw(){const nd=node();let crumbs="";let cur=c.root;path.forEach(i=>{crumbs+=`<span class="crumb">${cur.q} → <b>${cur.opts[i][0]}</b></span>`;cur=cur.opts[i][1];});
+    el.innerHTML=`<div class="tree">${crumbs?`<div class="crumbs">${crumbs}</div>`:""}${nd.a?`<div class="leaf"><div class="src">Answer</div><div class="big2">${nd.a}</div><p>${nd.why||""}</p></div>`:`<div class="tq">${nd.q}</div><div class="row">${nd.opts.map((o,i)=>`<button class="btn" type="button" data-i="${i}">${o[0]}</button>`).join("")}</div>`}<div class="row" style="margin-top:12px">${path.length?`<button class="btn" type="button" data-b="1">← Back</button><button class="btn" type="button" data-r="1">Start over</button>`:""}</div></div>`;
+    el.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{path.push(+b.dataset.i);draw();});
+    const bb=el.querySelector("[data-b]");if(bb)bb.onclick=()=>{path.pop();draw();};const rr=el.querySelector("[data-r]");if(rr)rr.onclick=()=>{path=[];draw();};}
+  draw();},
+compare(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn ox" type="button" aria-pressed="false">Show ★ rows only</button></div><div class="tw"><table class="cmp"><thead><tr><th>Feature</th>${c.cols.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${c.rows.map(r=>`<tr class="${r[1]?"ex":""}"><td>${r[0]}</td>${r.slice(2).map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const b=el.querySelector(".ox");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);el.querySelector(".cmp").classList.toggle("only",on);};},
+deep(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn oa" type="button">Open all</button><button class="btn ca" type="button">Close all</button></div><div class="deep">${c.groups.map(g=>`<details><summary>${g.h}<span class="cnt">${g.items.length} facts</span></summary><ul>${g.items.map(x=>`<li>${x}</li>`).join("")}</ul></details>`).join("")}</div>`;
+  el.querySelector(".oa").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=true);el.querySelector(".ca").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=false);},
+traps(c,el){el.innerHTML=`<div class="traps">${c.cards.map(t=>`<button type="button" class="trap"><span class="t1">${t[0]} · true or false?</span><div class="q">${t[1]}</div><span class="tap">tap to reveal</span><div class="a">${t[2]}</div></button>`).join("")}</div>`;
+  el.querySelectorAll(".trap").forEach(b=>b.onclick=()=>b.classList.toggle("open"));},
+triggers(c,el){el.innerHTML=`<div class="trg">${c.items.map(g=>`<details><summary>${g[0]}</summary><p>→ ${g[1]}</p></details>`).join("")}</div>`;},
+mem(c,el){const g={};D.mem.forEach(x=>(g[x.ch]=g[x.ch]||[]).push(x));
+  el.innerHTML=`<div class="row" style="margin-bottom:6px"><button class="btn mcov" type="button" aria-pressed="false">Cover the mnemonics (self-test)</button></div>`+Object.keys(g).map(k=>`<h3>${k}</h3>${g[k].map(memHTML).join("")}`).join("");
+  const sec=el.closest("section"),b=el.querySelector(".mcov");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);sec.classList.toggle("cov",on);};
+  el.querySelectorAll(".memf").forEach(m=>m.onclick=()=>{if(sec.classList.contains("cov"))m.classList.toggle("rev");});},
+quiz(c,el){quiz(el);}
+};
+/*MEM-ENGINE*/
+const memHTML=x=>`<div class="memf"><p><span class="mk">Knowledge fact to remember:</span> ${x.f}</p><p><span class="mk mm">Mnemonic:</span> ${x.m}</p></div>`;
+function placeMem(){if(!D.mem)return;const secs=[...document.querySelectorAll("section.ch")];
+  const norm=s=>String(s).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().toLowerCase();
+  const findSec=ch=>secs.find(s=>{const cb=s.querySelector(".cb");const c=cb&&chs[+cb.dataset.i];return c&&c.type!=="mem"&&(norm(c.nav||"")===norm(ch)||norm(c.title)===norm(ch));});
+  D.mem.forEach(x=>{const sec=findSec(x.ch);if(!sec)return;const cb=sec.querySelector(".cb");let el=null;
+    if(x.at){const t=norm(x.at);el=[...cb.querySelectorAll("li,.flip,.panel,.trap,tbody tr,.trg details")].find(e=>norm(e.textContent).includes(t));}
+    const h=memHTML(x);
+    if(el&&el.tagName==="LI"){el.insertAdjacentHTML("beforeend",h);return;}
+    const anchor=el?(el.closest(".nums,.story,.traps,.trg,.tw")||el):cb;
+    let box=anchor.nextElementSibling;
+    if(!box||!box.classList.contains("memgrp")){anchor.insertAdjacentHTML("afterend",'<div class="memgrp"></div>');box=anchor.nextElementSibling;}
+    box.insertAdjacentHTML("beforeend",h);});}
+document.querySelectorAll(".cb").forEach(el=>{const c=chs[+el.dataset.i];T[c.type](c,el);});
+placeMem();
+
+/* ---- quiz (question-bank pattern) + reworded retries ----
+   st[id] = {p, ok} for the first try; st[id].r = {p, ok} for the reworded retry (question field r).
+   Accuracy counts first tries; "Missed" counts misses not yet fixed by a correct reworded retry. */
+function quiz(el){
+  const sec=el.closest("section");sec.classList.add("qz");
+  const QB=[];(D.quiz||[]).forEach(q=>QB.push(Object.assign({c:"X"},q)));BANK.forEach(q=>QB.push({c:"B",q:q.q,o:q.o,a:q.a,e:q.e,n:q.n,r:q.r}));
+  QB.forEach((q,i)=>q.id=i);
+  const QC={X:"Bible questions",B:"From your question bank"};
+  const hasBank=BANK.length>0;
+  sec.querySelector(".sub")?.remove();
+  el.innerHTML=`<p class="sub">${hasBank?`${QB.length} questions: ${(D.quiz||[]).length} new ones from this bible, plus all ${BANK.length} from your question bank's "${esc(D.title)}" topic (each shows its bank Q#).`:`${QB.length} questions written for this bible, facts first, then scenarios.`} Miss one and you can retry it in new wording. Progress saves in this browser.</p>
+  <div class="qstats"><div class="qs"><b class="qTotal">0</b><span>Questions</span></div><div class="qs"><b class="qDone">0</b><span>Answered</span></div><div class="qs"><b class="qPct">–</b><span>First-try accuracy</span></div><div class="qs"><b class="qMiss">0</b><span>Missed, not fixed</span></div></div>
+  <div class="bar"><i class="qBar"></i></div>
+  <div class="qctl"><select class="qCat" aria-label="Source"${hasBank?"":" hidden"}><option value="all">All questions (${QB.length})</option><option value="X">Bible questions (${(D.quiz||[]).length})</option><option value="B">From your bank (${BANK.length})</option></select>
+  <select class="qMode" aria-label="Mode"><option value="all">All questions</option><option value="new">Unanswered only</option><option value="miss">Missed only (reworded)</option></select>
+  <button class="btn qShuf" type="button">Shuffle: off</button><button class="btn qReset" type="button">Reset ${D.code} progress</button>
+  <form class="qjump"><input type="number" min="1" inputmode="numeric" placeholder="Go to Q#" aria-label="Go to question number"><button class="btn" type="submit">Go</button></form></div>
+  <div class="qcard"></div><p class="src">Keys (while the quiz is on screen): 1–4 or A–D to answer · ← → to move · Enter for next</p>
+  ${D.sources?`<p class="src" style="margin-top:22px">Sources: ${D.sources.map(s=>`<a href="${s[1]}">${esc(s[0])}</a>`).join(" · ")}. Checked ${D.checked||"Nov 2026"}.</p>`:""}`;
+  const q$=s=>el.querySelector(s);
+  const KEY="bible-"+D.code+"-v1";let st={};try{st=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+  const perm={},alt={};const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const fixed=id=>!!(st[id]&&st[id].r&&st[id].r.ok);
+  const missed=id=>!!(st[id]&&!st[id].ok);
+  /* The card a question shows right now: the original, or its reworded twin. */
+  function view(q){const useAlt=q.r&&missed(q.id)&&(alt[q.id]||q$(".qMode").value==="miss");
+    if(!useAlt)return {alt:false,q,s:st[q.id],pk:q.id};
+    return {alt:true,q:{id:q.id,c:q.c,n:q.n,q:q.r.q,o:q.r.o,a:q.r.a,e:q.r.e||q.e},s:st[q.id].r,pk:"r"+q.id};}
+  const ord=V=>perm[V.pk]||(perm[V.pk]=sh(V.q.o.map((_,i)=>i)));
+  let deck=[],pos=0,shuf=false;
+  function build(){const c=q$(".qCat").value,m=q$(".qMode").value;deck=QB.filter(q=>(c==="all"||q.c===c)&&(m==="all"||(m==="new"&&!st[q.id])||(m==="miss"&&missed(q.id)&&!fixed(q.id))));if(shuf)deck=sh(deck);pos=0;}
+  function stats(){const ans=QB.filter(q=>st[q.id]),ok=ans.filter(q=>st[q.id].ok).length,unfixed=ans.filter(q=>!st[q.id].ok&&!fixed(q.id)).length;q$(".qTotal").textContent=QB.length;q$(".qDone").textContent=ans.length;q$(".qPct").textContent=ans.length?Math.round(ok/ans.length*100)+"%":"–";q$(".qMiss").textContent=unfixed;q$(".qBar").style.width=(ans.length/QB.length*100)+"%";}
+  function render(){stats();const box=q$(".qcard");if(!deck.length){box.innerHTML=`<p>${q$(".qMode").value==="miss"?"No unfixed misses. Nice work.":"No questions match this filter."}</p>`;return;}
+    const base=deck[pos],V=view(base),q=V.q,s=V.s,L="ABCD";
+    let retry="";
+    if(!V.alt&&s&&!s.ok&&base.r)retry=fixed(base.id)?`<span class="fixed">✓ Fixed on a reworded retry</span>`:`<button type="button" class="btn rtry">🔁 Retry in new wording</button>`;
+    if(V.alt&&s&&!s.ok)retry=`<button type="button" class="btn rtry2">🔁 Try the reworded one again</button><button type="button" class="btn rorig">See the original</button>`;
+    if(V.alt&&s&&s.ok)retry=`<span class="fixed">✓ Fixed: you got it in new wording</span><button type="button" class="btn rorig">See the original</button>`;
+    if(V.alt&&!s)retry=`<button type="button" class="btn rorig">See the original</button>`;
+    box.innerHTML=`<div class="qhead"><span class="qtag${V.alt?" alt":""}">${V.alt?"🔁 Reworded retry":QC[q.c]}${q.n?` · bank Q${q.n}`:""}</span><span class="qpos">Q${q.id+1} · ${pos+1} / ${deck.length}</span></div><div class="q">${esc(q.q)}</div>
+    <div class="opts">${ord(V).map((oi,k)=>{let cl="";if(s){if(oi===q.a)cl=" ok";else if(oi===s.p)cl=" no";}return `<button type="button" class="btn opt${cl}" data-o="${oi}"${s?" disabled":""}><span class="L">${L[k]}</span><span>${esc(q.o[oi])}</span></button>`;}).join("")}</div>
+    ${s?`<div class="why ${s.ok?"ok":"no"}"><b>${s.ok?"✓ Correct.":"✗ Not quite."}</b> ${esc(q.e)}</div>`:""}
+    ${retry?`<div class="retry">${retry}</div>`:""}
+    <div class="qnav"><button class="btn qp" type="button"${pos===0?" disabled":""}>← Prev</button><button class="btn pri qn" type="button"${pos===deck.length-1?" disabled":""}>Next →</button></div>`;
+    box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(+b.dataset.o));window.Tutor&&Tutor.attach(box,q,s);box.querySelector(".qp").onclick=()=>go(-1);box.querySelector(".qn").onclick=()=>go(1);
+    const r1=box.querySelector(".rtry");if(r1)r1.onclick=()=>{alt[base.id]=true;render();};
+    const r2=box.querySelector(".rtry2");if(r2)r2.onclick=()=>{delete st[base.id].r;delete perm["r"+base.id];save();render();};
+    const ro=box.querySelector(".rorig");if(ro)ro.onclick=()=>{alt[base.id]=false;if(q$(".qMode").value==="miss"){q$(".qMode").value="all";const id=base.id;build();pos=Math.max(0,deck.findIndex(x=>x.id===id));}render();};}
+  function pick(oi){const base=deck[pos];if(!base)return;const V=view(base);if(V.s)return;const rec={p:oi,ok:oi===V.q.a};
+    if(V.alt)st[base.id].r=rec;else st[base.id]=rec;save();render();}
+  function go(d){const k=pos+d;if(k<0||k>=deck.length)return;pos=k;render();try{history.replaceState(null,"","#q="+(deck[pos].id+1));}catch(e){}}
+  function jump(v){v=parseInt(v,10);if(!(v>=1&&v<=QB.length))return false;let i=deck.findIndex(q=>q.id===v-1);if(i<0){q$(".qCat").value="all";q$(".qMode").value="all";build();i=deck.findIndex(q=>q.id===v-1);}pos=i;render();try{history.replaceState(null,"","#q="+v);}catch(e){}return true;}
+  q$(".qCat").onchange=q$(".qMode").onchange=()=>{build();render();};
+  q$(".qShuf").onclick=()=>{shuf=!shuf;q$(".qShuf").textContent="Shuffle: "+(shuf?"on":"off");build();render();};
+  q$(".qReset").onclick=()=>{if(!confirm("Reset all "+D.code+" quiz answers? Your other bibles keep their progress."))return;st={};save();for(const k in perm)delete perm[k];for(const k in alt)delete alt[k];build();render();};
+  q$(".qjump").onsubmit=e=>{e.preventDefault();const inp=q$(".qjump input");if(jump(inp.value)){inp.value="";q$(".qcard").scrollIntoView({block:"nearest"});}};
+  let vis=false;new IntersectionObserver(es=>es.forEach(e=>vis=e.isIntersecting),{threshold:.2}).observe(sec);
+  document.addEventListener("keydown",e=>{if(!vis||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;const base=deck[pos];if(!base)return;const V=view(base);const k=e.key.toUpperCase();
+    let idx="1234".indexOf(k);if(idx<0)idx="ABCD".indexOf(k);
+    if(k.length===1&&idx>=0){const oi=ord(V)[idx];if(oi!==undefined){pick(oi);e.preventDefault();}}
+    else if(e.key==="ArrowRight"||(e.key==="Enter"&&V.s)){go(1);e.preventDefault();}else if(e.key==="ArrowLeft"){go(-1);e.preventDefault();}});
+  build();const m=(location.hash+"&"+location.search).match(/(?:^|[#?&])(?:q|page)=(\d+)/i);if(m&&jump(m[1]))setTimeout(()=>sec.scrollIntoView(),60);else render();
+}
+})();
+</script>
+</body>
+</html>
