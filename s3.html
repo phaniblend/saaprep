@@ -1,0 +1,890 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>S3 Bible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky chapter rail (left on desktop, top strip on phones) + one long field guide of interactive chapters. */
+:root{
+  --bg:#f4f1ec; --paper:#fffdf9; --ink:#1b1d22; --muted:#61656e; --line:#ddd6cb; --accent:#e0531f; --accent-soft:#fbe6dc;
+  --teal:#11706a; --teal-soft:#dcf0ee; --bad:#c0392b; --bad-soft:#f8e0dc; --ok:#23784a; --ok-soft:#dff2e6; --code:#f0ece5; --hl:#ffe58f;
+  --display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body)}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1260px;margin:0 auto;gap:28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+nav.rail{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;padding-block:28px;display:flex;flex-direction:column;gap:2px;max-height:100vh;overflow:auto}
+nav.rail .brand{font:800 1.5rem/1 var(--display);margin-bottom:14px}
+nav.rail .brand span{color:var(--accent)}
+nav.rail a{font:500 .9rem var(--body);color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px;display:flex;gap:8px}
+nav.rail a b{font:600 .74rem var(--mono);color:var(--accent);min-width:20px;padding-top:2px}
+nav.rail a:hover,nav.rail a.cur{background:var(--paper);color:var(--ink)}
+main{padding-block:28px 80px;min-width:0}
+.hero{padding:6px 0 18px}
+.hero .eyebrow{font:600 .78rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.hero h1{font:800 clamp(2.4rem,6vw,4.2rem)/.95 var(--display);margin:8px 0 12px;letter-spacing:-.02em;text-wrap:balance}
+.hero p{max-width:62ch;color:var(--muted);font-size:1.08rem;margin:0}
+.hero .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tag{font:600 .76rem var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:5px 10px}
+section.ch{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px 28px;margin-top:22px;scroll-margin-top:16px}
+.ch .num{font:600 .78rem var(--mono);color:var(--accent);letter-spacing:.08em}
+.ch h2{font:800 1.9rem/1.1 var(--display);margin:4px 0 6px;letter-spacing:-.01em;text-wrap:balance}
+.ch .sub{color:var(--muted);margin:0 0 18px;max-width:66ch}
+h3{font:600 1.05rem var(--body);margin:20px 0 6px}
+p{max-width:70ch}
+code{font:.86em var(--mono);background:var(--code);padding:1px 5px;border-radius:4px}
+pre{font:13px/1.55 var(--mono);background:var(--code);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:8px 0}
+.btn{font:600 .88rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0}
+.new{display:inline-block;font:600 .7rem var(--mono);background:var(--teal);color:var(--paper);border-radius:6px;padding:2px 7px;vertical-align:2px}
+/* story */
+.story{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.panel .em{font-size:1.8rem;line-height:1}
+.panel b{display:block;margin:6px 0 2px}
+/* journey */
+.jgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.jsvg{border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
+.jsvg svg{display:block;width:100%;height:auto}
+.node rect{fill:var(--paper);stroke:var(--line);stroke-width:1.6;transition:stroke .3s,fill .3s}
+.node text{fill:var(--ink);font:600 12px var(--mono)}
+.node .s{font:400 10.5px var(--mono);fill:var(--muted)}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.zone{fill:none;stroke:var(--line);stroke-dasharray:5 4}
+.zl{font:600 11px var(--mono);fill:var(--muted)}
+.wire{stroke:var(--line);stroke-width:2;fill:none}
+#pkt{transition:transform .8s cubic-bezier(.5,0,.3,1)}
+#pkt circle{fill:var(--accent)}
+#pkt.bad circle{fill:var(--bad)}
+.hdr{font:13px/1.5 var(--mono);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.hdr .r{display:grid;grid-template-columns:88px 1fr;border-bottom:1px solid var(--line)}
+.hdr .r:last-child{border-bottom:0}
+.hdr .k{background:var(--code);padding:6px 10px;color:var(--muted)}
+.hdr .v{padding:6px 10px;transition:background .4s}
+.hdr .v.chg{background:var(--hl)}
+.ttab{width:100%;border-collapse:collapse;font:12.5px var(--mono);margin-top:10px}
+.ttab th,.ttab td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.ttab th{background:var(--code);color:var(--muted);font-weight:600}
+.jtext{margin-top:12px;min-height:110px}
+.jtext .stepn{font:600 .74rem var(--mono);color:var(--accent)}
+.jtext h4{margin:2px 0 4px;font:700 1.15rem var(--display)}
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;cursor:pointer;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flip.f .in{transform:rotateY(180deg)}
+.flip .fa,.flip .ba{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column}
+.flip .fa{background:var(--bg)}
+.flip .fa .big{font:800 2.1rem/1 var(--display);color:var(--accent);margin-top:auto}
+.flip .fa .lab{font:600 .82rem var(--body)}
+.flip .fa .hint{font:.7rem var(--mono);color:var(--muted)}
+.flip .ba{background:var(--ink);color:var(--paper);transform:rotateY(180deg);font-size:.86rem;line-height:1.45;overflow:auto}
+.flip .ba i{display:block;font-style:normal;color:var(--hl);font-weight:600;margin-top:6px}
+:root[data-theme="dark"] .flip .ba i{color:#ffd76a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .flip .ba i{color:#8a5a00}}
+/* sim */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim input[type=range]{width:100%;accent-color:var(--accent)}
+.gauge{height:26px;border-radius:99px;background:var(--code);overflow:hidden;border:1px solid var(--line);margin-top:8px}
+.gauge i{display:block;height:100%;background:var(--ok);transition:width .3s,background .3s}
+.gauge.over i{background:var(--bad)}
+.big2{font:800 2rem/1.1 var(--display)}
+.status{border-radius:12px;padding:12px 14px;margin-top:12px;font-weight:600}
+.status.ok{background:var(--ok-soft);color:var(--ok)}
+.status.bad{background:var(--bad-soft);color:var(--bad)}
+/* ha */
+.ha svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.az rect.box{fill:var(--paper);stroke:var(--line);stroke-width:1.6}
+.az.down rect.box{fill:var(--bad-soft);stroke:var(--bad)}
+.az text{font:600 12px var(--mono);fill:var(--ink)}
+.natb rect{fill:var(--accent);stroke:none}
+.natb text{fill:#fff;font:600 11px var(--mono)}
+.natb.dead rect{fill:var(--muted)}
+.ec{fill:var(--paper);stroke:var(--ink);stroke-width:1.2}
+.lk{stroke-width:2.4;fill:none;stroke-dasharray:6 5}
+.lk.good{stroke:var(--teal)}
+.lk.cross{stroke:var(--bad)}
+.lk.dead{stroke:var(--muted);opacity:.35}
+.lk.anim{animation:d 1s linear infinite}
+@keyframes d{to{stroke-dashoffset:-22}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.kpi .l{font:600 .72rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.kpi .v{font:800 1.35rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.inline-in{font:inherit;width:110px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+/* compare */
+.cmp{width:100%;border-collapse:collapse;font-size:.92rem}
+.cmp th,.cmp td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+.cmp th{font:600 .74rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.cmp td:first-child{font-weight:600;width:22%}
+.cmp tr.ex td:first-child::after{content:" ★";color:var(--accent)}
+.cmp.only tr:not(.ex){display:none}
+.tw{overflow-x:auto}
+/* lab */
+.lab ol{list-style:none;padding:0;margin:0;counter-reset:s}
+.lab li{counter-increment:s;border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 52px;margin-bottom:10px;position:relative;background:var(--bg)}
+.lab li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:600 .82rem/26px var(--mono);text-align:center}
+.lab li.done{opacity:.6}
+.lab li.done::before{content:"✓";background:var(--ok-soft);color:var(--ok)}
+.lab .cb{position:absolute;right:12px;top:10px}
+.copy{font:600 .72rem var(--mono);border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:6px;padding:3px 8px;cursor:pointer;float:right}
+/* traps */
+.traps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.trap{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg);text-align:left;font:inherit;color:inherit;cursor:pointer}
+.trap .t1{font:600 .72rem var(--mono);color:var(--bad);text-transform:uppercase;letter-spacing:.06em}
+.trap .q{font-weight:600;margin:4px 0}
+.trap .a{display:none;border-top:1px dashed var(--line);margin-top:8px;padding-top:8px;font-size:.92rem}
+.trap .a b{color:var(--ok)}
+.trap.open .a{display:block}
+.trap .tap{font:.72rem var(--mono);color:var(--muted)}
+.trap.open .tap{display:none}
+/* metrics */
+.mx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
+.sym{display:flex;flex-direction:column;gap:6px}
+.sym button{text-align:left}
+.mcard{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);min-height:180px}
+.mcard .mn{font:600 1.15rem var(--mono);color:var(--teal)}
+/* triggers */
+.trg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.trg details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.trg summary{cursor:pointer;font-weight:600}
+.trg details p{margin:6px 0 0;color:var(--teal);font-weight:600}
+/* quiz */
+.bar{height:8px;background:var(--code);border-radius:99px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+/* bank-style quiz */
+.qstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.qs{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.qs b{display:block;font:800 1.5rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.qs span{font:600 .7rem var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.qctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.qctl select,.qjump input{font:500 .9rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.qctl select{flex:1 1 220px;min-width:0}
+.qjump{display:flex;gap:6px}
+.qjump input{width:110px}
+.qcard{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--bg)}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.qtag{font:600 .76rem var(--body);background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:4px 10px}
+.qpos{font:600 .78rem var(--mono);color:var(--muted)}
+.qz .q{font:600 1.1rem var(--body);margin:12px 0 14px}
+.qz .opts{display:grid;gap:8px}
+.qz .opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--paper);font-weight:500}
+.qz .opt .L{flex:none;width:26px;height:26px;border-radius:7px;background:var(--code);font:600 .8rem/26px var(--mono);text-align:center}
+.qz .opt:disabled{opacity:1;cursor:default}
+.qz .opt.ok{background:var(--ok-soft);border-color:var(--ok)}
+.qz .opt.no{background:var(--bad-soft);border-color:var(--bad)}
+.qz .why{margin-top:12px;font-size:.95rem;border-radius:10px;padding:10px 12px}
+.qz .why.ok{background:var(--ok-soft)}.qz .why.no{background:var(--bad-soft)}
+.qnav{display:flex;justify-content:space-between;margin-top:16px}
+@media (max-width:600px){.qstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.src{font-size:.82rem;color:var(--muted)}
+.src a{color:var(--teal)}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:0}nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);flex-direction:row;overflow-x:auto;padding-block:10px;max-height:none;border-bottom:1px solid var(--line)}nav.rail .brand{display:none}nav.rail a{white-space:nowrap}.jgrid,.sim,.mx{grid-template-columns:minmax(0,1fr)}section.ch{padding:20px 16px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#pkt,.flip .in{transition:none}.lk.anim{animation:none}}
+
+nav.rail .home{font:600 .8rem var(--mono);color:var(--teal);margin-bottom:10px;padding:0 10px}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.pkt{transition:transform .8s cubic-bezier(.5,0,.3,1),opacity .3s}
+.pkt circle{fill:var(--accent)}.pkt.bad circle{fill:var(--bad)}
+.kv{margin-bottom:10px}
+.jd{line-height:1.55}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim label select,.sim label input.wide{display:block;margin-top:4px;width:100%;max-width:320px}
+.inline-sel{font:inherit;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.kpis.co{margin-top:0}
+.tree{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.tq{font:700 1.15rem var(--display);margin-bottom:10px}
+.crumbs{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;font-size:.88rem;color:var(--muted)}
+.leaf .big2{color:var(--teal);font-size:1.6rem}
+.deep details{border:1px solid var(--line);border-radius:12px;background:var(--bg);margin-bottom:8px}
+.deep summary{cursor:pointer;padding:12px 14px;font-weight:600;display:flex;justify-content:space-between;gap:10px}
+.deep .cnt{font:600 .72rem var(--mono);color:var(--muted);white-space:nowrap}
+.deep ul{margin:0;padding:0 18px 12px 34px}
+.deep li{margin:5px 0}
+.qz .sub{margin-bottom:14px}
+table.mini{border-collapse:collapse;font-size:.9rem;margin:8px 0}table.mini td,table.mini th{border:1px solid var(--line);padding:5px 9px;text-align:left}
+.kpis.co .v{font:700 1.05rem/1.35 var(--mono);overflow-wrap:anywhere}
+.kpi.w{grid-column:1/-1}.kpi.w .v{font-size:.92rem}
+/*MEM-CSS*/
+.memf{border:1px dashed var(--accent);border-radius:12px;background:var(--paper);padding:9px 13px;margin:8px 0;font-size:.93rem;line-height:1.5}
+.memf p{margin:0;max-width:none}.memf p+p{margin-top:4px}
+.memf .mk{font:600 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--teal);margin-right:4px}
+.memf .mk.mm{color:var(--accent)}
+li .memf{margin:6px 0 2px}
+.memgrp{margin-top:12px;display:grid;gap:2px}
+.t-mem h3{margin:22px 0 6px;font:700 1.1rem var(--display)}
+.t-mem.cov .memf p+p{filter:blur(6px);cursor:pointer;user-select:none}
+.t-mem.cov .memf.rev p+p{filter:none}
+</style>
+<style>
+/* Additions for the new bibles: lesson chapters, scope + mnemonic callouts, arrow diagrams, reworded retries. */
+.callout.scope{border-left-color:var(--teal);background:var(--teal-soft)}
+.callout.scope .sl{display:block;font:600 .72rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--teal);margin-bottom:2px}
+.mnem{border:1px dashed var(--accent);border-radius:12px;padding:10px 14px;margin:12px 0;background:var(--bg)}
+.mnem .ml{display:block;font:600 .72rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.lsvg{max-width:760px;margin:12px 0 14px}
+.lsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.lsteps li{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg);max-width:78ch}
+.lsteps .lt{display:block;font:600 .7rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.lsteps pre{margin:8px 0 2px;font-size:12px}
+.wire.a{stroke:var(--muted);stroke-width:1.5}
+.wire.a.bad{stroke:var(--bad);stroke-dasharray:5 4}
+.wire.a.ok{stroke:var(--teal)}
+.ahd{fill:var(--muted)}
+.wl{font:500 10px var(--mono);fill:var(--muted)}
+.node.k-acc rect{fill:var(--accent-soft);stroke:var(--accent)}
+.node.k-ok rect{fill:var(--ok-soft);stroke:var(--ok)}
+.node.k-bad rect{fill:var(--bad-soft);stroke:var(--bad)}
+.node.k-teal rect{fill:var(--teal-soft);stroke:var(--teal)}
+.node.on rect{stroke:var(--accent);stroke-width:3}
+.retry{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fixed{font:600 .8rem var(--mono);color:var(--ok)}
+.qtag.alt{background:var(--teal-soft);color:var(--teal)}
+</style>
+<script src="explain/tutor.js"></script><script src="explain/practice.js"></script><script src="explain/s3.js"></script>
+</head>
+<body>
+<div class="shell"><nav class="rail" id="rail" aria-label="Chapters"></nav><main id="main"></main></div>
+<script id="bible-data">window.D={
+code:"S3",short:"S3",title:"S3: Storage Classes, Lifecycle & Replication",
+tagline:"Buckets, keys, prefixes, 50 TB objects, multipart, consistency, storage classes, Intelligent-Tiering, Glacier restores, Express One Zone, lifecycle, versioning, CRR/SRR, RTC, performance, events, Requester Pays, websites, Storage Lens, Batch Operations",
+h1:"Where does a file live, and what does it cost to keep it?",
+intro:"Amazon S3 stores files. This bible builds it one tiny step at a time: buckets and keys, uploads, consistency, every storage class with its numbers, then the rules that move, version and copy your files, and how to make it fast. Every chapter says where each thing lives. (Security for S3, such as bucket policies and encryption, is the next bible, S3S.)",
+hooks:["bucket = Regional, name = global","50 TB max object 🆕","30 / 90 / 90 / 180 days","replication needs versioning"],
+chapters:[
+{type:"story",nav:"Why S3",title:"Why S3 exists, in four panels",sub:"The problem first.",panels:[
+ ["💽","Disks are stuck","An EBS volume lives in one AZ and attaches to servers. Sharing files with millions of browsers from a disk is hard work."],
+ ["🌐","Files over HTTP","Web apps want files the way they want APIs: <i>PUT</i> to save, <i>GET</i> to read, with a URL, from anywhere."],
+ ["♾️","No size planning","Nobody wants to guess a disk size. Storage should grow and shrink with the files, and you pay per GB stored."],
+ ["🪣","Amazon S3","<i>Simple Storage Service</i> is object storage: files called objects, kept in containers called buckets, reached over HTTPS, with no capacity to manage."]],
+ svg:{w:640,h:150,nodes:[{id:"app",x:10,y:50,w:150,h:50,t:"web app",s:"PUT / GET (HTTPS)"},{id:"api",x:200,y:50,w:140,h:50,t:"S3 API",s:"REST endpoint",k:"teal"},{id:"bkt",x:380,y:50,w:120,h:50,t:"bucket",s:"one Region",k:"acc"},{id:"obj",x:530,y:50,w:100,h:50,t:"object",s:"file + data"}],
+  wires:[["app","api","request"],["api","bkt"],["bkt","obj","holds"]]},
+ scope:"S3 is a <b>Regional</b> service: every bucket lives in <b>one Region</b> you choose, and its data never leaves that Region unless you copy it. Bucket <b>names</b>, though, are shared worldwide (next chapter).",
+ mn:"<b>“Simple Simon's Shed”</b> (S3): a shed of buckets in one town (Region), reachable by any browser.",
+ callout:"<b>Web dev picture:</b> S3 is like a giant key-value store behind a REST API: the key is the file path, the value is the file."},
+
+{type:"lesson",nav:"Buckets & keys",title:"Buckets, objects, keys and prefixes",sub:"How S3 names things.",
+ steps:[
+ ["Context","Before storing a file, you need somewhere to put it and a name to find it again."],
+ ["Bucket","A <b>bucket</b> is a container for objects. You create it in <b>one Region</b>, and you can't change its name or Region later. No size limit and no object-count limit."],
+ ["Object","An <b>object</b> is the file data plus <b>metadata</b> (name-value pairs such as Content-Type). Each object has a <b>key</b>: its full name inside the bucket, up to <b>1,024 bytes</b>, like <code>photos/2026/cat.jpg</code>."],
+ ["Flat namespace","S3 has <b>no real folders</b>. The bucket is a flat map of key → object. The console shows “folders” by splitting keys on <code>/</code>. The leading part of a key, like <code>photos/2026/</code>, is called a <b>prefix</b>."],
+ ["Global names","Bucket names are <b>globally unique</b> across all AWS accounts in a partition (the normal AWS Regions form one partition). 3–63 characters: lowercase letters, numbers, dots and hyphens."],
+ ["🆕 Account regional namespace","Since March 2026 you can create buckets in your <b>account regional namespace</b>: names that end in <code>-&lt;account-id&gt;-&lt;region&gt;-an</code>, which only your account can ever use."],
+ ["Bucket types","<b>General purpose buckets</b> are the normal kind: all storage classes except Express One Zone, spread across AZs. <b>Directory buckets</b> keep data in <b>one zone</b> you pick and use real directories (chapter 9). Default quota: <b>10,000</b> general purpose buckets per account (can be raised)."]],
+ svg:{w:640,h:250,zones:[[10,10,620,230,"Region: eu-west-1"]],nodes:[{id:"b",x:30,y:40,w:200,h:50,t:"bucket: my-photos",s:"name unique worldwide",k:"acc"},
+  {id:"k1",x:300,y:40,w:310,h:44,t:"photos/2026/cat.jpg"},{id:"k2",x:300,y:110,w:310,h:44,t:"photos/2026/dog.jpg"},{id:"k3",x:300,y:180,w:310,h:44,t:"logs/app.log"},
+  {id:"p",x:30,y:150,w:200,h:50,t:"prefix",s:"photos/2026/",k:"teal"}],
+  wires:[["b","k1","key"],["b","k2"],["b","k3"],["p","k2","matches"]]},
+ scope:"A bucket lives in <b>one Region</b>. Its <b>name</b> is unique across the whole <b>partition</b> (all normal AWS Regions). Objects live <b>inside one bucket</b>, so they share its Region.",
+ mn:"<b>“Pre-fixed name tags”</b>: every object wears a long name tag; the first words (prefix) only look like folders."},
+
+{type:"lesson",nav:"Uploads & sizes",title:"Object sizes and uploads",sub:"One PUT, or many parts.",
+ steps:[
+ ["Context","Files range from a 0-byte marker file to a huge video archive. One HTTP request can't safely carry everything."],
+ ["Size range","An object can be from <b>0 bytes</b> up to <b>50 TB</b>. 🆕 The maximum was <b>5 TB</b> until December 2025; older study guides still say 5 TB."],
+ ["Single PUT","One <code>PutObject</code> request can upload up to <b>5 GB</b>. The S3 console can upload files up to 160 GB."],
+ ["Multipart upload","<b>Multipart upload</b> splits a file into parts that upload <b>in parallel</b>, in any order. A failed part is retried alone, then S3 joins the parts into one object. AWS recommends it from <b>100 MB</b>, and it's <b>required above 5 GB</b>."],
+ ["Part rules","Parts are numbered <b>1 to 10,000</b>. Each part is <b>5 MiB to 5 GiB</b> (the last part can be smaller). 10,000 × 5 GiB is the exact ceiling: 48.8 TiB, about 50 TB."],
+ ["Leftover parts","Parts of an upload that never completes stay in the bucket and <b>you pay for them</b>. A lifecycle rule can clean them up (chapter 10)."]],
+ svg:{w:640,h:220,nodes:[{id:"f",x:10,y:85,w:140,h:50,t:"video.mp4",s:"30 GB file"},{id:"p1",x:215,y:10,w:150,h:44,t:"part 1",s:"5 MiB – 5 GiB"},{id:"p2",x:215,y:88,w:150,h:44,t:"part 2"},{id:"p3",x:215,y:166,w:150,h:44,t:"part … 10,000"},
+  {id:"s3",x:430,y:85,w:200,h:50,t:"one object",s:"up to 50 TB 🆕",k:"acc"}],
+  wires:[["f","p1","split"],["f","p2"],["f","p3"],["p1","s3","parallel"],["p2","s3"],["p3","s3"]]},
+ scope:"Size limits are <b>per object</b>. A multipart upload belongs to <b>one bucket</b> and one key until you complete or abort it.",
+ mn:"<b>“Multi-party moving crew”</b>: a big sofa is carried by many movers at once, then reassembled in the new flat."},
+
+{type:"lesson",nav:"Consistency",title:"Consistency: read your own writes",sub:"What you get right after a write.",
+ steps:[
+ ["Context","In a distributed system, a read right after a write might return old data. Developers hate that, like a cache serving a stale page."],
+ ["What","S3 has <b>strong read-after-write consistency</b> for all objects in every Region, at no extra cost. Since December 2020."],
+ ["Writes","After a successful <code>PUT</code> of a new object <b>or an overwrite</b>, the next <code>GET</code> returns the new data."],
+ ["Deletes and lists","After a successful <code>DELETE</code>, a GET returns 404. <code>LIST</code> results show the change at once too."],
+ ["Not covered","<b>Bucket configuration</b> changes (like a new lifecycle rule) are eventually consistent: they can take a little while to apply. Two writers on the same key at the same moment: the last write wins."]],
+ svg:{w:640,h:150,nodes:[{id:"w",x:10,y:50,w:170,h:50,t:"PUT cat.jpg v2",s:"200 OK",k:"teal"},{id:"s",x:240,y:50,w:150,h:50,t:"S3",s:"all Regions"},{id:"r",x:450,y:50,w:180,h:50,t:"GET cat.jpg",s:"returns v2 at once",k:"ok"}],
+  wires:[["w","s","write"],["s","r","next read"]]},
+ scope:"Strong consistency applies to <b>objects</b> in <b>every Region</b>. Bucket <b>settings</b> are the exception.",
+ mn:"<b>“Strong Arm Reader”</b>: a strong-armed reader grabs the newest page the moment it's printed."},
+
+{type:"lesson",nav:"Standard & IA",title:"Storage classes, part 1: Standard and the IA classes",sub:"Pay less for files you read less.",
+ steps:[
+ ["Context","Every object has a <b>storage class</b>. All classes have the same durability: <b>11 nines</b> (99.999999999%). They differ in price, availability, AZ count and fees."],
+ ["S3 Standard","The <b>default</b>. For data read often. Stored across <b>at least 3 AZs</b>. Availability 99.99%. No minimum duration, no minimum size, <b>no retrieval fee</b>."],
+ ["Standard-IA","IA = <b>Infrequent Access</b>, about once a month. Cheaper storage, but a <b>per-GB retrieval fee</b>. At least 3 AZs, 99.9% availability. Minimum <b>30 days</b> and minimum billable size <b>128 KB</b>."],
+ ["One Zone-IA","Like Standard-IA, but stored in <b>1 AZ</b>, so cheaper still. 99.5% availability. If that AZ is destroyed, the data is lost. Use it for data you can <b>re-create</b>, or for a second copy. Also 30 days and 128 KB."],
+ ["Minimum rules","Minimum duration: delete or move an object early and you still pay for the full 30 days. Minimum size: a 10 KB object is billed as 128 KB."],
+ ["Millisecond access","All three return the first byte in milliseconds. IA means “cheaper to keep, costs to read”, not “slow”."]],
+ svg:{w:640,h:230,nodes:[{id:"std",x:20,y:20,w:180,h:50,t:"S3 Standard",s:"≥3 AZs · no fees",k:"ok"},{id:"ia",x:230,y:20,w:180,h:50,t:"Standard-IA",s:"≥3 AZs · 30 d · 128 KB",k:"teal"},{id:"oz",x:440,y:20,w:180,h:50,t:"One Zone-IA",s:"1 AZ · 30 d · 128 KB",k:"acc"},
+  {id:"fee",x:230,y:150,w:180,h:50,t:"retrieval fee",s:"per GB read",k:"bad"},{id:"loss",x:440,y:150,w:180,h:50,t:"AZ lost = data lost",k:"bad"}],
+  wires:[["ia","fee"],["oz","fee"],["oz","loss"]]},
+ scope:"Standard and Standard-IA store data in <b>at least 3 AZs</b> of the bucket's Region. One Zone-IA uses <b>1 AZ</b> only. The class is set <b>per object</b>, not per bucket.",
+ mn:"<b>“Stan and the Idiots”</b>: Stan (Standard) is everywhere; the Idiots (IA) charge you a coin each time you wake them."},
+
+{type:"lesson",nav:"Intelligent-Tiering",title:"S3 Intelligent-Tiering",sub:"Let S3 move each object for you.",
+ steps:[
+ ["Context","Often you don't know how often a file will be read. Pick Standard and you overpay; pick IA and reads cost fees."],
+ ["What","<b>S3 Intelligent-Tiering</b> watches each object and moves it between <b>access tiers</b> by itself. Like an LRU cache policy, but for storage cost."],
+ ["Automatic tiers","New objects start in <b>Frequent Access</b>. Not read for <b>30 days</b> → <b>Infrequent Access</b>. Not read for <b>90 days</b> → <b>Archive Instant Access</b>. All three give millisecond reads. Read an object and it moves back to Frequent."],
+ ["Optional archive tiers","You can turn on <b>Archive Access</b> (after 90+ days) and <b>Deep Archive Access</b> (after 180+ days). These are not real-time: you must <b>restore</b> the object first (chapter 8)."],
+ ["Fees","A small <b>monthly monitoring and automation fee per object</b>. <b>No retrieval fees</b>. No minimum storage duration."],
+ ["Small objects","Objects under <b>128 KB</b> are not monitored and always stay in Frequent Access (and pay no monitoring fee)."]],
+ svg:{w:640,h:220,nodes:[{id:"fa",x:10,y:20,w:140,h:50,t:"Frequent",s:"day 0"},{id:"ia",x:170,y:20,w:140,h:50,t:"Infrequent",s:"30 days idle"},{id:"ai",x:330,y:20,w:140,h:50,t:"Archive Instant",s:"90 days idle"},
+  {id:"aa",x:330,y:150,w:140,h:50,t:"Archive Access",s:"opt-in · 90+ d",k:"teal"},{id:"da",x:490,y:150,w:140,h:50,t:"Deep Archive",s:"opt-in · 180+ d",k:"teal"},{id:"rd",x:490,y:20,w:140,h:50,t:"read again",s:"back to Frequent",k:"ok"}],
+  wires:[["fa","ia"],["ia","ai"],["ai","aa"],["aa","da"],["ai","rd"]]},
+ scope:"Intelligent-Tiering stores data in <b>at least 3 AZs</b>. Tiering decisions are made <b>per object</b>; you turn on the optional archive tiers <b>per bucket</b> (with an optional prefix or tag filter).",
+ mn:"<b>“Intelligent Tiger”</b>: a tiger that drags each unused toy to cheaper shelves, charging a tiny fee per toy."},
+
+{type:"lesson",nav:"Glacier classes",title:"The three S3 Glacier classes",sub:"Archive storage, from instant to deep.",
+ steps:[
+ ["Context","Backups, medical records, old logs: you must keep them for years but almost never read them. Archive classes are the cheapest storage."],
+ ["Glacier Instant Retrieval","For data read about <b>once a quarter</b> that still needs <b>millisecond</b> access. Minimum <b>90 days</b>, 128 KB minimum billable size, retrieval fee per GB."],
+ ["Glacier Flexible Retrieval","For data read about <b>once a year</b>. <b>Not real-time</b>: you restore it first, in minutes to hours. Minimum <b>90 days</b>. Formerly called S3 Glacier."],
+ ["Glacier Deep Archive","The <b>cheapest</b> class. For data read less than once a year, often kept 7–10 years for compliance. Restore takes <b>hours</b>. Minimum <b>180 days</b>."],
+ ["Minimum durations","Standard-IA and One Zone-IA: <b>30 days</b>. Glacier Instant and Glacier Flexible: <b>90 days</b>. Deep Archive: <b>180 days</b>."],
+ ["Small-object overhead","Each object in Glacier Flexible or Deep Archive adds <b>40 KB</b> of metadata: 32 KB at the archive rate plus 8 KB at the Standard rate. Many tiny files cost more than you think; bundle them (like a tar or zip)."]],
+ svg:{w:640,h:220,nodes:[{id:"gi",x:10,y:30,w:190,h:50,t:"Glacier Instant",s:"ms · 90 d · quarterly",k:"teal"},{id:"gf",x:225,y:30,w:190,h:50,t:"Glacier Flexible",s:"restore · 90 d · yearly",k:"acc"},{id:"gd",x:440,y:30,w:190,h:50,t:"Deep Archive",s:"restore · 180 d",k:"acc"},
+  {id:"cheap",x:225,y:150,w:190,h:50,t:"cheaper storage →",s:"slower, rarer reads"}],
+  wires:[["gi","gf"],["gf","gd"],["gi","cheap"],["gd","cheap"]]},
+ scope:"All three Glacier classes store data in <b>at least 3 AZs</b>. Archived objects stay <b>in your S3 bucket</b> and are reached through the S3 API, not the separate Amazon Glacier service.",
+ mn:"<b>“Glacier ICE”</b>: INSTANT ice cubes (ms), FLEXIBLE yoga ice (minutes to hours) and DEEP-SEA ice (hours)."},
+
+{type:"stepper",nav:"Restores",title:"Restoring an archived object",sub:"Step through one restore from Glacier Flexible or Deep Archive.",
+ svg:{w:640,h:300,nodes:[{id:"req",x:20,y:20,w:180,h:50,t:"RestoreObject",s:"tier + days"},{id:"arc",x:240,y:20,w:180,h:50,t:"archived object",s:"Flexible / Deep",k:"acc"},{id:"copy",x:460,y:20,w:165,h:50,t:"temporary copy",s:"Standard price",k:"ok"},
+  {id:"exp",x:20,y:130,w:180,h:50,t:"Expedited",s:"1–5 min (Flexible)"},{id:"std",x:240,y:130,w:180,h:50,t:"Standard",s:"3–5 h · 12 h deep"},{id:"bulk",x:460,y:130,w:165,h:50,t:"Bulk",s:"5–12 h · 48 h deep"},
+  {id:"pc",x:20,y:235,w:180,h:50,t:"provisioned capacity",s:"guarantees Expedited",k:"teal"},{id:"gone",x:460,y:235,w:165,h:50,t:"copy expires",s:"after N days"}],
+  wires:[["req","arc","asks"],["arc","copy","creates"],["req","exp"],["req","std"],["req","bulk"],["pc","exp"]]},
+ steps:[
+ {at:"arc",t:"Archived means offline",d:"Objects in <b>Glacier Flexible Retrieval</b> or <b>Deep Archive</b> (and the opt-in Intelligent-Tiering archive tiers) can't be read with GET right away. Glacier Instant Retrieval doesn't need this: it's real-time.",kv:[["GET before restore","error",1],["Glacier Instant","no restore needed"]]},
+ {at:"req",on:["req","arc"],t:"Ask for a restore",d:"Call <code>RestoreObject</code> with a <b>retrieval tier</b> and the <b>number of days</b> to keep the readable copy.",kv:[["API","RestoreObject",1],["You choose","tier + days"]]},
+ {at:"exp",t:"Expedited: 1–5 minutes",d:"Only for <b>Glacier Flexible</b> (and the Intelligent-Tiering Archive Access tier). Most expensive. For urgent requests of a few objects. <b>Not available for Deep Archive.</b>",kv:[["Flexible","1–5 min",1],["Deep Archive","not available"]]},
+ {at:"std",t:"Standard: the default tier",d:"Glacier Flexible: <b>3–5 hours</b>. Deep Archive: <b>within 12 hours</b>.",kv:[["Flexible","3–5 h",1],["Deep Archive","≤ 12 h"]]},
+ {at:"bulk",t:"Bulk: cheapest",d:"Glacier Flexible: <b>5–12 hours</b>, and free of retrieval charges. Deep Archive: <b>within 48 hours</b>.",kv:[["Flexible","5–12 h (free)",1],["Deep Archive","≤ 48 h"]]},
+ {at:"pc",t:"Provisioned capacity",d:"In busy periods Expedited requests can be refused. Buying <b>provisioned capacity</b> guarantees Expedited retrievals (each unit: at least 3 every 5 minutes).",kv:[["Guarantees","Expedited capacity",1]]},
+ {at:"copy",on:["arc","copy"],t:"A temporary copy appears",d:"S3 makes a readable <b>temporary copy</b> for the days you asked for. You pay Standard rates for the copy plus the archive rate. The object's storage class doesn't change.",kv:[["Copy billed as","S3 Standard",1],["Original","stays archived"]]},
+ {at:"gone",t:"The copy expires",d:"When the days run out, S3 deletes the copy. To move the object out of the archive for good, restore it and then <b>copy</b> it to a new storage class.",kv:[["Permanent move","restore + copy",1]]}],
+ scope:"A restore is done <b>per object</b>. For millions of objects, use <b>S3 Batch Operations</b> (chapter 17) to restore them in one job.",
+ mn:"<b>“Express, Standard or Bus”</b>: to thaw ice, take the EXPRESS (Expedited, minutes), the STANDARD train (hours) or the slow cheap BUS (Bulk)."},
+
+{type:"lesson",nav:"Express One Zone",title:"S3 Express One Zone and directory buckets",sub:"The fastest S3, in one AZ.",
+ steps:[
+ ["Context","Machine-learning training and analytics jobs read millions of small files. Every millisecond of latency adds up, like N+1 queries in a web app."],
+ ["What","<b>S3 Express One Zone</b> is a storage class for <b>consistent single-digit millisecond</b> access: up to <b>10x faster</b> than S3 Standard, with request costs <b>50% lower</b>."],
+ ["Directory buckets","It lives only in a <b>directory bucket</b>. You pick the <b>one AZ</b> when you create it, so put it in the same AZ as your EC2 compute. Name format: <code>name--usw2-az1--x-s3</code> (the zone ID is in the name)."],
+ ["Real directories","Directory buckets use real directories (<code>/</code> is the only delimiter) instead of a flat key list. LIST results come back unsorted."],
+ ["Scale","Each directory bucket handles up to <b>200,000 reads</b> and <b>100,000 writes</b> per second. Default quota: <b>100</b> directory buckets per account."],
+ ["Trade-off","Data is in <b>one AZ</b>: if the AZ fails, the data can be unavailable or lost. Keep a copy elsewhere if it can't be re-created."]],
+ svg:{w:640,h:220,zones:[[10,10,400,200,"one AZ (you choose)"]],nodes:[{id:"ec2",x:30,y:50,w:150,h:50,t:"EC2 training",s:"same AZ",k:"teal"},{id:"db",x:220,y:50,w:170,h:50,t:"directory bucket",s:"Express One Zone",k:"acc"},
+  {id:"dir",x:220,y:140,w:170,h:50,t:"dir1/dir2/",s:"real directories"},{id:"gp",x:450,y:50,w:180,h:50,t:"general purpose",s:"≥3 AZs · other classes"}],
+  wires:[["ec2","db","single-digit ms"],["db","dir"]]},
+ scope:"A directory bucket for Express One Zone lives in <b>one Availability Zone</b> that <b>you choose</b>. (One Zone-IA also uses one AZ, but in a general purpose bucket AWS picks it.)",
+ mn:"<b>“Express train, one stop”</b>: the express train serves one station (one AZ) only, but it's the fastest ride."},
+
+{type:"stepper",nav:"Lifecycle",title:"Lifecycle rules: move and delete on a schedule",sub:"Step through one bucket's rule set, then the waterfall.",
+ svg:{w:640,h:330,nodes:[{id:"std",x:10,y:15,w:150,h:44,t:"Standard"},{id:"it",x:170,y:15,w:150,h:44,t:"Int-Tiering"},{id:"ia",x:330,y:15,w:140,h:44,t:"Standard-IA"},{id:"oz",x:480,y:15,w:150,h:44,t:"One Zone-IA"},
+  {id:"gi",x:10,y:115,w:200,h:44,t:"Glacier Instant",k:"teal"},{id:"gf",x:220,y:115,w:200,h:44,t:"Glacier Flexible",k:"teal"},{id:"gd",x:430,y:115,w:200,h:44,t:"Deep Archive",k:"acc"},
+  {id:"exp",x:10,y:215,w:200,h:50,t:"Expiration",s:"delete after N days",k:"bad"},{id:"nc",x:220,y:215,w:200,h:50,t:"noncurrent rules",s:"old versions"},{id:"mpu",x:430,y:215,w:200,h:50,t:"abort multipart",s:"clean up parts"}],
+  wires:[["std","it"],["it","ia"],["ia","oz"],["std","gi"],["gi","gf"],["gf","gd"]]},
+ steps:[
+ {at:"std",t:"What a lifecycle rule is",d:"A <b>lifecycle configuration</b> is a list of rules on a bucket. Each rule has a <b>filter</b> (prefix, tags, object size, or none = whole bucket) and <b>actions</b> that run after N days or on a date. Like a cron job that S3 runs for you, free of charge for the rule itself.",kv:[["Per bucket","1 configuration, up to 1,000 rules",1],["Filter","prefix · tags · size"]]},
+ {at:"ia",on:["std","ia"],t:"Transition actions",d:"<b>Transition</b> moves objects to a cheaper class, for example Standard → Standard-IA after 30 days → Deep Archive after 365 days. You pay a small request fee per object moved.",kv:[["Action","Transition",1]]},
+ {at:"gf",on:["std","it","ia","oz","gi","gf","gd"],t:"The waterfall",d:"Transitions only go <b>downhill</b>: from warmer to colder classes. Standard → anything. Standard-IA → Intelligent-Tiering, One Zone-IA or Glacier. One Zone-IA → Glacier Flexible or Deep Archive. Glacier Instant → Flexible or Deep Archive. Glacier Flexible → Deep Archive only.",kv:[["Direction","warm → cold only",1],["Flexible →","Deep Archive only"]]},
+ {at:"gd",bad:true,t:"No way back uphill",d:"Lifecycle can't move objects <b>up</b> (for example Deep Archive → Standard). To do that, restore the object and copy it to the new class. Lifecycle can't move objects <b>into</b> Express One Zone either.",kv:[["Uphill","restore + copy",1]]},
+ {at:"ia",t:"🆕 Day-0 moves to the IA classes",d:"Until July 2026 an object had to stay in S3 for <b>30 days</b> before a lifecycle rule could move it to Standard-IA or One Zone-IA. Now a rule can do it on <b>day 0</b>. The <b>30-day minimum billing</b> of those classes still applies. Older study guides still state the 30-day wait.",kv:[["Transition wait","none (was 30 d)",1],["Min billing","still 30 d"]]},
+ {at:"oz",t:"🆕 Small objects stay put",d:"Since September 2024, by default lifecycle <b>doesn't transition objects smaller than 128 KB</b>: the per-object fee would cost more than the saving. An object-size filter can override this.",kv:[["Default","< 128 KB not moved",1]]},
+ {at:"exp",on:["exp"],t:"Expiration actions",d:"<b>Expiration</b> deletes objects after N days, like a TTL on cache keys. In a versioned bucket it adds a delete marker instead (chapter 11). An <b>expired object delete marker</b> (a marker with no versions left) can be removed by a rule too.",kv:[["Action","Expiration",1],["Also","remove expired delete markers"]]},
+ {at:"nc",t:"Rules for old versions",d:"<b>NoncurrentVersionTransition</b> and <b>NoncurrentVersionExpiration</b> act on old versions, counted from the day they became noncurrent. You can also keep the newest N noncurrent versions (1–100).",kv:[["Old versions","Noncurrent… actions",1],["Keep newest","1–100 versions"]]},
+ {at:"mpu",t:"Abort incomplete multipart uploads",d:"<b>AbortIncompleteMultipartUpload</b> deletes the parts of uploads not completed within N days. Without it, you pay for orphan parts forever.",kv:[["Action","AbortIncompleteMultipartUpload",1]]},
+ {at:"gi",t:"Plan around minimum durations",d:"One rule can't move an object out of a class before its minimum duration. Example: into Glacier Instant at day 4 means Deep Archive no earlier than day 94.",kv:[["Example","4 + 90 = day 94",1]]}],
+ scope:"Lifecycle is configured <b>per bucket</b>: one configuration with up to <b>1,000 rules</b>, each scoped by prefix, tags or size.",
+ mn:"<b>“Lifecycle bicycle rolls downhill”</b>: the bike only coasts downhill (warm → cold), and at the bottom a recycling bin (Expiration)."},
+
+{type:"stepper",nav:"Versioning",title:"Versioning: keep every version",sub:"Step through uploads and deletes in a versioned bucket.",
+ svg:{w:640,h:300,nodes:[{id:"off",x:20,y:20,w:180,h:50,t:"unversioned",s:"the default"},{id:"on",x:240,y:20,w:180,h:50,t:"enabled",s:"every PUT = new ID",k:"ok"},{id:"sus",x:460,y:20,w:165,h:50,t:"suspended",s:"versions kept",k:"teal"},
+  {id:"v1",x:20,y:130,w:180,h:50,t:"cat.jpg v1",s:"noncurrent"},{id:"v2",x:240,y:130,w:180,h:50,t:"cat.jpg v2",s:"noncurrent"},{id:"dm",x:460,y:130,w:165,h:50,t:"delete marker",s:"current version",k:"bad"},
+  {id:"perm",x:240,y:235,w:180,h:50,t:"DELETE + version ID",s:"gone for good",k:"bad"}],
+  wires:[["off","on","enable"],["on","sus","suspend"],["sus","on","re-enable"],["v1","v2","overwrite"],["v2","dm","DELETE"],["perm","v2","removes"]]},
+ steps:[
+ {at:"off",t:"Three states",d:"A bucket is <b>unversioned</b> (the default), <b>versioning-enabled</b>, or <b>versioning-suspended</b>. Once enabled, it can <b>never return to unversioned</b>: only suspended.",kv:[["States","unversioned · enabled · suspended",1],["Back to unversioned?","never"]]},
+ {at:"on",t:"Every write gets a version ID",d:"With versioning on, each PUT creates a <b>new version</b> with its own version ID. Overwriting doesn't destroy anything, like git keeping every commit. Objects stored before you enabled it have version ID <code>null</code>.",kv:[["Overwrite","new version",1],["Older objects","version ID null"]]},
+ {at:"v2",on:["v1","v2"],t:"Current and noncurrent",d:"The newest version is <b>current</b>; GET without a version ID returns it. Older ones are <b>noncurrent</b> and still billed as storage. Lifecycle noncurrent rules keep that cost down.",kv:[["GET","current version",1],["Old versions","billed storage"]]},
+ {at:"dm",on:["v2","dm"],bad:true,t:"Delete without a version ID",d:"A normal DELETE adds a <b>delete marker</b>. The marker becomes the current version, so GET returns 404, but every old version is still there. Delete the marker and the object “comes back”.",kv:[["DELETE (no version ID)","adds delete marker",1],["Undo","delete the marker"]]},
+ {at:"perm",on:["perm","v2"],bad:true,t:"Delete with a version ID",d:"A DELETE that names a <b>version ID</b> removes that version <b>permanently</b>. No marker, no undo.",kv:[["DELETE + version ID","permanent",1]]},
+ {at:"sus",t:"Suspended",d:"Suspending stops new version IDs: new writes get version ID <code>null</code> and overwrite the previous null version. <b>Existing versions stay</b> and are still billed.",kv:[["New writes","version null",1],["Old versions","kept"]]},
+ {at:"on",t:"Why it matters here",d:"Versioning protects against accidental overwrites and deletes, and <b>replication requires it</b> (next chapter). Extra delete protection such as MFA Delete and Object Lock is in the S3S bible.",kv:[["Needed for","replication",1]]}],
+ scope:"Versioning is a <b>bucket-level</b> setting: it applies to <b>every object</b> in that bucket. Version IDs belong to <b>one object key</b>.",
+ mn:"<b>“Version Vault with tombstones”</b>: a vault keeps every copy; deleting only places a tombstone sticker (delete marker) on top."},
+
+{type:"stepper",nav:"Replication",title:"Replication: CRR and SRR",sub:"Step through copying a bucket's objects to another bucket.",
+ svg:{w:640,h:320,zones:[[10,10,300,190,"Region A"],[330,10,300,190,"Region B (CRR) or A (SRR)"]],nodes:[{id:"role",x:30,y:40,w:260,h:50,t:"IAM role",s:"S3 may read and replicate",k:"teal"},{id:"src",x:30,y:130,w:260,h:50,t:"source bucket",s:"versioning ON",k:"acc"},
+  {id:"dst",x:350,y:40,w:260,h:50,t:"destination bucket",s:"versioning ON",k:"acc"},{id:"rtc",x:350,y:130,w:260,h:50,t:"RTC",s:"99.9% within 15 min",k:"ok"},
+  {id:"batch",x:30,y:250,w:260,h:50,t:"Batch Replication",s:"existing objects"},{id:"no",x:350,y:250,w:260,h:50,t:"not copied",s:"version deletes · replicas",k:"bad"}],
+  wires:[["role","src"],["src","dst","new objects"],["rtc","dst"],["batch","src","copies old"]]},
+ steps:[
+ {at:"src",on:["src","dst"],t:"Two flavours",d:"<b>Cross-Region Replication (CRR)</b> copies objects to a bucket in <b>another Region</b>: disaster recovery, compliance, lower latency for distant users. <b>Same-Region Replication (SRR)</b> copies within the <b>same Region</b>: gather logs into one bucket, copy prod data to a test account. Replication is asynchronous.",kv:[["CRR","different Regions",1],["SRR","same Region"]]},
+ {at:"dst",t:"Requirements",d:"<b>Versioning</b> must be on in <b>both</b> buckets. S3 needs an <b>IAM role</b> that lets it read the source and write the destination. Buckets can be in the same account or different accounts.",kv:[["Versioning","source AND destination",1],["Permissions","IAM role for S3"]]},
+ {at:"src",t:"Only new objects by default",d:"A replication rule copies objects created <b>after</b> you add it. Objects already in the bucket are <b>not</b> copied.",kv:[["Default","new objects only",1]]},
+ {at:"batch",on:["batch","src"],t:"Existing objects: Batch Replication",d:"<b>S3 Batch Replication</b> copies existing objects, objects that failed before, and replicas from another rule. It runs as a Batch Operations job (chapter 17).",kv:[["Existing objects","Batch Replication",1]]},
+ {at:"no",bad:true,t:"What isn't replicated",d:"<b>Delete markers</b>: not copied by default; turn on <b>delete marker replication</b> if you want them. <b>Deletes with a version ID</b>: never copied, which protects the copy from malicious deletes. <b>Chains</b>: replicas in bucket B don't flow on to bucket C. Also not copied: objects in Glacier Flexible or Deep Archive, lifecycle actions, and bucket settings.",kv:[["Delete markers","off by default",1],["Version deletes","never"],["A→B→C","no chaining"]]},
+ {at:"rtc",t:"Replication Time Control (RTC)",d:"<b>S3 RTC</b> replicates most objects in seconds and <b>99.9% within 15 minutes</b>, backed by an SLA. It adds replication metrics and events for late objects. Choose it when a question names a time target.",kv:[["Target","15 minutes",1],["Extra","metrics + SLA"]]},
+ {at:"dst",t:"Cross-account details",d:"The destination account must allow the source in its <b>bucket policy</b>. Use the <b>owner override</b> option so the <b>destination account owns</b> the replicas. Replicas can use a different storage class, for example One Zone-IA for a cheap second copy.",kv:[["Destination","bucket policy allows source",1],["Ownership","owner override"]]}],
+ scope:"A replication configuration is set on the <b>source bucket</b> and names one or more destination buckets. CRR crosses <b>Regions</b>; SRR stays in <b>one Region</b>; either can cross <b>accounts</b>.",
+ mn:"<b>“Cross-country runner vs same-room runner”</b>: CRR runs to another country (Region), SRR jogs across the room; both need numbered bibs (versioning)."},
+
+{type:"lesson",nav:"Performance",title:"Making S3 fast",sub:"Prefixes, parallel parts and edge locations.",
+ steps:[
+ ["Context","S3 scales automatically, but request rates are measured <b>per prefix</b>. One hot prefix can be throttled."],
+ ["Request rates","Per partitioned prefix: at least <b>3,500</b> PUT/COPY/POST/DELETE and 🆕 <b>11,000</b> GET/HEAD requests per second. The read figure doubled from <b>5,500</b> in December 2026; older study guides say 5,500."],
+ ["More prefixes","There's no limit on prefixes. Spread keys over many prefixes (for example a short hash at the start of the key) and the rates multiply. While S3 scales up you may briefly see <b>503 Slow Down</b>."],
+ ["Parallel uploads and reads","<b>Multipart upload</b> sends parts in parallel. <b>Byte-range fetches</b> use the HTTP <code>Range</code> header to download parts of an object in parallel, or just the bytes you need, like a video player seeking."],
+ ["Transfer Acceleration","<b>S3 Transfer Acceleration</b> sends uploads and downloads through <b>CloudFront edge locations</b> (Amazon CloudFront = AWS's CDN; EDGE bible) and then over AWS's own network to the bucket. For users far from the bucket's Region. Enable it on the bucket and use the <code>bucket.s3-accelerate.amazonaws.com</code> endpoint. Bucket names can't contain dots."],
+ ["🆕 S3 Select","S3 Select (SQL on one object) is <b>closed to new customers</b> since July 2024. For SQL over S3 data, use <b>Amazon Athena</b> (serverless SQL queries on files in S3). Older study guides still recommend S3 Select."]],
+ svg:{w:640,h:230,nodes:[{id:"u",x:10,y:20,w:150,h:50,t:"user in Sydney",s:"bucket in Ireland"},{id:"edge",x:230,y:20,w:180,h:50,t:"edge location",s:"Transfer Acceleration",k:"teal"},{id:"b",x:480,y:20,w:150,h:50,t:"bucket",s:"eu-west-1",k:"acc"},
+  {id:"p1",x:10,y:150,w:190,h:50,t:"prefix a1/",s:"3,500 W · 11,000 R"},{id:"p2",x:225,y:150,w:190,h:50,t:"prefix b7/",s:"3,500 W · 11,000 R"},{id:"p3",x:440,y:150,w:190,h:50,t:"prefix f3/",s:"rates add up",k:"ok"}],
+  wires:[["u","edge","nearby"],["edge","b","AWS network"]]},
+ scope:"Request rates apply <b>per partitioned prefix</b> inside a bucket. Transfer Acceleration is turned on <b>per bucket</b> and uses <b>global</b> edge locations.",
+ mn:"<b>“Pre-fix lanes on a highway”</b>: each prefix is a lane; more lanes, more cars per second."},
+
+{type:"lesson",nav:"Event notifications",title:"Event notifications",sub:"React when objects change.",
+ steps:[
+ ["Context","A user uploads a photo; you want a thumbnail made. Polling the bucket is wasteful. You want a webhook."],
+ ["What","<b>S3 Event Notifications</b> send a message when something happens: object created, removed, restored, replicated, transitioned by lifecycle, tagged and more. You can filter by prefix and suffix (like <code>.jpg</code>)."],
+ ["Destinations","<b>Amazon SNS</b> topics (push to many subscribers), <b>Amazon SQS</b> queues (a message queue that workers poll), <b>AWS Lambda</b> functions (run your code with no server) and <b>Amazon EventBridge</b> (an event bus with rules). Details in the DEC and SLS bibles."],
+ ["EventBridge","Turn on EventBridge for a bucket and <b>all</b> events go to it. Then use rules with advanced filtering, send to many kinds of targets, and archive or replay events."],
+ ["Delivery","Usually delivered in <b>seconds</b>, sometimes a minute or more, <b>at least once</b> (so your code should cope with duplicates). <b>SQS FIFO</b> queues aren't a direct destination; go through EventBridge."],
+ ["Loop trap","If a Lambda triggered by uploads writes back to the <b>same</b> bucket and prefix, it triggers itself forever. Use a second bucket or a different prefix."]],
+ svg:{w:640,h:240,nodes:[{id:"b",x:10,y:95,w:160,h:50,t:"bucket",s:"ObjectCreated",k:"acc"},{id:"sns",x:300,y:10,w:150,h:44,t:"SNS topic"},{id:"sqs",x:300,y:68,w:150,h:44,t:"SQS queue"},{id:"lam",x:300,y:126,w:150,h:44,t:"Lambda"},
+  {id:"eb",x:300,y:184,w:150,h:44,t:"EventBridge",k:"teal"},{id:"fifo",x:500,y:184,w:130,h:44,t:"SQS FIFO"}],
+  wires:[["b","sns"],["b","sqs"],["b","lam"],["b","eb","all events"],["eb","fifo","rule"]]},
+ scope:"Notifications are configured <b>per bucket</b>. The SNS topic, SQS queue or Lambda function must normally be in the <b>same Region</b> as the bucket.",
+ mn:"<b>“Event bell on the bucket”</b>: a bell rings each time something lands; SNEEZE (SNS), SQUAT line (SQS), LAMB (Lambda) and the EVENT BRIDGE (EventBridge) hear it."},
+
+{type:"lesson",nav:"Requester Pays",title:"Requester Pays buckets",sub:"Let the downloader pay for downloads.",
+ steps:[
+ ["Context","You share a huge public research dataset. Thousands of downloads could make your data transfer bill explode."],
+ ["What","In a <b>Requester Pays</b> bucket, the <b>requester</b> pays for requests and for data transferred out. The <b>bucket owner</b> still pays for <b>storage</b>."],
+ ["How","The requester must include <code>x-amz-request-payer</code> in each request (the CLI flag is <code>--request-payer requester</code>), showing they accept the charge."],
+ ["Rule","Requests must be <b>authenticated</b> (signed by an AWS identity), so AWS knows whom to bill. <b>Anonymous</b> access isn't allowed."],
+ ["Web dev picture","Like an API that bills each caller by their API key instead of the site owner paying for all traffic."]],
+ svg:{w:640,h:170,nodes:[{id:"req",x:10,y:60,w:170,h:50,t:"requester",s:"other AWS account"},{id:"b",x:240,y:60,w:170,h:50,t:"bucket",s:"Requester Pays ON",k:"acc"},{id:"own",x:470,y:10,w:160,h:50,t:"owner pays",s:"storage"},{id:"rp",x:470,y:110,w:160,h:50,t:"requester pays",s:"requests + transfer",k:"ok"}],
+  wires:[["req","b","signed GET"],["b","own"],["b","rp"]]},
+ scope:"Requester Pays is a <b>bucket-level</b> setting. It covers every object in that bucket.",
+ mn:"<b>“Request-HER pays”</b>: she asked for the files, so she pays the delivery; the owner only rents the shelf."},
+
+{type:"lesson",nav:"Static website",title:"Static website hosting",sub:"Serve HTML straight from a bucket.",
+ steps:[
+ ["Context","A React or plain HTML site is just files: HTML, CSS, JS, images. No server code needed."],
+ ["What","Turn on <b>static website hosting</b> for a bucket. Set an <b>index document</b> (like <code>index.html</code>) and an optional <b>error document</b> (like <code>404.html</code>). You can also add redirect rules."],
+ ["Endpoint","The site gets a <b>website endpoint</b>: <code>http://bucket-name.s3-website-region.amazonaws.com</code> (some Regions use a dot: <code>s3-website.region</code>). It's <b>HTTP only</b>."],
+ ["HTTPS","For HTTPS and a custom domain with a certificate, put <b>Amazon CloudFront</b> in front of the bucket (EDGE bible)."],
+ ["Access","Visitors are anonymous, so the website endpoint needs objects to be publicly readable. How to allow that safely is in the S3S bible. Without it, visitors get <b>403 Forbidden</b>."],
+ ["Custom domain","To serve <code>www.example.com</code> directly from the website endpoint, the bucket must be <b>named exactly</b> <code>www.example.com</code>."]],
+ svg:{w:640,h:170,nodes:[{id:"br",x:10,y:60,w:150,h:50,t:"browser",s:"anonymous"},{id:"cf",x:210,y:10,w:180,h:50,t:"CloudFront",s:"adds HTTPS",k:"teal"},{id:"ep",x:210,y:110,w:180,h:50,t:"website endpoint",s:"HTTP only"},{id:"b",x:450,y:60,w:180,h:50,t:"bucket",s:"index.html",k:"acc"}],
+  wires:[["br","cf","https"],["br","ep","http"],["cf","b"],["ep","b"]]},
+ scope:"The website endpoint is <b>Regional</b>: it names the bucket's Region. The setting is <b>per bucket</b>.",
+ mn:"<b>“Web-site on a bucket, HTTP hat only”</b>: the bucket wears a plain HTTP hat; CloudFront lends it the padlock (HTTPS)."},
+
+{type:"lesson",nav:"Insights & batch",title:"Storage Lens, storage class analysis and Batch Operations",sub:"See your storage, then change it at scale.",
+ steps:[
+ ["Context","With hundreds of buckets across many accounts, you can't open each one to find waste. And changing a billion objects one call at a time is a script nobody wants to write."],
+ ["S3 Storage Lens","A dashboard of storage use and activity across your <b>organization</b>, accounts, Regions, buckets and prefixes, with cost and data-protection recommendations (for example, buckets with no rule to abort incomplete multipart uploads). <b>Free metrics</b>: data kept for queries for <b>14 days</b>. <b>Advanced metrics</b> (paid): <b>15 months</b>, prefix-level detail, and publishing to Amazon CloudWatch (AWS's metrics service)."],
+ ["Storage class analysis","Watches access patterns on a bucket, prefix or tag filter and recommends when to move data from <b>Standard to Standard-IA</b> only. It needs about <b>30 days</b> of watching before it gives a result."],
+ ["S3 Batch Operations","Runs <b>one operation</b> on <b>millions or billions</b> of objects in one job: copy, restore from Glacier, replace tags, invoke a Lambda function, replicate (Batch Replication) and more."],
+ ["How a job works","You give a <b>manifest</b>: an <b>S3 Inventory</b> report (a scheduled CSV or Parquet list of your objects) or your own CSV. S3 retries failures, tracks progress and writes a <b>completion report</b>."]],
+ svg:{w:640,h:220,nodes:[{id:"sl",x:10,y:20,w:190,h:50,t:"Storage Lens",s:"org-wide dashboard",k:"teal"},{id:"lc",x:225,y:20,w:190,h:50,t:"better lifecycle",s:"rules you write",k:"ok"},{id:"sca",x:440,y:20,w:190,h:50,t:"class analysis",s:"Standard → IA hint",k:"teal"},
+  {id:"man",x:10,y:150,w:190,h:50,t:"manifest",s:"Inventory or CSV"},{id:"job",x:225,y:150,w:190,h:50,t:"Batch Operations",s:"one action, 1B objects",k:"acc"},{id:"rep",x:440,y:150,w:190,h:50,t:"completion report"}],
+  wires:[["sl","lc","finds waste"],["sca","lc"],["man","job"],["job","rep"]]},
+ scope:"Storage Lens can cover a whole <b>organization</b>; each dashboard has a fixed <b>home Region</b>. Storage class analysis is set <b>per bucket</b> (up to 1,000 filters). A Batch Operations job runs in <b>one Region</b>.",
+ mn:"<b>“Storage LENS camera and a BATCH of BATS”</b>: the camera spots waste; a swarm of bats does one job to every object."},
+
+{type:"compare",nav:"Class table",title:"Every storage class, side by side",sub:"★ marks rows the exam loves.",cols:["AZs","Min duration","Min billable size","Retrieval"],rows:[
+ ["S3 Standard",1,"≥ 3","None","None","ms, no fee"],
+ ["S3 Intelligent-Tiering",1,"≥ 3","None","None (under 128 KB not tiered)","ms, no fee; monitoring fee per object"],
+ ["S3 Standard-IA",1,"≥ 3","30 days","128 KB","ms, per-GB fee"],
+ ["S3 One Zone-IA",1,"<b>1</b>","30 days","128 KB","ms, per-GB fee"],
+ ["S3 Express One Zone",1,"<b>1 (you choose)</b>","None listed","None","single-digit ms; directory bucket"],
+ ["S3 Glacier Instant Retrieval",1,"≥ 3","90 days","128 KB","ms, per-GB fee"],
+ ["S3 Glacier Flexible Retrieval",1,"≥ 3","90 days","40 KB overhead per object","restore: 1–5 min / 3–5 h / 5–12 h"],
+ ["S3 Glacier Deep Archive",1,"≥ 3","180 days","40 KB overhead per object","restore: ≤ 12 h / ≤ 48 h"]]},
+
+{type:"tree",nav:"Which class?",title:"Pick the right storage class",sub:"Answer the questions; get the class with the reason.",root:{q:"How often is the data read?",opts:[
+ ["Unknown or changing",{a:"S3 Intelligent-Tiering",why:"It moves each object between tiers for a small monitoring fee, with no retrieval fees."}],
+ ["Often, or needs the lowest latency",{q:"Is single-digit millisecond latency in one AZ needed?",opts:[["Yes, next to compute in one AZ",{a:"S3 Express One Zone (directory bucket)",why:"Fastest S3, up to 10x faster than Standard, in one AZ you choose."}],["No, normal web traffic",{a:"S3 Standard",why:"Default class, ≥3 AZs, no retrieval fees or minimums."}]]}],
+ ["About once a month, still in milliseconds",{q:"Can you re-create the data if one AZ is lost?",opts:[["Yes (thumbnails, replicas)",{a:"S3 One Zone-IA",why:"1 AZ, cheapest millisecond IA class; 30-day minimum."}],["No, it's the only copy",{a:"S3 Standard-IA",why:"≥3 AZs, retrieval fee, 30-day minimum, 128 KB minimum size."}]]}],
+ ["Rarely: archive",{q:"How fast must a read be?",opts:[["Milliseconds (about once a quarter)",{a:"S3 Glacier Instant Retrieval",why:"Archive price with millisecond reads; 90-day minimum."}],["Minutes to hours is fine",{a:"S3 Glacier Flexible Retrieval",why:"Expedited 1–5 min, Standard 3–5 h, Bulk 5–12 h (free); 90-day minimum."}],["Within 12–48 hours is fine",{a:"S3 Glacier Deep Archive",why:"Cheapest class; Standard ≤12 h, Bulk ≤48 h; 180-day minimum."}]]}]]}},
+
+{type:"numbers",nav:"The numbers",title:"The numbers wall",sub:"Guess, then tap to flip.",cards:[
+ ["1 Region","scope","Where a bucket lives","Chosen at creation; can't be changed.","Name is unique across the partition."],
+ ["10,000","buckets","General purpose buckets per account","Default quota; can be raised.","Directory buckets: 100."],
+ ["50 TB","max","Maximum object size","🆕 Since Dec 2025 (was 5 TB).","Minimum: 0 bytes."],
+ ["5 GB","per PUT","Largest single PUT","Above this, multipart is required.","Multipart recommended from 100 MB."],
+ ["10,000","parts","Parts per multipart upload","Each part 5 MiB–5 GiB.","Last part can be smaller."],
+ ["1,024","bytes","Max object key length","UTF-8 bytes.",""],
+ ["11 9s","durability","Durability of every class","99.999999999%.","Availability differs: Standard 99.99%."],
+ ["128 KB","min billable","IA and Glacier Instant minimum size","Smaller objects are billed as 128 KB.","Lifecycle skips objects under 128 KB by default."],
+ ["30 / 90 / 180","days","Minimum storage durations","IA classes 30 · Glacier Instant & Flexible 90 · Deep Archive 180.",""],
+ ["1–5 min","Expedited","Fastest Glacier Flexible restore","Not available for Deep Archive.","Standard 3–5 h · Bulk 5–12 h."],
+ ["12 h / 48 h","Deep Archive","Deep Archive restore times","Standard within 12 h, Bulk within 48 h.",""],
+ ["1,000","rules","Lifecycle rules per bucket","One lifecycle configuration per bucket.",""],
+ ["15 min","RTC","Replication Time Control target","99.9% of objects within 15 minutes, with an SLA.",""],
+ ["3,500","writes/s","PUT/COPY/POST/DELETE per prefix","Per partitioned prefix; add prefixes to scale.",""],
+ ["11,000","reads/s","GET/HEAD per prefix","🆕 Dec 2026 (was 5,500).",""],
+ ["14 d / 15 mo","Storage Lens","Free vs advanced metrics history","Free 14 days; advanced 15 months.",""]]},
+
+{type:"deep",nav:"Nano facts",title:"Nano facts",sub:"Every small rule, grouped. Open what you need.",groups:[
+ {h:"Buckets & objects",items:["A bucket's name and Region can't be changed after creation; create a new bucket and copy instead.","Bucket names: 3–63 characters, lowercase letters, numbers, dots and hyphens; start and end with a letter or number; not like an IP address.","No limit on bucket size or object count.","User-defined metadata: up to 2 KB per object; up to 10 tags per object.","🆕 Account regional namespace (Mar 2026): bucket names ending -accountid-region-an that only your account can use.","Directory bucket names end in --zoneid--x-s3."]},
+ {h:"Storage classes",items:["S3 Standard is the default storage class; you can set a different default per bucket.","Reduced Redundancy Storage is an old class AWS says not to use; Standard is cheaper.","Intelligent-Tiering has no retrieval fees and no minimum duration; objects under 128 KB are not tiered.","One Zone-IA is a good destination for a cheap replica made by CRR.","Glacier Flexible and Deep Archive add 40 KB per object (32 KB archive rate + 8 KB Standard rate).","Restored archive copies are billed at Standard rates while they exist; the class stays the same.","Glacier Flexible Bulk retrievals are free."]},
+ {h:"Lifecycle",items:["Filters: prefix, object tags, object size, or none (whole bucket).","Expiration in an unversioned bucket deletes for good; in a versioned bucket it adds a delete marker.","AbortIncompleteMultipartUpload can't be used in a rule that filters on tags.","Lifecycle can't transition objects into Express One Zone or uphill to a warmer class.","Billing for the new class starts on the rule's date, even if the move happens a bit later."]},
+ {h:"Versioning & replication",items:["Objects stored before versioning was enabled have version ID null.","You can't disable versioning on a source bucket while a replication rule uses it.","Replication can change the storage class of replicas and can replicate to several destinations.","Replicas keep the original creation time, so destination lifecycle rules count from it.","SRR has no data transfer charge; CRR pays inter-Region transfer.","Objects in Glacier Flexible or Deep Archive aren't replicated until restored and copied."]},
+ {h:"Performance & access",items:["503 Slow Down means a prefix is being scaled up; retry with backoff.","CloudFront caches objects at the edge for many readers; Transfer Acceleration speeds up long-distance uploads and downloads.","Transfer Acceleration bucket names can't contain dots, and you pay only when it's actually faster.","Event notifications are at-least-once; design consumers to be idempotent (safe to run twice).","Requester Pays needs authenticated requests and the x-amz-request-payer header."]}]},
+
+{type:"traps",nav:"Trap cards",title:"Trap cards",sub:"Decide true or false, then tap.",cards:[
+ ["Scope","An S3 bucket is a global resource with no Region.","<b>False.</b> The <i>name</i> is global; the bucket and its data live in one Region."],
+ ["Structure","S3 stores objects in real nested folders.","<b>False.</b> General purpose buckets are flat; “folders” are just key prefixes. (Directory buckets do have real directories.)"],
+ ["Size","The largest S3 object is 5 TB.","<b>False.</b> 🆕 Since December 2025 the maximum is 50 TB."],
+ ["Size","You can upload a 6 GB file with a single PUT.","<b>False.</b> A single PUT is limited to 5 GB; use multipart upload."],
+ ["Classes","One Zone-IA survives the loss of an Availability Zone.","<b>False.</b> It keeps data in one AZ; if that AZ is destroyed, the data is lost."],
+ ["Classes","S3 Intelligent-Tiering charges a retrieval fee when a cold object is read.","<b>False.</b> It has no retrieval fees; it charges a monitoring fee per object."],
+ ["Glacier","Expedited retrieval works for Glacier Deep Archive.","<b>False.</b> Deep Archive offers Standard (≤12 h) and Bulk (≤48 h) only."],
+ ["Glacier","Objects in Glacier Instant Retrieval must be restored before reading.","<b>False.</b> Glacier Instant gives millisecond reads; only Flexible and Deep Archive need a restore."],
+ ["Lifecycle","A lifecycle rule can move objects from Deep Archive back to Standard.","<b>False.</b> Lifecycle only moves downhill; restore and copy to go back up."],
+ ["Versioning","You can turn versioning off and return a bucket to unversioned.","<b>False.</b> You can only suspend it."],
+ ["Versioning","Deleting an object in a versioned bucket (without a version ID) erases its data.","<b>False.</b> It adds a delete marker; the old versions remain."],
+ ["Replication","Turning on replication copies all existing objects.","<b>False.</b> Only new objects; use S3 Batch Replication for existing ones."],
+ ["Replication","Deleting a specific version in the source also deletes it in the destination.","<b>False.</b> Deletes with a version ID are never replicated."],
+ ["Website","An S3 website endpoint supports HTTPS.","<b>False.</b> It's HTTP only; use CloudFront for HTTPS."]]},
+
+{type:"triggers",nav:"Exam triggers",title:"Exam triggers",sub:"When the question says this, think that.",items:[
+ ["“Unknown or changing access patterns”","S3 Intelligent-Tiering"],
+ ["“Infrequent access, data can be re-created, lowest cost”","S3 One Zone-IA"],
+ ["“Archive, millisecond retrieval, accessed quarterly”","S3 Glacier Instant Retrieval"],
+ ["“Archive, retrieval within minutes”","Glacier Flexible Retrieval with Expedited retrieval"],
+ ["“Keep for 7–10 years, cheapest, retrieval within 12–48 hours”","S3 Glacier Deep Archive"],
+ ["“Single-digit millisecond latency, co-located with compute”","S3 Express One Zone in a directory bucket"],
+ ["“Move objects to cheaper storage after N days / delete after N days”","S3 Lifecycle rules (Transition / Expiration)"],
+ ["“Old versions are piling up costs”","Lifecycle NoncurrentVersionExpiration"],
+ ["“Storage cost from failed large uploads”","Lifecycle AbortIncompleteMultipartUpload"],
+ ["“Copy objects to another Region for DR or compliance”","Cross-Region Replication (needs versioning on both buckets)"],
+ ["“Replication within 15 minutes, with an SLA”","S3 Replication Time Control (RTC)"],
+ ["“Replicate objects that already exist”","S3 Batch Replication"],
+ ["“Fast uploads from users around the world to one bucket”","S3 Transfer Acceleration (+ multipart upload)"],
+ ["“Process an image when it's uploaded”","S3 Event Notification → Lambda (or SQS / EventBridge)"],
+ ["“Downloaders should pay for data transfer”","Requester Pays bucket"],
+ ["“Run one action on billions of objects”","S3 Batch Operations"]]}
+],
+mem:[
+ {ch:"Why S3",f:"S3 Scope (Regional service; every bucket lives in 1 Region you choose; data stays there unless copied)",m:"SIMPLE SIMON'S SHED (S3) stands in ONE TOWN (1 Region) you pick, and nothing leaves the shed unless you carry it out (copy it)."},
+ {ch:"Buckets & keys",at:"Bucket names are globally unique",f:"Bucket Names (globally unique across all accounts in a partition; 3–63 characters; lowercase, numbers, dots, hyphens)",m:"Every BUCKET wears a WORLD-unique name badge (global names), between THREE and SIXTY-THREE letters long (3–63), all in lowercase WHISPERS (lowercase only)."},
+ {ch:"Buckets & keys",at:"can't change its name or Region",f:"Bucket Region (chosen at creation; name and Region can't be changed later)",m:"A BUCKET is CONCRETED to its town square (Region fixed) with its name CARVED in stone (name fixed)."},
+ {ch:"Buckets & keys",at:"S3 has no real folders",f:"Flat Namespace (no real folders; key = full name up to 1,024 bytes; prefix = leading part of the key)",m:"PRE-FIXED name tags (prefixes) only PRETEND to be folders on a FLAT parking lot (flat namespace), and each tag fits ONE-OH-TWO-FOUR letters (1,024-byte key)."},
+ {ch:"Buckets & keys",at:"account regional namespace",f:"🆕 Account Regional Namespace (Mar 2026; bucket names ending -accountid-region-an; only your account can use them)",m:"Since MARCH (Mar 2026) you can buy a PRIVATE street (account regional namespace) where every house number ends in YOUR-ID-TOWN-AN (-accountid-region-an), so no stranger can ever move in."},
+ {ch:"Buckets & keys",at:"General purpose buckets are the normal kind",f:"Bucket Types & Quotas (general purpose: ≥3 AZs, flat, 10,000 per account by default; directory: 1 zone you pick, 100 per account by default)",m:"GENERAL PURPOSE buckets march in TEN THOUSAND troops (10,000 default) across THREE AZ camps; DIRECTORY buckets are a HUNDRED (100 default) bunkers in ONE zone you pick."},
+ {ch:"Uploads & sizes",at:"An object can be from",f:"🆕 S3 Object Size Limits (0 Bytes Min to 50 TB Max; 5 GB Single PUT; >100 MB Multipart)",m:"A ZERO-calorie (0 B min) snack grew into a FIFTY-TON (50 TB max) monster, but you can only hand-carry FIVE GIGS (5 GB single PUT) at once — anything over a HUNDRED (100 MB+) needs a team (Multipart)."},
+ {ch:"Uploads & sizes",at:"Parts are numbered",f:"Multipart Parts (1 to 10,000 parts; each 5 MiB–5 GiB; last part may be smaller; parts upload in parallel and retry alone)",m:"A MULTI-PARTY crew (multipart) of TEN THOUSAND movers (10,000 parts) each lifts FIVE MEGA-pounds to FIVE GIGA-pounds (5 MiB–5 GiB), the LAST little mover may carry less, and a dropped box is re-carried alone (retry one part)."},
+ {ch:"Uploads & sizes",at:"Parts of an upload that never",f:"Incomplete Multipart Uploads (orphan parts stay and are billed until aborted; clean up with a lifecycle rule)",m:"Half-built sofas left in the hallway (incomplete uploads) still pay RENT (billed) until the LIFECYCLE BICYCLE hauls them off (AbortIncompleteMultipartUpload)."},
+ {ch:"Consistency",at:"strong read-after-write consistency",f:"S3 Consistency (strong read-after-write for PUT, overwrite, DELETE and LIST, all Regions, free, since Dec 2020; bucket configuration is eventually consistent)",m:"The STRONG-ARM READER (strong read-after-write) grabs the newest page in EVERY town (all Regions) since TWENTY-TWENTY (Dec 2020), but the shed's RULE BOARD (bucket config) dries slowly (eventually consistent)."},
+ {ch:"Standard & IA",at:"same durability",f:"Durability (11 nines, 99.999999999%, for every storage class; availability differs per class)",m:"ELEVEN NINE-tailed cats (11 nines) guard EVERY shelf (all classes) equally; only how often the shop is OPEN differs (availability)."},
+ {ch:"Standard & IA",at:"The default. For data read often",f:"S3 Standard (default class; ≥3 AZs; 99.99% availability; no minimum duration or size; no retrieval fee)",m:"STAN (Standard) is the DEFAULT doorman, standing in THREE+ halls (≥3 AZs), FOUR nines awake (99.99%), and never charges you to visit (no retrieval fee)."},
+ {ch:"Standard & IA",at:"IA = Infrequent Access",f:"Standard-IA (≥3 AZs; 99.9% availability; per-GB retrieval fee; 30-day minimum; 128 KB minimum billable size)",m:"STAN THE IDIOT (Standard-IA) lives in THREE+ halls (≥3 AZs) but charges a COIN per GB you wake him for (retrieval fee), bills at least THIRTY days (30 d) and treats every pebble as a ONE-TWENTY-EIGHT KB rock (128 KB minimum)."},
+ {ch:"Standard & IA",at:"stored in 1 AZ",f:"One Zone-IA (1 AZ; 99.5% availability; data lost if the AZ is destroyed; for re-creatable data or secondary copies; 30 days, 128 KB)",m:"The ONE-ZONE IDIOT (One Zone-IA) sleeps in ONE hut (1 AZ); if the hut burns, the toys are gone (AZ loss = data loss), so he only keeps COPIES you can REBUILD."},
+ {ch:"Standard & IA",at:"Minimum duration: delete or move",f:"Minimum Billing Rules (delete or move early = billed for the full minimum duration; smaller objects billed at the minimum size)",m:"Leave the IDIOT'S hotel early and you still pay the WHOLE stay (minimum duration); bring a tiny pebble and you pay for a full ROCK (minimum size)."},
+ {ch:"Intelligent-Tiering",at:"New objects start in",f:"Intelligent-Tiering Automatic Tiers (Frequent → Infrequent after 30 days idle → Archive Instant after 90 days idle; all millisecond; a read moves it back to Frequent)",m:"The INTELLIGENT TIGER (Intelligent-Tiering) drags a toy to the COOL shelf after THIRTY idle days (30 d → Infrequent) and to the ICE shelf after NINETY (90 d → Archive Instant), but the moment you touch it, it jumps back to the FRONT shelf (Frequent)."},
+ {ch:"Intelligent-Tiering",at:"You can turn on Archive Access",f:"Intelligent-Tiering Optional Tiers (Archive Access after 90+ days, Deep Archive Access after 180+ days; opt-in; need a restore)",m:"Only if you SIGN UP (opt-in), the TIGER buries toys in the ARCHIVE cave after NINETY (90+ d) and the DEEP cave after ONE-EIGHTY (180+ d) days, and you must DIG them up (restore) to play."},
+ {ch:"Intelligent-Tiering",at:"A small monthly monitoring",f:"Intelligent-Tiering Fees (small monitoring fee per object; no retrieval fees; no minimum duration; objects under 128 KB not monitored)",m:"The TIGER charges a tiny COLLAR fee per toy (monitoring fee), never a fetch fee (no retrieval fee), and ignores toys smaller than ONE-TWENTY-EIGHT KB (128 KB not tiered)."},
+ {ch:"Glacier classes",at:"For data read about once a quarter",f:"Glacier Instant Retrieval (millisecond reads; data read about once a quarter; 90-day minimum; 128 KB minimum; retrieval fee)",m:"INSTANT ICE cubes (Glacier Instant) pop out in MILLISECONDS (ms reads) once a QUARTER (quarterly), but the freezer bills NINETY days (90 d) and charges per cube."},
+ {ch:"Glacier classes",at:"For data read about once a year",f:"Glacier Flexible Retrieval (not real-time, restore in minutes to hours; read about once a year; 90-day minimum)",m:"FLEXIBLE YOGA ICE (Glacier Flexible) must STRETCH and thaw first (restore), minutes to hours, once a YEAR, with NINETY days (90 d) on the mat."},
+ {ch:"Glacier classes",at:"Minimum durations",f:"S3 Storage Classes & Min Duration (Standard-IA & One Zone-IA = 30d; Glacier Instant = 90d; Glacier Flexible = 90d; Deep Archive = 180d)",m:"THIRTY (30d) idiots (IA) waited NINETY (90d) minutes for ICE (Glacier Instant/Flexible), while DEEP-SEA divers (Deep Archive) stayed under for ONE-EIGHTY (180d)."},
+ {ch:"Glacier classes",at:"The cheapest class",f:"Glacier Deep Archive (cheapest class; read less than once a year; restore takes hours; 180-day minimum; 7–10 year compliance archives)",m:"DEEP-SEA divers (Deep Archive) guard the CHEAPEST treasure for SEVEN to TEN years (7–10 y compliance) and take HOURS to surface (restore)."},
+ {ch:"Glacier classes",at:"Each object in Glacier Flexible or Deep",f:"Archive Overhead (Glacier Flexible and Deep Archive add 40 KB per object: 32 KB at the archive rate + 8 KB at the Standard rate)",m:"Every ICE block gets a FORTY KB label (40 KB): THIRTY-TWO KB frozen in (32 KB archive rate) and EIGHT KB kept on STAN's desk (8 KB Standard rate), so zip tiny files together."},
+ {ch:"Restores",f:"Glacier Flexible Retrieval Times (Expedited 1–5 min; Standard 3–5 h, the default; Bulk 5–12 h, free)",m:"Thaw FLEXIBLE YOGA ICE by EXPRESS in ONE to FIVE minutes (Expedited 1–5 min), the STANDARD train in THREE to FIVE hours (3–5 h), or the free BUS in FIVE to TWELVE hours (Bulk 5–12 h, free)."},
+ {ch:"Restores",f:"Deep Archive Retrieval Times (Standard within 12 h; Bulk within 48 h; no Expedited)",m:"DEEP-SEA divers never take the EXPRESS (no Expedited): the STANDARD train surfaces within TWELVE hours (12 h), the BUS within FORTY-EIGHT (48 h)."},
+ {ch:"Restores",f:"Restore Mechanics (RestoreObject with tier + days; temporary copy billed at Standard rates; class stays archived; provisioned capacity guarantees Expedited)",m:"RESTORE-OBJECT makes a TEMPORARY ice sculpture (temporary copy) that STAN bills (Standard rate) and that melts after N DAYS; the original block stays frozen, and a RESERVED EXPRESS seat (provisioned capacity) guarantees the fast ride."},
+ {ch:"Express One Zone",at:"single-digit millisecond",f:"S3 Express One Zone (directory bucket; 1 AZ you choose; single-digit ms; up to 10x faster and 50% lower request cost than Standard)",m:"The EXPRESS TRAIN (Express One Zone) stops at ONE station you pick (1 AZ), arrives in SINGLE-DIGIT milliseconds, runs TEN times faster (10x) and the tickets cost HALF (50% lower requests)."},
+ {ch:"Express One Zone",at:"Each directory bucket handles",f:"Directory Bucket Limits (up to 200,000 reads and 100,000 writes per second per bucket; 100 directory buckets per account by default; name ends --zoneid--x-s3)",m:"Each DIRECTORY bunker takes TWO HUNDRED THOUSAND readers (200,000 reads/s) and ONE HUNDRED THOUSAND writers (100,000 writes/s), an account gets a HUNDRED bunkers (100), and every door sign ends in ZONE-ID-X-S3 (--zoneid--x-s3)."},
+ {ch:"Lifecycle",f:"Lifecycle Configuration (per bucket; 1 configuration, up to 1,000 rules; filter by prefix, tags, size or none)",m:"Each bucket owns ONE LIFECYCLE BICYCLE (1 configuration) with a THOUSAND gears (1,000 rules), and each gear picks riders by NAME start, TAG or SIZE (prefix, tags, size)."},
+ {ch:"Lifecycle",f:"Lifecycle Waterfall (transitions only go warm → cold; Glacier Flexible → Deep Archive only; no uphill moves; no moves into Express One Zone)",m:"The LIFECYCLE BICYCLE only rolls DOWNHILL (warm → cold); from the FLEXIBLE ice hill it can only roll into the DEEP sea (Flexible → Deep Archive), and to go back UP you must RESTORE and carry it (restore + copy)."},
+ {ch:"Lifecycle",f:"🆕 Day-0 IA Transitions (Jul 2026: lifecycle can move objects to Standard-IA or One Zone-IA on day 0; old 30-day wait removed; 30-day minimum billing still applies)",m:"Since JULY (Jul 2026) the IDIOTS take guests on DAY ZERO (day-0 transitions) instead of making them wait THIRTY days outside, but the hotel still bills THIRTY nights (30-day minimum billing)."},
+ {ch:"Lifecycle",f:"🆕 Small-Object Transition Default (since Sept 2024, lifecycle doesn't transition objects under 128 KB unless a size filter allows it)",m:"Since SEPTEMBER (Sept 2024) the BICYCLE won't carry pebbles under ONE-TWENTY-EIGHT KB (128 KB) unless you tape on a SIZE sign (object-size filter)."},
+ {ch:"Lifecycle",f:"Lifecycle Actions (Transition; Expiration; NoncurrentVersionTransition / NoncurrentVersionExpiration with keep-newest 1–100; AbortIncompleteMultipartUpload; remove expired object delete markers)",m:"The BICYCLE can MOVE riders (Transition), DROP them off (Expiration), handle GHOST riders (Noncurrent… actions, keep the ONE to HUNDRED newest), sweep up HALF-BUILT sofas (AbortIncompleteMultipartUpload) and pick up lonely TOMBSTONES (expired delete markers)."},
+ {ch:"Versioning",f:"Versioning States (unversioned default → enabled → suspended; can never return to unversioned; bucket-level)",m:"The VERSION VAULT door has THREE positions: NEVER-LOCKED (unversioned), LOCKED (enabled) and PAUSED (suspended), and once LOCKED it can only PAUSE, never go back to NEVER (no return to unversioned)."},
+ {ch:"Versioning",f:"Delete Markers (DELETE without version ID adds a delete marker as the current version, GET returns 404, old versions remain; DELETE with version ID is permanent)",m:"A plain DELETE sticks a TOMBSTONE sticker (delete marker) on the vault, so visitors see 404, but peel it off and the treasure is back; naming the exact VERSION ID burns that version for good (permanent)."},
+ {ch:"Versioning",f:"Versioning Details (pre-versioning objects have version ID null; noncurrent versions are billed; suspended = new writes get null)",m:"Old items get a BLANK ticket (version ID null), every GHOST copy pays RENT (noncurrent versions billed), and while PAUSED every new item gets a BLANK ticket too (suspended → null)."},
+ {ch:"Replication",f:"CRR vs SRR (CRR = different Regions, DR/compliance/latency; SRR = same Region, log aggregation/prod-to-test; asynchronous)",m:"The CROSS-COUNTRY RUNNER (CRR) races to ANOTHER country (different Region) for disaster drills, while the SAME-ROOM RUNNER (SRR) jogs across ONE room (same Region) collecting logs."},
+ {ch:"Replication",f:"Replication Requirements (versioning on source AND destination; IAM role for S3; cross-account: destination bucket policy + owner override)",m:"Both RUNNERS need NUMBERED BIBS (versioning on both buckets) and a COACH'S pass (IAM role); racing into another family's yard needs THEIR gate sign (destination bucket policy) and a NAME-CHANGE tag (owner override)."},
+ {ch:"Replication",f:"What Replication Copies (new objects only by default; existing objects via S3 Batch Replication)",m:"RUNNERS only carry NEW mail (new objects); the OLD mail pile needs a BATCH of BATS (Batch Replication)."},
+ {ch:"Replication",f:"Not Replicated (delete markers off by default, can be enabled; deletes with version ID never; no chaining A→B→C; Glacier Flexible/Deep Archive objects; lifecycle actions; bucket settings)",m:"RUNNERS don't carry TOMBSTONES unless asked (delete marker replication), NEVER carry burn orders (version-ID deletes), never pass the baton onward (no chaining), and can't lift frozen ICE blocks (archived objects)."},
+ {ch:"Replication",f:"S3 Replication Time Control (most objects in seconds; 99.9% within 15 minutes; SLA; replication metrics and events)",m:"The RUSH-TIME CLOCK (RTC) promises the RUNNER finishes within FIFTEEN minutes (15 min) for NINETY-NINE-POINT-NINE (99.9%) of the mail, with a signed WARRANTY (SLA)."},
+ {ch:"Performance",at:"Per partitioned prefix",f:"🆕 Request Rates per Prefix (3,500 PUT/COPY/POST/DELETE and 11,000 GET/HEAD per second per partitioned prefix; reads were 5,500 until Dec 2026)",m:"Each PRE-FIX lane carries THIRTY-FIVE HUNDRED trucks dropping boxes (3,500 writes) and since DECEMBER (Dec 2026) ELEVEN THOUSAND sightseers (11,000 reads), up from FIFTY-FIVE HUNDRED (5,500)."},
+ {ch:"Performance",at:"There's no limit on prefixes",f:"Scaling Out (unlimited prefixes; rates add up per prefix; 503 Slow Down while S3 scales a prefix)",m:"Open MORE LANES (more prefixes) and traffic MULTIPLIES; while new lanes are painted, a SLOW-DOWN sign flashes (503 Slow Down)."},
+ {ch:"Performance",at:"Byte-range fetches use",f:"Byte-Range Fetches (HTTP Range header; download parts in parallel or only the bytes needed)",m:"A BITE-RANGE fetch (byte-range) takes only the BITES you want, in parallel, like a video player SEEKING (Range header)."},
+ {ch:"Performance",at:"sends uploads and downloads through",f:"Transfer Acceleration (via CloudFront edge locations, then AWS network; for distant users; bucket-level; s3-accelerate endpoint; no dots in bucket name)",m:"TURBO ACCELERATION (Transfer Acceleration) lets far-away users hop on at the nearest EDGE ramp (CloudFront edge) and ride AWS's private HIGHWAY to the bucket, but the bucket name can't have DOTS."},
+ {ch:"Performance",at:"S3 Select (SQL on one object)",f:"🆕 S3 Select (closed to new customers since Jul 2024; use Amazon Athena for SQL over S3)",m:"Since JULY (Jul 2024) the SELECT-ive bouncer (S3 Select) lets no NEW guests in; new crowds go to ATHENA's SQL temple (Amazon Athena)."},
+ {ch:"Event notifications",at:"Amazon SNS topics",f:"Event Notification Destinations (SNS topics, SQS standard queues, Lambda functions, EventBridge; SQS FIFO only via EventBridge)",m:"The EVENT BELL rings for SNEEZE (SNS), the SQUAT line (SQS), the LAMB (Lambda) and the EVENT BRIDGE (EventBridge); the FUSSY FIFO line only hears it through the BRIDGE."},
+ {ch:"Event notifications",at:"Usually delivered in seconds",f:"Event Delivery (usually seconds, sometimes a minute+; at least once; per bucket; same-Region destinations; avoid trigger loops)",m:"The BELL rings within SECONDS (usually), AT LEAST ONCE (maybe twice), and a LAMB that drops toys back in the same bucket rings it FOREVER (trigger loop)."},
+ {ch:"Requester Pays",at:"the requester pays for requests",f:"Requester Pays (requester pays requests + data transfer; owner pays storage; authenticated requests only; x-amz-request-payer header)",m:"REQUEST-HER PAYS: she pays the DELIVERY and the KNOCKS (transfer + requests), the owner pays the SHELF (storage), and no MASKED strangers allowed (no anonymous)."},
+ {ch:"Static website",at:"It's HTTP only",f:"Static Website Hosting (index + error document; Regional website endpoint, HTTP only; HTTPS via CloudFront; bucket name = domain for a direct custom domain)",m:"The WEB-SITE bucket wears a plain HTTP HAT (HTTP only) with an INDEX card and an ERROR card; CloudFront lends the PADLOCK (HTTPS), and for www.example.com the bucket must WEAR that exact NAME."},
+ {ch:"Insights & batch",at:"A dashboard of storage use",f:"S3 Storage Lens (org-wide storage and activity dashboard; free metrics queryable 14 days; advanced 15 months, prefix detail, CloudWatch)",m:"The STORAGE LENS camera photographs the WHOLE ORGANIZATION; FREE photos fade after FOURTEEN days (14 d), PAID albums last FIFTEEN months (15 mo)."},
+ {ch:"Insights & batch",at:"Watches access patterns on a bucket",f:"Storage Class Analysis (recommends Standard → Standard-IA only; needs about 30 days of observation; per bucket, up to 1,000 filters)",m:"The CLASS ANALYST watches STAN for THIRTY days (≈30 d) and only ever suggests one move: STAN to STAN THE IDIOT (Standard → Standard-IA)."},
+ {ch:"Insights & batch",at:"Runs one operation on",f:"S3 Batch Operations (one operation on millions/billions of objects; manifest = S3 Inventory report or CSV; retries, progress, completion report)",m:"A BATCH of BATS (Batch Operations) reads one LIST (manifest: Inventory or CSV) and does ONE job to a BILLION objects, then files a REPORT card (completion report)."}
+],
+quiz:[
+ {q:"What is unique about an S3 general purpose bucket name?",o:["It must be unique across all AWS accounts in the partition","It must be unique only within your account","It must be unique only within its Region","It must match an existing domain name"],a:0,e:"Bucket names share one global namespace (per partition), even though each bucket lives in one Region.",
+  r:{q:"You try to create a bucket called “photos” and get an error that the name is taken, even though your account has no buckets. Why?",o:["Another AWS account already uses that name; names are globally unique","Your Region has run out of bucket names","Bucket names must contain a Region code","Only the root user can create buckets"],a:0,e:"Names are shared across all accounts in the partition."}},
+ {q:"Where is the data in an S3 bucket stored?",o:["In the one Region chosen when the bucket was created","In every Region automatically","In the Region closest to each reader","In one AZ chosen by AWS for every class"],a:0,e:"A bucket lives in one Region; data leaves it only if you copy or replicate it.",
+  r:{q:"A bucket was created in eu-west-1. A team wants it moved to us-east-1. What's true?",o:["You can't change a bucket's Region; create a new bucket and copy the data","Edit the bucket's Region setting","Enable versioning to move it","Rename the bucket with a us-east-1 suffix"],a:0,e:"Bucket name and Region are fixed at creation."}},
+ {q:"How does S3 store the “folder” photos/2026/ in a general purpose bucket?",o:["As part of each object's key (a prefix); the namespace is flat","As a real directory object with an inode","As a separate bucket","As a tag on each object"],a:0,e:"General purpose buckets are flat; the console shows prefixes as folders.",
+  r:{q:"What is a prefix in S3?",o:["The leading part of an object key, such as logs/2026/","A sub-bucket inside a bucket","An index that S3 builds on request","The Region code in a bucket name"],a:0,e:"Prefixes are just the start of key names."}},
+ {q:"What is the maximum size of a single S3 object today?",o:["50 TB","5 TB","5 GB","160 GB"],a:0,e:"🆕 Raised from 5 TB to 50 TB in December 2025.",
+  r:{q:"A lab needs to store one 40 TB file as a single S3 object. Is that possible?",o:["Yes, objects can be up to 50 TB using multipart upload","No, the maximum object is 5 TB","No, the maximum object is 5 GB","Only in a directory bucket"],a:0,e:"The limit is 50 TB since December 2025."}},
+ {q:"What is the largest object you can upload in one single PUT request?",o:["5 GB","100 MB","5 TB","50 TB"],a:0,e:"Above 5 GB you must use multipart upload.",
+  r:{q:"A script uploads an 8 GB backup with a single PutObject call and fails. What should it use?",o:["Multipart upload","A bigger EC2 instance","Transfer Acceleration only","A Requester Pays bucket"],a:0,e:"Single PUT tops out at 5 GB."}},
+ {q:"From what object size does AWS recommend multipart upload?",o:["About 100 MB","1 MB","5 GB","1 TB"],a:0,e:"Recommended from 100 MB; required above 5 GB.",
+  r:{q:"Which upload method sends parts in parallel and retries only a failed part?",o:["Multipart upload","Single PUT","Byte-range fetch","S3 Select"],a:0,e:"Multipart upload splits a file into parts that upload independently."}},
+ {q:"What are the limits of a multipart upload?",o:["Up to 10,000 parts, each 5 MiB to 5 GiB (the last can be smaller)","Up to 100 parts of any size","Up to 1,000 parts of exactly 100 MB","Up to 10 parts of 5 TB"],a:0,e:"10,000 × 5 GiB ≈ 48.8 TiB, the 50 TB ceiling.",
+  r:{q:"How many parts can one multipart upload have at most?",o:["10,000","1,000","100","Unlimited"],a:0,e:"Part numbers run from 1 to 10,000."}},
+ {q:"What consistency does S3 give right after a successful PUT of an object?",o:["Strong read-after-write: the next GET returns the new data","Eventual: reads may be stale for minutes","Strong only in us-east-1","Strong only for new objects, not overwrites"],a:0,e:"Since December 2020, all reads, overwrites, deletes and lists are strongly consistent.",
+  r:{q:"An app overwrites config.json and immediately reads it back. What does it get?",o:["The new version","Possibly the old version for a while","A 404 until replication finishes","An error until the next minute"],a:0,e:"S3 has strong read-after-write consistency, including overwrites."}},
+ {q:"How many Availability Zones does S3 One Zone-IA store data in?",o:["1","At least 3","2","Every AZ in the Region"],a:0,e:"That's why it's cheaper, and why an AZ loss can destroy the data.",
+  r:{q:"What happens to One Zone-IA data if its AZ is destroyed?",o:["It can be lost","It fails over to another AZ automatically","It moves to Glacier","Nothing; it's stored in 3 AZs"],a:0,e:"One Zone-IA is not resilient to the loss of the AZ."}},
+ {q:"What are the minimum storage duration and minimum billable object size of S3 Standard-IA?",o:["30 days and 128 KB","90 days and 40 KB","None and none","180 days and 128 KB"],a:0,e:"Same for One Zone-IA. Glacier Instant is 90 days and 128 KB.",
+  r:{q:"You store a 20 KB object in Standard-IA and delete it after 10 days. How is it billed?",o:["As 128 KB for 30 days","As 20 KB for 10 days","As 20 KB for 30 days","As 128 KB for 10 days"],a:0,e:"Both minimums apply: 128 KB size and 30 days."}},
+ {q:"What does S3 Intelligent-Tiering charge that S3 Standard doesn't?",o:["A small monitoring and automation fee per object","A per-GB retrieval fee","A 30-day minimum storage charge","A restore fee for every read"],a:0,e:"It has no retrieval fees; the monitoring fee pays for automatic tiering.",
+  r:{q:"Why is Intelligent-Tiering a safe choice when access patterns are unknown?",o:["It has no retrieval fees, so reads of cold data cost nothing extra","It stores data in one AZ","It needs no storage payment","It compresses every object"],a:0,e:"Objects move between tiers automatically without retrieval fees."}},
+ {q:"In S3 Intelligent-Tiering, when does an object move to the Infrequent Access tier?",o:["After 30 consecutive days without access","After 90 days","After 7 days","Only when you run a lifecycle rule"],a:0,e:"30 days idle → Infrequent; 90 days idle → Archive Instant Access.",
+  r:{q:"An object in Intelligent-Tiering hasn't been read for 90 days. Where is it (with no optional tiers on)?",o:["Archive Instant Access tier","Frequent Access tier","Deep Archive Access tier","Glacier Deep Archive class"],a:0,e:"90 days idle → Archive Instant Access, still millisecond reads."}},
+ {q:"Which Intelligent-Tiering tiers must you opt in to, and need a restore before reading?",o:["Archive Access and Deep Archive Access","Frequent and Infrequent Access","Archive Instant Access only","None; all tiers are automatic and instant"],a:0,e:"Archive Access (90+ days) and Deep Archive Access (180+ days) are optional and asynchronous.",
+  r:{q:"An object sits in the Intelligent-Tiering Deep Archive Access tier. How do you read it?",o:["Restore it first, then read it","GET it directly in milliseconds","Copy it with a lifecycle rule","Turn off Intelligent-Tiering"],a:0,e:"The optional archive tiers are not real-time."}},
+ {q:"Which archive class gives millisecond reads for data accessed about once a quarter?",o:["S3 Glacier Instant Retrieval","S3 Glacier Flexible Retrieval","S3 Glacier Deep Archive","S3 One Zone-IA"],a:0,e:"Glacier Instant: archive pricing, millisecond access, 90-day minimum.",
+  r:{q:"Medical images are read a few times a year but must open instantly when needed. Cheapest fit?",o:["S3 Glacier Instant Retrieval","S3 Glacier Deep Archive","S3 Glacier Flexible Retrieval","S3 Standard"],a:0,e:"Rare reads with millisecond access → Glacier Instant."}},
+ {q:"What are the retrieval times for S3 Glacier Flexible Retrieval?",o:["Expedited 1–5 min, Standard 3–5 h, Bulk 5–12 h","Expedited 1 h, Standard 12 h, Bulk 48 h","Milliseconds for every tier","Standard 12 h and Bulk 48 h only"],a:0,e:"Bulk is also free for Glacier Flexible.",
+  r:{q:"You need one archived file from Glacier Flexible Retrieval within 5 minutes. Which tier?",o:["Expedited","Standard","Bulk","Deep"],a:0,e:"Expedited typically completes in 1–5 minutes."}},
+ {q:"What are the retrieval options for S3 Glacier Deep Archive?",o:["Standard within 12 hours, Bulk within 48 hours","Expedited 1–5 minutes","Milliseconds, like Glacier Instant","Standard 3–5 hours only"],a:0,e:"Deep Archive has no Expedited option.",
+  r:{q:"Why can't you get Deep Archive data back in 5 minutes?",o:["Deep Archive has no Expedited retrieval; the fastest is within 12 hours","You need provisioned capacity","It's stored in one AZ","Restores are limited to 1 GB"],a:0,e:"Expedited exists only for Glacier Flexible (and the Intelligent-Tiering Archive Access tier)."}},
+ {q:"What does a restore from Glacier Flexible Retrieval create?",o:["A temporary readable copy for the number of days you request","A permanent move back to S3 Standard","A new bucket","A copy in another Region"],a:0,e:"The object stays archived; the temporary copy is billed at Standard rates.",
+  r:{q:"After restoring an archived object for 7 days, what is its storage class?",o:["Still the archive class; only a temporary copy is readable","S3 Standard","Standard-IA","Intelligent-Tiering"],a:0,e:"To change class for good, restore and then copy."}},
+ {q:"What is S3 Express One Zone?",o:["A storage class in directory buckets with single-digit millisecond access in one AZ you choose","A cheaper version of One Zone-IA for archives","A replication feature","A faster Glacier retrieval tier"],a:0,e:"Up to 10x faster than Standard, with 50% lower request costs.",
+  r:{q:"Where does S3 Express One Zone keep data?",o:["In one Availability Zone that you choose, in a directory bucket","In at least 3 AZs","In every Region","In an edge location"],a:0,e:"Put it in the same AZ as your compute for the lowest latency."}},
+ {q:"Which lifecycle transition is NOT allowed?",o:["Glacier Flexible Retrieval → Standard-IA","Standard → Glacier Deep Archive","Standard-IA → One Zone-IA","Glacier Instant Retrieval → Glacier Flexible Retrieval"],a:0,e:"Lifecycle only moves warm → cold. From Glacier Flexible, only Deep Archive is allowed.",
+  r:{q:"How do you move an object from Deep Archive back to S3 Standard?",o:["Restore it, then copy it to the Standard class","Add a lifecycle transition to Standard","Turn on Intelligent-Tiering","Enable versioning"],a:0,e:"Lifecycle can't move objects uphill."}},
+ {q:"🆕 Since July 2026, how soon can a lifecycle rule move a new object to S3 Standard-IA?",o:["On day 0, though the 30-day minimum billing still applies","Only after 30 days in S3","Only after 90 days","Never; only uploads can choose Standard-IA"],a:0,e:"AWS removed the 30-day wait for transitions to Standard-IA and One Zone-IA. Older guides still say 30 days.",
+  r:{q:"A rule transitions objects to One Zone-IA after 0 days. What's true today?",o:["It's allowed; objects are still billed for at least 30 days in One Zone-IA","It's rejected; the minimum is 30 days","It's allowed and has no minimum billing","It only works for objects over 5 GB"],a:0,e:"The transition wait is gone; the storage class minimum duration isn't."}},
+ {q:"🆕 By default, which objects does a lifecycle transition rule skip?",o:["Objects smaller than 128 KB","Objects larger than 5 GB","Encrypted objects","Objects with tags"],a:0,e:"Since September 2024 the default skips objects under 128 KB, because per-object fees outweigh savings.",
+  r:{q:"Thousands of 10 KB files didn't move to Glacier after a lifecycle rule ran. Most likely reason?",o:["Lifecycle doesn't transition objects under 128 KB by default","Small files can't be stored in Glacier","Versioning is off","The rule needs Transfer Acceleration"],a:0,e:"Add an object-size filter if you really want them moved."}},
+ {q:"Which lifecycle action removes leftover parts of uploads that never finished?",o:["AbortIncompleteMultipartUpload","NoncurrentVersionExpiration","Expiration","ExpiredObjectDeleteMarker"],a:0,e:"Orphan parts are billed until aborted.",
+  r:{q:"Storage Lens shows gigabytes of incomplete multipart uploads. What fixes this automatically?",o:["A lifecycle rule with AbortIncompleteMultipartUpload","Turning on versioning","S3 Transfer Acceleration","Requester Pays"],a:0,e:"The action cleans up uploads not completed within N days."}},
+ {q:"In a versioned bucket, which lifecycle action deletes old versions after N days?",o:["NoncurrentVersionExpiration","Expiration","Transition","AbortIncompleteMultipartUpload"],a:0,e:"Expiration acts on the current version; noncurrent actions act on old versions.",
+  r:{q:"Old versions in a versioned bucket keep growing your bill. What do you add?",o:["A NoncurrentVersionExpiration lifecycle action","Suspend versioning (deletes old versions)","An Expiration action on current versions only","Event notifications"],a:0,e:"Suspending keeps existing versions; noncurrent expiration removes them."}},
+ {q:"After you enable versioning on a bucket, what can you change it to?",o:["Suspended only","Unversioned","Disabled and all versions deleted","Nothing; it's permanent with no options"],a:0,e:"Enabled buckets can be suspended but never return to unversioned.",
+  r:{q:"Which versioning states can a bucket be in?",o:["Unversioned, enabled, suspended","On and off only","Enabled, archived, deleted","Current and noncurrent"],a:0,e:"Unversioned is only the starting state."}},
+ {q:"In a versioning-enabled bucket, what does a DELETE without a version ID do?",o:["Adds a delete marker; older versions remain","Permanently deletes every version","Deletes only the oldest version","Fails with an error"],a:0,e:"Removing the delete marker makes the object visible again.",
+  r:{q:"A user deleted report.pdf by mistake in a versioned bucket. How do you get it back?",o:["Delete the delete marker (or copy the previous version)","It can't be recovered","Restore it from Glacier","Re-enable versioning"],a:0,e:"A plain DELETE only adds a marker."}},
+ {q:"What must be enabled before you can set up S3 replication?",o:["Versioning on both the source and destination buckets","Transfer Acceleration","Requester Pays","Static website hosting"],a:0,e:"S3 also needs an IAM role to replicate for you.",
+  r:{q:"Replication setup fails on a bucket. Which missing setting is the most likely cause?",o:["Versioning isn't enabled on one of the buckets","The bucket has lifecycle rules","The bucket has event notifications","The bucket is in Standard-IA"],a:0,e:"Both buckets must be versioning-enabled."}},
+ {q:"What is the difference between CRR and SRR?",o:["CRR copies to a bucket in another Region; SRR copies within the same Region","CRR is synchronous; SRR is asynchronous","CRR copies existing objects; SRR copies new ones","CRR needs versioning; SRR doesn't"],a:0,e:"Both are asynchronous and both need versioning.",
+  r:{q:"You must gather logs from several buckets in us-east-1 into one bucket in us-east-1. Which feature?",o:["Same-Region Replication (SRR)","Cross-Region Replication (CRR)","Transfer Acceleration","Glacier Deep Archive"],a:0,e:"Same Region → SRR."}},
+ {q:"How do you replicate objects that existed before the replication rule was created?",o:["S3 Batch Replication","Turn the rule off and on","Enable delete marker replication","Use Transfer Acceleration"],a:0,e:"Live replication copies only new objects.",
+  r:{q:"A new CRR rule is working, but last year's objects aren't in the destination. Why?",o:["Replication only copies new objects; use Batch Replication for existing ones","Versioning is off in the destination","CRR only copies objects under 5 GB","Old objects are in the wrong Region"],a:0,e:"Existing objects need S3 Batch Replication."}},
+ {q:"Which delete is never replicated to the destination bucket?",o:["A DELETE that specifies a version ID","A DELETE that adds a delete marker, with delete marker replication on","An overwrite of the object","A new object upload"],a:0,e:"This protects replicas from malicious deletes. Delete markers are off by default but can be enabled.",
+  r:{q:"By default, what happens in the destination when you delete an object (no version ID) in the source?",o:["Nothing; delete markers aren't replicated unless you enable it","The destination object is deleted permanently","The destination bucket is suspended","The replication rule stops"],a:0,e:"Delete marker replication is an option you turn on."}},
+ {q:"What does S3 Replication Time Control (RTC) provide?",o:["Replication of 99.9% of objects within 15 minutes, with an SLA and metrics","Synchronous replication with zero delay","Replication of existing objects","Replication in under 1 second for every object"],a:0,e:"Choose RTC when a question names a replication time target.",
+  r:{q:"Compliance needs new objects copied to another Region within 15 minutes, with an SLA. What do you use?",o:["CRR with S3 Replication Time Control","SRR","Batch Replication every hour","Transfer Acceleration"],a:0,e:"RTC adds the 15-minute target and SLA."}},
+ {q:"What request rate does S3 support per partitioned prefix today?",o:["3,500 writes and 11,000 reads per second","100 writes and 300 reads per second","3,500 writes and 5,500 reads per second, fixed forever","Unlimited per prefix"],a:0,e:"🆕 Reads doubled from 5,500 to 11,000 in December 2026. Add prefixes to scale further.",
+  r:{q:"An app needs 20,000 GET requests per second from one bucket. What design helps?",o:["Spread objects across several prefixes, since limits apply per prefix","Use a single prefix and bigger objects","Turn on versioning","Use Requester Pays"],a:0,e:"Rates add up across prefixes."}},
+ {q:"How does S3 Transfer Acceleration speed up uploads?",o:["Data enters at a nearby CloudFront edge location and travels over AWS's network","It compresses every object","It stores data in more AZs","It uses multipart upload automatically"],a:0,e:"Best for users far from the bucket's Region.",
+  r:{q:"Which bucket name can't be used with Transfer Acceleration?",o:["my.data.bucket (it contains dots)","my-data-bucket","mydatabucket2026","data-bucket-01"],a:0,e:"Accelerated buckets can't have periods in their names."}},
+ {q:"What is a byte-range fetch?",o:["A GET with the HTTP Range header that downloads only part of an object","An upload split into parts","A query with SQL on an object","A restore of part of a Glacier archive"],a:0,e:"Use several in parallel to speed up large downloads, or read just a header.",
+  r:{q:"An app needs only the first 1 MB of many large files. What reduces the data downloaded?",o:["Byte-range fetches","Multipart upload","Transfer Acceleration","Versioning"],a:0,e:"The Range header returns only the requested bytes."}},
+ {q:"🆕 A new AWS customer wants to run SQL queries on CSV files in S3. What should they use?",o:["Amazon Athena","S3 Select","S3 Glacier Select","S3 Batch Operations"],a:0,e:"S3 Select and Glacier Select closed to new customers in July 2024.",
+  r:{q:"What is the status of S3 Select?",o:["Closed to new customers since July 2024; existing customers can keep using it","Available to everyone and recommended","Replaced by S3 Express One Zone","Only available in us-east-1"],a:0,e:"Athena is the usual alternative."}},
+ {q:"Which is NOT a direct destination for S3 Event Notifications?",o:["An SQS FIFO queue","An SNS topic","A Lambda function","Amazon EventBridge"],a:0,e:"Standard SQS queues work; for FIFO, route through EventBridge.",
+  r:{q:"You need S3 events to reach several kinds of targets with advanced filtering and replay. Which destination?",o:["Amazon EventBridge","One SQS standard queue","An SNS topic only","A Lambda function only"],a:0,e:"EventBridge receives all bucket events and routes them by rules."}},
+ {q:"In a Requester Pays bucket, who pays for storage?",o:["The bucket owner","The requester","AWS","Each requester splits it"],a:0,e:"The requester pays for requests and data transfer; the owner pays for storage.",
+  r:{q:"An anonymous user tries to download from a Requester Pays bucket. What happens?",o:["It's refused; requests must be authenticated","It works and the owner pays","It works and AWS pays","It works only over HTTP"],a:0,e:"AWS must know whom to bill."}},
+ {q:"What protocol does an S3 static website endpoint support?",o:["HTTP only","HTTPS only","HTTP and HTTPS","WebSocket"],a:0,e:"Use CloudFront in front of the bucket for HTTPS.",
+  r:{q:"A static site in S3 must be served over HTTPS with a custom domain. What do you add?",o:["Amazon CloudFront in front of the bucket","Transfer Acceleration","A second bucket in another Region","Requester Pays"],a:0,e:"The website endpoint itself is HTTP only."}},
+ {q:"What does S3 storage class analysis recommend?",o:["When to move data from Standard to Standard-IA","When to move data to Deep Archive","Which objects to replicate","Which prefixes to delete"],a:0,e:"It observes about 30 days of access before giving a result.",
+  r:{q:"How long does storage class analysis usually observe a filter before giving a result?",o:["About 30 days","1 hour","1 year","It never gives a result"],a:0,e:"It needs about 30 days of access patterns."}},
+ {q:"How long are S3 Storage Lens free metrics available for queries?",o:["14 days (advanced metrics: 15 months)","15 months","24 hours","7 years"],a:0,e:"Advanced metrics also add prefix-level detail and CloudWatch publishing.",
+  r:{q:"Which tool gives an organization-wide view of S3 usage with cost-saving recommendations?",o:["S3 Storage Lens","Storage class analysis","S3 Batch Operations","S3 Event Notifications"],a:0,e:"Storage Lens covers organizations, accounts, Regions, buckets and prefixes."}},
+ {q:"What does S3 Batch Operations do?",o:["Runs one operation, such as copy or restore, on millions or billions of objects from a manifest","Uploads one file in parallel parts","Moves objects on a schedule","Sends events to Lambda"],a:0,e:"The manifest is an S3 Inventory report or your own CSV.",
+  r:{q:"You must re-tag 2 billion existing objects. What's the simplest managed way?",o:["An S3 Batch Operations job with an Inventory manifest","A lifecycle rule","An event notification","Transfer Acceleration"],a:0,e:"Batch Operations runs one action across a listed set of objects, with retries and a report."}},
+ {q:"Application logs are read often for 30 days, rarely after that, and must be kept for 7 years at the lowest cost. Retrieval within 48 hours is fine. What do you set up?",o:["A lifecycle rule: Standard, then Glacier Deep Archive, then expire after 7 years","Keep everything in S3 Standard","Intelligent-Tiering with no archive tiers","One Zone-IA forever"],a:0,e:"Lifecycle transitions plus expiration; Deep Archive is the cheapest and meets 48 hours.",
+  r:{q:"Audit files must be kept 10 years, are almost never read, and a 12-hour retrieval is fine. Cheapest class?",o:["S3 Glacier Deep Archive","S3 Glacier Instant Retrieval","S3 Standard-IA","S3 Express One Zone"],a:0,e:"Deep Archive: cheapest, Standard retrieval within 12 hours."}},
+ {q:"A media company can't predict which videos will be popular, and wants to cut storage cost without retrieval fees. Which class?",o:["S3 Intelligent-Tiering","S3 Standard-IA","S3 Glacier Flexible Retrieval","S3 One Zone-IA"],a:0,e:"Unknown patterns + no retrieval fees → Intelligent-Tiering.",
+  r:{q:"Access to a dataset changes month to month and nobody can predict it. Which class optimizes cost automatically?",o:["S3 Intelligent-Tiering","S3 Standard","S3 Glacier Deep Archive","S3 Express One Zone"],a:0,e:"It moves each object to the right tier for you."}},
+ {q:"Thumbnails can be regenerated from originals and are read about once a month. Which class is cheapest with millisecond access?",o:["S3 One Zone-IA","S3 Standard","S3 Glacier Deep Archive","S3 Express One Zone"],a:0,e:"Re-creatable data → one AZ is acceptable.",
+  r:{q:"A CRR destination holds a second copy of data whose primary is safe in another Region. Which class lowers the copy's cost?",o:["S3 One Zone-IA","S3 Standard","S3 Express One Zone","Reduced Redundancy"],a:0,e:"A secondary, re-creatable copy fits One Zone-IA."}},
+ {q:"Users worldwide upload multi-GB files to one bucket in us-east-1 and uploads are slow from Asia. What helps most?",o:["Transfer Acceleration plus multipart upload","Same-Region Replication","Glacier Instant Retrieval","Requester Pays"],a:0,e:"Edge entry points shorten the long-distance path; parallel parts use more bandwidth.",
+  r:{q:"Which combination speeds up large uploads from distant clients to one bucket?",o:["S3 Transfer Acceleration and multipart upload","Versioning and lifecycle","Storage Lens and Batch Operations","Requester Pays and SRR"],a:0,e:"Acceleration for distance, multipart for size."}}
+],
+checked:"Dec 2026",
+sources:[["Upload objects (sizes)","https://docs.aws.amazon.com/AmazonS3/latest/userguide/upload-objects.html"],["Multipart upload limits","https://docs.aws.amazon.com/AmazonS3/latest/userguide/qfacts.html"],["50 TB max object size (Dec 2025)","https://aws.amazon.com/about-aws/whats-new/2025/12/amazon-s3-maximum-object-size-50-tb"],["Bucket quotas","https://docs.aws.amazon.com/AmazonS3/latest/userguide/BucketRestrictions.html"],["Bucket naming & account regional namespace","https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucketnamingrules.html"],["Storage classes","https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"],["Archive retrieval options","https://docs.aws.amazon.com/AmazonS3/latest/userguide/restoring-objects-retrieval-options.html"],["Directory buckets","https://docs.aws.amazon.com/AmazonS3/latest/userguide/directory-buckets-overview.html"],["Lifecycle transitions","https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html"],["Lifecycle configuration elements","https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-lifecycle-rules.html"],["Day-0 IA transitions (Jul 2026)","https://aws.amazon.com/about-aws/whats-new/2026/07/s3-removes-30-day-transitions-standard-ia-one-zone-ia/"],["Replication requirements","https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-requirements.html"],["What is replicated","https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-what-is-isnot-replicated.html"],["Replication Time Control","https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-time-control.html"],["Performance guidelines","https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance.html"],["Event notifications","https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventNotifications.html"],["Storage Lens","https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage_lens_basics_metrics_recommendations.html"],["Storage class analysis","https://docs.aws.amazon.com/AmazonS3/latest/userguide/analytics-storage-class.html"]]
+};
+window.BANK=[];</script>
+<script>
+/* Bible engine: renders window.D (topic data) and window.BANK (bank questions for this topic). */
+(function(){
+const D=window.D,BANK=window.BANK||[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const main=$("main"),rail=$("rail");
+document.title=D.short+" Bible";
+rail.innerHTML=`<a class="home" href="index.html">← All bibles</a><div class="brand">${esc(D.short)} <span>Bible</span></div>`;
+let html=`<header class="hero"><div class="eyebrow">SAA-C03 field guide · ${esc(D.title)}</div><h1>${D.h1}</h1><p>${D.intro}</p>${D.hooks?`<div class="tags">${D.hooks.map(h=>`<span class="tag">${h}</span>`).join("")}</div>`:""}</header>`;
+let n=0;
+const chs=D.chapters.concat(D.mem&&D.mem.length?[{type:"mem",nav:"Memory sheet",title:"Memory sheet: every fact + mnemonic",sub:"Every exam fact in this bible with its mnemonic, in the order taught. Cover the mnemonics to test yourself; tap one to peek."}]:[]).concat([{type:"quiz",title:"Boss quiz",sub:""}]);
+chs.forEach((c,i)=>{n++;const id="c"+n,num=String(n).padStart(2,"0");
+  rail.insertAdjacentHTML("beforeend",`<a href="#${id}"><b>${num}</b>${esc(c.nav||c.title)}</a>`);
+  html+=`<section class="ch t-${c.type}" id="${id}"><div class="num">CHAPTER ${num}</div><h2>${c.title}</h2>${c.sub?`<p class="sub">${c.sub}</p>`:""}<div class="cb" data-i="${i}"></div>${c.scope?`<div class="callout scope"><span class="sl">📍 Where it lives</span>${c.scope}</div>`:""}${c.mn?`<div class="mnem"><span class="ml">🎈 Memory picture</span>${c.mn}</div>`:""}${c.callout?`<div class="callout">${c.callout}</div>`:""}${c.after||""}</section>`;});
+main.innerHTML=html;
+const links=[...rail.querySelectorAll("a[href^='#']")];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle("cur",a.getAttribute("href")==="#"+e.target.id));}),{rootMargin:"-40% 0px -55% 0px"});
+document.querySelectorAll("section.ch").forEach(s=>io.observe(s));
+
+/* Line diagram from {w,h,zones,nodes,wires}. Wires: [fromId,toId,label?,kind?] drawn as arrows clipped to the boxes. Returns the open <svg> (caller closes it). */
+let SV=0;
+function drawSvg(S,label){const uid="ah"+(++SV)+Math.random().toString(36).slice(2,5),R={},ctr={},dot={};
+  S.nodes.forEach(nd=>{R[nd.id]=nd;ctr[nd.id]=[nd.x+nd.w/2,nd.y+nd.h/2];dot[nd.id]=[nd.x+nd.w-14,nd.y+nd.h/2];});
+  const edge=(nd,dx,dy)=>{const hw=nd.w/2+3,hh=nd.h/2+3,t=Math.min(dx?hw/Math.abs(dx):1e9,dy?hh/Math.abs(dy):1e9),c=ctr[nd.id];return [c[0]+dx*t,c[1]+dy*t];};
+  let svg=`<svg viewBox="0 0 ${S.w} ${S.h}" role="img" aria-label="${esc(label||"diagram")}"><defs><marker id="${uid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahd" d="M0,0 L10,5 L0,10 z"/></marker></defs>`;
+  (S.zones||[]).forEach(z=>svg+=`<rect class="zone" x="${z[0]}" y="${z[1]}" width="${z[2]}" height="${z[3]}" rx="12"/><text class="zl" x="${z[0]+10}" y="${z[1]+18}">${esc(z[4])}</text>`);
+  (S.wires||[]).forEach(w=>{if(typeof w==="string"){svg+=`<path class="wire" d="${w}"/>`;return;}
+    const a=R[w[0]],b=R[w[1]];if(!a||!b)return;const dx=ctr[b.id][0]-ctr[a.id][0],dy=ctr[b.id][1]-ctr[a.id][1],p=edge(a,dx,dy),q=edge(b,-dx,-dy);
+    svg+=`<path class="wire a ${w[3]||""}" d="M${p[0].toFixed(1)},${p[1].toFixed(1)} L${q[0].toFixed(1)},${q[1].toFixed(1)}" marker-end="url(#${uid})"/>`;
+    if(w[2]){const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,hz=Math.abs(dx)>=Math.abs(dy);svg+=`<text class="wl" x="${(hz?mx:mx+6).toFixed(0)}" y="${(hz?my-5:my+3).toFixed(0)}"${hz?' text-anchor="middle"':""}>${esc(w[2])}</text>`;}});
+  S.nodes.forEach(nd=>svg+=`<g class="node${nd.k?" k-"+nd.k:""}" data-id="${nd.id}"><rect x="${nd.x}" y="${nd.y}" width="${nd.w}" height="${nd.h}" rx="9"/><text x="${nd.x+10}" y="${nd.y+(nd.s?20:nd.h/2+4)}">${esc(nd.t)}</text>${nd.s?`<text class="s" x="${nd.x+10}" y="${nd.y+37}">${esc(nd.s)}</text>`:""}</g>`);
+  return {svg,ctr,dot};}
+
+const T={
+story(c,el){el.innerHTML=`<div class="story">${c.panels.map(p=>`<div class="panel"><div class="em">${p[0]}</div><b>${p[1]}</b>${p[2]}</div>`).join("")}</div>${c.svg?`<div class="jsvg lsvg">${drawSvg(c.svg,c.title).svg}</svg></div>`:""}${c.body||""}`;},
+html(c,el){el.innerHTML=c.body;},
+lesson(c,el){const sv=c.svgRaw||(c.svg?drawSvg(c.svg,c.title).svg+"</svg>":"");const li=s=>`<li><span class="lt">${s[0]}</span>${s[1]}</li>`;
+  el.innerHTML=`<ol class="lsteps">${li(c.steps[0])}</ol>${sv?`<div class="jsvg lsvg">${sv}</div>`:""}<ol class="lsteps">${c.steps.slice(1).map(li).join("")}</ol>${c.body||""}`;},
+stepper(c,el){const G=drawSvg(c.svg,c.title),ctr=G.ctr,dot=G.dot;
+  const svg=G.svg+`<g class="pkt"><circle r="8" cx="0" cy="0"/></g></svg>`;
+  el.innerHTML=`<div class="jgrid"><div><div class="jsvg">${svg}</div><div class="row" style="margin-top:10px"><button class="btn sp" type="button">← Back</button><button class="btn pri sn" type="button">Next step →</button><button class="btn sr" type="button">Restart</button></div></div><div><div class="kv"></div><div class="jtext"><div class="stepn"></div><h4></h4><div class="jd"></div></div></div></div>`;
+  let k=0;const pk=el.querySelector(".pkt");
+  function go(i){k=Math.max(0,Math.min(c.steps.length-1,i));const s=c.steps[k];
+    if(s.at&&ctr[s.at]){pk.style.opacity=1;pk.style.transform=`translate(${dot[s.at][0]}px,${dot[s.at][1]}px)`;}else pk.style.opacity=0;
+    pk.classList.toggle("bad",!!s.bad);
+    el.querySelectorAll(".node").forEach(g=>g.classList.toggle("on",(s.on||[s.at]).includes(g.dataset.id)));
+    el.querySelector(".kv").innerHTML=s.kv?`<div class="hdr">${s.kv.map(r=>`<div class="r"><div class="k">${esc(r[0])}</div><div class="v${r[2]?" chg":""}">${r[1]}</div></div>`).join("")}</div>`:"";
+    el.querySelector(".stepn").textContent=`STEP ${k+1} OF ${c.steps.length}`;el.querySelector("h4").innerHTML=s.t;el.querySelector(".jd").innerHTML=s.d;
+    el.querySelector(".sp").disabled=k===0;el.querySelector(".sn").disabled=k===c.steps.length-1;}
+  el.querySelector(".sp").onclick=()=>go(k-1);el.querySelector(".sn").onclick=()=>go(k+1);el.querySelector(".sr").onclick=()=>go(0);go(0);},
+numbers(c,el){el.innerHTML=`<div class="nums">${c.cards.map(n=>`<button type="button" class="flip" aria-label="${esc(n[2])}: tap to flip"><div class="in"><div class="fa"><span class="lab">${n[2]}</span><span class="hint">tap to flip</span><span class="big">${n[0]}</span><span class="hint">${n[1]}</span></div><div class="ba">${n[3]}${n[4]?`<i>${n[4]}</i>`:""}</div></div></button>`).join("")}</div>`;
+  el.querySelectorAll(".flip").forEach(f=>f.onclick=()=>f.classList.toggle("f"));},
+tree(c,el){let path=[];function node(){let nd=c.root;path.forEach(i=>nd=nd.opts[i][1]);return nd;}
+  function draw(){const nd=node();let crumbs="";let cur=c.root;path.forEach(i=>{crumbs+=`<span class="crumb">${cur.q} → <b>${cur.opts[i][0]}</b></span>`;cur=cur.opts[i][1];});
+    el.innerHTML=`<div class="tree">${crumbs?`<div class="crumbs">${crumbs}</div>`:""}${nd.a?`<div class="leaf"><div class="src">Answer</div><div class="big2">${nd.a}</div><p>${nd.why||""}</p></div>`:`<div class="tq">${nd.q}</div><div class="row">${nd.opts.map((o,i)=>`<button class="btn" type="button" data-i="${i}">${o[0]}</button>`).join("")}</div>`}<div class="row" style="margin-top:12px">${path.length?`<button class="btn" type="button" data-b="1">← Back</button><button class="btn" type="button" data-r="1">Start over</button>`:""}</div></div>`;
+    el.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{path.push(+b.dataset.i);draw();});
+    const bb=el.querySelector("[data-b]");if(bb)bb.onclick=()=>{path.pop();draw();};const rr=el.querySelector("[data-r]");if(rr)rr.onclick=()=>{path=[];draw();};}
+  draw();},
+compare(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn ox" type="button" aria-pressed="false">Show ★ rows only</button></div><div class="tw"><table class="cmp"><thead><tr><th>Feature</th>${c.cols.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${c.rows.map(r=>`<tr class="${r[1]?"ex":""}"><td>${r[0]}</td>${r.slice(2).map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const b=el.querySelector(".ox");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);el.querySelector(".cmp").classList.toggle("only",on);};},
+deep(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn oa" type="button">Open all</button><button class="btn ca" type="button">Close all</button></div><div class="deep">${c.groups.map(g=>`<details><summary>${g.h}<span class="cnt">${g.items.length} facts</span></summary><ul>${g.items.map(x=>`<li>${x}</li>`).join("")}</ul></details>`).join("")}</div>`;
+  el.querySelector(".oa").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=true);el.querySelector(".ca").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=false);},
+traps(c,el){el.innerHTML=`<div class="traps">${c.cards.map(t=>`<button type="button" class="trap"><span class="t1">${t[0]} · true or false?</span><div class="q">${t[1]}</div><span class="tap">tap to reveal</span><div class="a">${t[2]}</div></button>`).join("")}</div>`;
+  el.querySelectorAll(".trap").forEach(b=>b.onclick=()=>b.classList.toggle("open"));},
+triggers(c,el){el.innerHTML=`<div class="trg">${c.items.map(g=>`<details><summary>${g[0]}</summary><p>→ ${g[1]}</p></details>`).join("")}</div>`;},
+mem(c,el){const g={};D.mem.forEach(x=>(g[x.ch]=g[x.ch]||[]).push(x));
+  el.innerHTML=`<div class="row" style="margin-bottom:6px"><button class="btn mcov" type="button" aria-pressed="false">Cover the mnemonics (self-test)</button></div>`+Object.keys(g).map(k=>`<h3>${k}</h3>${g[k].map(memHTML).join("")}`).join("");
+  const sec=el.closest("section"),b=el.querySelector(".mcov");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);sec.classList.toggle("cov",on);};
+  el.querySelectorAll(".memf").forEach(m=>m.onclick=()=>{if(sec.classList.contains("cov"))m.classList.toggle("rev");});},
+quiz(c,el){quiz(el);}
+};
+/*MEM-ENGINE*/
+const memHTML=x=>`<div class="memf"><p><span class="mk">Knowledge fact to remember:</span> ${x.f}</p><p><span class="mk mm">Mnemonic:</span> ${x.m}</p></div>`;
+function placeMem(){if(!D.mem)return;const secs=[...document.querySelectorAll("section.ch")];
+  const norm=s=>String(s).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().toLowerCase();
+  const findSec=ch=>secs.find(s=>{const cb=s.querySelector(".cb");const c=cb&&chs[+cb.dataset.i];return c&&c.type!=="mem"&&(norm(c.nav||"")===norm(ch)||norm(c.title)===norm(ch));});
+  D.mem.forEach(x=>{const sec=findSec(x.ch);if(!sec)return;const cb=sec.querySelector(".cb");let el=null;
+    if(x.at){const t=norm(x.at);el=[...cb.querySelectorAll("li,.flip,.panel,.trap,tbody tr,.trg details")].find(e=>norm(e.textContent).includes(t));}
+    const h=memHTML(x);
+    if(el&&el.tagName==="LI"){el.insertAdjacentHTML("beforeend",h);return;}
+    const anchor=el?(el.closest(".nums,.story,.traps,.trg,.tw")||el):cb;
+    let box=anchor.nextElementSibling;
+    if(!box||!box.classList.contains("memgrp")){anchor.insertAdjacentHTML("afterend",'<div class="memgrp"></div>');box=anchor.nextElementSibling;}
+    box.insertAdjacentHTML("beforeend",h);});}
+document.querySelectorAll(".cb").forEach(el=>{const c=chs[+el.dataset.i];T[c.type](c,el);});
+placeMem();
+
+/* ---- quiz (question-bank pattern) + reworded retries ----
+   st[id] = {p, ok} for the first try; st[id].r = {p, ok} for the reworded retry (question field r).
+   Accuracy counts first tries; "Missed" counts misses not yet fixed by a correct reworded retry. */
+function quiz(el){
+  const sec=el.closest("section");sec.classList.add("qz");
+  const QB=[];(D.quiz||[]).forEach(q=>QB.push(Object.assign({c:"X"},q)));BANK.forEach(q=>QB.push({c:"B",q:q.q,o:q.o,a:q.a,e:q.e,n:q.n,r:q.r}));
+  QB.forEach((q,i)=>q.id=i);
+  const QC={X:"Bible questions",B:"From your question bank"};
+  const hasBank=BANK.length>0;
+  sec.querySelector(".sub")?.remove();
+  el.innerHTML=`<p class="sub">${hasBank?`${QB.length} questions: ${(D.quiz||[]).length} new ones from this bible, plus all ${BANK.length} from your question bank's "${esc(D.title)}" topic (each shows its bank Q#).`:`${QB.length} questions written for this bible, facts first, then scenarios.`} Miss one and you can retry it in new wording. Progress saves in this browser.</p>
+  <div class="qstats"><div class="qs"><b class="qTotal">0</b><span>Questions</span></div><div class="qs"><b class="qDone">0</b><span>Answered</span></div><div class="qs"><b class="qPct">–</b><span>First-try accuracy</span></div><div class="qs"><b class="qMiss">0</b><span>Missed, not fixed</span></div></div>
+  <div class="bar"><i class="qBar"></i></div>
+  <div class="qctl"><select class="qCat" aria-label="Source"${hasBank?"":" hidden"}><option value="all">All questions (${QB.length})</option><option value="X">Bible questions (${(D.quiz||[]).length})</option><option value="B">From your bank (${BANK.length})</option></select>
+  <select class="qMode" aria-label="Mode"><option value="all">All questions</option><option value="new">Unanswered only</option><option value="miss">Missed only (reworded)</option></select>
+  <button class="btn qShuf" type="button">Shuffle: off</button><button class="btn qReset" type="button">Reset ${D.code} progress</button>
+  <form class="qjump"><input type="number" min="1" inputmode="numeric" placeholder="Go to Q#" aria-label="Go to question number"><button class="btn" type="submit">Go</button></form></div>
+  <div class="qcard"></div><p class="src">Keys (while the quiz is on screen): 1–4 or A–D to answer · ← → to move · Enter for next</p>
+  ${D.sources?`<p class="src" style="margin-top:22px">Sources: ${D.sources.map(s=>`<a href="${s[1]}">${esc(s[0])}</a>`).join(" · ")}. Checked ${D.checked||"Nov 2026"}.</p>`:""}`;
+  const q$=s=>el.querySelector(s);
+  const KEY="bible-"+D.code+"-v1";let st={};try{st=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+  const perm={},alt={};const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const fixed=id=>!!(st[id]&&st[id].r&&st[id].r.ok);
+  const missed=id=>!!(st[id]&&!st[id].ok);
+  /* The card a question shows right now: the original, or its reworded twin. */
+  function view(q){const useAlt=q.r&&missed(q.id)&&(alt[q.id]||q$(".qMode").value==="miss");
+    if(!useAlt)return {alt:false,q,s:st[q.id],pk:q.id};
+    return {alt:true,q:{id:q.id,c:q.c,n:q.n,q:q.r.q,o:q.r.o,a:q.r.a,e:q.r.e||q.e},s:st[q.id].r,pk:"r"+q.id};}
+  const ord=V=>perm[V.pk]||(perm[V.pk]=sh(V.q.o.map((_,i)=>i)));
+  let deck=[],pos=0,shuf=false;
+  function build(){const c=q$(".qCat").value,m=q$(".qMode").value;deck=QB.filter(q=>(c==="all"||q.c===c)&&(m==="all"||(m==="new"&&!st[q.id])||(m==="miss"&&missed(q.id)&&!fixed(q.id))));if(shuf)deck=sh(deck);pos=0;}
+  function stats(){const ans=QB.filter(q=>st[q.id]),ok=ans.filter(q=>st[q.id].ok).length,unfixed=ans.filter(q=>!st[q.id].ok&&!fixed(q.id)).length;q$(".qTotal").textContent=QB.length;q$(".qDone").textContent=ans.length;q$(".qPct").textContent=ans.length?Math.round(ok/ans.length*100)+"%":"–";q$(".qMiss").textContent=unfixed;q$(".qBar").style.width=(ans.length/QB.length*100)+"%";}
+  function render(){stats();const box=q$(".qcard");if(!deck.length){box.innerHTML=`<p>${q$(".qMode").value==="miss"?"No unfixed misses. Nice work.":"No questions match this filter."}</p>`;return;}
+    const base=deck[pos],V=view(base),q=V.q,s=V.s,L="ABCD";
+    let retry="";
+    if(!V.alt&&s&&!s.ok&&base.r)retry=fixed(base.id)?`<span class="fixed">✓ Fixed on a reworded retry</span>`:`<button type="button" class="btn rtry">🔁 Retry in new wording</button>`;
+    if(V.alt&&s&&!s.ok)retry=`<button type="button" class="btn rtry2">🔁 Try the reworded one again</button><button type="button" class="btn rorig">See the original</button>`;
+    if(V.alt&&s&&s.ok)retry=`<span class="fixed">✓ Fixed: you got it in new wording</span><button type="button" class="btn rorig">See the original</button>`;
+    if(V.alt&&!s)retry=`<button type="button" class="btn rorig">See the original</button>`;
+    box.innerHTML=`<div class="qhead"><span class="qtag${V.alt?" alt":""}">${V.alt?"🔁 Reworded retry":QC[q.c]}${q.n?` · bank Q${q.n}`:""}</span><span class="qpos">Q${q.id+1} · ${pos+1} / ${deck.length}</span></div><div class="q">${esc(q.q)}</div>
+    <div class="opts">${ord(V).map((oi,k)=>{let cl="";if(s){if(oi===q.a)cl=" ok";else if(oi===s.p)cl=" no";}return `<button type="button" class="btn opt${cl}" data-o="${oi}"${s?" disabled":""}><span class="L">${L[k]}</span><span>${esc(q.o[oi])}</span></button>`;}).join("")}</div>
+    ${s?`<div class="why ${s.ok?"ok":"no"}"><b>${s.ok?"✓ Correct.":"✗ Not quite."}</b> ${esc(q.e)}</div>`:""}
+    ${retry?`<div class="retry">${retry}</div>`:""}
+    <div class="qnav"><button class="btn qp" type="button"${pos===0?" disabled":""}>← Prev</button><button class="btn pri qn" type="button"${pos===deck.length-1?" disabled":""}>Next →</button></div>`;
+    box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(+b.dataset.o));window.Tutor&&Tutor.attach(box,q,s);box.querySelector(".qp").onclick=()=>go(-1);box.querySelector(".qn").onclick=()=>go(1);
+    const r1=box.querySelector(".rtry");if(r1)r1.onclick=()=>{alt[base.id]=true;render();};
+    const r2=box.querySelector(".rtry2");if(r2)r2.onclick=()=>{delete st[base.id].r;delete perm["r"+base.id];save();render();};
+    const ro=box.querySelector(".rorig");if(ro)ro.onclick=()=>{alt[base.id]=false;if(q$(".qMode").value==="miss"){q$(".qMode").value="all";const id=base.id;build();pos=Math.max(0,deck.findIndex(x=>x.id===id));}render();};}
+  function pick(oi){const base=deck[pos];if(!base)return;const V=view(base);if(V.s)return;const rec={p:oi,ok:oi===V.q.a};
+    if(V.alt)st[base.id].r=rec;else st[base.id]=rec;save();render();}
+  function go(d){const k=pos+d;if(k<0||k>=deck.length)return;pos=k;render();try{history.replaceState(null,"","#q="+(deck[pos].id+1));}catch(e){}}
+  function jump(v){v=parseInt(v,10);if(!(v>=1&&v<=QB.length))return false;let i=deck.findIndex(q=>q.id===v-1);if(i<0){q$(".qCat").value="all";q$(".qMode").value="all";build();i=deck.findIndex(q=>q.id===v-1);}pos=i;render();try{history.replaceState(null,"","#q="+v);}catch(e){}return true;}
+  q$(".qCat").onchange=q$(".qMode").onchange=()=>{build();render();};
+  q$(".qShuf").onclick=()=>{shuf=!shuf;q$(".qShuf").textContent="Shuffle: "+(shuf?"on":"off");build();render();};
+  q$(".qReset").onclick=()=>{if(!confirm("Reset all "+D.code+" quiz answers? Your other bibles keep their progress."))return;st={};save();for(const k in perm)delete perm[k];for(const k in alt)delete alt[k];build();render();};
+  q$(".qjump").onsubmit=e=>{e.preventDefault();const inp=q$(".qjump input");if(jump(inp.value)){inp.value="";q$(".qcard").scrollIntoView({block:"nearest"});}};
+  let vis=false;new IntersectionObserver(es=>es.forEach(e=>vis=e.isIntersecting),{threshold:.2}).observe(sec);
+  document.addEventListener("keydown",e=>{if(!vis||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;const base=deck[pos];if(!base)return;const V=view(base);const k=e.key.toUpperCase();
+    let idx="1234".indexOf(k);if(idx<0)idx="ABCD".indexOf(k);
+    if(k.length===1&&idx>=0){const oi=ord(V)[idx];if(oi!==undefined){pick(oi);e.preventDefault();}}
+    else if(e.key==="ArrowRight"||(e.key==="Enter"&&V.s)){go(1);e.preventDefault();}else if(e.key==="ArrowLeft"){go(-1);e.preventDefault();}});
+  build();const m=(location.hash+"&"+location.search).match(/(?:^|[#?&])(?:q|page)=(\d+)/i);if(m&&jump(m[1]))setTimeout(()=>sec.scrollIntoView(),60);else render();
+}
+})();
+</script>
+</body>
+</html>
