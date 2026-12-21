@@ -44,6 +44,8 @@ if(D){
     if(!q.r||!q.r.q||!Array.isArray(q.r.o)||q.r.o.length!==4||q.r.a!==0)errs.push(n+": needs a reworded twin r:{q,o[4],a:0,e}");
     if(q.o&&new Set(q.o).size!==q.o.length)errs.push(n+": duplicate options");
     [q.q,q.r&&q.r.q].forEach(t=>{if(t){if(seen.has(t))errs.push(n+": duplicate question text");seen.add(t);}});});
+  const FOOD=/\b(eat|eats|eating|ate|food|snacks?|cookies?|cakes?|pies?|pizza|bread|sandwich|cheese|noodles?|soup|fruit|apples?|banana|candy|chocolate|ice.cream|burger|coffee|juice|meals?|dinner|lunch|breakfast|restaurant|chef|kitchen|cook|nuts?|eggs?|sushi|taco|donut|honey|sugar|milk|menu|waiter|recipe|feeding|leftovers)\b/i;
+  [...(D.mem||[]).map(e=>e.m),...(D.chapters||[]).map(c=>c.mn),...(D.chapters||[]).map(c=>c.callout)].forEach(t=>{if(t&&FOOD.test(t))warns.push("food word (allowed only in the learner's verbatim mnemonics): "+String(t).replace(/<[^>]+>/g,"").slice(0,90));});
   if(!D.mem||D.mem.length<15)errs.push(`D.mem has ${(D.mem||[]).length} entries (expect every exam fact, usually 25–50)`);
   if(!D.sources||D.sources.length<4)errs.push("D.sources needs the AWS doc pages you checked");
   if(!D.checked)warns.push("D.checked missing");
