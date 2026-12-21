@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ANA Bible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky chapter rail (left on desktop, top strip on phones) + one long field guide of interactive chapters. */
+:root{
+  --bg:#f4f1ec; --paper:#fffdf9; --ink:#1b1d22; --muted:#61656e; --line:#ddd6cb; --accent:#e0531f; --accent-soft:#fbe6dc;
+  --teal:#11706a; --teal-soft:#dcf0ee; --bad:#c0392b; --bad-soft:#f8e0dc; --ok:#23784a; --ok-soft:#dff2e6; --code:#f0ece5; --hl:#ffe58f;
+  --display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body)}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1260px;margin:0 auto;gap:28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+nav.rail{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;padding-block:28px;display:flex;flex-direction:column;gap:2px;max-height:100vh;overflow:auto}
+nav.rail .brand{font:800 1.5rem/1 var(--display);margin-bottom:14px}
+nav.rail .brand span{color:var(--accent)}
+nav.rail a{font:500 .9rem var(--body);color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px;display:flex;gap:8px}
+nav.rail a b{font:600 .74rem var(--mono);color:var(--accent);min-width:20px;padding-top:2px}
+nav.rail a:hover,nav.rail a.cur{background:var(--paper);color:var(--ink)}
+main{padding-block:28px 80px;min-width:0}
+.hero{padding:6px 0 18px}
+.hero .eyebrow{font:600 .78rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.hero h1{font:800 clamp(2.4rem,6vw,4.2rem)/.95 var(--display);margin:8px 0 12px;letter-spacing:-.02em;text-wrap:balance}
+.hero p{max-width:62ch;color:var(--muted);font-size:1.08rem;margin:0}
+.hero .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tag{font:600 .76rem var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:5px 10px}
+section.ch{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px 28px;margin-top:22px;scroll-margin-top:16px}
+.ch .num{font:600 .78rem var(--mono);color:var(--accent);letter-spacing:.08em}
+.ch h2{font:800 1.9rem/1.1 var(--display);margin:4px 0 6px;letter-spacing:-.01em;text-wrap:balance}
+.ch .sub{color:var(--muted);margin:0 0 18px;max-width:66ch}
+h3{font:600 1.05rem var(--body);margin:20px 0 6px}
+p{max-width:70ch}
+code{font:.86em var(--mono);background:var(--code);padding:1px 5px;border-radius:4px}
+pre{font:13px/1.55 var(--mono);background:var(--code);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:8px 0}
+.btn{font:600 .88rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0}
+.new{display:inline-block;font:600 .7rem var(--mono);background:var(--teal);color:var(--paper);border-radius:6px;padding:2px 7px;vertical-align:2px}
+/* story */
+.story{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.panel .em{font-size:1.8rem;line-height:1}
+.panel b{display:block;margin:6px 0 2px}
+/* journey */
+.jgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.jsvg{border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
+.jsvg svg{display:block;width:100%;height:auto}
+.node rect{fill:var(--paper);stroke:var(--line);stroke-width:1.6;transition:stroke .3s,fill .3s}
+.node text{fill:var(--ink);font:600 12px var(--mono)}
+.node .s{font:400 10.5px var(--mono);fill:var(--muted)}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.zone{fill:none;stroke:var(--line);stroke-dasharray:5 4}
+.zl{font:600 11px var(--mono);fill:var(--muted)}
+.wire{stroke:var(--line);stroke-width:2;fill:none}
+#pkt{transition:transform .8s cubic-bezier(.5,0,.3,1)}
+#pkt circle{fill:var(--accent)}
+#pkt.bad circle{fill:var(--bad)}
+.hdr{font:13px/1.5 var(--mono);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.hdr .r{display:grid;grid-template-columns:88px 1fr;border-bottom:1px solid var(--line)}
+.hdr .r:last-child{border-bottom:0}
+.hdr .k{background:var(--code);padding:6px 10px;color:var(--muted)}
+.hdr .v{padding:6px 10px;transition:background .4s}
+.hdr .v.chg{background:var(--hl)}
+.ttab{width:100%;border-collapse:collapse;font:12.5px var(--mono);margin-top:10px}
+.ttab th,.ttab td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.ttab th{background:var(--code);color:var(--muted);font-weight:600}
+.jtext{margin-top:12px;min-height:110px}
+.jtext .stepn{font:600 .74rem var(--mono);color:var(--accent)}
+.jtext h4{margin:2px 0 4px;font:700 1.15rem var(--display)}
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;cursor:pointer;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flip.f .in{transform:rotateY(180deg)}
+.flip .fa,.flip .ba{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column}
+.flip .fa{background:var(--bg)}
+.flip .fa .big{font:800 2.1rem/1 var(--display);color:var(--accent);margin-top:auto}
+.flip .fa .lab{font:600 .82rem var(--body)}
+.flip .fa .hint{font:.7rem var(--mono);color:var(--muted)}
+.flip .ba{background:var(--ink);color:var(--paper);transform:rotateY(180deg);font-size:.86rem;line-height:1.45;overflow:auto}
+.flip .ba i{display:block;font-style:normal;color:var(--hl);font-weight:600;margin-top:6px}
+:root[data-theme="dark"] .flip .ba i{color:#ffd76a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .flip .ba i{color:#8a5a00}}
+/* sim */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim input[type=range]{width:100%;accent-color:var(--accent)}
+.gauge{height:26px;border-radius:99px;background:var(--code);overflow:hidden;border:1px solid var(--line);margin-top:8px}
+.gauge i{display:block;height:100%;background:var(--ok);transition:width .3s,background .3s}
+.gauge.over i{background:var(--bad)}
+.big2{font:800 2rem/1.1 var(--display)}
+.status{border-radius:12px;padding:12px 14px;margin-top:12px;font-weight:600}
+.status.ok{background:var(--ok-soft);color:var(--ok)}
+.status.bad{background:var(--bad-soft);color:var(--bad)}
+/* ha */
+.ha svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.az rect.box{fill:var(--paper);stroke:var(--line);stroke-width:1.6}
+.az.down rect.box{fill:var(--bad-soft);stroke:var(--bad)}
+.az text{font:600 12px var(--mono);fill:var(--ink)}
+.natb rect{fill:var(--accent);stroke:none}
+.natb text{fill:#fff;font:600 11px var(--mono)}
+.natb.dead rect{fill:var(--muted)}
+.ec{fill:var(--paper);stroke:var(--ink);stroke-width:1.2}
+.lk{stroke-width:2.4;fill:none;stroke-dasharray:6 5}
+.lk.good{stroke:var(--teal)}
+.lk.cross{stroke:var(--bad)}
+.lk.dead{stroke:var(--muted);opacity:.35}
+.lk.anim{animation:d 1s linear infinite}
+@keyframes d{to{stroke-dashoffset:-22}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.kpi .l{font:600 .72rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.kpi .v{font:800 1.35rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.inline-in{font:inherit;width:110px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+/* compare */
+.cmp{width:100%;border-collapse:collapse;font-size:.92rem}
+.cmp th,.cmp td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+.cmp th{font:600 .74rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.cmp td:first-child{font-weight:600;width:22%}
+.cmp tr.ex td:first-child::after{content:" ★";color:var(--accent)}
+.cmp.only tr:not(.ex){display:none}
+.tw{overflow-x:auto}
+/* lab */
+.lab ol{list-style:none;padding:0;margin:0;counter-reset:s}
+.lab li{counter-increment:s;border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 52px;margin-bottom:10px;position:relative;background:var(--bg)}
+.lab li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:600 .82rem/26px var(--mono);text-align:center}
+.lab li.done{opacity:.6}
+.lab li.done::before{content:"✓";background:var(--ok-soft);color:var(--ok)}
+.lab .cb{position:absolute;right:12px;top:10px}
+.copy{font:600 .72rem var(--mono);border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:6px;padding:3px 8px;cursor:pointer;float:right}
+/* traps */
+.traps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.trap{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg);text-align:left;font:inherit;color:inherit;cursor:pointer}
+.trap .t1{font:600 .72rem var(--mono);color:var(--bad);text-transform:uppercase;letter-spacing:.06em}
+.trap .q{font-weight:600;margin:4px 0}
+.trap .a{display:none;border-top:1px dashed var(--line);margin-top:8px;padding-top:8px;font-size:.92rem}
+.trap .a b{color:var(--ok)}
+.trap.open .a{display:block}
+.trap .tap{font:.72rem var(--mono);color:var(--muted)}
+.trap.open .tap{display:none}
+/* metrics */
+.mx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
+.sym{display:flex;flex-direction:column;gap:6px}
+.sym button{text-align:left}
+.mcard{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);min-height:180px}
+.mcard .mn{font:600 1.15rem var(--mono);color:var(--teal)}
+/* triggers */
+.trg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.trg details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.trg summary{cursor:pointer;font-weight:600}
+.trg details p{margin:6px 0 0;color:var(--teal);font-weight:600}
+/* quiz */
+.bar{height:8px;background:var(--code);border-radius:99px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+/* bank-style quiz */
+.qstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.qs{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.qs b{display:block;font:800 1.5rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.qs span{font:600 .7rem var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.qctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.qctl select,.qjump input{font:500 .9rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.qctl select{flex:1 1 220px;min-width:0}
+.qjump{display:flex;gap:6px}
+.qjump input{width:110px}
+.qcard{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--bg)}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.qtag{font:600 .76rem var(--body);background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:4px 10px}
+.qpos{font:600 .78rem var(--mono);color:var(--muted)}
+.qz .q{font:600 1.1rem var(--body);margin:12px 0 14px}
+.qz .opts{display:grid;gap:8px}
+.qz .opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--paper);font-weight:500}
+.qz .opt .L{flex:none;width:26px;height:26px;border-radius:7px;background:var(--code);font:600 .8rem/26px var(--mono);text-align:center}
+.qz .opt:disabled{opacity:1;cursor:default}
+.qz .opt.ok{background:var(--ok-soft);border-color:var(--ok)}
+.qz .opt.no{background:var(--bad-soft);border-color:var(--bad)}
+.qz .why{margin-top:12px;font-size:.95rem;border-radius:10px;padding:10px 12px}
+.qz .why.ok{background:var(--ok-soft)}.qz .why.no{background:var(--bad-soft)}
+.qnav{display:flex;justify-content:space-between;margin-top:16px}
+@media (max-width:600px){.qstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.src{font-size:.82rem;color:var(--muted)}
+.src a{color:var(--teal)}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:0}nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);flex-direction:row;overflow-x:auto;padding-block:10px;max-height:none;border-bottom:1px solid var(--line)}nav.rail .brand{display:none}nav.rail a{white-space:nowrap}.jgrid,.sim,.mx{grid-template-columns:minmax(0,1fr)}section.ch{padding:20px 16px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#pkt,.flip .in{transition:none}.lk.anim{animation:none}}
+
+nav.rail .home{font:600 .8rem var(--mono);color:var(--teal);margin-bottom:10px;padding:0 10px}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.pkt{transition:transform .8s cubic-bezier(.5,0,.3,1),opacity .3s}
+.pkt circle{fill:var(--accent)}.pkt.bad circle{fill:var(--bad)}
+.kv{margin-bottom:10px}
+.jd{line-height:1.55}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim label select,.sim label input.wide{display:block;margin-top:4px;width:100%;max-width:320px}
+.inline-sel{font:inherit;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.kpis.co{margin-top:0}
+.tree{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.tq{font:700 1.15rem var(--display);margin-bottom:10px}
+.crumbs{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;font-size:.88rem;color:var(--muted)}
+.leaf .big2{color:var(--teal);font-size:1.6rem}
+.deep details{border:1px solid var(--line);border-radius:12px;background:var(--bg);margin-bottom:8px}
+.deep summary{cursor:pointer;padding:12px 14px;font-weight:600;display:flex;justify-content:space-between;gap:10px}
+.deep .cnt{font:600 .72rem var(--mono);color:var(--muted);white-space:nowrap}
+.deep ul{margin:0;padding:0 18px 12px 34px}
+.deep li{margin:5px 0}
+.qz .sub{margin-bottom:14px}
+table.mini{border-collapse:collapse;font-size:.9rem;margin:8px 0}table.mini td,table.mini th{border:1px solid var(--line);padding:5px 9px;text-align:left}
+.kpis.co .v{font:700 1.05rem/1.35 var(--mono);overflow-wrap:anywhere}
+.kpi.w{grid-column:1/-1}.kpi.w .v{font-size:.92rem}
+/*MEM-CSS*/
+.memf{border:1px dashed var(--accent);border-radius:12px;background:var(--paper);padding:9px 13px;margin:8px 0;font-size:.93rem;line-height:1.5}
+.memf p{margin:0;max-width:none}.memf p+p{margin-top:4px}
+.memf .mk{font:600 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--teal);margin-right:4px}
+.memf .mk.mm{color:var(--accent)}
+li .memf{margin:6px 0 2px}
+.memgrp{margin-top:12px;display:grid;gap:2px}
+.t-mem h3{margin:22px 0 6px;font:700 1.1rem var(--display)}
+.t-mem.cov .memf p+p{filter:blur(6px);cursor:pointer;user-select:none}
+.t-mem.cov .memf.rev p+p{filter:none}
+</style>
+<style>
+/* Additions for the new bibles: lesson chapters, scope + mnemonic callouts, arrow diagrams, reworded retries. */
+.callout.scope{border-left-color:var(--teal);background:var(--teal-soft)}
+.callout.scope .sl{display:block;font:600 .72rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--teal);margin-bottom:2px}
+.mnem{border:1px dashed var(--accent);border-radius:12px;padding:10px 14px;margin:12px 0;background:var(--bg)}
+.mnem .ml{display:block;font:600 .72rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.lsvg{max-width:760px;margin:12px 0 14px}
+.lsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.lsteps li{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg);max-width:78ch}
+.lsteps .lt{display:block;font:600 .7rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.lsteps pre{margin:8px 0 2px;font-size:12px}
+.wire.a{stroke:var(--muted);stroke-width:1.5}
+.wire.a.bad{stroke:var(--bad);stroke-dasharray:5 4}
+.wire.a.ok{stroke:var(--teal)}
+.ahd{fill:var(--muted)}
+.wl{font:500 10px var(--mono);fill:var(--muted)}
+.node.k-acc rect{fill:var(--accent-soft);stroke:var(--accent)}
+.node.k-ok rect{fill:var(--ok-soft);stroke:var(--ok)}
+.node.k-bad rect{fill:var(--bad-soft);stroke:var(--bad)}
+.node.k-teal rect{fill:var(--teal-soft);stroke:var(--teal)}
+.node.on rect{stroke:var(--accent);stroke-width:3}
+.retry{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fixed{font:600 .8rem var(--mono);color:var(--ok)}
+.qtag.alt{background:var(--teal-soft);color:var(--teal)}
+</style>
+<script src="explain/tutor.js"></script><script src="explain/practice.js"></script><script src="explain/ana.js"></script>
+</head>
+<body>
+<div class="shell"><nav class="rail" id="rail" aria-label="Chapters"></nav><main id="main"></main></div>
+<script id="bible-data">window.D={
+code:"ANA",short:"ANA",title:"Analytics & Machine Learning Services",
+tagline:"Data lake on S3, Parquet & partitions, Athena, Glue, Lake Formation, Redshift, EMR, OpenSearch, QuickSight, AI services, SageMaker AI, Bedrock",
+h1:"Which service turns your data into answers?",
+intro:"Apps produce data; businesses want answers. This bible builds the analytics stack one tiny step at a time: a data lake on S3, a catalog that describes it, SQL engines and a warehouse on top, then search, dashboards and the AI services. Each one comes with the exam phrase that points to it, and every chapter says where the thing lives.",
+hooks:["Athena = SQL on S3, pay per TB","Parquet + partitions = cheaper","Redshift = warehouse (OLAP)","each AI service has one trigger word"],
+chapters:[
+{type:"story",nav:"Why analytics",title:"Why analytics services exist, in four panels",sub:"The problem first.",panels:[
+ ["🗂️","Data piles up","Your app writes orders to a database, events to logs and uploads to Amazon S3. Each store is built to serve the app, not to answer business questions."],
+ ["❓","Then come the questions","<i>Which product sold best in each country last quarter?</i> That query scans millions of rows. Running it on the production database slows the app for every user."],
+ ["🏞️","Copy it all to one place","Analytics copies the data into a store built for huge scans: a <i>data lake</i> on S3 or a <i>data warehouse</i>. Like a read replica, but shaped for reports."],
+ ["🤖","Then add brains","On top sit SQL engines, dashboards, search, and AI services that see, hear, read and predict. This bible names each one and the exam phrase that points to it."]],
+ svg:{w:640,h:170,nodes:[{id:"app",x:10,y:60,w:130,h:50,t:"your app",s:"DB · logs · files"},{id:"lake",x:180,y:60,w:140,h:50,t:"data lake",s:"Amazon S3",k:"acc"},{id:"sql",x:360,y:10,w:130,h:50,t:"SQL engines",s:"Athena · Redshift"},{id:"ml",x:360,y:110,w:130,h:50,t:"AI services",s:"see · hear · read"},{id:"bi",x:520,y:60,w:110,h:50,t:"dashboards",s:"QuickSight",k:"ok"}],
+  wires:[["app","lake","copy"],["lake","sql"],["lake","ml"],["sql","bi"]]},
+ scope:"Almost everything in this bible is <b>Regional</b>: a Glue Data Catalog, an Athena workgroup, a Redshift data warehouse, an EMR cluster, an OpenSearch domain and each AI service endpoint live in <b>one Region</b> of <b>one account</b>. The lake itself is S3 buckets, which are Regional too.",
+ mn:"<b>“Lake, then look”</b>: pour every stream into one big LAKE, then point telescopes (SQL, dashboards, AI) at it.",
+ callout:"<b>Web dev picture:</b> your app database does <b>OLTP</b> (online transaction processing: many tiny reads and writes, like a REST API). Analytics does <b>OLAP</b> (online analytical processing: a few huge queries over millions of rows, like a monthly report). Different jobs, different engines."},
+
+{type:"lesson",nav:"Data lake",title:"The data lake on S3",sub:"One cheap store for every shape of data, laid out so queries read less.",
+ steps:[
+ ["Context","You want one place to keep all your data, cheaply, in any shape, and query it later in ways you can't predict today."],
+ ["What","A <b>data lake</b> is a central store of raw and processed data in open file formats. On AWS the lake is <b>Amazon S3</b>: cheap, durable and practically unlimited."],
+ ["Zones","Teams split the lake into <b>zones</b>, by bucket or prefix: <b>raw</b> (files exactly as they arrived), <b>processed</b> (cleaned and converted) and often <b>curated</b> (ready for reports). Like <code>src/</code> and <code>dist/</code> in a build."],
+ ["Columnar formats","<b>Apache Parquet</b> and <b>Apache ORC</b> are <b>columnar</b> file formats: each column's values are stored together. A query that needs 3 of 50 columns reads only those 3. CSV and JSON are row formats: every query reads every column."],
+ ["Partitioning","<b>Partitioning</b> splits a table into folders by a key, often the date: <code>s3://lake/sales/year=2026/month=12/</code>. A query with <code>WHERE year=2026 AND month=12</code> skips every other folder. Like an index on the folder path."],
+ ["Compression","<b>Compression</b> (Snappy, GZIP, ZSTD) shrinks files, so less data is read and stored. Parquet and ORC compress well because similar values sit side by side."],
+ ["Why it matters","Engines that charge per byte scanned (Athena, Redshift Spectrum) get cheaper and faster with all three: <b>columnar + partitioned + compressed</b>."],
+ ["Lake vs warehouse","A <b>data lake</b> keeps any data and applies a schema when you read it (<i>schema-on-read</i>). A <b>data warehouse</b> (Redshift, later) loads structured data into tables first (<i>schema-on-write</i>) for fast, repeated SQL."]],
+ svg:{w:640,h:200,zones:[[10,10,620,180,"S3 data lake (one Region)"]],nodes:[{id:"raw",x:30,y:50,w:170,h:50,t:"raw zone",s:"CSV · JSON as arrived"},{id:"proc",x:235,y:50,w:170,h:50,t:"processed zone",s:"Parquet · partitioned",k:"acc"},{id:"cur",x:440,y:50,w:170,h:50,t:"curated zone",s:"ready for reports",k:"ok"},{id:"part",x:235,y:125,w:170,h:50,t:"year=2026/",s:"month=12/ folders",k:"teal"}],
+  wires:[["raw","proc","clean"],["proc","cur","shape"],["proc","part"]]},
+ scope:"A lake is a set of <b>S3 buckets</b>, so it lives in a <b>Region</b>. Its tables are described in the Glue Data Catalog (next chapter), also <b>Regional</b>.",
+ mn:"<b>“Parquet floor, party tents”</b>: a wooden PARQUET floor laid in neat columns, with PARTY TENTS labelled by year and month on top of it."},
+
+{type:"lesson",nav:"Glue Catalog",title:"The Glue Data Catalog and crawlers",sub:"A shared schema for files that are just bytes.",
+ steps:[
+ ["Context","Files in S3 are just bytes. A SQL engine needs to know which files form a table, which columns they have, what types, and which partitions exist."],
+ ["What","The <b>AWS Glue Data Catalog</b> is a central <b>metadata</b> store: databases and tables that point at data in S3 (and other stores). It holds the <b>schema, not the data</b>. Like a schema file that describes tables stored somewhere else."],
+ ["Who uses it","Athena, Redshift Spectrum, Amazon EMR and Lake Formation all read table definitions from the same catalog. It is compatible with the Apache Hive metastore (the metadata store used by Hadoop-era tools)."],
+ ["Crawlers","A <b>crawler</b> scans a data store, detects the format and schema, and creates or updates tables and partitions in the catalog. Run it on a schedule or on demand. Like a script that reads sample JSON and writes a TypeScript type for it."],
+ ["Price","Serverless. The first <b>1 million objects</b> stored and the first 1 million requests each month are free. Crawlers are billed per DPU-hour while they run."]],
+ svg:{w:640,h:210,nodes:[{id:"s3",x:10,y:20,w:140,h:50,t:"S3 files",s:"lake zones"},{id:"cr",x:195,y:20,w:150,h:50,t:"crawler",s:"detects schema",k:"teal"},{id:"cat",x:395,y:20,w:230,h:50,t:"Glue Data Catalog",s:"databases · tables · partitions",k:"acc"},
+  {id:"ath",x:300,y:140,w:100,h:50,t:"Athena",s:"SQL on S3"},{id:"spe",x:415,y:140,w:100,h:50,t:"Spectrum",s:"Redshift"},{id:"emr",x:530,y:140,w:100,h:50,t:"EMR",s:"Spark · Hive"}],
+  wires:[["s3","cr","scans"],["cr","cat","writes"],["cat","ath"],["cat","spe"],["cat","emr"]]},
+ scope:"One Glue Data Catalog per <b>account per Region</b>. Crawlers run in that Region. Lake Formation (later) can share catalog tables with other accounts.",
+ mn:"<b>“Cat-a-log and a crawling baby”</b>: a CAT keeps a LOG book of every table, while a CRAWLING baby explores the S3 shelves and reports what it finds."},
+
+{type:"lesson",nav:"Glue ETL",title:"Glue ETL jobs, DataBrew and Data Quality",sub:"Turning raw files into clean, query-friendly ones.",
+ steps:[
+ ["Context","Raw CSV files must become clean, partitioned Parquet. That's <b>ETL</b>: Extract, Transform, Load. Like a build step that compiles source into optimized output."],
+ ["What","<b>AWS Glue ETL jobs</b> run your transform code, serverless. Most jobs run on <b>Apache Spark</b> (an open-source engine that splits big data work across many machines). Write PySpark or Scala, or draw the flow in <b>Glue Studio</b> (visual editor). Python shell jobs handle small tasks; streaming ETL jobs read streams."],
+ ["Billing","You pay per <b>DPU-hour</b> (data processing unit: 4 vCPUs and 16 GB of memory), billed per second. Spark jobs on Glue 2.0 and later have a <b>1-minute minimum</b>."],
+ ["Job bookmarks","<b>Job bookmarks</b> remember which data a job already processed. The next run handles only new files, like a cursor in a paginated API. Exam phrase: “process only new data, don't reprocess old files”."],
+ ["Triggers","Start jobs on a schedule, on an event, or chain crawlers and jobs with <b>triggers</b> and <b>workflows</b>."],
+ ["DataBrew","<b>AWS Glue DataBrew</b> is a <b>visual, no-code</b> data preparation tool: analysts clean and normalize data by clicking ready-made transformations."],
+ ["Data Quality","<b>AWS Glue Data Quality</b> checks data against rules (for example, “order_id is never null”) and reports a quality score."]],
+ svg:{w:640,h:200,nodes:[{id:"raw",x:10,y:20,w:150,h:50,t:"raw CSV",s:"S3 raw zone"},{id:"job",x:230,y:20,w:180,h:50,t:"Glue ETL job",s:"serverless Spark",k:"acc"},{id:"out",x:480,y:20,w:150,h:50,t:"Parquet",s:"S3 processed zone",k:"ok"},
+  {id:"bm",x:230,y:130,w:180,h:50,t:"job bookmark",s:"skips processed files",k:"teal"},{id:"brew",x:10,y:130,w:150,h:50,t:"DataBrew",s:"no-code clicks"},{id:"dq",x:480,y:130,w:150,h:50,t:"Data Quality",s:"rules + score"}],
+  wires:[["raw","job","extract"],["job","out","load"],["bm","job","remembers"],["dq","out","checks"]]},
+ scope:"Glue jobs, crawlers and DataBrew projects are <b>Regional</b>. A job reaches data inside a VPC (for example an RDS database) through a Glue <b>connection</b>, which places network interfaces in <b>your subnet</b>.",
+ mn:"<b>“Glue gun with a bookmark”</b>: a GLUE GUN sticks raw scraps into neat parquet tiles, and a BOOKMARK marks where it stopped last time."},
+
+{type:"lesson",nav:"Athena",title:"Amazon Athena: SQL on S3",sub:"No servers, no loading: query the files where they sit.",
+ steps:[
+ ["Context","Data sits in S3 and a catalog table describes it. You want SQL answers now, with no servers and no loading step."],
+ ["What","<b>Amazon Athena</b> is a <b>serverless</b> interactive SQL engine that queries data <b>in place in S3</b>. It uses standard SQL (based on Trino). Table definitions come from the Glue Data Catalog."],
+ ["Price","You pay <b>$5 per TB scanned</b>, rounded up to the next MB, with a <b>10 MB minimum</b> per query. DDL statements (CREATE, ALTER, DROP TABLE) and failed queries are free. Cancelled queries pay for what they scanned."],
+ ["Cut the bill","Scan less data: <b>columnar</b> (Parquet or ORC), <b>partitioned</b> and <b>compressed</b> files. AWS says this saves up to <b>90%</b>. Select only the columns you need instead of <code>SELECT *</code>."],
+ ["Use cases","Ad-hoc questions on files and logs in S3: VPC Flow Logs, CloudTrail logs, ALB and CloudFront access logs. Results are written to an S3 location you choose. QuickSight can chart Athena tables."],
+ ["vs S3 Select","S3 Select is closed to new customers (S3 bible), so Athena is the standard answer for SQL on S3 files."],
+ ["Capacity option","Optional <b>Capacity Reservations</b>: pay per DPU-hour for dedicated capacity instead of per TB scanned."]],
+ svg:{w:640,h:200,nodes:[{id:"user",x:10,y:75,w:120,h:50,t:"analyst",s:"writes SQL"},{id:"ath",x:180,y:75,w:150,h:50,t:"Athena",s:"serverless SQL",k:"acc"},{id:"cat",x:380,y:10,w:250,h:50,t:"Glue Data Catalog",s:"table = files + schema"},{id:"s3",x:380,y:75,w:250,h:50,t:"S3 data (Parquet)",s:"$5 per TB scanned",k:"teal"},{id:"res",x:380,y:140,w:250,h:50,t:"S3 results bucket",s:"query output"}],
+  wires:[["user","ath","query"],["ath","cat","schema"],["ath","s3","scans"],["ath","res","writes"]]},
+ scope:"Athena is <b>Regional</b>. Queries and their history live in <b>one Region</b>, and tables come from <b>that Region's</b> Glue Data Catalog.",
+ mn:"<b>“Athena's owl pays per byte”</b>: ATHENA's owl flies over the lake and pays FIVE coins per TERA-byte it scans, so it reads only the PARQUET columns it needs."},
+
+{type:"lesson",nav:"Athena extras",title:"Workgroups, CTAS and federated query",sub:"Cost control, file conversion, and data outside S3.",
+ steps:[
+ ["Context","Many teams share Athena. You need cost limits per team, a way to rewrite files, and queries that reach beyond S3."],
+ ["Workgroups","A <b>workgroup</b> separates users, teams or apps. Each has its own query history, result location, encryption setting and <b>data usage limits</b> (per-query and per-workgroup scan caps). Access is controlled with IAM. Like separate API keys, each with a quota."],
+ ["CTAS","<b>CTAS</b> (CREATE TABLE AS SELECT) saves a query's result as a new table, in the format you pick. Classic use: convert CSV into partitioned Parquet with one SQL statement. <b>INSERT INTO</b> adds more rows later."],
+ ["Federated query","<b>Federated query</b> lets Athena query data <b>outside S3</b>: DynamoDB, RDS and Aurora, Redshift, CloudWatch Logs, on-premises databases. Each source uses a <b>data source connector</b> that runs on <b>AWS Lambda</b>. One SQL query can join an S3 table with a DynamoDB table."],
+ ["Open tables","Athena can also read and write <b>Apache Iceberg</b> tables (an open table format that adds updates, deletes and time travel to files in S3) and run Apache Spark notebooks."]],
+ svg:{w:640,h:220,nodes:[{id:"wg",x:10,y:20,w:170,h:50,t:"workgroup",s:"history · scan limits",k:"teal"},{id:"ath",x:240,y:20,w:150,h:50,t:"Athena",s:"one SQL query",k:"acc"},{id:"s3",x:460,y:20,w:170,h:50,t:"S3 table",s:"Glue catalog"},
+  {id:"lam",x:240,y:150,w:150,h:50,t:"Lambda",s:"source connector"},{id:"ddb",x:460,y:110,w:170,h:44,t:"DynamoDB"},{id:"rds",x:460,y:170,w:170,h:44,t:"RDS · on-prem DB"},{id:"ctas",x:10,y:150,w:170,h:50,t:"CTAS",s:"CSV → Parquet table",k:"ok"}],
+  wires:[["wg","ath","runs in"],["ath","s3"],["ath","lam","federated"],["lam","ddb"],["lam","rds"],["ath","ctas","writes"]]},
+ scope:"A workgroup is <b>Regional</b>. A federated connector is a <b>Lambda function</b> in your account and Region; for a source inside a VPC, the function runs in that VPC.",
+ mn:"<b>“See-tax and Fed-Ex couriers”</b>: the owl pays a one-time SEE-TAX (CTAS) to rewrite messy CSV as tidy parquet, and sends FED-EX couriers (federated query) on LAMB scooters (Lambda) to fetch rows from other databases."},
+
+{type:"lesson",nav:"Lake Formation",title:"AWS Lake Formation",sub:"Database-style permissions for the whole lake.",
+ steps:[
+ ["Context","With IAM alone, letting an analyst see some columns of one table means S3 bucket policies, IAM policies and catalog policies, file by file. That is too coarse and too messy."],
+ ["What","<b>AWS Lake Formation</b> builds and secures data lakes. It sits <b>on top of the Glue Data Catalog</b> and adds a database-style permission model: GRANT and REVOKE on databases, tables and columns."],
+ ["Fine-grained","<b>Column-level</b> (hide the email column), <b>row-level</b> (only rows where country = 'DE') and <b>cell-level</b> (both at once) security, using <b>data filters</b>."],
+ ["LF-Tags","<b>LF-Tags</b> (tag-based access control): tag databases, tables and columns (for example <code>classification=pii</code>) and grant on tags, not names. It scales to thousands of tables."],
+ ["How it is enforced","Integrated engines (Athena, Redshift Spectrum, EMR, Glue, QuickSight) get temporary credentials from Lake Formation, read the files from S3 and apply the filters. Users never need direct S3 access."],
+ ["Blueprints","<b>Blueprints</b> are templates that create Glue workflows to ingest data into the lake, for example from a relational database or from load balancer and CloudTrail logs."],
+ ["Cross-account","Share catalog databases and tables with <b>other accounts</b> without copying data. Sharing uses AWS RAM (Resource Access Manager: the service that shares resources across accounts) or direct grants."]],
+ svg:{w:640,h:230,nodes:[{id:"an",x:10,y:20,w:150,h:50,t:"analyst",s:"IAM role"},{id:"eng",x:10,y:150,w:150,h:50,t:"Athena",s:"or Spectrum · EMR"},{id:"lf",x:230,y:85,w:180,h:56,t:"Lake Formation",s:"column · row · cell",k:"acc"},{id:"cat",x:470,y:20,w:160,h:50,t:"Glue Data Catalog",s:"tables"},{id:"s3",x:470,y:150,w:160,h:50,t:"S3 lake",s:"files"},{id:"acct",x:230,y:180,w:180,h:44,t:"other account",k:"teal"}],
+  wires:[["an","eng","query"],["eng","lf","asks"],["lf","cat","on top of"],["lf","s3","temp creds"],["lf","acct","shares"]]},
+ scope:"Lake Formation is <b>Regional</b>: its permissions apply to the Data Catalog of <b>one account in one Region</b>. Cross-account sharing lets another account use that catalog's tables.",
+ mn:"<b>“Lake Four-mation”</b>: FOUR geese fly in FORMATION over the lake, each guarding one level: database, table, column, row."},
+
+{type:"lesson",nav:"Redshift",title:"Amazon Redshift: the data warehouse",sub:"A columnar, parallel SQL engine for heavy, repeated analytics.",
+ steps:[
+ ["Context","Dashboards run the same heavy SQL all day over billions of rows, joined across many tables. Scanning raw files each time is slow. You want a dedicated engine."],
+ ["What","<b>Amazon Redshift</b> is AWS's managed <b>data warehouse</b>: SQL based on PostgreSQL, built for <b>OLAP</b> (analytics), not OLTP (app transactions). Petabyte scale."],
+ ["Columnar","Data is stored <b>by column</b> and compressed, so scans and aggregates (SUM, AVG, GROUP BY) read far less data."],
+ ["MPP","<b>MPP</b> (massively parallel processing): a <b>leader node</b> receives SQL, plans it and combines results; <b>compute nodes</b> each run part of the work on their share of the data, in parallel. Like a load balancer splitting one job across many workers."],
+ ["RA3","<b>RA3</b> nodes use <b>Redshift Managed Storage</b> (RMS): data lives durably in S3-backed storage, with hot data cached on local SSDs. You scale <b>compute and storage separately</b> and pay for storage per GB-month."],
+ ["Loading","Load with the <b>COPY</b> command from S3 (fast, parallel), stream from Kinesis Data Streams or MSK (streaming ingestion), or use zero-ETL (next chapter). <b>UNLOAD</b> writes query results back to S3."]],
+ svg:{w:640,h:230,nodes:[{id:"bi",x:10,y:20,w:140,h:50,t:"SQL client",s:"dashboard · app"},{id:"lead",x:220,y:20,w:180,h:50,t:"leader node",s:"plans · combines",k:"acc"},{id:"c1",x:150,y:120,w:120,h:44,t:"compute 1"},{id:"c2",x:285,y:120,w:120,h:44,t:"compute 2"},{id:"c3",x:420,y:120,w:120,h:44,t:"compute 3"},
+  {id:"rms",x:150,y:190,w:390,h:34,t:"Redshift Managed Storage (RA3)",k:"teal"},{id:"s3",x:470,y:20,w:160,h:50,t:"S3",s:"COPY in · UNLOAD out"}],
+  wires:[["bi","lead","SQL"],["lead","c1"],["lead","c2"],["lead","c3"],["s3","lead","COPY"]]},
+ scope:"A provisioned Redshift <b>cluster</b> runs in <b>one VPC</b> and, by default, in <b>one AZ</b>. Redshift is a Regional service. Multi-AZ is an option for RA3 (chapter 10).",
+ mn:"<b>“Red night-shift crew”</b>: a LEADER in a red cap splits the night shift among COMPUTE workers, while RAH-RAH-THREE cheerleaders (RA3) keep the boxes in a separate store (managed storage)."},
+
+{type:"lesson",nav:"Redshift features",title:"Serverless, Spectrum, scaling, sharing and zero-ETL",sub:"The Redshift features the exam names.",
+ steps:[
+ ["Context","Workloads spike, some data lives only in S3, other teams need your tables, and copying data from app databases takes pipelines."],
+ ["Serverless","<b>Redshift Serverless</b>: no cluster to size. Capacity is measured in <b>RPUs</b> (Redshift Processing Units, 16 GB of memory each). Base capacity defaults to <b>128 RPUs</b> and scales automatically. You pay per RPU-hour, per second, with a <b>60-second minimum</b>. Good for spiky or unpredictable use."],
+ ["Spectrum","<b>Redshift Spectrum</b> queries files <b>in S3</b> from your Redshift SQL, through external tables in the Glue Data Catalog, without loading them. Join hot warehouse tables with cold lake files. $5 per TB scanned, 10 MB minimum per query."],
+ ["Concurrency scaling","<b>Concurrency scaling</b> adds extra capacity automatically when many queries queue up, then removes it. Each cluster earns up to <b>1 hour of free credits per day</b>."],
+ ["Materialized views","A <b>materialized view</b> stores the precomputed result of a query and is refreshed later. Dashboards read the stored result instead of re-running heavy joins. Like a cached API response."],
+ ["Data sharing","<b>Data sharing</b> gives other Redshift warehouses (same or another account, same or another Region) live read access to your data <b>without copying</b> it. It needs RA3 or Serverless."],
+ ["🆕 Zero-ETL","<b>Zero-ETL integrations</b> replicate data automatically, in near real time, from Aurora MySQL and PostgreSQL, RDS for MySQL, DynamoDB and some SaaS apps into Redshift. No pipeline code, and no extra fee for the integration itself. Older guides show only Glue or custom pipelines here."]],
+ svg:{w:640,h:230,nodes:[{id:"rs",x:235,y:90,w:170,h:50,t:"Redshift",s:"cluster or Serverless",k:"acc"},{id:"s3",x:10,y:20,w:160,h:50,t:"S3 lake",s:"via Spectrum"},{id:"aur",x:10,y:160,w:160,h:50,t:"Aurora · DynamoDB",s:"zero-ETL source",k:"ok"},
+  {id:"cs",x:470,y:20,w:160,h:50,t:"burst capacity",s:"concurrency scaling",k:"teal"},{id:"mv",x:470,y:90,w:160,h:50,t:"materialized view",s:"stored result"},{id:"ds",x:470,y:160,w:160,h:50,t:"other warehouse",s:"data sharing, no copy"}],
+  wires:[["rs","s3","Spectrum"],["aur","rs","replicates"],["rs","cs","adds"],["rs","mv"],["rs","ds","shares"]]},
+ scope:"Redshift Spectrum needs the warehouse and the S3 data in the <b>same Region</b>. Data sharing can cross <b>accounts and Regions</b>. A Serverless workgroup still runs in <b>your VPC subnets</b>.",
+ mn:"<b>“Spectrum rainbow and clone crowd”</b>: a SPECTRUM rainbow arches from the red warehouse to the S3 lake, and CLONES pop up when the queue grows (concurrency scaling)."},
+
+{type:"stepper",nav:"Redshift safety",title:"Redshift backups, DR and network paths",sub:"Step through snapshots, cross-Region copy, Multi-AZ and enhanced VPC routing.",
+ svg:{w:640,h:300,zones:[[10,10,400,280,"Region A"],[430,10,200,280,"Region B"]],nodes:[{id:"cl",x:30,y:40,w:170,h:50,t:"RA3 cluster",s:"AZ 1 (default)",k:"acc"},{id:"maz",x:220,y:40,w:170,h:50,t:"Multi-AZ",s:"compute in 2 AZs",k:"ok"},{id:"auto",x:220,y:130,w:170,h:50,t:"automated snap",s:"~8 h or 5 GB/node"},{id:"man",x:30,y:130,w:170,h:50,t:"manual snap",s:"kept until deleted"},
+  {id:"evr",x:30,y:220,w:360,h:50,t:"enhanced VPC routing",s:"COPY/UNLOAD traffic stays in your VPC",k:"teal"},{id:"copy",x:450,y:130,w:165,h:50,t:"snapshot copy",s:"for DR",k:"ok"},{id:"new",x:450,y:40,w:165,h:50,t:"restored cluster",s:"new cluster"}],
+  wires:[["cl","maz","option"],["cl","auto"],["cl","man"],["auto","copy","auto-copy"],["copy","new","restore"]]},
+ steps:[
+ {at:"cl",t:"A cluster lives in one AZ",d:"By default a provisioned Redshift cluster runs in <b>one AZ</b>. If that AZ fails, the cluster is unavailable until it recovers. Snapshots are the first safety net.",kv:[["Default placement","single AZ",1]]},
+ {at:"auto",t:"Automated snapshots",d:"On by default. Redshift takes an <b>incremental</b> snapshot about every <b>8 hours</b> or every <b>5 GB per node</b> of changes, whichever comes first, and stores it in S3 that Redshift manages. Retention defaults to <b>1 day</b>; for RA3 you set <b>1–35 days</b>.",kv:[["Frequency","~8 h or 5 GB/node",1],["Retention","default 1 day, max 35"]]},
+ {at:"man",t:"Manual snapshots",d:"Take one any time. Manual snapshots are kept <b>until you delete them</b>, even after the cluster is deleted. Restoring any snapshot creates a <b>new cluster</b>.",kv:[["Manual retention","indefinite by default",1],["Restore","creates a new cluster"]]},
+ {at:"copy",on:["auto","copy","new"],t:"Cross-Region snapshot copy",d:"For disaster recovery, turn on <b>cross-Region snapshot copy</b>: Redshift copies snapshots to another Region automatically. If the cluster is encrypted with KMS, you first create a <b>snapshot copy grant</b> for a KMS key in the destination Region.",kv:[["DR pattern","copy snapshots to Region B",1],["KMS-encrypted","snapshot copy grant"]]},
+ {at:"maz",on:["cl","maz"],t:"🆕 Multi-AZ for RA3",d:"Since November 2023 (GA), an RA3 cluster can be <b>Multi-AZ</b>: equal compute in <b>two AZs</b> behind <b>one endpoint</b>, with automatic failover and a <b>99.99%</b> SLA. Older guides say Redshift is single-AZ only.",kv:[["Needs","RA3 nodes",1],["SLA","99.99%"]]},
+ {at:"evr",t:"Enhanced VPC routing",d:"Normally COPY and UNLOAD traffic to S3 doesn't pass through your VPC. <b>Enhanced VPC routing</b> forces it through your VPC, so <b>VPC endpoints</b>, security groups, network ACLs and VPC Flow Logs apply. Exam phrase: “COPY traffic must not leave the VPC / must be logged”.",kv:[["Forces","COPY/UNLOAD via VPC",1],["Then use","S3 gateway endpoint"]]}],
+ scope:"Snapshots live in the cluster's <b>Region</b>; cross-Region copy sends them to <b>one other Region</b>. Multi-AZ spreads compute over <b>two AZs</b> of the same Region.",
+ mn:"<b>“Snapshot camera on the night shift”</b>: a SNAPSHOT camera clicks every EIGHT hours, and a twin warehouse in the next valley keeps copies."},
+
+{type:"lesson",nav:"EMR",title:"Amazon EMR: managed big-data clusters",sub:"Hadoop and Spark, with you in control.",
+ steps:[
+ ["Context","Some teams already run big-data frameworks on their own servers and want the same tools on AWS, with full control over versions and settings."],
+ ["What","<b>Amazon EMR</b> is a managed platform for big-data frameworks: Apache <b>Spark</b>, <b>Hadoop</b> (an open-source framework that stores data across many machines in <b>HDFS</b> and processes it in parallel), Hive, Trino, HBase and Flink. EMR launches and configures the EC2 instances for you."],
+ ["Node types","<b>Primary node</b> (older name: master): manages the cluster and tracks jobs. <b>Core nodes</b>: run tasks <b>and store data in HDFS</b>. <b>Task nodes</b>: run tasks only, <b>no HDFS</b> storage; optional."],
+ ["Spot","<b>Task nodes</b> are the safe place for <b>Spot Instances</b>: losing one loses no stored data. Keep the primary and core nodes On-Demand (or Reserved) for long-running clusters, because losing core nodes risks HDFS data."],
+ ["High availability","A cluster can run <b>3 primary nodes</b>, so EMR fails over automatically if one fails."],
+ ["S3 as storage","<b>EMRFS</b> lets EMR read and write S3 directly, so data outlives the cluster. Common pattern: a <b>transient</b> cluster starts, processes S3 data, writes results to S3, and terminates."],
+ ["Deployment options","<b>EMR on EC2</b> (classic clusters), <b>EMR Serverless</b> (submit Spark or Hive jobs with no cluster to manage; pay for what jobs use) and <b>EMR on EKS</b> (run Spark jobs on your existing Kubernetes cluster)."]],
+ svg:{w:640,h:220,zones:[[10,10,420,200,"EMR cluster (one AZ)"]],nodes:[{id:"pri",x:30,y:40,w:170,h:50,t:"primary node",s:"manages cluster",k:"acc"},{id:"core",x:240,y:140,w:170,h:50,t:"core nodes",s:"tasks + HDFS data"},{id:"task",x:30,y:140,w:170,h:50,t:"task nodes",s:"tasks only · Spot",k:"ok"},{id:"ha",x:240,y:40,w:170,h:50,t:"3 primaries",s:"optional HA",k:"teal"},{id:"s3",x:470,y:140,w:160,h:50,t:"S3 via EMRFS",s:"outlives cluster"}],
+  wires:[["pri","core"],["pri","task"],["pri","ha"],["core","s3","EMRFS"]]},
+ scope:"An EMR on EC2 cluster runs in <b>one AZ</b> (one subnet) of one VPC. Data in S3 through EMRFS is <b>Regional</b> and outlives the cluster.",
+ mn:"<b>“Emma the elephant crew”</b>: EMMA (EMR) the Hadoop ELEPHANT has one PRINCIPAL (primary node), CORE movers who also store the boxes (HDFS), and TASK temps who only lift, so the temps can be SPOTTED dogs (Spot)."},
+
+{type:"lesson",nav:"OpenSearch",title:"Amazon OpenSearch Service",sub:"Search boxes and log analytics.",
+ steps:[
+ ["Context","Users want a search box that ranks results and forgives typos. Ops teams want to search terabytes of logs in seconds. SQL <code>LIKE '%term%'</code> does neither well."],
+ ["What","<b>Amazon OpenSearch Service</b> runs <b>OpenSearch</b> (an open-source search and analytics engine that grew from Elasticsearch). It builds full-text indexes for fast search, log analytics and near real-time dashboards."],
+ ["Domains","A <b>domain</b> is a managed OpenSearch cluster: data nodes, optional dedicated primary nodes, and storage tiers (hot, UltraWarm, cold). Spread it across AZs for availability. Choose a <b>VPC</b> endpoint or a public one."],
+ ["Dashboards","<b>OpenSearch Dashboards</b> (the Kibana-style web UI) builds charts and searches over the indexed data."],
+ ["Serverless","<b>OpenSearch Serverless</b>: create a <b>collection</b> (search, time series or vector search). Capacity is measured in <b>OCUs</b> (OpenSearch Compute Units) and scales automatically. No domains to size."],
+ ["Ingestion","Feed it with <b>Amazon Data Firehose</b>, <b>OpenSearch Ingestion</b> (a managed, serverless pipeline service), CloudWatch Logs subscriptions, or Lambda. Pattern: add full-text search to DynamoDB data by streaming it into OpenSearch."],
+ ["Not the main database","OpenSearch is a search index, usually next to a primary database, not the only copy of critical records."]],
+ svg:{w:640,h:210,nodes:[{id:"logs",x:10,y:20,w:150,h:50,t:"logs · events",s:"apps · CloudWatch"},{id:"fh",x:10,y:140,w:150,h:50,t:"Data Firehose",s:"or OS Ingestion"},{id:"dom",x:230,y:80,w:190,h:56,t:"OpenSearch domain",s:"indexes · nodes · AZs",k:"acc"},{id:"dash",x:480,y:20,w:150,h:50,t:"Dashboards",s:"charts · search UI",k:"ok"},{id:"app",x:480,y:140,w:150,h:50,t:"search box",s:"your web app"}],
+  wires:[["logs","fh"],["fh","dom","ingest"],["dom","dash"],["app","dom","query"]]},
+ scope:"A domain is <b>Regional</b>. With VPC access it places network interfaces in <b>your subnets</b> (one per AZ it uses). Serverless collections are <b>Regional</b> too.",
+ mn:"<b>“Open search party”</b>: an OPEN SEARCH party sweeps flashlights over mountains of LOGS, while a DASHBOARD screen shows what they found."},
+
+{type:"lesson",nav:"QuickSight",title:"Amazon QuickSight: dashboards",sub:"BI for people who don't write SQL.",
+ steps:[
+ ["Context","Managers want charts and filters, not SQL. You want one dashboard tool that reads all your data stores."],
+ ["What","<b>Amazon QuickSight</b> is serverless <b>BI</b> (business intelligence): interactive dashboards over Athena, Redshift, RDS and Aurora, S3, OpenSearch, SaaS apps and more. Dashboards can be <b>embedded</b> in your own web app."],
+ ["🆕 Name","In October 2025 AWS folded QuickSight into a broader AI workspace, announced as <b>Amazon Quick Suite</b> and documented now as <b>AWS Quick</b>. The BI part is called <b>Quick Sight</b>. Existing APIs keep working; the exam may still say QuickSight."],
+ ["SPICE","<b>SPICE</b> is QuickSight's in-memory engine: import data once, then dashboards are fast and don't hit the source on every click. Each Author includes <b>10 GB</b> of SPICE."],
+ ["Security","<b>Row-level security</b> (RLS): each viewer sees only their own rows, for example their own sales region. Column-level security hides fields. Users come from IAM Identity Center, Active Directory or QuickSight's own users."],
+ ["Pricing","Per user per month (<b>Authors</b> build, <b>Readers</b> view; Reader $3) or <b>capacity pricing</b> for Reader <b>sessions</b> (a session is 30 minutes). Older guides call the session option pay-per-session."],
+ ["Q","<b>Amazon Q in Quick Sight</b> (formerly QuickSight Q) answers plain-English questions, such as “sales by month in 2026?”, with a chart."]],
+ svg:{w:640,h:210,nodes:[{id:"ath",x:10,y:10,w:150,h:44,t:"Athena"},{id:"rs",x:10,y:80,w:150,h:44,t:"Redshift"},{id:"rds",x:10,y:150,w:150,h:44,t:"RDS · S3 · SaaS"},{id:"spice",x:230,y:75,w:170,h:56,t:"SPICE",s:"in-memory copy",k:"acc"},{id:"dash",x:470,y:20,w:160,h:50,t:"dashboard",s:"row-level security",k:"ok"},{id:"emb",x:470,y:140,w:160,h:50,t:"embedded",s:"inside your app"}],
+  wires:[["ath","spice"],["rs","spice"],["rds","spice","import"],["spice","dash"],["dash","emb"]]},
+ scope:"SPICE capacity is allocated <b>per Region</b>. To reach a data source inside a VPC (for example a private Redshift cluster), QuickSight uses a <b>VPC connection</b> into <b>your subnets</b>.",
+ mn:"<b>“Quick-sight eagle with a space rocket”</b>: a QUICK-SIGHTED eagle (QuickSight) keeps the data in a SPACE rocket's memory (SPICE), and each viewer's ROW of windows shows only their own view (row-level security)."},
+
+{type:"stepper",nav:"Pipeline",title:"A full pipeline, from click to chart",sub:"How the pieces connect. Streaming services were taught in the DEC bible.",
+ svg:{w:640,h:300,nodes:[{id:"app",x:10,y:20,w:140,h:50,t:"web app",s:"click events"},{id:"kds",x:180,y:20,w:150,h:50,t:"Kinesis or MSK",s:"stream (DEC bible)"},{id:"fl",x:360,y:20,w:130,h:50,t:"Flink",s:"live alerts"},{id:"fh",x:180,y:120,w:150,h:50,t:"Data Firehose",s:"→ Parquet",k:"teal"},
+  {id:"s3",x:360,y:120,w:130,h:50,t:"S3 lake",s:"partitioned",k:"acc"},{id:"cr",x:510,y:120,w:120,h:50,t:"crawler",s:"catalog table"},{id:"ath",x:360,y:230,w:130,h:50,t:"Athena",s:"SQL"},{id:"qs",x:510,y:230,w:120,h:50,t:"QuickSight",s:"dashboard",k:"ok"}],
+  wires:[["app","kds","events"],["kds","fl"],["kds","fh"],["fh","s3","delivers"],["s3","cr"],["cr","ath","schema"],["s3","ath"],["ath","qs"]]},
+ steps:[
+ {at:"app",t:"Events leave the app",d:"Your web app sends click events, like analytics beacons from a browser.",kv:[["Source","app events",1]]},
+ {at:"kds",t:"A stream buffers them",d:"<b>Kinesis Data Streams</b> or <b>Amazon MSK</b> (managed Kafka) hold the stream so many consumers can read it. Full detail in the DEC bible.",kv:[["Buffer","Kinesis Data Streams / MSK",1]]},
+ {at:"fl",t:"Real-time logic (optional)",d:"<b>Managed Service for Apache Flink</b> runs SQL or Java over the live stream: alerts, rolling counts, anomaly flags within seconds.",kv:[["Live analytics","Managed Flink",1]]},
+ {at:"fh",t:"Firehose lands it in S3",d:"<b>Amazon Data Firehose</b> batches records and writes them to S3. It can <b>convert JSON to Parquet or ORC</b> using a Glue table schema, and partition by time.",kv:[["Format conversion","JSON → Parquet/ORC",1]]},
+ {at:"cr",on:["s3","cr"],t:"The catalog learns the table",d:"A Glue crawler (or Firehose's own partition settings) adds the new partitions to the Glue Data Catalog.",kv:[["Catalog","Glue Data Catalog",1]]},
+ {at:"ath",t:"SQL over the lake",d:"<b>Athena</b> queries the Parquet files in place, scanning only the needed columns and partitions. Redshift Spectrum could do the same from a warehouse.",kv:[["Engine","Athena",1]]},
+ {at:"qs",t:"A chart for humans",d:"<b>QuickSight</b> reads Athena (often into SPICE) and shows dashboards, with row-level security per viewer.",kv:[["BI","QuickSight",1]]}],
+ scope:"Every box here is <b>Regional</b>: keep the stream, the bucket, the catalog, Athena and QuickSight in the <b>same Region</b> to avoid cross-Region transfer.",
+ mn:"<b>“Kinetic firehose fills the lake”</b>: KINETIC (Kinesis) waves feed a FIREHOSE (Data Firehose) that sprays tidy PARQUET tiles into the lake for ATHENA's owl."},
+
+{type:"lesson",nav:"Vision & voice",title:"AI services: images, video, speech and languages",sub:"Pre-trained models behind an API. No ML skills needed.",
+ steps:[
+ ["Context","AWS AI services are <b>pre-trained</b> models behind an API. You send an image, audio or text; you get a result back. No data scientists, no training, no servers. Like calling a third-party REST API."],
+ ["Rekognition","<b>Amazon Rekognition</b>: analyzes <b>images and video</b>. Objects and scenes (labels), faces and face comparison, celebrities, text in images, unsafe-content <b>moderation</b>, PPE detection. Trigger: “detect faces / objects / inappropriate content in photos or video”."],
+ ["Transcribe","<b>Amazon Transcribe</b>: <b>speech → text</b>. Subtitles, call transcripts, speaker labels, custom vocabulary, automatic <b>PII redaction</b>. Transcribe Medical handles clinical speech. Trigger: “convert audio or calls to text”."],
+ ["Polly","<b>Amazon Polly</b>: <b>text → speech</b>, lifelike voices in many languages. SSML tags control pronunciation and pauses. Trigger: “read articles aloud”, “give the app a voice”."],
+ ["Translate","<b>Amazon Translate</b>: neural <b>machine translation</b> between languages, real time or batch, with custom terminology. Trigger: “localize content / translate user reviews”."],
+ ["Chaining","Services chain well: Transcribe (speech → text) → Translate (text → other language) → Polly (text → speech) gives live speech translation."]],
+ svg:{w:640,h:200,nodes:[{id:"img",x:10,y:10,w:130,h:44,t:"image · video"},{id:"rek",x:170,y:10,w:150,h:44,t:"Rekognition",k:"acc"},{id:"lab",x:350,y:10,w:280,h:44,t:"labels · faces · moderation"},
+  {id:"aud",x:10,y:140,w:130,h:44,t:"audio"},{id:"tsc",x:170,y:140,w:150,h:44,t:"Transcribe",k:"acc"},{id:"tl",x:350,y:140,w:130,h:44,t:"Translate",k:"acc"},{id:"pol",x:500,y:140,w:130,h:44,t:"Polly",k:"acc"}],
+  wires:[["img","rek"],["rek","lab"],["aud","tsc"],["tsc","tl","text"],["tl","pol","text"]]},
+ scope:"Each AI service is <b>Regional</b>: you call an endpoint in <b>one Region</b> and the data is processed there. Rekognition video reads from S3 or Kinesis Video Streams.",
+ mn:"<b>“Wreck-ognition camera, trans-scribe, Polly the parrot”</b>: a WRECK-OGNITION camera spots faces in the crash photos, a TRANS-SCRIBE monk writes down what he hears, and POLLY the parrot reads text aloud."},
+
+{type:"lesson",nav:"Text & docs",title:"AI services: text, documents, chatbots and search",sub:"Understand text, read forms, talk, and find answers.",
+ steps:[
+ ["Context","Much business data is text: reviews, emails, scanned forms, support chats. These services understand it."],
+ ["Comprehend","<b>Amazon Comprehend</b>: <b>NLP</b> (natural language processing) on text. <b>Sentiment</b>, entities, key phrases, language detection, topic modeling, custom classification, and <b>PII detection</b>. Trigger: “sentiment of customer reviews”."],
+ ["Comprehend Medical","<b>Amazon Comprehend Medical</b>: extracts medical facts (conditions, medications, dosages) and <b>PHI</b> (protected health information) from clinical text."],
+ ["Textract","<b>Amazon Textract</b>: OCR plus structure. Extracts text, <b>forms</b> (key-value pairs) and <b>tables</b> from scanned documents and PDFs; special APIs for invoices, receipts and ID documents. Trigger: “extract data from scanned forms”."],
+ ["Lex","<b>Amazon Lex</b>: builds <b>chatbots</b> and voice bots with speech recognition and language understanding (the tech behind Alexa). Intents call Lambda functions. Plugs into Amazon Connect for call centres. Trigger: “conversational interface / chatbot”."],
+ ["Kendra","<b>Amazon Kendra</b>: ML-powered <b>enterprise search</b>. Employees ask natural-language questions over documents in S3, SharePoint, wikis and more. 🆕 In <b>maintenance</b> since July 30, 2026: closed to new customers; AWS points to Bedrock Knowledge Bases. Older guides list it as the enterprise-search answer, so still recognise the trigger."]],
+ svg:{w:640,h:220,nodes:[{id:"txt",x:10,y:10,w:150,h:44,t:"reviews · email"},{id:"cmp",x:200,y:10,w:150,h:44,t:"Comprehend",k:"acc"},{id:"o1",x:390,y:10,w:240,h:44,t:"sentiment · entities · PII"},
+  {id:"doc",x:10,y:85,w:150,h:44,t:"scanned form"},{id:"tex",x:200,y:85,w:150,h:44,t:"Textract",k:"acc"},{id:"o2",x:390,y:85,w:240,h:44,t:"text · forms · tables"},
+  {id:"usr",x:10,y:160,w:150,h:44,t:"user chat"},{id:"lex",x:200,y:160,w:150,h:44,t:"Lex",k:"acc"},{id:"o3",x:390,y:160,w:240,h:44,t:"intent → Lambda"}],
+  wires:[["txt","cmp"],["cmp","o1"],["doc","tex"],["tex","o2"],["usr","lex"],["lex","o3"]]},
+ scope:"All of these are <b>Regional</b> API endpoints. Kendra creates an <b>index</b> in one Region; Lex bots live in one Region.",
+ mn:"<b>“Comprehend teacher, text tractor, Lex the T-rex”</b>: a COMPREHENDING teacher reads the MOOD of every essay (sentiment), a TEXT TRACTOR ploughs scanned forms into neat table rows, and LEX the T-REX chats at the door."},
+
+{type:"lesson",nav:"Predict & review",title:"AI services: recommendations, forecasts, fraud and human review",sub:"Three prediction services (two now closed to new customers) and a human safety net.",
+ steps:[
+ ["Context","Some AI services learn from <b>your</b> historical data and then predict: what a user wants next, what sales will be, whether an order is fraud."],
+ ["Personalize","<b>Amazon Personalize</b>: real-time <b>recommendations</b> (“customers like you also viewed”), personalized ranking and re-ranking, built on the same tech as Amazon.com. Trigger: “product recommendations”."],
+ ["🆕 Forecast","<b>Amazon Forecast</b>: <b>time-series forecasting</b> (demand, inventory, traffic). Closed to new customers since <b>July 29, 2024</b>; existing customers continue. AWS points new users to SageMaker AI (Canvas). Older guides still show Forecast as the answer."],
+ ["🆕 Fraud Detector","<b>Amazon Fraud Detector</b>: detects <b>online fraud</b> (fake accounts, payment fraud). Closed to new customers since <b>November 7, 2025</b>. AWS points to SageMaker AI, AutoGluon and AWS WAF Fraud Control."],
+ ["A2I","<b>Amazon Augmented AI (A2I)</b>: sends low-confidence ML predictions to <b>human reviewers</b>. 🆕 In maintenance since July 30, 2026 (closed to new customers)."]],
+ svg:{w:640,h:200,nodes:[{id:"hist",x:10,y:75,w:150,h:50,t:"your history",s:"clicks · sales"},{id:"per",x:220,y:10,w:180,h:44,t:"Personalize",k:"acc"},{id:"for",x:220,y:78,w:180,h:44,t:"Forecast (closed)",k:"bad"},{id:"fd",x:220,y:146,w:180,h:44,t:"Fraud Detector (closed)",k:"bad"},
+  {id:"o1",x:460,y:10,w:170,h:44,t:"recommendations",k:"ok"},{id:"a2i",x:460,y:110,w:170,h:50,t:"A2I",s:"human review loop",k:"teal"}],
+  wires:[["hist","per"],["hist","for"],["hist","fd"],["per","o1"],["fd","a2i","low confidence"]]},
+ scope:"Each is a <b>Regional</b> service; your training data and models stay in that Region.",
+ mn:"<b>“Personal eyes, weather forecaster, fraud sniffer”</b>: PERSONAL-EYES glasses (Personalize) show each shopper their own shelf, the WEATHER FORECASTER (Forecast) has locked the studio door to newcomers, and the FRAUD-sniffing dog (Fraud Detector) is retired from new jobs."},
+
+{type:"lesson",nav:"SageMaker AI",title:"Amazon SageMaker AI: build your own models",sub:"When no pre-trained service fits.",
+ steps:[
+ ["Context","The AI services solve common problems. For a <b>custom model</b> trained on your own data (churn prediction, a custom classifier), data scientists need a full ML platform."],
+ ["What","<b>Amazon SageMaker AI</b> is a fully managed service to <b>build, train and deploy</b> machine learning models. You bring data and code; AWS runs the compute."],
+ ["Build","<b>SageMaker Studio</b> and managed Jupyter <b>notebooks</b> for writing and testing code. <b>SageMaker Canvas</b>: no-code ML for analysts. <b>JumpStart</b>: ready-made models and solutions."],
+ ["Train","<b>Training jobs</b> run on managed instances (including GPUs and Spot to save money), read data from S3, and write the trained model back to S3."],
+ ["Deploy","Host a model on an <b>endpoint</b>: <b>real-time</b> (always on, low latency), <b>serverless</b> (scales to zero, for spiky traffic), <b>asynchronous</b> (large payloads, long processing) or <b>batch transform</b> (score a whole dataset offline)."],
+ ["🆕 Names","On December 3, 2024 Amazon SageMaker was renamed <b>Amazon SageMaker AI</b>. The name <b>Amazon SageMaker</b> now means a broader data, analytics and AI platform whose single workspace is <b>SageMaker Unified Studio</b> (bringing together EMR, Glue, Athena, Redshift, Bedrock and SageMaker AI). Older guides just say SageMaker."]],
+ svg:{w:640,h:190,nodes:[{id:"s3",x:10,y:70,w:110,h:50,t:"S3 data",s:"training set"},{id:"nb",x:150,y:70,w:130,h:50,t:"notebook",s:"Studio · Canvas"},{id:"tr",x:310,y:70,w:140,h:50,t:"training job",s:"GPU · Spot",k:"acc"},{id:"ep",x:480,y:20,w:150,h:50,t:"endpoint",s:"real-time · async",k:"ok"},{id:"bt",x:480,y:120,w:150,h:50,t:"batch transform",s:"offline scoring"}],
+  wires:[["s3","nb"],["nb","tr","build"],["tr","ep","deploy"],["tr","bt"]]},
+ scope:"SageMaker AI resources (domains, training jobs, endpoints) are <b>Regional</b>. Training and endpoints can run inside <b>your VPC subnets</b> for private access.",
+ mn:"<b>“Sage maker workshop”</b>: a wise SAGE in a MAKER workshop BUILDS a robot (notebook), TRAINS it in the gym (training job) and opens a shop window (endpoint) where it answers customers."},
+
+{type:"lesson",nav:"Bedrock & Q",title:"Amazon Bedrock and Amazon Q: generative AI",sub:"Use foundation models through one API.",
+ steps:[
+ ["Context","Generative AI writes text, summarizes, chats and creates images using <b>foundation models</b> (FMs): very large models pre-trained by AI companies. Training your own is far too costly."],
+ ["Bedrock","<b>Amazon Bedrock</b> is a <b>serverless API</b> to foundation models from Amazon and other providers (for example Anthropic, Meta, Mistral). Pick a model, send a prompt, pay per use. Your prompts and data are <b>not used to train</b> the base models."],
+ ["Knowledge Bases","<b>Bedrock Knowledge Bases</b> do <b>RAG</b> (retrieval-augmented generation): your documents in S3 are split, turned into vectors and stored (for example in OpenSearch Serverless); at question time the relevant pieces are added to the prompt so answers cite your data."],
+ ["Guardrails","<b>Bedrock Guardrails</b> filter harmful content, block denied topics and <b>redact PII</b> in prompts and answers."],
+ ["Agents & tuning","Bedrock can run <b>agents</b> that call your APIs to complete tasks, and can <b>fine-tune</b> some models with your data. 🆕 The original Bedrock Agents is now “Bedrock Agents Classic” and closed to new customers (July 30, 2026)."],
+ ["Amazon Q","<b>Amazon Q</b> is AWS's generative AI assistant family. 🆕 Q Business is in maintenance (July 30, 2026) and Q Developer sign-ups ended May 15, 2026 (moving to Kiro). Q in Quick Sight continues."]],
+ svg:{w:640,h:210,nodes:[{id:"app",x:10,y:80,w:130,h:50,t:"your app",s:"prompt"},{id:"gr",x:180,y:80,w:130,h:50,t:"Guardrails",s:"filter · PII",k:"teal"},{id:"br",x:350,y:80,w:130,h:50,t:"Bedrock",s:"serverless API",k:"acc"},{id:"fm",x:520,y:20,w:110,h:50,t:"FMs",s:"many providers"},{id:"kb",x:500,y:140,w:130,h:50,t:"Knowledge Base",s:"RAG on your docs",k:"ok"}],
+  wires:[["app","gr"],["gr","br"],["br","fm","invoke"],["br","kb","retrieve"]]},
+ scope:"Bedrock is <b>Regional</b>: model availability differs by Region, and you can reach it privately through an <b>interface VPC endpoint</b>.",
+ mn:"<b>“Bedrock foundation stones”</b>: a BEDROCK quarry rents out huge FOUNDATION stones (foundation models); a KNOWLEDGE librarian slips your own pages into each answer (RAG), and GUARD RAILS stop anything from falling off."},
+
+{type:"compare",nav:"Analytics compare",title:"Analytics services, side by side",sub:"★ marks rows the exam loves.",cols:["What it does","Data lives","You pay for"],rows:[
+ ["Athena",1,"Serverless SQL on files in S3","S3 (query in place)","TB scanned ($5/TB)"],
+ ["Redshift",1,"Columnar MPP data warehouse","Inside Redshift (RMS)","Nodes, or RPU-hours (Serverless)"],
+ ["Redshift Spectrum",1,"Warehouse SQL over S3 files","S3","TB scanned"],
+ ["Glue",1,"Data Catalog, crawlers, serverless Spark ETL","Catalog = metadata only","DPU-hours"],
+ ["Lake Formation",1,"Fine-grained permissions on the catalog","S3 + Glue Catalog","Free (pay engines)"],
+ ["EMR",1,"Managed Hadoop/Spark clusters, full control","HDFS or S3 (EMRFS)","EC2 + EMR fee, or Serverless use"],
+ ["OpenSearch",0,"Full-text search and log analytics","OpenSearch indexes","Instances + storage, or OCUs"],
+ ["QuickSight",0,"BI dashboards","SPICE copy or live source","Per user or Reader sessions"],
+ ["Kinesis / MSK / Flink",0,"Streaming in and live analytics (DEC bible)","Stream, then S3","Shards / brokers / KPUs"]]},
+
+{type:"compare",nav:"AI compare",title:"AI services, side by side",sub:"One input, one output, one trigger word each.",cols:["Input","Output","Exam trigger"],rows:[
+ ["Rekognition",1,"Images, video","Labels, faces, moderation","“detect faces / unsafe content”"],
+ ["Transcribe",1,"Audio","Text","“speech to text, call transcripts”"],
+ ["Polly",1,"Text","Speech","“text to speech, read aloud”"],
+ ["Translate",0,"Text","Text in another language","“translate / localize”"],
+ ["Comprehend",1,"Text","Sentiment, entities, PII","“sentiment, NLP, key phrases”"],
+ ["Textract",1,"Scans, PDFs","Text, forms, tables","“extract fields from scanned forms”"],
+ ["Lex",1,"Chat or voice","Intent → action","“chatbot / conversational”"],
+ ["Kendra",0,"Question + documents","Ranked answers","“enterprise document search” (maintenance)"],
+ ["Personalize",1,"User behaviour","Recommendations","“recommend products”"],
+ ["SageMaker AI",1,"Your data + code","Your own model","“custom model: build, train, deploy”"],
+ ["Bedrock",1,"Prompt","Generated content","“generative AI, foundation models, RAG”"]]},
+
+{type:"tree",nav:"Which service?",title:"Pick the right service",sub:"Answer the questions; get the service with the reason.",root:{q:"What do you need?",opts:[
+ ["SQL answers from data",{q:"Where is the data and how often do you query?",opts:[
+  ["Files in S3, ad-hoc, no servers",{a:"Athena",why:"Serverless, query in place, pay per TB scanned. Make it cheap with Parquet + partitions."}],
+  ["Heavy, repeated BI on structured data",{a:"Redshift (provisioned or Serverless)",why:"Columnar MPP warehouse built for complex joins and dashboards all day."}],
+  ["Warehouse tables joined with S3 files",{a:"Redshift Spectrum",why:"External tables over S3, no loading."}],
+  ["Live data in Aurora or DynamoDB, no pipelines",{a:"Zero-ETL integration into Redshift",why:"Near real-time replication with no ETL code."}]]}],
+ ["Move or transform data",{q:"Who does the work?",opts:[
+  ["Serverless Spark ETL, catalog, crawlers",{a:"AWS Glue",why:"Crawlers fill the catalog; jobs transform; bookmarks skip processed data."}],
+  ["Analysts, no code",{a:"Glue DataBrew",why:"Visual clicks to clean and normalize."}],
+  ["Existing Hadoop/Spark with full control, or Spot savings",{a:"Amazon EMR",why:"Managed clusters; task nodes on Spot; EMR Serverless or on EKS too."}]]}],
+ ["Secure the lake",{a:"Lake Formation",why:"Column, row and cell-level permissions and LF-Tags on the Glue Data Catalog; cross-account sharing."}],
+ ["Search or logs",{a:"OpenSearch Service",why:"Full-text search and log analytics with Dashboards; Serverless option."}],
+ ["Dashboards for business users",{a:"QuickSight",why:"Serverless BI, SPICE, row-level security, embedding."}],
+ ["AI",{q:"Is there a pre-trained service for it?",opts:[
+  ["Yes: faces, speech, text, forms, chat",{a:"The matching AI service (Rekognition, Transcribe, Polly, Comprehend, Textract, Lex…)",why:"Call an API; no ML expertise."}],
+  ["Generative AI on foundation models",{a:"Amazon Bedrock",why:"Serverless FM API with Knowledge Bases (RAG) and Guardrails."}],
+  ["No: a custom model on our data",{a:"SageMaker AI",why:"Build, train and deploy your own models."}]]}]]}},
+
+{type:"numbers",nav:"The numbers",title:"The numbers wall",sub:"Guess, then tap to flip.",cards:[
+ ["Regional","scope","Where analytics lives","Catalog, Athena, Redshift, EMR, OpenSearch, AI endpoints: one Region.","The lake = S3 buckets, also Regional."],
+ ["$5","per TB","Athena query price","Per TB scanned, rounded up per MB.","10 MB minimum per query; DDL and failed queries free."],
+ ["10 MB","minimum","Athena and Spectrum minimum","Each query is billed for at least 10 MB.",""],
+ ["90%","savings","Athena savings from formats","Compress + partition + columnar, per AWS.",""],
+ ["1 M","objects free","Glue Data Catalog free tier","First million objects stored and million requests per month.",""],
+ ["1 min","minimum","Glue Spark job minimum","Glue 2.0+ Spark jobs bill per second, 1-minute minimum.","1 DPU = 4 vCPUs + 16 GB."],
+ ["8 h","or 5 GB/node","Redshift automated snapshot","Whichever comes first; incremental; stored in S3.",""],
+ ["1 day","default","Redshift automated retention","RA3: 1–35 days. Manual snapshots: kept until deleted.",""],
+ ["1 h","free / day","Concurrency scaling credits","Each cluster earns up to 1 hour of free credits per day.",""],
+ ["128","RPUs","Redshift Serverless base","Default base capacity; 1 RPU = 16 GB memory.","Billed per second, 60-second minimum."],
+ ["99.99%","SLA","Redshift Multi-AZ","🆕 RA3 only; compute in 2 AZs, one endpoint.",""],
+ ["3","primaries","EMR primary nodes for HA","Optional; automatic failover.","Cluster in one AZ."],
+ ["10 GB","SPICE","SPICE per Author","QuickSight Author includes 10 GB of SPICE.","Reader $3/user/month; session = 30 min."],
+ ["2024","Jul 29","Forecast closed","🆕 Closed to new customers.","Fraud Detector: Nov 7, 2025."]]},
+
+{type:"deep",nav:"Nano facts",title:"Nano facts",sub:"Every small rule, grouped. Open what you need.",groups:[
+ {h:"Data lake",items:["Lake = S3; zones raw → processed → curated by bucket or prefix.","Columnar formats: Parquet and ORC. Row formats: CSV, JSON, Avro.","Partition folders look like key=value: year=2026/month=12/.","Too many tiny files slow queries; combine them into larger files (often 128 MB or more).","Schema-on-read (lake) vs schema-on-write (warehouse).","Apache Iceberg tables add updates, deletes and time travel to S3 data."]},
+ {h:"Glue & Lake Formation",items:["Glue Data Catalog holds metadata, never the data itself.","Crawlers detect schema and add partitions; run on a schedule or on demand.","Glue ETL is serverless Spark; Glue Studio is its visual editor.","Job bookmarks stop reprocessing of data already handled.","Glue DataBrew = no-code visual data prep; Glue Data Quality = rules and a score.","Lake Formation permissions: database, table, column, row, cell; LF-Tags for tag-based grants.","Lake Formation blueprints create ingestion workflows from databases and logs."]},
+ {h:"Athena",items:["Athena uses the Glue Data Catalog; results go to an S3 location.","Workgroups: separate history, result location, encryption and data usage limits per team.","CTAS converts formats (CSV → Parquet) and partitions in one statement.","Federated query uses Lambda-based data source connectors (DynamoDB, RDS, CloudWatch Logs, on-premises).","Common exam use: query VPC Flow Logs, CloudTrail, ALB or CloudFront logs in S3."]},
+ {h:"Redshift",items:["Leader node plans and combines; compute nodes run in parallel.","RA3 + Redshift Managed Storage: scale compute and storage separately.","COPY loads from S3 in parallel; UNLOAD exports to S3.","Spectrum and the S3 data must be in the same Region.","Data sharing: live, no-copy reads across accounts and Regions (RA3 or Serverless).","Enhanced VPC routing forces COPY/UNLOAD traffic through the VPC (use an S3 gateway endpoint).","Cross-Region snapshot copy is the classic DR answer; KMS clusters need a snapshot copy grant.","🆕 Zero-ETL integrations: Aurora MySQL/PostgreSQL, RDS for MySQL, DynamoDB and some SaaS apps."]},
+ {h:"EMR & OpenSearch",items:["EMR nodes: primary (manages), core (tasks + HDFS), task (tasks only, ideal for Spot).","EMRFS lets EMR use S3 so data outlives transient clusters.","EMR Serverless: no clusters; EMR on EKS: Spark on your Kubernetes cluster.","OpenSearch domain = managed cluster; storage tiers hot, UltraWarm, cold.","OpenSearch Serverless: collections, capacity in OCUs.","Ingest with Data Firehose, OpenSearch Ingestion, CloudWatch Logs or Lambda."]},
+ {h:"AI services",items:["Rekognition = images and video; Transcribe = speech → text; Polly = text → speech; Translate = languages.","Comprehend = NLP (sentiment, entities, PII); Comprehend Medical = clinical text and PHI.","Textract = text, forms and tables from scanned documents.","Lex = chatbots; integrates with Lambda and Amazon Connect.","Personalize = recommendations; Kendra = enterprise search (🆕 maintenance since July 30, 2026).","SageMaker AI endpoints: real-time, serverless, asynchronous, batch transform.","Bedrock: foundation models via API; Knowledge Bases = RAG; Guardrails = safety and PII redaction."]}]},
+
+{type:"traps",nav:"Trap cards",title:"Trap cards",sub:"Decide true or false, then tap.",cards:[
+ ["Athena","Athena charges per hour while your queries run.","<b>False.</b> It charges per TB scanned (10 MB minimum per query), unless you buy Capacity Reservations."],
+ ["Athena","Converting CSV to Parquet makes Athena queries cheaper.","<b>True.</b> Columnar, compressed files mean far fewer bytes scanned."],
+ ["Athena","Athena must load data into its own storage before querying.","<b>False.</b> Athena queries files in place in S3."],
+ ["Glue","The Glue Data Catalog stores a copy of your data.","<b>False.</b> It stores metadata (schemas, locations, partitions) only."],
+ ["Glue","Job bookmarks let a Glue job skip data it already processed.","<b>True.</b> The next run handles only new data."],
+ ["Lake Formation","Lake Formation can restrict access to individual columns and rows.","<b>True.</b> Column, row and cell-level security with data filters."],
+ ["Redshift","Redshift is the best choice for high-volume OLTP app transactions.","<b>False.</b> Redshift is for OLAP analytics. Use RDS, Aurora or DynamoDB for OLTP."],
+ ["Redshift","Redshift Spectrum queries S3 data without loading it into Redshift.","<b>True.</b> External tables over S3, defined in the Glue Data Catalog."],
+ ["Redshift","A Redshift cluster can only ever run in one AZ.","<b>False.</b> 🆕 RA3 clusters support Multi-AZ (GA November 2023)."],
+ ["EMR","Core nodes are the safest place for Spot Instances.","<b>False.</b> Core nodes store HDFS data. Task nodes are the safe Spot choice."],
+ ["QuickSight","SPICE is QuickSight's in-memory engine.","<b>True.</b> Import once, then dashboards don't hit the source on every click."],
+ ["AI","Polly converts speech into text.","<b>False.</b> Polly is text → speech. Transcribe is speech → text."],
+ ["AI","Textract can extract tables and form fields from scanned documents.","<b>True.</b> That is its trigger: forms and tables."],
+ ["AI","Bedrock uses your prompts to train the base foundation models.","<b>False.</b> Your data is not used to train the base models."]]},
+
+{type:"triggers",nav:"Exam triggers",title:"Exam triggers",sub:"When the question says this, think that.",items:[
+ ["“Query data in S3 with SQL, serverless, pay per query”","Athena"],
+ ["“Reduce Athena cost / improve performance”","Parquet or ORC + partitioning + compression"],
+ ["“Discover schema of S3 data automatically”","Glue crawler → Glue Data Catalog"],
+ ["“Serverless ETL; don't reprocess old data”","Glue ETL job with job bookmarks"],
+ ["“Column-level or row-level access on the data lake”","Lake Formation (data filters, LF-Tags)"],
+ ["“Complex analytical SQL / BI on petabytes, data warehouse”","Redshift"],
+ ["“Query S3 data from Redshift without loading it”","Redshift Spectrum"],
+ ["“Analyze Aurora or DynamoDB data in Redshift with no ETL pipeline”","Zero-ETL integration"],
+ ["“Redshift DR in another Region”","Cross-Region snapshot copy"],
+ ["“COPY traffic must stay in the VPC”","Redshift enhanced VPC routing"],
+ ["“Hadoop / Spark cluster, lowest cost for extra compute”","EMR with task nodes on Spot"],
+ ["“Full-text search / log analytics with dashboards”","OpenSearch Service"],
+ ["“Interactive BI dashboards, each manager sees only their region”","QuickSight with row-level security"],
+ ["“Sentiment of reviews / detect PII in text”","Comprehend"],
+ ["“Extract fields and tables from scanned forms”","Textract"],
+ ["“Generative AI with company documents (RAG)”","Bedrock Knowledge Bases"]]}
+],
+mem:[
+ {ch:"Why analytics",f:"Analytics Scope (Catalog, Athena, Redshift, EMR, OpenSearch, AI endpoints = Regional; lake = S3 buckets, Regional)",m:"Every LAKE-side cabin (analytics service) has ONE postcode (Regional): the CAT-A-LOG, ATHENA's owl, the RED crew, EMMA the elephant and the robots all live in ONE town (one Region)."},
+ {ch:"Why analytics",f:"OLTP vs OLAP (OLTP = many small app reads/writes, e.g. RDS/Aurora/DynamoDB; OLAP = few huge analytic queries, e.g. Redshift/Athena)",m:"OLD-TAP (OLTP) is a woodpecker making MANY tiny taps on one tree (small reads/writes), while OLD-LAP (OLAP) is a marathon runner doing a few HUGE laps around the whole forest (big analytic scans)."},
+ {ch:"Data lake",at:"Teams split the lake into zones",f:"Data Lake Zones (raw = as arrived; processed = cleaned/converted; curated = ready for reports)",m:"The LAKE has three BEACHES: RAW rocks (as arrived), a PROCESSED sand path (cleaned), and a CURATED museum pier (ready for reports)."},
+ {ch:"Data lake",at:"Apache Parquet and Apache ORC are",f:"Columnar Formats (Parquet, ORC = columnar, read only needed columns; CSV, JSON = row formats)",m:"A PARQUET floor and an ORC's armour are both laid in COLUMNS (columnar), so you lift only the planks you need; CSV and JSON are ROW houses where you walk through every room."},
+ {ch:"Data lake",at:"splits a table into folders by a key",f:"Partitioning (folders by key, e.g. year=2026/month=12/; queries skip other folders)",m:"PARTY TENTS (partitions) labelled YEAR and MONTH: the guest checks only the TWENTY-TWENTY-SIX / TWELVE tent (year=2026/month=12) and skips every other tent."},
+ {ch:"Data lake",at:"(Snappy, GZIP, ZSTD) shrinks files",f:"Compression (Snappy, GZIP, ZSTD; fewer bytes read and stored)",m:"A SNAPPY turtle, a GEE-ZIP jacket and a ZEST-D squeeze box (Snappy, GZIP, ZSTD) all SQUASH the files so the owl reads fewer bytes."},
+ {ch:"Data lake",at:"A data lake keeps any data",f:"Lake vs Warehouse (lake = any data, schema-on-read; warehouse = structured, schema-on-write)",m:"The LAKE takes ANY junk and labels it when you READ it (schema-on-read); the WAREHOUSE checks labels at the WRITE door (schema-on-write)."},
+ {ch:"Glue Catalog",at:"is a central metadata store",f:"Glue Data Catalog (metadata only: databases, tables, schemas, partitions; used by Athena, Spectrum, EMR, Lake Formation; one per account per Region)",m:"The CAT-A-LOG (Data Catalog) is a CAT holding a LOG book of LABELS, never the boxes (metadata only); ATHENA's owl, the SPECTRUM rainbow and EMMA the elephant all read the same book, ONE book per town (account + Region)."},
+ {ch:"Glue Catalog",at:"A crawler scans a data store",f:"Glue Crawler (scans data, detects schema, creates/updates tables and partitions)",m:"The CRAWLING baby (crawler) feels every S3 shelf, guesses the SHAPE (schema) and tells the CAT to write a new LABEL (table/partition)."},
+ {ch:"Glue Catalog",at:"The first 1 million objects stored",f:"Glue Catalog Free Tier (first 1 million objects and 1 million requests per month free)",m:"The CAT stores ONE MILLION labels (1 M objects) and answers ONE MILLION questions (1 M requests) a month for free."},
+ {ch:"Glue ETL",at:"run your transform code, serverless",f:"Glue ETL (serverless Apache Spark; PySpark/Scala; Glue Studio visual editor)",m:"The GLUE GUN (Glue ETL) fires SPARKS (Apache Spark) with no workshop to rent (serverless), and you can aim it by DRAWING on a STUDIO screen (Glue Studio)."},
+ {ch:"Glue ETL",at:"You pay per DPU-hour",f:"Glue Billing (per DPU-hour, per second; 1 DPU = 4 vCPUs + 16 GB; Spark on Glue 2.0+ = 1-minute minimum)",m:"The glue gun burns DIPPY-UNITS (DPU), each with FOUR brains and SIXTEEN memory jars (4 vCPU, 16 GB), billed by the SECOND but at least ONE MINUTE per shot (1-minute minimum)."},
+ {ch:"Glue ETL",at:"remember which data a job already processed",f:"Job Bookmarks (process only new data; skip files already handled)",m:"A BOOKMARK in the glue gun's manual shows the last page done, so it never re-glues OLD pages (no reprocessing)."},
+ {ch:"Glue ETL",at:"is a visual, no-code data preparation tool",f:"Glue DataBrew vs Data Quality (DataBrew = visual no-code data prep; Data Quality = rules + quality score)",m:"A DATA-BRUSH (DataBrew) lets analysts PAINT data clean with clicks (no code), and a QUALITY INSPECTOR (Data Quality) checks the RULES and stamps a SCORE."},
+ {ch:"Athena",at:"is a serverless interactive SQL engine",f:"Athena (serverless SQL on S3 in place; uses Glue Data Catalog; Regional)",m:"ATHENA's owl (Athena) flies with no nest to rent (serverless), reads the files WHERE THEY LIE in the lake (in place in S3), and checks the CAT's LOG for labels (Glue Data Catalog)."},
+ {ch:"Athena",at:"You pay $5 per TB scanned",f:"Athena Pricing ($5 per TB scanned; rounded up per MB; 10 MB minimum; DDL and failed queries free)",m:"The owl pays FIVE coins per TERA-byte (5 $/TB scanned), and even a tiny glance is billed as TEN MEGA-feathers (10 MB minimum); BUILDING a nest (DDL) or a FAILED flight costs nothing."},
+ {ch:"Athena",at:"AWS says this saves up to 90%",f:"Athena Cost Saving (columnar + partitioned + compressed = up to 90% savings; avoid SELECT *)",m:"PARQUET floor + PARTY TENTS + SQUASHED files = the owl keeps NINETY of every hundred coins (up to 90% saved); never shout SELECT-STAR at the whole lake."},
+ {ch:"Athena extras",at:"A workgroup separates users",f:"Athena Workgroups (separate history, result location, encryption, per-query and per-workgroup data usage limits)",m:"WORK-GROUPS of owls each get their OWN nest (result location), their own DIARY (history) and a SCAN-CAP budget (data usage limits) so no team spends the whole forest."},
+ {ch:"Athena extras",at:"(CREATE TABLE AS SELECT) saves",f:"CTAS (CREATE TABLE AS SELECT; writes results as a new table, e.g. CSV → partitioned Parquet)",m:"Pay the SEE-TAX once (CTAS) and the owl rewrites messy CSV scrolls as a brand-new PARQUET floor (new table, new format)."},
+ {ch:"Athena extras",at:"lets Athena query data outside S3",f:"Athena Federated Query (query DynamoDB, RDS, Redshift, CloudWatch Logs, on-prem via Lambda data source connectors)",m:"FED-EX couriers (federated query) ride LAMB scooters (Lambda connectors) to fetch rows from DYNAMO dinosaurs, RDS shops and on-prem warehouses for one SQL join."},
+ {ch:"Lake Formation",at:"builds and secures data lakes",f:"Lake Formation (sits on Glue Data Catalog; GRANT/REVOKE on databases, tables, columns; Regional per account)",m:"LAKE FOUR-MATION geese (Lake Formation) perch on the CAT's LOG book (on top of the Glue Data Catalog) and honk GRANT or REVOKE at every database, table and column."},
+ {ch:"Lake Formation",at:"security, using data filters",f:"Lake Formation Fine-grained Access (column-level, row-level, cell-level via data filters)",m:"The FOUR geese guard the lake at every level: one hides a COLUMN, one hides a ROW, and together they hide a single CELL (data filters)."},
+ {ch:"Lake Formation",at:"(tag-based access control)",f:"LF-Tags (tag-based access control: grant on tags like classification=pii, not on table names)",m:"Geese wear LF-TAG collars (LF-Tags): grant to every goose tagged PII instead of naming a thousand geese one by one."},
+ {ch:"Lake Formation",at:"Share catalog databases and tables",f:"Lake Formation Sharing & Blueprints (cross-account sharing without copying, via AWS RAM; blueprints = ingestion workflow templates)",m:"The geese fly a COPY-FREE invitation to a NEIGHBOUR's farm (cross-account sharing, via RAM), and BLUEPRINT plans build pipes into the lake (ingestion workflows)."},
+ {ch:"Redshift",at:"is AWS's managed data warehouse",f:"Redshift (managed columnar data warehouse; OLAP not OLTP; PostgreSQL-based SQL; petabyte scale)",m:"The RED NIGHT-SHIFT crew (Redshift) works the WAREHOUSE (data warehouse), stacking boxes in COLUMNS (columnar) for BIG reports (OLAP), never serving single shop customers (OLTP)."},
+ {ch:"Redshift",at:"(massively parallel processing)",f:"Redshift MPP (leader node plans and combines; compute nodes run in parallel)",m:"The LEADER in the red cap (leader node) reads the order and hands slices to COMPUTE workers who all lift at once (parallel), then the LEADER stacks the results."},
+ {ch:"Redshift",at:"nodes use Redshift Managed Storage",f:"RA3 + Managed Storage (data in S3-backed RMS, SSD cache; scale compute and storage separately; pay storage per GB-month)",m:"RAH-RAH-THREE cheerleaders (RA3) keep the boxes in a separate MANAGED STORE (RMS) so you can hire more WORKERS without buying more SHELVES (compute and storage scale separately)."},
+ {ch:"Redshift",at:"Load with the COPY command",f:"Redshift Loading (COPY from S3 in parallel; streaming ingestion from Kinesis/MSK; UNLOAD to S3)",m:"COPY-cat trucks pour S3 boxes in through every door at once (parallel COPY), and UN-LOAD trucks carry results back to the lake (UNLOAD)."},
+ {ch:"Redshift features",at:"Redshift Serverless: no cluster to size",f:"Redshift Serverless (RPUs, 16 GB each; default base 128 RPUs; per-second billing, 60-second minimum)",m:"SERVER-LESS red crew rents RAPID-UNITS (RPUs), each with SIXTEEN memory jars (16 GB); the default crew is ONE-TWENTY-EIGHT (128 RPUs) and the clock bills per SECOND but at least SIXTY (60-second minimum)."},
+ {ch:"Redshift features",at:"queries files in S3 from your Redshift SQL",f:"Redshift Spectrum (query S3 via external tables in Glue Catalog; no loading; $5/TB, 10 MB minimum; same Region as the S3 data)",m:"A SPECTRUM rainbow (Spectrum) arches from the red warehouse to the S3 lake WITHOUT moving any boxes (no loading), charging FIVE coins per TERA-byte (5 $/TB), and it can't stretch to another town (same Region)."},
+ {ch:"Redshift features",at:"adds extra capacity automatically",f:"Concurrency Scaling (adds capacity when queries queue; up to 1 hour free credits per day per cluster)",m:"When the queue grows, CLONES (concurrency scaling) of the crew pop up, and each warehouse gets ONE free clone-HOUR a day (1 h free credits/day)."},
+ {ch:"Redshift features",at:"stores the precomputed result",f:"Materialized Views (store precomputed query results; refresh later; fast dashboards)",m:"A MATERIALIZED ghost (materialized view) turns a heavy report into a SOLID statue you can glance at instantly, re-carved when you REFRESH."},
+ {ch:"Redshift features",at:"gives other Redshift warehouses",f:"Data Sharing (live read access across accounts and Regions, no copy; RA3 or Serverless)",m:"The red crew SHARES a live webcam of the shelves (data sharing) with other warehouses in other towns and companies, with NO copied boxes; only RAH-THREE cheerleaders or SERVER-LESS crews can do it."},
+ {ch:"Redshift features",at:"replicate data automatically, in near real time",f:"🆕 Zero-ETL into Redshift (Aurora MySQL/PostgreSQL, RDS for MySQL, DynamoDB, some SaaS; no pipeline code; no extra integration fee)",m:"ZERO-E.T. (zero-ETL): a friendly alien with NO tools beams AURORA lights, RDS shops and DYNAMO dinosaurs straight into the red warehouse, nearly live, and charges NO beaming fee."},
+ {ch:"Redshift safety",f:"Redshift Automated Snapshots (incremental; about every 8 h or 5 GB per node of changes; default retention 1 day; RA3 1–35 days; stored in S3)",m:"The SNAPSHOT camera clicks every EIGHT hours or after FIVE GIGS per worker (8 h / 5 GB per node), keeps photos ONE day by default, and up to THIRTY-FIVE (1–35 days)."},
+ {ch:"Redshift safety",f:"Redshift Manual Snapshots & Restore (kept until deleted, even after the cluster is deleted; restore creates a new cluster)",m:"MANUAL photos stay in the album FOREVER until you tear them out (kept until deleted), even after the warehouse burns down; RESTORING always builds a NEW warehouse (new cluster)."},
+ {ch:"Redshift safety",f:"Cross-Region Snapshot Copy (automatic copy of snapshots to another Region for DR; KMS-encrypted needs a snapshot copy grant)",m:"A COURIER pigeon flies every snapshot to the NEXT valley (another Region) for disaster recovery; for locked KISS-ME boxes (KMS) it needs a signed COPY GRANT."},
+ {ch:"Redshift safety",f:"🆕 Redshift Multi-AZ (RA3 only; GA Nov 2023; compute in 2 AZs, one endpoint, automatic failover; 99.99% SLA)",m:"Since NOVEMBER (Nov 2023) the RAH-THREE cheerleaders (RA3) perform on TWO stages (2 AZs) behind ONE ticket booth (one endpoint), promising NINETY-NINE-NINETY-NINE (99.99% SLA)."},
+ {ch:"Redshift safety",f:"Enhanced VPC Routing (forces COPY/UNLOAD traffic through your VPC so endpoints, security groups, NACLs, flow logs apply)",m:"ENHANCED VPC ROUTING puts the COPY trucks in a private TUNNEL through your VIOLET PEACHES valley (VPC), past your own guards and cameras (security groups, flow logs)."},
+ {ch:"EMR",at:"is a managed platform for big-data frameworks",f:"Amazon EMR (managed Hadoop, Spark, Hive, Trino, HBase, Flink on EC2; full control)",m:"EMMA the ELEPHANT (EMR, Hadoop's mascot) runs a SPARK-ling circus with HIVE bees and FLINK squirrels, and you choose every act (full control)."},
+ {ch:"EMR",at:"(older name: master)",f:"EMR Node Types (primary = manages; core = tasks + HDFS; task = tasks only, no HDFS)",m:"EMMA's crew: the PRINCIPAL (primary node) gives orders, CORE movers lift AND store the boxes (HDFS), and TASK temps only lift (no HDFS)."},
+ {ch:"EMR",at:"are the safe place for Spot Instances",f:"EMR + Spot (task nodes on Spot; primary and core On-Demand for long-running clusters)",m:"SPOTTED dogs (Spot) may work as TASK temps because they hold no boxes; the PRINCIPAL and CORE movers stay on steady pay (On-Demand)."},
+ {ch:"EMR",at:"A cluster can run 3 primary nodes",f:"EMR HA & Scope (3 primary nodes for HA; cluster in one AZ; EMRFS keeps data in S3 beyond the cluster)",m:"THREE principals (3 primary nodes) share the whistle in ONE schoolyard (one AZ), and the homework goes to the S3 LAKE (EMRFS) so it survives when the school closes (transient cluster)."},
+ {ch:"EMR",at:"(classic clusters), EMR Serverless",f:"EMR Deployment Options (EMR on EC2, EMR Serverless, EMR on EKS)",m:"EMMA performs in her own TENT (EMR on EC2), as an INVISIBLE act with no tent (EMR Serverless), or as a guest in the KUBERNETES circus (EMR on EKS)."},
+ {ch:"OpenSearch",at:"runs OpenSearch",f:"OpenSearch Service (full-text search + log analytics; domains; Dashboards; Serverless collections with OCUs)",m:"An OPEN SEARCH party (OpenSearch) sweeps flashlights over mountains of LOGS from a DOME camp (domain), shows finds on a DASHBOARD screen, and a SERVER-LESS team brings its own OCU torches (collections, OCUs)."},
+ {ch:"OpenSearch",at:"Feed it with Amazon Data Firehose",f:"OpenSearch Ingestion (Data Firehose, OpenSearch Ingestion pipelines, CloudWatch Logs subscriptions, Lambda)",m:"The KINETIC FIREHOSE (Data Firehose) and the INGESTION conveyor (OpenSearch Ingestion) pour logs into the search party's camp."},
+ {ch:"QuickSight",at:"is serverless BI",f:"QuickSight (serverless BI dashboards; many sources; embedding; 🆕 now Quick Sight inside AWS Quick, announced Oct 2025 as Quick Suite)",m:"The QUICK-SIGHTED eagle (QuickSight) draws DASHBOARDS from every lake and warehouse, and in OCTOBER (Oct 2025) moved into the bigger QUICK nest (AWS Quick / Quick Suite)."},
+ {ch:"QuickSight",at:"is QuickSight's in-memory engine",f:"SPICE (in-memory engine; 10 GB per Author; capacity per Region)",m:"The eagle stores data in a SPACE rocket's memory (SPICE): TEN GIGS per AUTHOR (10 GB), and one rocket per town (per Region)."},
+ {ch:"QuickSight",at:"each viewer sees only their own rows",f:"QuickSight Security & Pricing (row-level and column-level security; Authors vs Readers; Reader $3/user/month or session capacity, session = 30 min)",m:"Each viewer gets their own ROW of windows (row-level security); READERS pay THREE coins a month (Reader $3) or buy THIRTY-minute tickets (sessions)."},
+ {ch:"Pipeline",f:"Streaming Analytics Pipeline (Kinesis/MSK → Flink for live alerts; Data Firehose → S3, can convert JSON to Parquet/ORC; Glue Catalog → Athena → QuickSight)",m:"KINETIC waves (Kinesis) roll past FLINK squirrels shouting live alerts, then the FIREHOSE sprays PARQUET tiles into the lake (JSON → Parquet), the CAT logs them, ATHENA's owl reads them and the QUICK eagle draws the chart."},
+ {ch:"Vision & voice",at:"analyzes images and video",f:"Rekognition (images + video: labels, faces, celebrities, text, unsafe-content moderation, PPE)",m:"The WRECK-OGNITION camera (Rekognition) photographs a crash and names every OBJECT, FACE and CELEBRITY, and blurs anything UNSAFE (moderation)."},
+ {ch:"Vision & voice",at:"speech → text",f:"Transcribe vs Polly (Transcribe = speech → text, PII redaction; Polly = text → speech, SSML)",m:"The TRANS-SCRIBE monk (Transcribe) WRITES DOWN what he HEARS (speech → text) and blacks out secrets (PII redaction); POLLY the parrot READS the note ALOUD (text → speech)."},
+ {ch:"Vision & voice",at:"neural machine translation",f:"Translate (neural machine translation; real time or batch; custom terminology)",m:"A TRAIN-SLATE (Translate) carries chalkboards between countries, rewriting each sentence in the next language on the way."},
+ {ch:"Text & docs",at:"NLP (natural language processing) on text",f:"Comprehend (NLP: sentiment, entities, key phrases, language, topics, PII detection; Comprehend Medical = clinical text + PHI)",m:"The COMPREHENDING teacher (Comprehend) reads every essay's MOOD (sentiment), circles NAMES and PLACES (entities) and hides SECRETS (PII); her DOCTOR twin (Comprehend Medical) reads patient charts (PHI)."},
+ {ch:"Text & docs",at:"OCR plus structure",f:"Textract (OCR + forms key-value pairs + tables from scans and PDFs)",m:"The TEXT TRACTOR (Textract) ploughs scanned PAPER fields into neat FORM rows and TABLE furrows."},
+ {ch:"Text & docs",at:"builds chatbots and voice bots",f:"Lex (chatbots and voice bots; Alexa tech; intents → Lambda; Amazon Connect)",m:"LEX the T-REX (Lex) CHATS at the door like Alexa, and every time it understands a wish (intent) it pokes a LAMB (Lambda) to fetch it."},
+ {ch:"Text & docs",at:"ML-powered enterprise search",f:"🆕 Kendra (enterprise document search with natural-language questions; maintenance since July 30, 2026, closed to new customers)",m:"KEN's DRAWER (Kendra) finds the right page in every company filing cabinet when you ask in plain words, but since JULY THIRTIETH (July 30, 2026) the drawer is locked to new office workers."},
+ {ch:"Predict & review",at:"real-time recommendations",f:"Personalize (real-time recommendations; Amazon.com tech)",m:"PERSONAL-EYES glasses (Personalize) show each shopper the products picked just for them (recommendations)."},
+ {ch:"Predict & review",at:"Closed to new customers since July 29, 2024",f:"🆕 Forecast & Fraud Detector (Forecast = time series, closed to new customers Jul 29, 2024; Fraud Detector = online fraud, closed Nov 7, 2025)",m:"The WEATHER FORECASTER (Forecast) locked the studio in JULY TWENTY-NINE, TWENTY-FOUR (Jul 29 2024), and the FRAUD-sniffing dog (Fraud Detector) retired in NOVEMBER SEVEN, TWENTY-FIVE (Nov 7 2025)."},
+ {ch:"Predict & review",at:"sends low-confidence ML predictions",f:"Augmented AI (A2I = human review of low-confidence ML predictions; 🆕 maintenance since July 30, 2026)",m:"A-TWO-EYES (A2I): when the robot is UNSURE, it hands the case to TWO human EYES for review."},
+ {ch:"SageMaker AI",at:"is a fully managed service to build",f:"SageMaker AI (build, train, deploy custom ML models; notebooks/Studio, Canvas no-code, JumpStart)",m:"The SAGE MAKER (SageMaker AI) workshop lets a wise SAGE BUILD (notebooks), TRAIN (training jobs) and DEPLOY (endpoints) a brand-new robot from your own data (custom model)."},
+ {ch:"SageMaker AI",at:"Host a model on an endpoint",f:"SageMaker Endpoints (real-time, serverless, asynchronous, batch transform)",m:"The robot works FOUR shifts: the always-open SHOP window (real-time), the POP-UP stall (serverless), the MAILBOX for big parcels (asynchronous), and the NIGHT batch of homework (batch transform)."},
+ {ch:"SageMaker AI",at:"Amazon SageMaker was renamed",f:"🆕 SageMaker Naming (Dec 3, 2024: SageMaker → SageMaker AI; 'Amazon SageMaker' = broader platform with SageMaker Unified Studio)",m:"On DECEMBER THREE (Dec 3, 2024) the SAGE got a new badge, “AI” (SageMaker AI), while the whole UNIFIED STUDIO campus took the old name (Amazon SageMaker)."},
+ {ch:"Bedrock & Q",at:"is a serverless API to foundation models",f:"Bedrock (serverless API to foundation models from Amazon and others; pay per use; your data not used to train base models)",m:"The BEDROCK quarry (Bedrock) rents out huge FOUNDATION stones from many quarries (foundation models, many providers) by the HOUR (pay per use), and never carves your initials into the master stone (data not used for training)."},
+ {ch:"Bedrock & Q",at:"do RAG (retrieval-augmented generation)",f:"Bedrock Knowledge Bases & Guardrails (Knowledge Bases = RAG on your documents; Guardrails = content filters, denied topics, PII redaction)",m:"A KNOWLEDGE librarian slips your own PAGES into every answer (RAG), and GUARD RAILS stop rude words, banned topics and secrets (PII) from falling off the cliff."},
+ {ch:"Bedrock & Q",at:"is AWS's generative AI assistant family",f:"🆕 Amazon Q (gen-AI assistants; Q Business in maintenance July 30, 2026; Q Developer sign-ups ended May 15, 2026 → Kiro)",m:"The letter Q (Amazon Q) was a helpful assistant, but the BUSINESS Q went quiet in JULY (Q Business maintenance) and the DEVELOPER Q handed its keys to a KITE called KIRO in MAY (Q Developer → Kiro)."}
+],
+quiz:[
+ {q:"What is a data lake on AWS usually built on?",o:["Amazon S3","Amazon EBS","Amazon RDS","EC2 instance store"],a:0,e:"S3 is cheap, durable, practically unlimited and holds any file format.",
+  r:{q:"A company wants one central store for raw CSV, JSON, images and logs, queried later in many ways. Where should the files live?",o:["In S3, as a data lake","In an RDS database","On EBS volumes","In ElastiCache"],a:0,e:"A data lake on S3 keeps any shape of data cheaply."}},
+ {q:"Why are Parquet and ORC files cheaper to query with Athena than CSV?",o:["They are columnar, so only the needed columns are read","They are encrypted by default","They are stored in Glacier","Athena gives a discount for Apache formats"],a:0,e:"Columnar + compressed = fewer bytes scanned.",
+  r:{q:"A query needs 2 of a table's 60 columns. Which file format lets Athena read only those 2 columns?",o:["Parquet","CSV","JSON","Plain text logs"],a:0,e:"Parquet (and ORC) store each column together."}},
+ {q:"What does partitioning a data lake table by date do?",o:["Lets queries skip folders that don't match the filter","Encrypts each day separately","Copies the data to every Region","Turns the files into Parquet"],a:0,e:"A WHERE on the partition key reads only the matching folders.",
+  r:{q:"Data is stored as s3://lake/sales/year=2026/month=12/. Why does a query with WHERE year=2026 AND month=12 cost less?",o:["Athena scans only that partition folder","S3 gives a December discount","The data is cached in memory","The query runs in two Regions"],a:0,e:"Partition pruning skips every other folder."}},
+ {q:"What does the AWS Glue Data Catalog store?",o:["Metadata: databases, tables, schemas and partitions","A full copy of the data","Only query results","IAM users"],a:0,e:"It describes data that lives elsewhere, mainly S3.",
+  r:{q:"A team deletes a table from the Glue Data Catalog. What happens to the files in S3?",o:["Nothing: the catalog holds metadata only","They are deleted","They move to Glacier","They become read-only"],a:0,e:"The catalog never holds the data itself."}},
+ {q:"What does a Glue crawler do?",o:["Scans data, detects the schema and creates or updates catalog tables","Moves data between Regions","Runs SQL queries for users","Encrypts S3 buckets"],a:0,e:"Crawlers fill the Data Catalog automatically.",
+  r:{q:"New folders of JSON files appear in S3 every day. What keeps the table's schema and partitions up to date in the catalog automatically?",o:["A scheduled Glue crawler","An Athena workgroup","A QuickSight dashboard","A Redshift snapshot"],a:0,e:"Crawlers detect schema and add partitions."}},
+ {q:"Which engine do most AWS Glue ETL jobs run on?",o:["Apache Spark, serverless","MySQL","A Lambda function per row","A self-managed Hadoop cluster"],a:0,e:"Glue ETL is serverless Spark (plus Python shell jobs).",
+  r:{q:"You want to run PySpark transforms without managing any cluster. Which service fits?",o:["AWS Glue ETL","Amazon EMR on EC2","Amazon RDS","Amazon Polly"],a:0,e:"Glue runs Spark serverless; EMR on EC2 means managing a cluster."}},
+ {q:"Which Glue feature stops a job from reprocessing data it already handled?",o:["Job bookmarks","Crawlers","DataBrew","Workgroups"],a:0,e:"Bookmarks track processed data so the next run reads only new files.",
+  r:{q:"A nightly Glue job keeps processing every file in the bucket again. What should you turn on?",o:["Job bookmarks","A bigger DPU count","Cross-Region copy","Concurrency scaling"],a:0,e:"Job bookmarks make each run handle only new data."}},
+ {q:"Business analysts must clean and normalize data visually, without writing code. Which service fits?",o:["AWS Glue DataBrew","Amazon EMR","AWS Glue ETL with PySpark","Amazon SageMaker AI training jobs"],a:0,e:"DataBrew is the visual, no-code data prep tool.",
+  r:{q:"What is AWS Glue DataBrew?",o:["A visual, no-code data preparation tool","A streaming service","A data warehouse","A chatbot builder"],a:0,e:"Analysts click ready-made transformations."}},
+ {q:"How is Amazon Athena billed (without Capacity Reservations)?",o:["Per TB of data scanned, with a 10 MB minimum per query","Per hour while queries run","Per node per month","Per user per month"],a:0,e:"$5 per TB scanned, rounded up per MB.",
+  r:{q:"An Athena query scans 2 KB of data. How much data is it billed for?",o:["10 MB, the minimum per query","2 KB","1 GB","Nothing"],a:0,e:"Every query is billed for at least 10 MB."}},
+ {q:"Which change lowers Athena cost the most for a large CSV dataset?",o:["Convert it to compressed, partitioned Parquet","Move it to S3 Standard-IA","Add more Athena workgroups","Query it from two Regions"],a:0,e:"Columnar + partitioned + compressed can save up to 90%.",
+  r:{q:"Athena bills keep rising on a big log table stored as raw JSON. What is the best fix?",o:["Rewrite it as partitioned, compressed Parquet (e.g., with CTAS)","Switch to SELECT *","Turn on S3 versioning","Increase the query timeout"],a:0,e:"Fewer bytes scanned means a lower bill."}},
+ {q:"What does an Athena workgroup let you do?",o:["Separate teams with their own results location and data usage limits","Store table data","Create IAM users","Run Spark clusters"],a:0,e:"Workgroups give per-team history, settings and scan caps.",
+  r:{q:"Finance must cap how much data each analyst team can scan in Athena. What should you use?",o:["Athena workgroups with data usage limits","Lake Formation blueprints","Redshift concurrency scaling","Glue job bookmarks"],a:0,e:"Workgroups support per-query and per-workgroup limits."}},
+ {q:"What does Athena CTAS do?",o:["Saves a query result as a new table, in a format you choose","Copies a table to another Region","Creates an IAM role","Starts a crawler"],a:0,e:"CREATE TABLE AS SELECT; often used to convert CSV to Parquet.",
+  r:{q:"How can you convert a CSV table into partitioned Parquet using only SQL in Athena?",o:["A CTAS statement","A Glue crawler","A federated query","A workgroup setting"],a:0,e:"CTAS writes the result in the format and partitions you specify."}},
+ {q:"How does Athena federated query reach DynamoDB or RDS?",o:["Through data source connectors that run on AWS Lambda","By copying the tables to S3 first","Through a Redshift cluster","Through QuickSight SPICE"],a:0,e:"Each source has a Lambda-based connector.",
+  r:{q:"One SQL query must join S3 click data with a DynamoDB customer table, without moving data. What should you use?",o:["Athena federated query","Redshift Spectrum alone","Glue DataBrew","S3 Select"],a:0,e:"Federated query joins across sources via Lambda connectors."}},
+ {q:"What does AWS Lake Formation add on top of the Glue Data Catalog?",o:["Fine-grained permissions: column, row and cell-level","A new storage layer","A SQL engine","A streaming service"],a:0,e:"It is a central permission layer for the lake.",
+  r:{q:"Analysts may see a customer table but not its email column, and only rows for their country. Which service fits?",o:["Lake Formation with data filters","S3 bucket policies alone","Athena workgroups","Glue job bookmarks"],a:0,e:"Column, row and cell-level security is Lake Formation's job."}},
+ {q:"What are LF-Tags in Lake Formation?",o:["Tags on catalog resources used to grant permissions by tag","Cost allocation tags for S3","Tags that encrypt data","Labels for EMR nodes"],a:0,e:"Grant to classification=pii instead of naming each table.",
+  r:{q:"You have thousands of tables and want to grant access based on data sensitivity labels. Which feature scales best?",o:["Lake Formation LF-Tags (tag-based access control)","One IAM policy per table","S3 Object Lock","Athena CTAS"],a:0,e:"Tag-based grants apply to every resource with that tag."}},
+ {q:"What kind of workload is Amazon Redshift built for?",o:["OLAP: complex analytic queries over large data","OLTP: many small app transactions","Key-value lookups in milliseconds","File storage"],a:0,e:"Redshift is a columnar data warehouse.",
+  r:{q:"An e-commerce checkout needs thousands of small writes per second. Is Redshift the right database?",o:["No, Redshift is for analytics (OLAP); use RDS, Aurora or DynamoDB","Yes, it's built for that","Only with Spectrum","Only with Multi-AZ"],a:0,e:"Redshift is for analytics, not transactional app traffic."}},
+ {q:"In a Redshift cluster, what does the leader node do?",o:["Receives queries, plans them and combines results from compute nodes","Stores all the data","Runs only backups","Serves the dashboard UI"],a:0,e:"Compute nodes do the parallel work; the leader coordinates.",
+  r:{q:"Which Redshift node runs query work in parallel on its share of the data?",o:["Compute node","Leader node","Primary node","Task node"],a:0,e:"Compute nodes work in parallel (MPP)."}},
+ {q:"What is the main benefit of Redshift RA3 nodes with managed storage?",o:["Compute and storage scale separately","They run in every Region at once","They remove the need for SQL","They are free"],a:0,e:"Data lives in Redshift Managed Storage; pay for storage per GB-month.",
+  r:{q:"Data grows fast but query load stays the same. Which Redshift choice avoids paying for extra compute just for storage?",o:["RA3 nodes with Redshift Managed Storage","More dense compute nodes","Concurrency scaling","Enhanced VPC routing"],a:0,e:"RA3 separates storage from compute."}},
+ {q:"What is the fastest way to load large S3 files into Redshift tables?",o:["The COPY command","INSERT one row at a time","UNLOAD","A QuickSight import"],a:0,e:"COPY loads in parallel across nodes.",
+  r:{q:"Which Redshift command writes query results out to S3?",o:["UNLOAD","COPY","CTAS","VACUUM"],a:0,e:"COPY brings data in; UNLOAD sends it out."}},
+ {q:"What does Redshift Spectrum let you do?",o:["Query data in S3 from Redshift without loading it","Copy snapshots to another Region","Run Spark jobs","Build chatbots"],a:0,e:"External tables over S3, defined in the Glue Data Catalog.",
+  r:{q:"Recent data is in Redshift; 5 years of history is in S3 as Parquet. How do you join them in one Redshift query without loading the history?",o:["Redshift Spectrum external tables","A Glue DataBrew project","Concurrency scaling","Athena workgroups"],a:0,e:"Spectrum reads the S3 files in place."}},
+ {q:"How is Redshift Serverless capacity measured and billed?",o:["In RPUs, billed per second with a 60-second minimum","In nodes, billed per month","Per TB scanned only","Per user per month"],a:0,e:"RPU-hours, per second; default base capacity 128 RPUs.",
+  r:{q:"A warehouse is used heavily for 2 hours a day and idle the rest. Which Redshift option avoids paying for idle nodes?",o:["Redshift Serverless","A larger provisioned cluster","Reserved nodes for 3 years","Enhanced VPC routing"],a:0,e:"Serverless bills only for RPU usage."}},
+ {q:"What does Redshift concurrency scaling do?",o:["Adds capacity automatically when many queries queue up","Copies the cluster to another Region","Replaces the leader node","Converts data to Parquet"],a:0,e:"Each cluster earns up to 1 hour of free credits per day.",
+  r:{q:"At 9 a.m. hundreds of dashboard queries queue on a Redshift cluster. Which feature handles the burst automatically?",o:["Concurrency scaling","Materialized views only","Cross-Region snapshot copy","Job bookmarks"],a:0,e:"Extra capacity is added for the burst, then removed."}},
+ {q:"What is a Redshift materialized view?",o:["A stored, precomputed query result that is refreshed later","A view that hides columns","A snapshot in another Region","An external table on S3"],a:0,e:"Dashboards read the stored result instead of re-running the joins.",
+  r:{q:"A dashboard re-runs the same heavy join every minute. Which Redshift feature makes it fast?",o:["A materialized view","Enhanced VPC routing","A manual snapshot","Data sharing"],a:0,e:"Precompute once, read many times."}},
+ {q:"What does Redshift data sharing provide?",o:["Live read access to data for other warehouses without copying it","Automatic backups","Encryption of data at rest","Sharing of IAM users"],a:0,e:"Works across accounts and Regions; needs RA3 or Serverless.",
+  r:{q:"A second team's Redshift warehouse in another account needs live access to your tables without copies or pipelines. What do you use?",o:["Redshift data sharing","Cross-Region snapshot copy","UNLOAD to S3 every hour","Athena CTAS"],a:0,e:"Data sharing gives live, no-copy access."}},
+ {q:"What does a zero-ETL integration with Redshift do?",o:["Replicates data from sources like Aurora or DynamoDB into Redshift automatically, near real time","Deletes ETL jobs","Moves Redshift to S3","Converts Redshift to OLTP"],a:0,e:"No pipeline code; no extra fee for the integration itself.",
+  r:{q:"Analysts need Aurora PostgreSQL data in Redshift within seconds, with no pipeline to build or maintain. What fits?",o:["An Aurora zero-ETL integration with Redshift","A nightly Glue job","A manual COPY each day","Redshift Spectrum on Aurora"],a:0,e:"Zero-ETL replicates automatically."}},
+ {q:"How often does Redshift take automated snapshots by default?",o:["About every 8 hours or every 5 GB per node of changes, whichever comes first","Every 5 minutes","Once a week","Only when you ask"],a:0,e:"They are incremental and stored in S3.",
+  r:{q:"A Redshift cluster has 3 nodes and changes 20 GB of data in one hour. Roughly when is the next automated snapshot taken?",o:["Soon, because 5 GB per node of changes has been reached before 8 hours","Only after exactly 24 hours","Only when an admin asks","Every 5 minutes regardless"],a:0,e:"Whichever comes first: about 8 hours or 5 GB per node of changes."}},
+ {q:"How do you keep Redshift backups available in another Region for disaster recovery?",o:["Turn on cross-Region snapshot copy","Use Multi-AZ","Turn on enhanced VPC routing","Use concurrency scaling"],a:0,e:"Snapshots are copied automatically to the destination Region.",
+  r:{q:"A KMS-encrypted Redshift cluster must copy snapshots to another Region. What must you create first?",o:["A snapshot copy grant for a KMS key in the destination Region","An IAM user in the destination Region","A second leader node","A Lake Formation blueprint"],a:0,e:"The grant lets Redshift encrypt the copies there."}},
+ {q:"What does Redshift Multi-AZ provide?",o:["Compute in two AZs behind one endpoint with automatic failover (RA3)","Copies in two Regions","Free snapshots","Unlimited concurrency"],a:0,e:"GA since November 2023; 99.99% SLA.",
+  r:{q:"Which Redshift node type supports Multi-AZ deployments?",o:["RA3","Any node type","Only single-node clusters","Only dense storage nodes"],a:0,e:"Multi-AZ requires RA3."}},
+ {q:"What does Redshift enhanced VPC routing do?",o:["Forces COPY and UNLOAD traffic through your VPC","Encrypts data at rest","Adds a second AZ","Opens the cluster to the internet"],a:0,e:"Then VPC endpoints, security groups and flow logs apply.",
+  r:{q:"Security requires that Redshift COPY traffic from S3 uses a VPC endpoint and appears in VPC Flow Logs. What do you enable?",o:["Enhanced VPC routing","Concurrency scaling","Data sharing","Spectrum"],a:0,e:"Enhanced VPC routing sends that traffic through the VPC."}},
+ {q:"In Amazon EMR, which node type runs tasks but stores no HDFS data?",o:["Task node","Core node","Primary node","Leader node"],a:0,e:"Core nodes store HDFS; task nodes only compute.",
+  r:{q:"Which EMR node stores data in HDFS and also runs tasks?",o:["Core node","Task node","Primary node","Compute node"],a:0,e:"Core = tasks + HDFS."}},
+ {q:"Where should you use Spot Instances in a long-running EMR cluster?",o:["Task nodes","Primary node","Core nodes","Nowhere: EMR doesn't support Spot"],a:0,e:"Losing a task node loses no stored data.",
+  r:{q:"An EMR cluster needs cheap extra compute for peak hours without risking HDFS data. What do you add?",o:["Task nodes on Spot Instances","Core nodes on Spot Instances","A second primary node on Spot","More EBS on the primary"],a:0,e:"Task nodes hold no HDFS data."}},
+ {q:"Which EMR option runs Spark jobs with no cluster to manage?",o:["EMR Serverless","EMR on EC2","EMR with 3 primary nodes","EMRFS"],a:0,e:"Submit jobs; EMR Serverless handles the capacity.",
+  r:{q:"A team wants to submit Spark jobs on demand and pay only while jobs run, with no EMR cluster to size or patch. Which option fits?",o:["EMR Serverless","EMR on EC2 with task nodes","A long-running EMR cluster with 3 primary nodes","Amazon Redshift Spectrum"],a:0,e:"EMR Serverless removes cluster management."}},
+ {q:"What is Amazon OpenSearch Service mainly used for?",o:["Full-text search and log analytics","Relational transactions","Object storage","Data warehousing with SQL joins"],a:0,e:"With OpenSearch Dashboards for visualizing.",
+  r:{q:"An app needs a product search box with relevance ranking and typo tolerance. Which service fits?",o:["Amazon OpenSearch Service","Amazon Redshift","Amazon Athena","Amazon RDS"],a:0,e:"OpenSearch builds full-text indexes."}},
+ {q:"What is SPICE in Amazon QuickSight?",o:["An in-memory engine that stores imported data for fast dashboards","A security policy","A streaming service","A SQL dialect"],a:0,e:"Each Author includes 10 GB of SPICE.",
+  r:{q:"Dashboards are slow because every click queries the source database. Which QuickSight feature helps?",o:["Import the data into SPICE","Use a bigger Reader license","Turn on enhanced VPC routing","Add a Glue crawler"],a:0,e:"SPICE keeps a fast in-memory copy."}},
+ {q:"In QuickSight, how do you make each sales manager see only their own region's rows?",o:["Row-level security","A separate dashboard per manager with copied data","An S3 bucket policy","Concurrency scaling"],a:0,e:"RLS filters rows per viewer.",
+  r:{q:"What does QuickSight row-level security do?",o:["Shows each viewer only the rows they are allowed to see","Encrypts each row","Deletes old rows","Speeds up SPICE"],a:0,e:"One dashboard, filtered per user or group."}},
+ {q:"Which service detects faces, objects and unsafe content in images and video?",o:["Amazon Rekognition","Amazon Textract","Amazon Comprehend","Amazon Polly"],a:0,e:"Rekognition is the image and video service.",
+  r:{q:"A photo-sharing app must flag inappropriate images automatically. Which service fits?",o:["Rekognition content moderation","Comprehend","Transcribe","Lex"],a:0,e:"Rekognition moderation detects unsafe content."}},
+ {q:"Which service converts speech into text?",o:["Amazon Transcribe","Amazon Polly","Amazon Translate","Amazon Lex"],a:0,e:"Polly does the reverse: text to speech.",
+  r:{q:"A call centre must turn thousands of recorded calls into searchable text. Which service fits?",o:["Amazon Transcribe","Amazon Polly","Amazon Lex","Amazon Rekognition"],a:0,e:"Transcribe is speech → text; Polly goes the other way."}},
+ {q:"Which service finds the sentiment of customer reviews and detects PII in text?",o:["Amazon Comprehend","Amazon Textract","Amazon Translate","Amazon Kendra"],a:0,e:"Comprehend is the NLP service.",
+  r:{q:"Support tickets must be scanned for customer names, emails and card numbers, and the tone of each ticket scored. Which service does both?",o:["Amazon Comprehend","Amazon Textract","Amazon Polly","Amazon Personalize"],a:0,e:"Comprehend does sentiment and PII detection on text."}},
+ {q:"Which service extracts form fields and tables from scanned documents?",o:["Amazon Textract","Amazon Rekognition","Amazon Comprehend","Amazon Translate"],a:0,e:"Textract = OCR plus forms and tables.",
+  r:{q:"An insurer receives thousands of scanned claim forms and needs the key-value fields as data. Which service fits?",o:["Amazon Textract","Amazon Lex","Amazon Polly","Amazon Forecast"],a:0,e:"Textract extracts form key-value pairs."}},
+ {q:"Which service builds chatbots with speech and language understanding?",o:["Amazon Lex","Amazon Kendra","Amazon Translate","Amazon Personalize"],a:0,e:"Lex uses the tech behind Alexa; intents call Lambda.",
+  r:{q:"A bank wants a conversational bot on its website that books appointments by calling a Lambda function. Which service fits?",o:["Amazon Lex","Amazon Comprehend","Amazon Rekognition","Amazon Textract"],a:0,e:"Lex bots map intents to Lambda fulfilment."}},
+ {q:"Which service gives real-time product recommendations based on user behaviour?",o:["Amazon Personalize","Amazon Forecast","Amazon Comprehend","Amazon Kendra"],a:0,e:"Personalize is the recommendations service.",
+  r:{q:"A shop wants a “customers who viewed this also viewed” widget, without building ML models itself. Which service fits?",o:["Amazon Personalize","Amazon Comprehend","Amazon Textract","Amazon Translate"],a:0,e:"Personalize is the managed recommendations service."}},
+ {q:"A team needs a custom ML model trained on its own data, then hosted behind an endpoint. Which service fits?",o:["Amazon SageMaker AI","Amazon Rekognition","Amazon Polly","Amazon QuickSight"],a:0,e:"SageMaker AI builds, trains and deploys custom models.",
+  r:{q:"Which service gives data scientists notebooks, managed training jobs and model endpoints in one place?",o:["Amazon SageMaker AI","Amazon Bedrock Guardrails","Amazon Comprehend","Amazon Kendra"],a:0,e:"SageMaker AI covers build, train and deploy."}},
+ {q:"Which service gives serverless API access to foundation models for generative AI?",o:["Amazon Bedrock","Amazon SageMaker AI training jobs","Amazon Lex","Amazon Comprehend"],a:0,e:"Bedrock offers models from Amazon and other providers.",
+  r:{q:"A startup wants to add text generation from several model providers through one API, with no servers or model hosting. What fits?",o:["Amazon Bedrock","Amazon SageMaker AI training jobs","Amazon Lex","Amazon Textract"],a:0,e:"Bedrock is a serverless API to foundation models."}},
+ {q:"VPC Flow Logs are stored in S3. The security team wants occasional SQL queries with no infrastructure. What is the best choice?",o:["Amazon Athena","Amazon Redshift provisioned cluster","Amazon EMR","Amazon RDS"],a:0,e:"Athena queries S3 in place, serverless, pay per query.",
+  r:{q:"Auditors run a few ad-hoc SQL queries a month on CloudTrail logs in S3. Which option has the lowest cost and effort?",o:["Athena","Load the logs into Redshift every night","A permanent EMR cluster","Copy them to Aurora"],a:0,e:"No servers, pay only for data scanned."}},
+ {q:"Clickstream data must reach S3 as Parquet for Athena, with no servers to manage. Which service delivers it?",o:["Amazon Data Firehose with format conversion","Amazon SQS","Amazon EBS","AWS Glue DataBrew"],a:0,e:"Firehose can convert JSON to Parquet or ORC and write to S3.",
+  r:{q:"Which managed service can receive streaming JSON records and write them to S3 as Parquet files?",o:["Amazon Data Firehose","Amazon SNS","Amazon Lex","Amazon QuickSight"],a:0,e:"Firehose record format conversion uses a Glue table schema."}}
+],
+checked:"Dec 2026",
+sources:[["Athena pricing","https://aws.amazon.com/athena/pricing/"],["Glue pricing","https://aws.amazon.com/glue/pricing/"],["Lake Formation data filtering","https://docs.aws.amazon.com/lake-formation/latest/dg/data-filtering.html"],["Redshift pricing","https://aws.amazon.com/redshift/pricing/"],["Redshift Serverless capacity","https://docs.aws.amazon.com/redshift/latest/mgmt/serverless-capacity.html"],["Redshift snapshots","https://docs.aws.amazon.com/redshift/latest/mgmt/working-with-snapshots.html"],["Redshift Multi-AZ GA (2023)","https://aws.amazon.com/about-aws/whats-new/2023/11/amazon-redshift-multi-az-ra3-clusters/"],["Redshift zero-ETL (DynamoDB GA 2024)","https://aws.amazon.com/about-aws/whats-new/2024/10/amazon-dynamodb-zero-etl-integration-redshift/"],["EMR node types","https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-master-core-task-nodes.html"],["OpenSearch Serverless capacity","https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-scaling.html"],["QuickSight → AWS Quick (doc history)","https://docs.aws.amazon.com/quick/latest/userguide/doc-history.html"],["Quick Sight pricing","https://aws.amazon.com/quicksight/pricing/"],["Fraud Detector availability change","https://docs.aws.amazon.com/frauddetector/latest/ug/frauddetector-availability-change.html"],["Forecast (closed to new customers)","https://docs.aws.amazon.com/forecast/latest/dg/what-is-forecast.html"],["SageMaker AI rename","https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html"],["AWS service availability updates (Jun 2026)","https://aws.amazon.com/about-aws/whats-new/2026/06/aws-service-availability/"],["Amazon Q Developer → Kiro","https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/upgrade-to-kiro.html"]]
+};
+window.BANK=[];</script>
+<script>
+/* Bible engine: renders window.D (topic data) and window.BANK (bank questions for this topic). */
+(function(){
+const D=window.D,BANK=window.BANK||[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const main=$("main"),rail=$("rail");
+document.title=D.short+" Bible";
+rail.innerHTML=`<a class="home" href="index.html">← All bibles</a><div class="brand">${esc(D.short)} <span>Bible</span></div>`;
+let html=`<header class="hero"><div class="eyebrow">SAA-C03 field guide · ${esc(D.title)}</div><h1>${D.h1}</h1><p>${D.intro}</p>${D.hooks?`<div class="tags">${D.hooks.map(h=>`<span class="tag">${h}</span>`).join("")}</div>`:""}</header>`;
+let n=0;
+const chs=D.chapters.concat(D.mem&&D.mem.length?[{type:"mem",nav:"Memory sheet",title:"Memory sheet: every fact + mnemonic",sub:"Every exam fact in this bible with its mnemonic, in the order taught. Cover the mnemonics to test yourself; tap one to peek."}]:[]).concat([{type:"quiz",title:"Boss quiz",sub:""}]);
+chs.forEach((c,i)=>{n++;const id="c"+n,num=String(n).padStart(2,"0");
+  rail.insertAdjacentHTML("beforeend",`<a href="#${id}"><b>${num}</b>${esc(c.nav||c.title)}</a>`);
+  html+=`<section class="ch t-${c.type}" id="${id}"><div class="num">CHAPTER ${num}</div><h2>${c.title}</h2>${c.sub?`<p class="sub">${c.sub}</p>`:""}<div class="cb" data-i="${i}"></div>${c.scope?`<div class="callout scope"><span class="sl">📍 Where it lives</span>${c.scope}</div>`:""}${c.mn?`<div class="mnem"><span class="ml">🎈 Memory picture</span>${c.mn}</div>`:""}${c.callout?`<div class="callout">${c.callout}</div>`:""}${c.after||""}</section>`;});
+main.innerHTML=html;
+const links=[...rail.querySelectorAll("a[href^='#']")];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle("cur",a.getAttribute("href")==="#"+e.target.id));}),{rootMargin:"-40% 0px -55% 0px"});
+document.querySelectorAll("section.ch").forEach(s=>io.observe(s));
+
+/* Line diagram from {w,h,zones,nodes,wires}. Wires: [fromId,toId,label?,kind?] drawn as arrows clipped to the boxes. Returns the open <svg> (caller closes it). */
+let SV=0;
+function drawSvg(S,label){const uid="ah"+(++SV)+Math.random().toString(36).slice(2,5),R={},ctr={},dot={};
+  S.nodes.forEach(nd=>{R[nd.id]=nd;ctr[nd.id]=[nd.x+nd.w/2,nd.y+nd.h/2];dot[nd.id]=[nd.x+nd.w-14,nd.y+nd.h/2];});
+  const edge=(nd,dx,dy)=>{const hw=nd.w/2+3,hh=nd.h/2+3,t=Math.min(dx?hw/Math.abs(dx):1e9,dy?hh/Math.abs(dy):1e9),c=ctr[nd.id];return [c[0]+dx*t,c[1]+dy*t];};
+  let svg=`<svg viewBox="0 0 ${S.w} ${S.h}" role="img" aria-label="${esc(label||"diagram")}"><defs><marker id="${uid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahd" d="M0,0 L10,5 L0,10 z"/></marker></defs>`;
+  (S.zones||[]).forEach(z=>svg+=`<rect class="zone" x="${z[0]}" y="${z[1]}" width="${z[2]}" height="${z[3]}" rx="12"/><text class="zl" x="${z[0]+10}" y="${z[1]+18}">${esc(z[4])}</text>`);
+  (S.wires||[]).forEach(w=>{if(typeof w==="string"){svg+=`<path class="wire" d="${w}"/>`;return;}
+    const a=R[w[0]],b=R[w[1]];if(!a||!b)return;const dx=ctr[b.id][0]-ctr[a.id][0],dy=ctr[b.id][1]-ctr[a.id][1],p=edge(a,dx,dy),q=edge(b,-dx,-dy);
+    svg+=`<path class="wire a ${w[3]||""}" d="M${p[0].toFixed(1)},${p[1].toFixed(1)} L${q[0].toFixed(1)},${q[1].toFixed(1)}" marker-end="url(#${uid})"/>`;
+    if(w[2]){const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,hz=Math.abs(dx)>=Math.abs(dy);svg+=`<text class="wl" x="${(hz?mx:mx+6).toFixed(0)}" y="${(hz?my-5:my+3).toFixed(0)}"${hz?' text-anchor="middle"':""}>${esc(w[2])}</text>`;}});
+  S.nodes.forEach(nd=>svg+=`<g class="node${nd.k?" k-"+nd.k:""}" data-id="${nd.id}"><rect x="${nd.x}" y="${nd.y}" width="${nd.w}" height="${nd.h}" rx="9"/><text x="${nd.x+10}" y="${nd.y+(nd.s?20:nd.h/2+4)}">${esc(nd.t)}</text>${nd.s?`<text class="s" x="${nd.x+10}" y="${nd.y+37}">${esc(nd.s)}</text>`:""}</g>`);
+  return {svg,ctr,dot};}
+
+const T={
+story(c,el){el.innerHTML=`<div class="story">${c.panels.map(p=>`<div class="panel"><div class="em">${p[0]}</div><b>${p[1]}</b>${p[2]}</div>`).join("")}</div>${c.svg?`<div class="jsvg lsvg">${drawSvg(c.svg,c.title).svg}</svg></div>`:""}${c.body||""}`;},
+html(c,el){el.innerHTML=c.body;},
+lesson(c,el){const sv=c.svgRaw||(c.svg?drawSvg(c.svg,c.title).svg+"</svg>":"");const li=s=>`<li><span class="lt">${s[0]}</span>${s[1]}</li>`;
+  el.innerHTML=`<ol class="lsteps">${li(c.steps[0])}</ol>${sv?`<div class="jsvg lsvg">${sv}</div>`:""}<ol class="lsteps">${c.steps.slice(1).map(li).join("")}</ol>${c.body||""}`;},
+stepper(c,el){const G=drawSvg(c.svg,c.title),ctr=G.ctr,dot=G.dot;
+  const svg=G.svg+`<g class="pkt"><circle r="8" cx="0" cy="0"/></g></svg>`;
+  el.innerHTML=`<div class="jgrid"><div><div class="jsvg">${svg}</div><div class="row" style="margin-top:10px"><button class="btn sp" type="button">← Back</button><button class="btn pri sn" type="button">Next step →</button><button class="btn sr" type="button">Restart</button></div></div><div><div class="kv"></div><div class="jtext"><div class="stepn"></div><h4></h4><div class="jd"></div></div></div></div>`;
+  let k=0;const pk=el.querySelector(".pkt");
+  function go(i){k=Math.max(0,Math.min(c.steps.length-1,i));const s=c.steps[k];
+    if(s.at&&ctr[s.at]){pk.style.opacity=1;pk.style.transform=`translate(${dot[s.at][0]}px,${dot[s.at][1]}px)`;}else pk.style.opacity=0;
+    pk.classList.toggle("bad",!!s.bad);
+    el.querySelectorAll(".node").forEach(g=>g.classList.toggle("on",(s.on||[s.at]).includes(g.dataset.id)));
+    el.querySelector(".kv").innerHTML=s.kv?`<div class="hdr">${s.kv.map(r=>`<div class="r"><div class="k">${esc(r[0])}</div><div class="v${r[2]?" chg":""}">${r[1]}</div></div>`).join("")}</div>`:"";
+    el.querySelector(".stepn").textContent=`STEP ${k+1} OF ${c.steps.length}`;el.querySelector("h4").innerHTML=s.t;el.querySelector(".jd").innerHTML=s.d;
+    el.querySelector(".sp").disabled=k===0;el.querySelector(".sn").disabled=k===c.steps.length-1;}
+  el.querySelector(".sp").onclick=()=>go(k-1);el.querySelector(".sn").onclick=()=>go(k+1);el.querySelector(".sr").onclick=()=>go(0);go(0);},
+numbers(c,el){el.innerHTML=`<div class="nums">${c.cards.map(n=>`<button type="button" class="flip" aria-label="${esc(n[2])}: tap to flip"><div class="in"><div class="fa"><span class="lab">${n[2]}</span><span class="hint">tap to flip</span><span class="big">${n[0]}</span><span class="hint">${n[1]}</span></div><div class="ba">${n[3]}${n[4]?`<i>${n[4]}</i>`:""}</div></div></button>`).join("")}</div>`;
+  el.querySelectorAll(".flip").forEach(f=>f.onclick=()=>f.classList.toggle("f"));},
+tree(c,el){let path=[];function node(){let nd=c.root;path.forEach(i=>nd=nd.opts[i][1]);return nd;}
+  function draw(){const nd=node();let crumbs="";let cur=c.root;path.forEach(i=>{crumbs+=`<span class="crumb">${cur.q} → <b>${cur.opts[i][0]}</b></span>`;cur=cur.opts[i][1];});
+    el.innerHTML=`<div class="tree">${crumbs?`<div class="crumbs">${crumbs}</div>`:""}${nd.a?`<div class="leaf"><div class="src">Answer</div><div class="big2">${nd.a}</div><p>${nd.why||""}</p></div>`:`<div class="tq">${nd.q}</div><div class="row">${nd.opts.map((o,i)=>`<button class="btn" type="button" data-i="${i}">${o[0]}</button>`).join("")}</div>`}<div class="row" style="margin-top:12px">${path.length?`<button class="btn" type="button" data-b="1">← Back</button><button class="btn" type="button" data-r="1">Start over</button>`:""}</div></div>`;
+    el.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{path.push(+b.dataset.i);draw();});
+    const bb=el.querySelector("[data-b]");if(bb)bb.onclick=()=>{path.pop();draw();};const rr=el.querySelector("[data-r]");if(rr)rr.onclick=()=>{path=[];draw();};}
+  draw();},
+compare(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn ox" type="button" aria-pressed="false">Show ★ rows only</button></div><div class="tw"><table class="cmp"><thead><tr><th>Feature</th>${c.cols.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${c.rows.map(r=>`<tr class="${r[1]?"ex":""}"><td>${r[0]}</td>${r.slice(2).map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const b=el.querySelector(".ox");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);el.querySelector(".cmp").classList.toggle("only",on);};},
+deep(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn oa" type="button">Open all</button><button class="btn ca" type="button">Close all</button></div><div class="deep">${c.groups.map(g=>`<details><summary>${g.h}<span class="cnt">${g.items.length} facts</span></summary><ul>${g.items.map(x=>`<li>${x}</li>`).join("")}</ul></details>`).join("")}</div>`;
+  el.querySelector(".oa").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=true);el.querySelector(".ca").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=false);},
+traps(c,el){el.innerHTML=`<div class="traps">${c.cards.map(t=>`<button type="button" class="trap"><span class="t1">${t[0]} · true or false?</span><div class="q">${t[1]}</div><span class="tap">tap to reveal</span><div class="a">${t[2]}</div></button>`).join("")}</div>`;
+  el.querySelectorAll(".trap").forEach(b=>b.onclick=()=>b.classList.toggle("open"));},
+triggers(c,el){el.innerHTML=`<div class="trg">${c.items.map(g=>`<details><summary>${g[0]}</summary><p>→ ${g[1]}</p></details>`).join("")}</div>`;},
+mem(c,el){const g={};D.mem.forEach(x=>(g[x.ch]=g[x.ch]||[]).push(x));
+  el.innerHTML=`<div class="row" style="margin-bottom:6px"><button class="btn mcov" type="button" aria-pressed="false">Cover the mnemonics (self-test)</button></div>`+Object.keys(g).map(k=>`<h3>${k}</h3>${g[k].map(memHTML).join("")}`).join("");
+  const sec=el.closest("section"),b=el.querySelector(".mcov");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);sec.classList.toggle("cov",on);};
+  el.querySelectorAll(".memf").forEach(m=>m.onclick=()=>{if(sec.classList.contains("cov"))m.classList.toggle("rev");});},
+quiz(c,el){quiz(el);}
+};
+/*MEM-ENGINE*/
+const memHTML=x=>`<div class="memf"><p><span class="mk">Knowledge fact to remember:</span> ${x.f}</p><p><span class="mk mm">Mnemonic:</span> ${x.m}</p></div>`;
+function placeMem(){if(!D.mem)return;const secs=[...document.querySelectorAll("section.ch")];
+  const norm=s=>String(s).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().toLowerCase();
+  const findSec=ch=>secs.find(s=>{const cb=s.querySelector(".cb");const c=cb&&chs[+cb.dataset.i];return c&&c.type!=="mem"&&(norm(c.nav||"")===norm(ch)||norm(c.title)===norm(ch));});
+  D.mem.forEach(x=>{const sec=findSec(x.ch);if(!sec)return;const cb=sec.querySelector(".cb");let el=null;
+    if(x.at){const t=norm(x.at);el=[...cb.querySelectorAll("li,.flip,.panel,.trap,tbody tr,.trg details")].find(e=>norm(e.textContent).includes(t));}
+    const h=memHTML(x);
+    if(el&&el.tagName==="LI"){el.insertAdjacentHTML("beforeend",h);return;}
+    const anchor=el?(el.closest(".nums,.story,.traps,.trg,.tw")||el):cb;
+    let box=anchor.nextElementSibling;
+    if(!box||!box.classList.contains("memgrp")){anchor.insertAdjacentHTML("afterend",'<div class="memgrp"></div>');box=anchor.nextElementSibling;}
+    box.insertAdjacentHTML("beforeend",h);});}
+document.querySelectorAll(".cb").forEach(el=>{const c=chs[+el.dataset.i];T[c.type](c,el);});
+placeMem();
+
+/* ---- quiz (question-bank pattern) + reworded retries ----
+   st[id] = {p, ok} for the first try; st[id].r = {p, ok} for the reworded retry (question field r).
+   Accuracy counts first tries; "Missed" counts misses not yet fixed by a correct reworded retry. */
+function quiz(el){
+  const sec=el.closest("section");sec.classList.add("qz");
+  const QB=[];(D.quiz||[]).forEach(q=>QB.push(Object.assign({c:"X"},q)));BANK.forEach(q=>QB.push({c:"B",q:q.q,o:q.o,a:q.a,e:q.e,n:q.n,r:q.r}));
+  QB.forEach((q,i)=>q.id=i);
+  const QC={X:"Bible questions",B:"From your question bank"};
+  const hasBank=BANK.length>0;
+  sec.querySelector(".sub")?.remove();
+  el.innerHTML=`<p class="sub">${hasBank?`${QB.length} questions: ${(D.quiz||[]).length} new ones from this bible, plus all ${BANK.length} from your question bank's "${esc(D.title)}" topic (each shows its bank Q#).`:`${QB.length} questions written for this bible, facts first, then scenarios.`} Miss one and you can retry it in new wording. Progress saves in this browser.</p>
+  <div class="qstats"><div class="qs"><b class="qTotal">0</b><span>Questions</span></div><div class="qs"><b class="qDone">0</b><span>Answered</span></div><div class="qs"><b class="qPct">–</b><span>First-try accuracy</span></div><div class="qs"><b class="qMiss">0</b><span>Missed, not fixed</span></div></div>
+  <div class="bar"><i class="qBar"></i></div>
+  <div class="qctl"><select class="qCat" aria-label="Source"${hasBank?"":" hidden"}><option value="all">All questions (${QB.length})</option><option value="X">Bible questions (${(D.quiz||[]).length})</option><option value="B">From your bank (${BANK.length})</option></select>
+  <select class="qMode" aria-label="Mode"><option value="all">All questions</option><option value="new">Unanswered only</option><option value="miss">Missed only (reworded)</option></select>
+  <button class="btn qShuf" type="button">Shuffle: off</button><button class="btn qReset" type="button">Reset ${D.code} progress</button>
+  <form class="qjump"><input type="number" min="1" inputmode="numeric" placeholder="Go to Q#" aria-label="Go to question number"><button class="btn" type="submit">Go</button></form></div>
+  <div class="qcard"></div><p class="src">Keys (while the quiz is on screen): 1–4 or A–D to answer · ← → to move · Enter for next</p>
+  ${D.sources?`<p class="src" style="margin-top:22px">Sources: ${D.sources.map(s=>`<a href="${s[1]}">${esc(s[0])}</a>`).join(" · ")}. Checked ${D.checked||"Nov 2026"}.</p>`:""}`;
+  const q$=s=>el.querySelector(s);
+  const KEY="bible-"+D.code+"-v1";let st={};try{st=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+  const perm={},alt={};const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const fixed=id=>!!(st[id]&&st[id].r&&st[id].r.ok);
+  const missed=id=>!!(st[id]&&!st[id].ok);
+  /* The card a question shows right now: the original, or its reworded twin. */
+  function view(q){const useAlt=q.r&&missed(q.id)&&(alt[q.id]||q$(".qMode").value==="miss");
+    if(!useAlt)return {alt:false,q,s:st[q.id],pk:q.id};
+    return {alt:true,q:{id:q.id,c:q.c,n:q.n,q:q.r.q,o:q.r.o,a:q.r.a,e:q.r.e||q.e},s:st[q.id].r,pk:"r"+q.id};}
+  const ord=V=>perm[V.pk]||(perm[V.pk]=sh(V.q.o.map((_,i)=>i)));
+  let deck=[],pos=0,shuf=false;
+  function build(){const c=q$(".qCat").value,m=q$(".qMode").value;deck=QB.filter(q=>(c==="all"||q.c===c)&&(m==="all"||(m==="new"&&!st[q.id])||(m==="miss"&&missed(q.id)&&!fixed(q.id))));if(shuf)deck=sh(deck);pos=0;}
+  function stats(){const ans=QB.filter(q=>st[q.id]),ok=ans.filter(q=>st[q.id].ok).length,unfixed=ans.filter(q=>!st[q.id].ok&&!fixed(q.id)).length;q$(".qTotal").textContent=QB.length;q$(".qDone").textContent=ans.length;q$(".qPct").textContent=ans.length?Math.round(ok/ans.length*100)+"%":"–";q$(".qMiss").textContent=unfixed;q$(".qBar").style.width=(ans.length/QB.length*100)+"%";}
+  function render(){stats();const box=q$(".qcard");if(!deck.length){box.innerHTML=`<p>${q$(".qMode").value==="miss"?"No unfixed misses. Nice work.":"No questions match this filter."}</p>`;return;}
+    const base=deck[pos],V=view(base),q=V.q,s=V.s,L="ABCD";
+    let retry="";
+    if(!V.alt&&s&&!s.ok&&base.r)retry=fixed(base.id)?`<span class="fixed">✓ Fixed on a reworded retry</span>`:`<button type="button" class="btn rtry">🔁 Retry in new wording</button>`;
+    if(V.alt&&s&&!s.ok)retry=`<button type="button" class="btn rtry2">🔁 Try the reworded one again</button><button type="button" class="btn rorig">See the original</button>`;
+    if(V.alt&&s&&s.ok)retry=`<span class="fixed">✓ Fixed: you got it in new wording</span><button type="button" class="btn rorig">See the original</button>`;
+    if(V.alt&&!s)retry=`<button type="button" class="btn rorig">See the original</button>`;
+    box.innerHTML=`<div class="qhead"><span class="qtag${V.alt?" alt":""}">${V.alt?"🔁 Reworded retry":QC[q.c]}${q.n?` · bank Q${q.n}`:""}</span><span class="qpos">Q${q.id+1} · ${pos+1} / ${deck.length}</span></div><div class="q">${esc(q.q)}</div>
+    <div class="opts">${ord(V).map((oi,k)=>{let cl="";if(s){if(oi===q.a)cl=" ok";else if(oi===s.p)cl=" no";}return `<button type="button" class="btn opt${cl}" data-o="${oi}"${s?" disabled":""}><span class="L">${L[k]}</span><span>${esc(q.o[oi])}</span></button>`;}).join("")}</div>
+    ${s?`<div class="why ${s.ok?"ok":"no"}"><b>${s.ok?"✓ Correct.":"✗ Not quite."}</b> ${esc(q.e)}</div>`:""}
+    ${retry?`<div class="retry">${retry}</div>`:""}
+    <div class="qnav"><button class="btn qp" type="button"${pos===0?" disabled":""}>← Prev</button><button class="btn pri qn" type="button"${pos===deck.length-1?" disabled":""}>Next →</button></div>`;
+    box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(+b.dataset.o));window.Tutor&&Tutor.attach(box,q,s);box.querySelector(".qp").onclick=()=>go(-1);box.querySelector(".qn").onclick=()=>go(1);
+    const r1=box.querySelector(".rtry");if(r1)r1.onclick=()=>{alt[base.id]=true;render();};
+    const r2=box.querySelector(".rtry2");if(r2)r2.onclick=()=>{delete st[base.id].r;delete perm["r"+base.id];save();render();};
+    const ro=box.querySelector(".rorig");if(ro)ro.onclick=()=>{alt[base.id]=false;if(q$(".qMode").value==="miss"){q$(".qMode").value="all";const id=base.id;build();pos=Math.max(0,deck.findIndex(x=>x.id===id));}render();};}
+  function pick(oi){const base=deck[pos];if(!base)return;const V=view(base);if(V.s)return;const rec={p:oi,ok:oi===V.q.a};
+    if(V.alt)st[base.id].r=rec;else st[base.id]=rec;save();render();}
+  function go(d){const k=pos+d;if(k<0||k>=deck.length)return;pos=k;render();try{history.replaceState(null,"","#q="+(deck[pos].id+1));}catch(e){}}
+  function jump(v){v=parseInt(v,10);if(!(v>=1&&v<=QB.length))return false;let i=deck.findIndex(q=>q.id===v-1);if(i<0){q$(".qCat").value="all";q$(".qMode").value="all";build();i=deck.findIndex(q=>q.id===v-1);}pos=i;render();try{history.replaceState(null,"","#q="+v);}catch(e){}return true;}
+  q$(".qCat").onchange=q$(".qMode").onchange=()=>{build();render();};
+  q$(".qShuf").onclick=()=>{shuf=!shuf;q$(".qShuf").textContent="Shuffle: "+(shuf?"on":"off");build();render();};
+  q$(".qReset").onclick=()=>{if(!confirm("Reset all "+D.code+" quiz answers? Your other bibles keep their progress."))return;st={};save();for(const k in perm)delete perm[k];for(const k in alt)delete alt[k];build();render();};
+  q$(".qjump").onsubmit=e=>{e.preventDefault();const inp=q$(".qjump input");if(jump(inp.value)){inp.value="";q$(".qcard").scrollIntoView({block:"nearest"});}};
+  let vis=false;new IntersectionObserver(es=>es.forEach(e=>vis=e.isIntersecting),{threshold:.2}).observe(sec);
+  document.addEventListener("keydown",e=>{if(!vis||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;const base=deck[pos];if(!base)return;const V=view(base);const k=e.key.toUpperCase();
+    let idx="1234".indexOf(k);if(idx<0)idx="ABCD".indexOf(k);
+    if(k.length===1&&idx>=0){const oi=ord(V)[idx];if(oi!==undefined){pick(oi);e.preventDefault();}}
+    else if(e.key==="ArrowRight"||(e.key==="Enter"&&V.s)){go(1);e.preventDefault();}else if(e.key==="ArrowLeft"){go(-1);e.preventDefault();}});
+  build();const m=(location.hash+"&"+location.search).match(/(?:^|[#?&])(?:q|page)=(\d+)/i);if(m&&jump(m[1]))setTimeout(()=>sec.scrollIntoView(),60);else render();
+}
+})();
+</script>
+</body>
+</html>
