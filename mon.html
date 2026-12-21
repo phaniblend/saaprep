@@ -1,0 +1,977 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MON Bible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky chapter rail (left on desktop, top strip on phones) + one long field guide of interactive chapters. */
+:root{
+  --bg:#f4f1ec; --paper:#fffdf9; --ink:#1b1d22; --muted:#61656e; --line:#ddd6cb; --accent:#e0531f; --accent-soft:#fbe6dc;
+  --teal:#11706a; --teal-soft:#dcf0ee; --bad:#c0392b; --bad-soft:#f8e0dc; --ok:#23784a; --ok-soft:#dff2e6; --code:#f0ece5; --hl:#ffe58f;
+  --display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body)}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1260px;margin:0 auto;gap:28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+nav.rail{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;padding-block:28px;display:flex;flex-direction:column;gap:2px;max-height:100vh;overflow:auto}
+nav.rail .brand{font:800 1.5rem/1 var(--display);margin-bottom:14px}
+nav.rail .brand span{color:var(--accent)}
+nav.rail a{font:500 .9rem var(--body);color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px;display:flex;gap:8px}
+nav.rail a b{font:600 .74rem var(--mono);color:var(--accent);min-width:20px;padding-top:2px}
+nav.rail a:hover,nav.rail a.cur{background:var(--paper);color:var(--ink)}
+main{padding-block:28px 80px;min-width:0}
+.hero{padding:6px 0 18px}
+.hero .eyebrow{font:600 .78rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.hero h1{font:800 clamp(2.4rem,6vw,4.2rem)/.95 var(--display);margin:8px 0 12px;letter-spacing:-.02em;text-wrap:balance}
+.hero p{max-width:62ch;color:var(--muted);font-size:1.08rem;margin:0}
+.hero .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tag{font:600 .76rem var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:5px 10px}
+section.ch{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px 28px;margin-top:22px;scroll-margin-top:16px}
+.ch .num{font:600 .78rem var(--mono);color:var(--accent);letter-spacing:.08em}
+.ch h2{font:800 1.9rem/1.1 var(--display);margin:4px 0 6px;letter-spacing:-.01em;text-wrap:balance}
+.ch .sub{color:var(--muted);margin:0 0 18px;max-width:66ch}
+h3{font:600 1.05rem var(--body);margin:20px 0 6px}
+p{max-width:70ch}
+code{font:.86em var(--mono);background:var(--code);padding:1px 5px;border-radius:4px}
+pre{font:13px/1.55 var(--mono);background:var(--code);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:8px 0}
+.btn{font:600 .88rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0}
+.new{display:inline-block;font:600 .7rem var(--mono);background:var(--teal);color:var(--paper);border-radius:6px;padding:2px 7px;vertical-align:2px}
+/* story */
+.story{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.panel .em{font-size:1.8rem;line-height:1}
+.panel b{display:block;margin:6px 0 2px}
+/* journey */
+.jgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.jsvg{border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
+.jsvg svg{display:block;width:100%;height:auto}
+.node rect{fill:var(--paper);stroke:var(--line);stroke-width:1.6;transition:stroke .3s,fill .3s}
+.node text{fill:var(--ink);font:600 12px var(--mono)}
+.node .s{font:400 10.5px var(--mono);fill:var(--muted)}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.zone{fill:none;stroke:var(--line);stroke-dasharray:5 4}
+.zl{font:600 11px var(--mono);fill:var(--muted)}
+.wire{stroke:var(--line);stroke-width:2;fill:none}
+#pkt{transition:transform .8s cubic-bezier(.5,0,.3,1)}
+#pkt circle{fill:var(--accent)}
+#pkt.bad circle{fill:var(--bad)}
+.hdr{font:13px/1.5 var(--mono);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.hdr .r{display:grid;grid-template-columns:88px 1fr;border-bottom:1px solid var(--line)}
+.hdr .r:last-child{border-bottom:0}
+.hdr .k{background:var(--code);padding:6px 10px;color:var(--muted)}
+.hdr .v{padding:6px 10px;transition:background .4s}
+.hdr .v.chg{background:var(--hl)}
+.ttab{width:100%;border-collapse:collapse;font:12.5px var(--mono);margin-top:10px}
+.ttab th,.ttab td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.ttab th{background:var(--code);color:var(--muted);font-weight:600}
+.jtext{margin-top:12px;min-height:110px}
+.jtext .stepn{font:600 .74rem var(--mono);color:var(--accent)}
+.jtext h4{margin:2px 0 4px;font:700 1.15rem var(--display)}
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;cursor:pointer;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flip.f .in{transform:rotateY(180deg)}
+.flip .fa,.flip .ba{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column}
+.flip .fa{background:var(--bg)}
+.flip .fa .big{font:800 2.1rem/1 var(--display);color:var(--accent);margin-top:auto}
+.flip .fa .lab{font:600 .82rem var(--body)}
+.flip .fa .hint{font:.7rem var(--mono);color:var(--muted)}
+.flip .ba{background:var(--ink);color:var(--paper);transform:rotateY(180deg);font-size:.86rem;line-height:1.45;overflow:auto}
+.flip .ba i{display:block;font-style:normal;color:var(--hl);font-weight:600;margin-top:6px}
+:root[data-theme="dark"] .flip .ba i{color:#ffd76a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .flip .ba i{color:#8a5a00}}
+/* sim */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim input[type=range]{width:100%;accent-color:var(--accent)}
+.gauge{height:26px;border-radius:99px;background:var(--code);overflow:hidden;border:1px solid var(--line);margin-top:8px}
+.gauge i{display:block;height:100%;background:var(--ok);transition:width .3s,background .3s}
+.gauge.over i{background:var(--bad)}
+.big2{font:800 2rem/1.1 var(--display)}
+.status{border-radius:12px;padding:12px 14px;margin-top:12px;font-weight:600}
+.status.ok{background:var(--ok-soft);color:var(--ok)}
+.status.bad{background:var(--bad-soft);color:var(--bad)}
+/* ha */
+.ha svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.az rect.box{fill:var(--paper);stroke:var(--line);stroke-width:1.6}
+.az.down rect.box{fill:var(--bad-soft);stroke:var(--bad)}
+.az text{font:600 12px var(--mono);fill:var(--ink)}
+.natb rect{fill:var(--accent);stroke:none}
+.natb text{fill:#fff;font:600 11px var(--mono)}
+.natb.dead rect{fill:var(--muted)}
+.ec{fill:var(--paper);stroke:var(--ink);stroke-width:1.2}
+.lk{stroke-width:2.4;fill:none;stroke-dasharray:6 5}
+.lk.good{stroke:var(--teal)}
+.lk.cross{stroke:var(--bad)}
+.lk.dead{stroke:var(--muted);opacity:.35}
+.lk.anim{animation:d 1s linear infinite}
+@keyframes d{to{stroke-dashoffset:-22}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.kpi .l{font:600 .72rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.kpi .v{font:800 1.35rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.inline-in{font:inherit;width:110px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+/* compare */
+.cmp{width:100%;border-collapse:collapse;font-size:.92rem}
+.cmp th,.cmp td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+.cmp th{font:600 .74rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.cmp td:first-child{font-weight:600;width:22%}
+.cmp tr.ex td:first-child::after{content:" ★";color:var(--accent)}
+.cmp.only tr:not(.ex){display:none}
+.tw{overflow-x:auto}
+/* lab */
+.lab ol{list-style:none;padding:0;margin:0;counter-reset:s}
+.lab li{counter-increment:s;border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 52px;margin-bottom:10px;position:relative;background:var(--bg)}
+.lab li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:600 .82rem/26px var(--mono);text-align:center}
+.lab li.done{opacity:.6}
+.lab li.done::before{content:"✓";background:var(--ok-soft);color:var(--ok)}
+.lab .cb{position:absolute;right:12px;top:10px}
+.copy{font:600 .72rem var(--mono);border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:6px;padding:3px 8px;cursor:pointer;float:right}
+/* traps */
+.traps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.trap{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg);text-align:left;font:inherit;color:inherit;cursor:pointer}
+.trap .t1{font:600 .72rem var(--mono);color:var(--bad);text-transform:uppercase;letter-spacing:.06em}
+.trap .q{font-weight:600;margin:4px 0}
+.trap .a{display:none;border-top:1px dashed var(--line);margin-top:8px;padding-top:8px;font-size:.92rem}
+.trap .a b{color:var(--ok)}
+.trap.open .a{display:block}
+.trap .tap{font:.72rem var(--mono);color:var(--muted)}
+.trap.open .tap{display:none}
+/* metrics */
+.mx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
+.sym{display:flex;flex-direction:column;gap:6px}
+.sym button{text-align:left}
+.mcard{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);min-height:180px}
+.mcard .mn{font:600 1.15rem var(--mono);color:var(--teal)}
+/* triggers */
+.trg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.trg details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.trg summary{cursor:pointer;font-weight:600}
+.trg details p{margin:6px 0 0;color:var(--teal);font-weight:600}
+/* quiz */
+.bar{height:8px;background:var(--code);border-radius:99px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+/* bank-style quiz */
+.qstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.qs{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.qs b{display:block;font:800 1.5rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.qs span{font:600 .7rem var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.qctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.qctl select,.qjump input{font:500 .9rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.qctl select{flex:1 1 220px;min-width:0}
+.qjump{display:flex;gap:6px}
+.qjump input{width:110px}
+.qcard{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--bg)}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.qtag{font:600 .76rem var(--body);background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:4px 10px}
+.qpos{font:600 .78rem var(--mono);color:var(--muted)}
+.qz .q{font:600 1.1rem var(--body);margin:12px 0 14px}
+.qz .opts{display:grid;gap:8px}
+.qz .opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--paper);font-weight:500}
+.qz .opt .L{flex:none;width:26px;height:26px;border-radius:7px;background:var(--code);font:600 .8rem/26px var(--mono);text-align:center}
+.qz .opt:disabled{opacity:1;cursor:default}
+.qz .opt.ok{background:var(--ok-soft);border-color:var(--ok)}
+.qz .opt.no{background:var(--bad-soft);border-color:var(--bad)}
+.qz .why{margin-top:12px;font-size:.95rem;border-radius:10px;padding:10px 12px}
+.qz .why.ok{background:var(--ok-soft)}.qz .why.no{background:var(--bad-soft)}
+.qnav{display:flex;justify-content:space-between;margin-top:16px}
+@media (max-width:600px){.qstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.src{font-size:.82rem;color:var(--muted)}
+.src a{color:var(--teal)}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:0}nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);flex-direction:row;overflow-x:auto;padding-block:10px;max-height:none;border-bottom:1px solid var(--line)}nav.rail .brand{display:none}nav.rail a{white-space:nowrap}.jgrid,.sim,.mx{grid-template-columns:minmax(0,1fr)}section.ch{padding:20px 16px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#pkt,.flip .in{transition:none}.lk.anim{animation:none}}
+
+nav.rail .home{font:600 .8rem var(--mono);color:var(--teal);margin-bottom:10px;padding:0 10px}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.pkt{transition:transform .8s cubic-bezier(.5,0,.3,1),opacity .3s}
+.pkt circle{fill:var(--accent)}.pkt.bad circle{fill:var(--bad)}
+.kv{margin-bottom:10px}
+.jd{line-height:1.55}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim label select,.sim label input.wide{display:block;margin-top:4px;width:100%;max-width:320px}
+.inline-sel{font:inherit;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.kpis.co{margin-top:0}
+.tree{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.tq{font:700 1.15rem var(--display);margin-bottom:10px}
+.crumbs{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;font-size:.88rem;color:var(--muted)}
+.leaf .big2{color:var(--teal);font-size:1.6rem}
+.deep details{border:1px solid var(--line);border-radius:12px;background:var(--bg);margin-bottom:8px}
+.deep summary{cursor:pointer;padding:12px 14px;font-weight:600;display:flex;justify-content:space-between;gap:10px}
+.deep .cnt{font:600 .72rem var(--mono);color:var(--muted);white-space:nowrap}
+.deep ul{margin:0;padding:0 18px 12px 34px}
+.deep li{margin:5px 0}
+.qz .sub{margin-bottom:14px}
+table.mini{border-collapse:collapse;font-size:.9rem;margin:8px 0}table.mini td,table.mini th{border:1px solid var(--line);padding:5px 9px;text-align:left}
+.kpis.co .v{font:700 1.05rem/1.35 var(--mono);overflow-wrap:anywhere}
+.kpi.w{grid-column:1/-1}.kpi.w .v{font-size:.92rem}
+/*MEM-CSS*/
+.memf{border:1px dashed var(--accent);border-radius:12px;background:var(--paper);padding:9px 13px;margin:8px 0;font-size:.93rem;line-height:1.5}
+.memf p{margin:0;max-width:none}.memf p+p{margin-top:4px}
+.memf .mk{font:600 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--teal);margin-right:4px}
+.memf .mk.mm{color:var(--accent)}
+li .memf{margin:6px 0 2px}
+.memgrp{margin-top:12px;display:grid;gap:2px}
+.t-mem h3{margin:22px 0 6px;font:700 1.1rem var(--display)}
+.t-mem.cov .memf p+p{filter:blur(6px);cursor:pointer;user-select:none}
+.t-mem.cov .memf.rev p+p{filter:none}
+</style>
+<style>
+/* Additions for the new bibles: lesson chapters, scope + mnemonic callouts, arrow diagrams, reworded retries. */
+.callout.scope{border-left-color:var(--teal);background:var(--teal-soft)}
+.callout.scope .sl{display:block;font:600 .72rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--teal);margin-bottom:2px}
+.mnem{border:1px dashed var(--accent);border-radius:12px;padding:10px 14px;margin:12px 0;background:var(--bg)}
+.mnem .ml{display:block;font:600 .72rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.lsvg{max-width:760px;margin:12px 0 14px}
+.lsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.lsteps li{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg);max-width:78ch}
+.lsteps .lt{display:block;font:600 .7rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.lsteps pre{margin:8px 0 2px;font-size:12px}
+.wire.a{stroke:var(--muted);stroke-width:1.5}
+.wire.a.bad{stroke:var(--bad);stroke-dasharray:5 4}
+.wire.a.ok{stroke:var(--teal)}
+.ahd{fill:var(--muted)}
+.wl{font:500 10px var(--mono);fill:var(--muted)}
+.node.k-acc rect{fill:var(--accent-soft);stroke:var(--accent)}
+.node.k-ok rect{fill:var(--ok-soft);stroke:var(--ok)}
+.node.k-bad rect{fill:var(--bad-soft);stroke:var(--bad)}
+.node.k-teal rect{fill:var(--teal-soft);stroke:var(--teal)}
+.node.on rect{stroke:var(--accent);stroke-width:3}
+.retry{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fixed{font:600 .8rem var(--mono);color:var(--ok)}
+.qtag.alt{background:var(--teal-soft);color:var(--teal)}
+</style>
+<script src="explain/tutor.js"></script><script src="explain/practice.js"></script><script src="explain/mon.js"></script>
+</head>
+<body>
+<div class="shell"><nav class="rail" id="rail" aria-label="Chapters"></nav><main id="main"></main></div>
+<script id="bible-data">window.D={
+code:"MON",short:"MON",title:"Monitoring, Audit, Backup & Disaster Recovery",
+tagline:"CloudWatch metrics, detailed monitoring, custom and high-resolution metrics, retention, CloudWatch agent, Logs, metric and subscription filters, Logs Insights, alarms and composite alarms, dashboards, Synthetics, CloudTrail events and trails, integrity validation, CloudTrail Lake, AWS Config rules and remediation, VPC Flow Logs, Systems Manager, AWS Health, EventBridge responses, AWS Backup, Vault Lock, logically air-gapped vaults, RPO/RTO, DR strategies, Elastic Disaster Recovery",
+h1:"Is it healthy, who touched it, and can we get it back?",
+intro:"Running an app on AWS means watching it, auditing it, backing it up and planning for a really bad day. This bible builds each tool in tiny steps: CloudWatch for numbers and logs, CloudTrail for who did what, Config for what changed, Flow Logs and Systems Manager for servers and networks, then AWS Backup and the four disaster recovery strategies. Every chapter says where each thing lives.",
+hooks:["metrics & alarms = CloudWatch","who did it = CloudTrail","what changed = Config","RPO = data lost · RTO = downtime"],
+chapters:[
+{type:"story",nav:"Why monitor",title:"Why this bible exists, in four panels",sub:"Four questions every production team asks.",panels:[
+ ["📈","Is it healthy right now?","Your app runs on servers you never see. You need numbers like CPU, errors and latency. That is <i>monitoring</i>, like the status page and Grafana boards of your own stack."],
+ ["🕵️","Who changed what?","Someone deleted a bucket at 3 a.m. You need a record of every API call. That is <i>auditing</i>, like git log for your AWS account."],
+ ["💾","Can we get the data back?","A bad deploy wipes a table. You need copies from before. That is <i>backup</i>, like tagged releases you can roll back to."],
+ ["🌍","Can we survive losing a Region?","A whole Region has an outage. You need a plan to run somewhere else. That is <i>disaster recovery</i> (DR)."]],
+ svg:{w:640,h:150,nodes:[{id:"cw",x:10,y:50,w:140,h:50,t:"CloudWatch",s:"how is it doing?",k:"teal"},{id:"ct",x:170,y:50,w:140,h:50,t:"CloudTrail",s:"who did what?",k:"acc"},{id:"cfg",x:330,y:50,w:140,h:50,t:"AWS Config",s:"what changed?"},{id:"bk",x:490,y:50,w:140,h:50,t:"Backup & DR",s:"get it back",k:"ok"}],wires:[]},
+ scope:"Almost everything in this bible is <b>Regional</b>: CloudWatch metrics, alarms and log groups, CloudTrail event history, AWS Config, backup vaults. The exceptions get their own callout (dashboards, multi-Region trails, cross-Region copies).",
+ mn:"<b>“CLOWN WATCH, CLAWED TRAIL, CON-FIGURE skater, BACKPACK”</b>: a clown with a stopwatch (CloudWatch), a trail of claw prints (CloudTrail), a figure skater posing for photos (Config) and a backpack of spare copies (Backup) guard your stack.",
+ callout:"<b>Web dev picture:</b> CloudWatch = your APM, Grafana and log aggregator. CloudTrail = an audit log of every admin action. Config = git history for infrastructure. Backup = scheduled database dumps you can restore."},
+
+{type:"lesson",nav:"Metrics",title:"CloudWatch metrics",sub:"Numbers over time, sorted into folders.",
+ steps:[
+ ["Context","Every AWS service sends numbers about itself to <b>Amazon CloudWatch</b>, AWS's monitoring service. Each stream of numbers over time is a <b>metric</b>, like one time-series line in Grafana."],
+ ["What","A <b>metric</b> is a named series of data points with timestamps: <code>CPUUtilization</code>, <code>RequestCount</code>, <code>FreeStorageSpace</code>. Basic metrics from AWS services are free."],
+ ["Namespace","A <b>namespace</b> is a folder that keeps metrics apart. AWS services use <code>AWS/service</code>, such as <code>AWS/EC2</code> or <code>AWS/RDS</code>. Your own metrics go in a namespace you name, like <code>MyShop</code>. There is no default namespace."],
+ ["Dimensions","A <b>dimension</b> is a name/value pair that says which thing a data point is about, like <code>InstanceId=i-123</code> or <code>AutoScalingGroupName=web</code>. Up to <b>30 dimensions</b> per metric. Each unique combination is a separate metric."],
+ ["EC2 basic vs detailed","EC2 sends metrics every <b>5 minutes</b> for free: <b>basic monitoring</b>. Turn on <b>detailed monitoring</b> (paid) to get them every <b>1 minute</b>. Faster data lets Auto Scaling and alarms react faster."],
+ ["What EC2 can't see","The default EC2 metrics come from the <b>hypervisor</b> (the host outside your instance): CPU, network, disk I/O and status checks. It <b>can't see inside the OS</b>: no <b>memory use</b>, no <b>disk space used</b>, no processes. For those you need the CloudWatch agent (chapter 4)."],
+ ["Rules","Metrics live in <b>one Region</b>. You can't delete a metric. It expires after <b>15 months</b> with no new data."]],
+ svg:{w:640,h:210,nodes:[{id:"ec2",x:10,y:30,w:160,h:50,t:"EC2 instance",s:"seen from hypervisor"},{id:"ns",x:240,y:30,w:170,h:50,t:"namespace AWS/EC2",s:"folder for metrics",k:"teal"},{id:"met",x:470,y:30,w:160,h:50,t:"CPUUtilization",s:"InstanceId=i-123"},
+  {id:"basic",x:10,y:140,w:160,h:50,t:"basic: 5 min",s:"free",k:"ok"},{id:"det",x:240,y:140,w:170,h:50,t:"detailed: 1 min",s:"paid",k:"acc"},{id:"mem",x:470,y:140,w:160,h:50,t:"memory, disk %",s:"not seen: need agent",k:"bad"}],
+  wires:[["ec2","ns","sends"],["ns","met"],["ec2","basic","default"],["ec2","det","optional"],["ec2","mem","can't see","bad"]]},
+ scope:"Metrics are <b>Regional</b>: a metric lives in the Region where it was published. A dimension ties a data point to <b>one resource</b> (an instance, a load balancer, an Auto Scaling group).",
+ mn:"<b>“NAME-SPACESHIP full of DIMES”</b>: each spaceship (namespace) carries labelled dimes (dimensions) that say which server a number belongs to."},
+
+{type:"lesson",nav:"Custom metrics",title:"Custom metrics, resolution and retention",sub:"Your own numbers, how fine they get and how long they stay.",
+ steps:[
+ ["Context","AWS metrics cover the platform. Business numbers like orders per minute, active users or jobs in your own queue need <b>custom metrics</b>."],
+ ["How","Send them with the <code>PutMetricData</code> API, with the CloudWatch agent, or with the <b>embedded metric format</b> (JSON log lines that CloudWatch turns into metrics). Custom metrics cost money per metric and per API call."],
+ ["Resolution","<b>Standard resolution</b> = 1-minute data. <b>High resolution</b> = <b>1-second</b> data, available for <b>custom metrics only</b>. You can read high-resolution data at periods of 1, 5, 10 or 30 seconds, or any multiple of 60."],
+ ["Retention tiers","CloudWatch keeps data points with a period under 60 seconds for <b>3 hours</b>, 1-minute points for <b>15 days</b>, 5-minute points for <b>63 days</b>, and 1-hour points for <b>455 days (15 months)</b>."],
+ ["Rollup","Old data is rolled up, not dropped at once: after 15 days, 1-minute data is only readable at 5-minute resolution; after 63 days, at 1-hour resolution. Like log rotation with downsampling."],
+ ["Timestamps","A data point can be up to <b>2 weeks in the past</b> and <b>2 hours in the future</b>. Use UTC."],
+ ["Longer than 15 months?","Keep your own copy: <b>metric streams</b> push metrics continuously to Amazon Data Firehose, which can write them to S3."]],
+ svg:{w:640,h:190,nodes:[{id:"put",x:10,y:15,w:200,h:50,t:"PutMetricData",s:"custom metric, paid",k:"acc"},
+  {id:"hr",x:10,y:120,w:140,h:50,t:"under 60 s",s:"kept 3 hours"},{id:"m1",x:170,y:120,w:140,h:50,t:"1-minute",s:"kept 15 days"},{id:"m5",x:330,y:120,w:140,h:50,t:"5-minute",s:"kept 63 days"},{id:"h1",x:490,y:120,w:140,h:50,t:"1-hour",s:"kept 455 days",k:"ok"}],
+  wires:[["put","hr","1 s data"],["hr","m1"],["m1","m5","rolls up"],["m5","h1","rolls up"]]},
+ scope:"A custom metric lives in <b>the Region you send it to</b>, in a namespace you choose. Resolution is chosen <b>per metric data point</b> (StorageResolution 1 = high, 60 = standard).",
+ mn:"<b>“HIGH-RES HUMMINGBIRD”</b>: a hummingbird flaps once per SECOND (1-second high resolution), but only in cages you built yourself (custom metrics only)."},
+
+{type:"lesson",nav:"CloudWatch agent",title:"The unified CloudWatch agent",sub:"A reporter inside the OS.",
+ steps:[
+ ["Context","The hypervisor can't see memory or disk space. Something must run <b>inside</b> the operating system and report out, like a monitoring sidecar container."],
+ ["What","The <b>unified CloudWatch agent</b> is a small program you install on EC2 instances <b>and on-premises servers</b> (Linux, Windows, macOS). It sends <b>system metrics</b> (memory used, disk space used, swap, per-process stats) and <b>log files</b> to CloudWatch."],
+ ["Old vs new","The older <b>CloudWatch Logs agent</b> only shipped logs and is deprecated. Exam answers say “install the (unified) CloudWatch agent”."],
+ ["Where metrics land","Metrics from the agent are custom metrics. By default they go to the <code>CWAgent</code> namespace."],
+ ["Permissions","The agent needs permission to write. On EC2, attach an IAM role with the <code>CloudWatchAgentServerPolicy</code> managed policy through the instance profile. Never store keys on the instance."],
+ ["Config at scale","A JSON config file says which metrics and logs to collect. Store it in <b>SSM Parameter Store</b> so a whole fleet uses the same file, and install the agent on many servers with Systems Manager (chapter 14)."]],
+ svg:{w:640,h:290,zones:[[15,15,240,190,"EC2 instance or on-prem server"]],nodes:[{id:"agent",x:35,y:45,w:200,h:50,t:"CloudWatch agent",s:"inside the OS",k:"acc"},{id:"files",x:35,y:135,w:200,h:50,t:"logs + memory + disk",s:"/var/log · RAM · disk %"},
+  {id:"cw",x:420,y:40,w:200,h:50,t:"CloudWatch",s:"metrics: CWAgent",k:"teal"},{id:"logs",x:420,y:130,w:200,h:50,t:"CloudWatch Logs",s:"log groups"},{id:"ps",x:420,y:225,w:200,h:50,t:"Parameter Store",s:"agent config JSON"}],
+  wires:[["files","agent","reads"],["agent","cw","metrics"],["agent","logs","logs"],["ps","agent","config"]]},
+ scope:"The agent runs on <b>one server</b> (an EC2 instance or an on-premises machine) and sends to <b>one Region's</b> CloudWatch. On EC2 its permissions come from the instance's <b>IAM role</b>.",
+ mn:"<b>“SECRET AGENT under the hood”</b>: a secret agent (CloudWatch agent) hides inside the server and radios out the RAM and disk numbers (memory, disk space) that the cameras outside can't see."},
+
+{type:"lesson",nav:"CloudWatch Logs",title:"CloudWatch Logs",sub:"Text lines, stored, searched and counted.",
+ steps:[
+ ["Context","Metrics are numbers. Apps also write text: access logs, stack traces, audit lines. <b>CloudWatch Logs</b> stores and searches them, like a hosted ELK stack or Papertrail."],
+ ["Events, streams, groups","A <b>log event</b> is one line with a timestamp. A <b>log stream</b> is the events from one source (one instance, one Lambda container). A <b>log group</b> holds many streams that share settings, like <code>/aws/lambda/checkout</code>."],
+ ["Retention","Retention is set <b>per log group</b>. The default is <b>Never expire</b>, so storage costs grow forever. You can choose from <b>1 day to 10 years</b> (3,653 days)."],
+ ["Sources","Lambda, API Gateway, ECS, VPC Flow Logs, CloudTrail, Route 53 query logs and many more write here. Your own servers send through the CloudWatch agent."],
+ ["Metric filters","A <b>metric filter</b> scans incoming events for a pattern (like <code>ERROR</code> or <code>status=500</code>) and counts matches into a CloudWatch metric. Then you can alarm on it. Up to <b>100</b> per log group. It works on new events only, not on old ones."],
+ ["Logs Insights","<b>CloudWatch Logs Insights</b> runs ad-hoc queries over one or more log groups with a pipe-style language: <code>fields @message | filter @message like /ERROR/ | stats count() by bin(5m)</code>. You pay per GB scanned."],
+ ["Export to S3","<b>Export to S3</b> (CreateExportTask) copies a time range as a batch job. It is <b>not real-time</b>, and only <b>1</b> export task can be active per account at a time. For a live feed, use a subscription (next chapter)."],
+ ["Extras","Log groups can be encrypted with a <b>KMS key</b>. The <b>Infrequent Access</b> log class stores logs more cheaply but has fewer features (for example, no subscription filters)."]],
+ svg:{w:640,h:240,nodes:[{id:"src",x:10,y:90,w:150,h:50,t:"apps & services",s:"Lambda · agent · VPC"},{id:"grp",x:210,y:90,w:190,h:50,t:"log group",s:"retention: never expire",k:"acc"},
+  {id:"mf",x:450,y:10,w:180,h:50,t:"metric filter",s:"count ERROR lines"},{id:"ins",x:450,y:90,w:180,h:50,t:"Logs Insights",s:"ad-hoc queries",k:"teal"},{id:"exp",x:450,y:175,w:180,h:50,t:"export to S3",s:"batch, not real-time"},
+  {id:"st1",x:210,y:185,w:90,h:36,t:"stream A"},{id:"st2",x:310,y:185,w:90,h:36,t:"stream B"}],
+  wires:[["src","grp","PutLogEvents"],["grp","mf"],["grp","ins"],["grp","exp"],["st1","grp"],["st2","grp"]]},
+ scope:"A log group is <b>Regional</b> and belongs to <b>one account</b>. Retention, KMS key and metric filters are set <b>per log group</b>. 🆕 Since September 2025, <b>log centralization</b> rules (set by the Organizations management account or a delegated admin) copy log groups from many accounts and Regions into one central account. Older guides only describe subscriptions for this.",
+ mn:"<b>“LOG CABIN that never burns”</b>: logs pile up in a log cabin (log group) forever (Never expire default) until you write a burn date on the door (1 day to 10 years)."},
+
+{type:"stepper",nav:"Subscriptions",title:"Subscription filters: a live feed of logs",sub:"Step through where a log line can go, and how fast.",
+ svg:{w:640,h:285,nodes:[{id:"grp",x:10,y:110,w:150,h:50,t:"log group",s:"Standard class"},{id:"sf",x:210,y:110,w:180,h:50,t:"subscription filter",s:"pattern + destination",k:"acc"},
+  {id:"lam",x:450,y:10,w:180,h:44,t:"Lambda",s:"custom processing"},{id:"kds",x:450,y:80,w:180,h:44,t:"Kinesis Data Streams",s:"real-time stream"},{id:"fh",x:450,y:150,w:180,h:44,t:"Data Firehose",s:"→ S3 / OpenSearch"},{id:"xa",x:450,y:225,w:180,h:44,t:"other account",s:"via a destination",k:"teal"},
+  {id:"exp",x:10,y:225,w:150,h:44,t:"export task",s:"batch to S3",k:"bad"}],
+  wires:[["grp","sf","matches"],["sf","lam"],["sf","kds"],["sf","fh"],["sf","xa","cross-account"],["grp","exp","not live","bad"]]},
+ steps:[
+ {at:"grp",t:"New log events arrive",d:"Events land in a log group. You want them somewhere else <b>as they arrive</b>: a security tool, a data lake, a function that pages someone.",kv:[["Need","near real-time feed",1]]},
+ {at:"sf",t:"A subscription filter picks events",d:"A <b>subscription filter</b> has a <b>filter pattern</b> (which events) and a <b>destination</b> (where to send them). Matching events are gzip-compressed and delivered soon after they arrive, usually in under 3 minutes.",kv:[["Parts","pattern + destination",1],["Delivery","near real-time"]]},
+ {at:"lam",on:["sf","lam","kds","fh"],t:"Where it can send",d:"Destinations: <b>AWS Lambda</b> (your code), <b>Kinesis Data Streams</b>, <b>Amazon Data Firehose</b>, and <b>Amazon OpenSearch Service</b> (search and dashboards, through a Lambda function AWS sets up for you).",kv:[["Destinations","Lambda · Kinesis · Firehose · OpenSearch",1]]},
+ {at:"fh",t:"Firehose for “logs into S3, near real-time”",d:"Firehose buffers events and writes them to S3, OpenSearch, Splunk or an HTTP endpoint. This is the usual answer for a continuous, cheap archive of logs in S3.",kv:[["Pattern","log group → Firehose → S3",1]]},
+ {at:"xa",t:"Cross-account central logging",d:"To send to another account, that account creates a <b>destination</b> (a wrapper around its Kinesis stream or Firehose) with a resource policy that allows your account. Your subscription filter points at it. This is the classic “central logging account” design.",kv:[["Receiver creates","destination + policy",1]]},
+ {at:"sf",t:"🆕 How many filters",d:"Current docs: up to <b>5 subscription filters per log group</b> (older guides and the 2020 launch say 2). An <b>account-level subscription filter</b> (Jan 2024) can cover all log groups, one per Region. Subscriptions need the <b>Standard</b> log class.",kv:[["Per log group","5",1],["Account-level","1 per Region"]]},
+ {at:"exp",bad:true,t:"Export is not a subscription",d:"<code>CreateExportTask</code> is a one-off batch copy of a time range to S3, one task at a time. Exam rule: “real-time / streaming” → subscription filter; “occasional copy of old logs” → export.",kv:[["Real-time?","no",1]]}],
+ scope:"A subscription filter is attached to <b>one log group</b> (or, account-level, to <b>one account in one Region</b>). Its destination can be in <b>another account</b>.",
+ mn:"<b>“SUBWAY train from the LOG CABIN”</b>: a subway train (subscription filter) leaves the cabin the moment a log arrives and stops at LAMBDA, KINESIS and FIREHOSE stations (destinations), up to FIVE trains per cabin (5 per log group)."},
+
+{type:"stepper",nav:"Alarms",title:"CloudWatch alarms",sub:"Watch one metric, change state, take action.",
+ svg:{w:640,h:335,nodes:[{id:"met",x:10,y:20,w:170,h:50,t:"metric",s:"CPUUtilization"},{id:"al",x:230,y:20,w:180,h:50,t:"alarm",s:"> 80% for 3 of 3 × 5 min",k:"acc"},
+  {id:"ok",x:460,y:10,w:170,h:36,t:"OK",k:"ok"},{id:"alm",x:460,y:56,w:170,h:36,t:"ALARM",k:"bad"},{id:"ins",x:460,y:102,w:170,h:36,t:"INSUFFICIENT_DATA"},
+  {id:"sns",x:10,y:180,w:170,h:50,t:"SNS topic",s:"email · SMS · Lambda"},{id:"asg",x:230,y:180,w:180,h:50,t:"Auto Scaling policy",s:"add / remove instances"},{id:"ec2",x:460,y:180,w:170,h:50,t:"EC2 action",s:"stop · reboot · recover"},
+  {id:"comp",x:10,y:275,w:170,h:50,t:"composite alarm",s:"AND / OR of alarms",k:"teal"}],
+  wires:[["met","al","evaluates"],["al","ok"],["al","alm"],["al","ins"],["al","sns","action"],["al","asg"],["al","ec2"],["comp","sns","notifies"]]},
+ steps:[
+ {at:"met",t:"An alarm watches one metric",d:"A <b>CloudWatch alarm</b> watches <b>one metric</b> (or one metric math expression) and compares it with a <b>threshold</b>, like a health check with a rule: “CPU above 80%”.",kv:[["Watches","1 metric or expression",1]]},
+ {at:"al",t:"Period, evaluation periods, datapoints to alarm",d:"<b>Period</b> = how long each data point covers (e.g. 300 s). <b>Evaluation periods (N)</b> = how many recent periods to look at. <b>Datapoints to alarm (M)</b> = how many of those must breach. “3 out of 5” is <b>M of N</b>: one spike doesn't wake anyone.",kv:[["Period","e.g. 300 s"],["N","evaluation periods"],["M","datapoints to alarm",1]]},
+ {at:"ins",on:["ok","alm","ins"],t:"Three states",d:"<b>OK</b>: within threshold. <b>ALARM</b>: breaching. <b>INSUFFICIENT_DATA</b>: the alarm just started, the metric isn't arriving, or there isn't enough data. You choose how <b>missing data</b> counts: missing, notBreaching, breaching or ignore.",kv:[["States","OK · ALARM · INSUFFICIENT_DATA",1]]},
+ {at:"alm",t:"Actions fire on a state change",d:"Actions run when the state <b>changes</b> and stays changed for the evaluation periods, not every minute the alarm sits in ALARM. You can also set actions for the change back to OK.",kv:[["Triggers","state changes only",1]]},
+ {at:"sns",t:"Action 1: notify",d:"Send to an <b>SNS topic</b> (DEC bible): email, SMS, a Lambda function, an HTTPS webhook such as a chat channel.",kv:[["Target","SNS topic",1]]},
+ {at:"asg",t:"Action 2: scale",d:"Trigger an <b>Auto Scaling</b> step or simple scaling policy (ELB bible). Target tracking policies create and manage their own alarms.",kv:[["Target","scaling policy",1]]},
+ {at:"ec2",t:"Action 3: EC2 actions",d:"On a metric with an <code>InstanceId</code> dimension: <b>stop</b>, <b>terminate</b>, <b>reboot</b> or <b>recover</b> the instance. <b>Recover</b> (on a failed system status check) moves it to new hardware and keeps the <b>instance ID, private IPs, Elastic IP and metadata</b>. Instance store data is lost.",kv:[["Actions","stop · terminate · reboot · recover",1],["Recover keeps","ID, IPs, metadata"]]},
+ {at:"al",t:"High-resolution alarms",d:"On a high-resolution metric you can set a <b>high-resolution alarm</b> with a period of <b>10 or 30 seconds</b> (costs more). Otherwise the period is a multiple of 60 s. On EC2 basic monitoring, use a period of at least 300 s.",kv:[["High-res periods","10 s or 30 s",1]]},
+ {at:"comp",on:["comp","sns"],t:"Composite alarms",d:"A <b>composite alarm</b> watches <b>other alarms</b> with a rule like <code>ALARM(cpu) AND ALARM(errors)</code> (AND, OR, NOT). It cuts alarm noise: page once when the whole service is sick, not ten times. Its actions are notifications (SNS), a Lambda function, or Systems Manager OpsItems and incidents, not EC2 or Auto Scaling actions.",kv:[["Combines","other alarms",1],["Logic","AND · OR · NOT"]]}],
+ scope:"An alarm lives in <b>one Region</b> and watches a metric in that Region. EC2 actions act on the <b>one instance</b> named by the metric's InstanceId dimension.",
+ mn:"<b>“M of N ALARM CLOCK”</b>: an alarm clock rings only if M of the last N ticks are too loud (datapoints to alarm of evaluation periods); then it can SNEEZE (SNS), STRETCH the team (Auto Scaling) or REBOOT the server (EC2 action)."},
+
+{type:"lesson",nav:"Dashboards & more",title:"Dashboards, canaries and other CloudWatch add-ons",sub:"One screen, early warnings, container and browser views.",
+ steps:[
+ ["Context","Engineers want one screen for the whole system and warnings before users complain. CloudWatch has add-ons for both."],
+ ["Dashboards","<b>CloudWatch dashboards</b> are pages of graphs, numbers and alarm widgets you design. A dashboard is <b>global</b>: one dashboard can show metrics from <b>many Regions</b>, and from many accounts with cross-account observability."],
+ ["Cross-account observability","Link <b>source accounts</b> to a <b>monitoring account</b>. Engineers in the monitoring account see the source accounts' metrics, logs and traces without switching accounts."],
+ ["Synthetics canaries","<b>CloudWatch Synthetics canaries</b> are scripts (Node.js or Python, can drive a headless browser) that run on a <b>schedule</b> and call your API or click through your site, like a cron-run Playwright test. They find a broken login page <b>before</b> users do."],
+ ["Container Insights","<b>Container Insights</b> collects CPU, memory, network and restart metrics and logs from <b>Amazon ECS, Amazon EKS</b> and Kubernetes on EC2, per cluster, service, task and pod."],
+ ["RUM","<b>CloudWatch RUM</b> (real user monitoring) adds a small JavaScript snippet to your web app and reports real visitors' page load times and JavaScript errors."],
+ ["Two more","<b>Anomaly detection</b> learns a metric's normal band and alarms when it leaves the band. <b>AWS X-Ray</b> traces one request across services (distributed tracing)."]],
+ svg:{w:640,h:245,nodes:[{id:"r1",x:10,y:20,w:170,h:44,t:"us-east-1",s:"metrics"},{id:"r2",x:10,y:100,w:170,h:44,t:"eu-west-1",s:"metrics"},{id:"dash",x:240,y:55,w:170,h:50,t:"dashboard",s:"global, many Regions",k:"acc"},
+  {id:"can",x:460,y:20,w:170,h:50,t:"Synthetics canary",s:"scheduled script",k:"teal"},{id:"web",x:460,y:130,w:170,h:50,t:"your web app",s:"login, checkout"},{id:"rum",x:240,y:165,w:170,h:50,t:"RUM",s:"real users' browsers"},
+  {id:"ci",x:10,y:180,w:170,h:50,t:"Container Insights",s:"ECS · EKS clusters"}],
+  wires:[["r1","dash"],["r2","dash"],["can","web","tests"],["rum","web","snippet"],["ci","dash"]]},
+ scope:"Dashboards are <b>global</b> (not tied to a Region) and can mix Regions and accounts. Canaries, alarms and Container Insights metrics live in <b>one Region</b>.",
+ mn:"<b>“DASH-BOARD skateboard”</b>: a dashboard rides a skateboard across every Region (global, cross-Region), while CANARY birds (Synthetics) sing a test song on a timer (scheduled scripts)."},
+
+{type:"lesson",nav:"CloudTrail",title:"AWS CloudTrail: who did what",sub:"An audit log of every API call.",
+ steps:[
+ ["Context","Metrics say <i>how</i> things are running. Audits ask <i>who did what, when, and from where</i>. Every console click, CLI command and SDK call is an AWS API call."],
+ ["What","<b>AWS CloudTrail</b> records API calls as <b>events</b>: who (the IAM identity), what (the <code>eventName</code>, like <code>DeleteBucket</code>), when, source IP, request parameters, and whether it succeeded. Like an access log for AWS itself."],
+ ["Event history","CloudTrail is <b>on by default</b>. <b>Event history</b> shows the last <b>90 days</b> of <b>management events</b>, one Region at a time, at no charge. It can't be extended past 90 days."],
+ ["Management events","<b>Management events</b> are operations <b>on</b> resources (the control plane): CreateBucket, RunInstances, AttachRolePolicy, ConsoleLogin. Logged by default."],
+ ["Data events","<b>Data events</b> are operations on the <b>data inside</b> resources (the data plane): S3 GetObject and PutObject, Lambda Invoke, DynamoDB item reads and writes. Very high volume, so they are <b>off by default</b> and cost extra; you turn them on in a trail."],
+ ["Insights events","<b>CloudTrail Insights</b> learns your normal API call rate and error rate and records an <b>Insights event</b> when something is unusual, like a sudden burst of TerminateInstances. Off by default, extra cost."],
+ ["🆕 Network activity events","<b>Network activity events</b> (GA February 2025) record API calls that pass through a <b>VPC endpoint</b>, including ones the endpoint policy denied, for services such as S3, EC2, KMS and Secrets Manager. Useful for data-perimeter checks."],
+ ["Speed","Events usually arrive within about <b>5 minutes</b> of the call. CloudTrail is for audit and investigation, not for blocking calls."]],
+ svg:{w:640,h:275,nodes:[{id:"u",x:10,y:20,w:150,h:50,t:"user / role / app",s:"console · CLI · SDK"},{id:"api",x:210,y:20,w:170,h:50,t:"AWS API call",s:"DeleteBucket"},{id:"ct",x:440,y:20,w:190,h:50,t:"CloudTrail",s:"records an event",k:"teal"},
+  {id:"eh",x:440,y:130,w:190,h:50,t:"Event history",s:"90 days · mgmt only",k:"ok"},{id:"m",x:10,y:130,w:170,h:50,t:"management",s:"control plane · on"},{id:"d",x:10,y:210,w:170,h:50,t:"data events",s:"S3 objects · off",k:"acc"},{id:"i",x:210,y:210,w:170,h:50,t:"Insights events",s:"unusual rates · off"}],
+  wires:[["u","api"],["api","ct"],["ct","eh","free"],["m","ct"],["d","ct"],["i","ct"]]},
+ scope:"Event history is per <b>Region</b> and per <b>account</b>. Events from global services such as IAM are recorded in <b>us-east-1</b>.",
+ mn:"<b>“CLAWED TRAIL in the snow”</b>: every API call leaves a claw print (CloudTrail event), and the snow melts after NINETY days (90-day event history) unless you build a trail."},
+
+{type:"stepper",nav:"Trails",title:"Trails: keep events for years, everywhere",sub:"From event history to an organization-wide, tamper-evident record.",
+ svg:{w:640,h:265,nodes:[{id:"r1",x:10,y:20,w:160,h:44,t:"us-east-1",s:"API events"},{id:"r2",x:10,y:90,w:160,h:44,t:"eu-west-1",s:"API events"},{id:"org",x:10,y:180,w:160,h:50,t:"organization trail",s:"every member account",k:"teal"},
+  {id:"trail",x:230,y:80,w:180,h:50,t:"multi-Region trail",s:"one config, all Regions",k:"acc"},
+  {id:"s3",x:470,y:10,w:160,h:50,t:"S3 bucket",s:"logs + digest files"},{id:"cwl",x:470,y:90,w:160,h:50,t:"CloudWatch Logs",s:"filters + alarms"},{id:"eb",x:470,y:170,w:160,h:50,t:"EventBridge",s:"react to API calls"},
+  {id:"lake",x:230,y:200,w:180,h:50,t:"CloudTrail Lake",s:"SQL over events"}],
+  wires:[["r1","trail"],["r2","trail"],["org","trail","applies to"],["trail","s3"],["trail","cwl"],["trail","eb"],["trail","lake","or instead"]]},
+ steps:[
+ {at:"r1",on:["r1","r2"],t:"Event history isn't enough",d:"Event history keeps 90 days, one Region at a time, management events only. To keep events longer, record data or Insights events, or analyze them, create a <b>trail</b>.",kv:[["Event history","90 days · 1 Region",1]]},
+ {at:"trail",t:"A trail delivers log files to S3",d:"A <b>trail</b> is a configuration that delivers events as gzip JSON log files to an <b>S3 bucket</b>, about every 5 minutes. Keep them as long as you like (use S3 lifecycle to move old files to Glacier). Up to <b>5 trails per Region</b>.",kv:[["Destination","S3 bucket",1],["Trails per Region","5"]]},
+ {at:"trail",on:["r1","r2","trail"],t:"Multi-Region trail",d:"A <b>multi-Region trail</b> (the console default) records events from <b>every Region</b>, including Regions added later, into one bucket. A single-Region trail records just one Region.",kv:[["Covers","all Regions",1]]},
+ {at:"org",t:"Organization trail",d:"Created in the <b>management account</b> (or a delegated administrator) of AWS Organizations, an <b>organization trail</b> logs events for <b>every account</b> in the organization. Member accounts can see it but can't change or delete it. Send it to a bucket in a separate log-archive account.",kv:[["Covers","all accounts",1],["Members can delete?","no"]]},
+ {at:"s3",t:"Encryption and integrity",d:"Log files are encrypted by default (SSE-S3); you can choose <b>SSE-KMS</b>. Turn on <b>log file integrity validation</b>: CloudTrail hashes each file with <b>SHA-256</b> and, <b>every hour</b>, delivers a <b>digest file</b> signed with SHA-256 with RSA. The AWS CLI then proves whether any file was changed or deleted.",kv:[["Hash","SHA-256",1],["Digest file","every hour"]]},
+ {at:"cwl",t:"Alert on dangerous calls",d:"Also send the trail to <b>CloudWatch Logs</b>. Then a metric filter plus an alarm can alert on root logins, security group changes, IAM policy changes or someone stopping CloudTrail. (Events over 256 KB are not sent to CloudWatch Logs.)",kv:[["Pattern","trail → Logs → metric filter → alarm",1]]},
+ {at:"eb",t:"React in near real time",d:"<b>EventBridge</b> rules can match “AWS API Call via CloudTrail” events and start a Lambda function or notify SNS, for example to re-enable logging the moment someone calls <code>StopLogging</code>.",kv:[["Pattern","API call → rule → Lambda",1]]},
+ {at:"lake",t:"🆕 CloudTrail Lake",d:"<b>CloudTrail Lake</b> stores events in <b>event data stores</b> you query with SQL, kept up to 7 years or about 10 years depending on the pricing option. 🆕 It is <b>closed to new customers from May 31, 2026</b>; existing customers keep using it. The classic alternative: trail logs in S3 queried with <b>Amazon Athena</b> (SQL over files in S3).",kv:[["New customers","not after May 31, 2026",1],["Alternative","S3 + Athena"]]}],
+ scope:"A trail is <b>single-Region or multi-Region</b>, and <b>account-level or organization-level</b>. Its bucket can live in <b>another account</b> (a central log-archive account).",
+ mn:"<b>“FIVE TRAIL-RUNNERS and an HOURLY notary”</b>: five runners per Region (5 trails per Region) carry log bags to a BUCKET, and every HOUR a notary stamps a SHA seal (hourly digest file, SHA-256) so nobody can swap a bag."},
+
+{type:"lesson",nav:"AWS Config",title:"AWS Config: what changed, and is it allowed?",sub:"Configuration history plus compliance rules.",
+ steps:[
+ ["Context","CloudTrail says <i>who called what</i>. You also need <i>what does each resource look like now, how did it look last Tuesday</i>, and <i>does it follow our rules</i>."],
+ ["What","<b>AWS Config</b> records the <b>configuration</b> of your resources over time. Each recorded state of one resource is a <b>configuration item</b> (CI). It's like git history for infrastructure: diff a security group between two dates and see its related resources."],
+ ["Recorder","The <b>configuration recorder</b> chooses which resource types to record (all, or a list). The <b>delivery channel</b> sends history and snapshots to an <b>S3 bucket</b> and change notifications to an <b>SNS topic</b>. You pay per configuration item recorded and per rule evaluation."],
+ ["Rules","<b>Config rules</b> check resources and mark them <b>COMPLIANT</b> or <b>NON_COMPLIANT</b>. <b>AWS managed rules</b> are ready-made (e.g. <code>s3-bucket-public-read-prohibited</code>, <code>encrypted-volumes</code>, <code>restricted-ssh</code>). <b>Custom rules</b> use a Lambda function or Guard (a policy-as-code language)."],
+ ["Triggers","A rule runs on a <b>configuration change</b> (when a matching resource changes) or <b>periodically</b> (every 1, 3, 6, 12 or 24 hours)."],
+ ["Not preventive","Config <b>detects</b>; it doesn't <b>block</b>. The bad change happens first, then Config flags it. To prevent changes, use IAM policies and SCPs. To fix automatically, add remediation."],
+ ["Remediation","A rule can run <b>remediation</b> with an <b>SSM Automation runbook</b> (for example, turn on bucket encryption or remove an open port 22 rule), manually or automatically, with retries."],
+ ["Packs and aggregators","A <b>conformance pack</b> bundles many rules and remediations into one YAML template, deployable across an organization (e.g. a CIS or PCI pack). An <b>aggregator</b> collects config and compliance data from <b>many accounts and Regions</b> into one account for a single view. It only reads; it doesn't deploy rules."]],
+ svg:{w:640,h:305,nodes:[{id:"res",x:10,y:30,w:160,h:50,t:"security group",s:"port 22 opened"},{id:"rec",x:220,y:30,w:190,h:50,t:"configuration recorder",s:"records a CI",k:"teal"},
+  {id:"s3",x:470,y:10,w:160,h:44,t:"S3 bucket",s:"history, snapshots"},{id:"sns",x:470,y:70,w:160,h:44,t:"SNS topic",s:"change stream"},
+  {id:"rule",x:220,y:140,w:190,h:50,t:"Config rule",s:"restricted-ssh",k:"acc"},{id:"nc",x:470,y:140,w:160,h:50,t:"NON_COMPLIANT",k:"bad"},{id:"rem",x:220,y:240,w:190,h:50,t:"remediation",s:"SSM Automation runbook",k:"ok"}],
+  wires:[["res","rec","change"],["rec","s3"],["rec","sns"],["rec","rule","evaluate"],["rule","nc"],["nc","rem","fix"]]},
+ scope:"AWS Config is <b>Regional</b>: turn on a recorder in <b>each Region</b> of <b>each account</b> you want to record. Global resources such as IAM are recorded in <b>one</b> Region you pick. An aggregator gives a multi-account, multi-Region <b>read-only</b> view.",
+ mn:"<b>“CON-FIGURE SKATER photo album”</b>: a figure skater (Config) is photographed at every pose change (configuration item); a JUDGE (Config rule) raises a red card (NON_COMPLIANT) but can't stop the jump (not preventive); a COACH with a RUNBOOK (SSM Automation remediation) fixes the pose."},
+
+{type:"compare",nav:"Who/what/how",title:"CloudWatch vs CloudTrail vs Config",sub:"★ marks rows the exam loves.",cols:["CloudWatch","CloudTrail","AWS Config"],rows:[
+ ["Question it answers",1,"How is it performing? (metrics, logs)","Who did what, when? (API calls)","What does it look like now and before? Is it compliant?"],
+ ["Main data",0,"Metrics and log events","API events","Configuration items"],
+ ["On by default?",1,"AWS service metrics yes; detailed, custom and agent metrics no","Event history (90 days) yes; trails no","No: you start a recorder"],
+ ["Alerting",0,"Alarms → SNS, Auto Scaling, EC2 actions","Through CloudWatch Logs or EventBridge","Rule results → SNS or EventBridge"],
+ ["Automatic fix",1,"Alarm actions (EC2 recover, scaling)","EventBridge rule → Lambda","Remediation with SSM Automation"],
+ ["Scope",1,"Regional (dashboards are global)","Regional; multi-Region and organization trails","Regional; aggregator for many accounts and Regions"],
+ ["Exam phrase",1,"“CPU above 80%”, “memory metric”, “error count”","“Who deleted the bucket?”, “audit API calls”","“Track configuration changes”, “check compliance”"]]},
+
+{type:"lesson",nav:"VPC Flow Logs",title:"VPC Flow Logs",sub:"Which packets were accepted or rejected.",
+ steps:[
+ ["Context","Security groups and NACLs block traffic silently. When a connection fails, you need to see what happened to the packets."],
+ ["What","<b>VPC Flow Logs</b> record <b>IP traffic metadata</b>, not packet contents: source and destination IP and port, protocol, packets, bytes, start and end time, and <b>ACCEPT</b> or <b>REJECT</b>."],
+ ["Three levels","Create a flow log on a <b>VPC</b>, a <b>subnet</b> or one <b>ENI</b>. VPC and subnet levels cover every ENI inside, including the ENIs of load balancers, RDS, NAT gateways and Lambda functions in the VPC."],
+ ["Destinations","Publish to <b>CloudWatch Logs</b>, an <b>S3 bucket</b>, or <b>Amazon Data Firehose</b>. Query the S3 copies with Athena."],
+ ["Reading REJECT","Security groups are stateful; NACLs are stateless. If the inbound request shows <b>ACCEPT</b> but the response shows <b>REJECT</b>, the NACL's outbound rules dropped it."],
+ ["Interval","Records are grouped per <b>aggregation interval</b>: 10 minutes (default) or 1 minute. On Nitro instances it's always 1 minute or less."],
+ ["Not logged","Not captured: traffic to the <b>Amazon DNS server</b>, instance metadata at <code>169.254.169.254</code>, Amazon Time Sync at <code>169.254.169.123</code>, <b>DHCP</b>, Windows license activation, the reserved IP of the default VPC router, ARP, and mirrored source traffic."],
+ ["Rules","You can't change a flow log after you create it: delete it and create a new one. You can't create one for a peered VPC owned by another account. Flow logs don't slow the network."]],
+ svg:{w:640,h:250,zones:[[10,10,400,230,"VPC (level 1)"],[30,50,365,165,"subnet (level 2)"]],nodes:[{id:"eni",x:50,y:100,w:160,h:50,t:"ENI (level 3)",s:"one network card"},{id:"sg",x:240,y:100,w:130,h:50,t:"SG / NACL",s:"ACCEPT / REJECT",k:"acc"},
+  {id:"cwl",x:460,y:10,w:170,h:44,t:"CloudWatch Logs"},{id:"s3",x:460,y:95,w:170,h:44,t:"S3 bucket",s:"query with Athena"},{id:"fh",x:460,y:180,w:170,h:44,t:"Data Firehose",s:"stream onward"}],
+  wires:[["eni","sg","traffic"],["sg","cwl"],["sg","s3"],["sg","fh"]]},
+ scope:"A flow log attaches to <b>one VPC, one subnet or one ENI</b> in one Region, and logs traffic for <b>every ENI</b> under that level.",
+ mn:"<b>“FLOE LOGS on the river”</b>: ice floes (flow logs) drift past carrying only an address label (metadata, no contents), stamped ACCEPT or REJECT, while the DNS ducks, META gulls (169.254.169.254) and DHCP fish swim under the ice unseen (not logged)."},
+
+{type:"lesson",nav:"Systems Manager",title:"AWS Systems Manager",sub:"A toolbox for running fleets of servers.",
+ steps:[
+ ["Context","SSH-ing into 500 servers one by one is slow and risky. <b>AWS Systems Manager</b> (SSM) is a toolbox to operate a whole fleet from one place."],
+ ["Requirements","Each <b>managed node</b> (EC2 instance or on-premises server) runs the <b>SSM Agent</b> (preinstalled on many AWS AMIs), has an IAM role with <code>AmazonSSMManagedInstanceCore</code>, and can reach the Systems Manager endpoints on <b>HTTPS 443</b> (through the internet, a NAT gateway, or VPC interface endpoints)."],
+ ["Session Manager","<b>Session Manager</b> opens a shell in the browser or CLI with <b>no inbound ports, no SSH keys and no bastion host</b>. IAM controls who may connect. Sessions can be logged to S3 or CloudWatch Logs and are recorded in CloudTrail."],
+ ["Run Command","<b>Run Command</b> runs a script or command on many nodes at once (picked by tag), with rate control and output to S3 or CloudWatch Logs. Like a fleet-wide shell command without SSH."],
+ ["Patch Manager","<b>Patch Manager</b> scans and installs OS patches using <b>patch baselines</b> (which patches are approved) and <b>maintenance windows</b> (when it may run)."],
+ ["Automation","<b>Automation</b> runs multi-step <b>runbooks</b> (documents) for routine tasks: restart an instance, create an AMI, fix a bucket. AWS Config remediation and EventBridge rules can start them."],
+ ["The rest","<b>Parameter Store</b>: configuration and secrets (SEC bible). <b>Fleet Manager</b>: a console UI to view and manage nodes (files, users, performance). <b>OpsCenter</b>: a queue of <b>OpsItems</b> (operational issues raised by CloudWatch alarms, EventBridge or Config) with runbooks to fix them. <b>State Manager</b> keeps a setting applied; <b>Inventory</b> lists installed software."]],
+ svg:{w:640,h:275,nodes:[{id:"user",x:10,y:20,w:150,h:50,t:"admin",s:"console / CLI"},{id:"ssm",x:210,y:20,w:200,h:50,t:"Systems Manager",s:"Session · Run · Patch",k:"teal"},{id:"ep",x:460,y:20,w:170,h:50,t:"SSM endpoints",s:"HTTPS 443 outbound"},
+  {id:"n1",x:460,y:150,w:170,h:50,t:"managed node",s:"EC2 or on-prem + agent",k:"acc"},{id:"auto",x:210,y:120,w:200,h:50,t:"Automation runbook",s:"Config, EventBridge"},{id:"ops",x:210,y:210,w:200,h:50,t:"OpsCenter",s:"OpsItems to fix"}],
+  wires:[["user","ssm"],["ssm","ep"],["n1","ep","agent polls"],["auto","n1","acts on"],["ops","auto","runs"]]},
+ scope:"Systems Manager is <b>Regional</b>: a node is managed in the Region it registers with. Session Manager needs <b>no inbound</b> security group rule; the agent connects <b>outbound</b> on port 443.",
+ mn:"<b>“SISTER MANAGER and the SESSION MANATEE”</b>: the sister manager (Systems Manager) talks to servers through a friendly manatee (Session Manager) that needs no open door (no inbound ports, no SSH keys), while a PATCH PIRATE (Patch Manager) patches them in the maintenance window."},
+
+{type:"lesson",nav:"Automated response",title:"AWS Health and EventBridge responses",sub:"When X happens, run Y, with no human.",
+ steps:[
+ ["Context","Monitoring tools notice things. Better still is an <b>automatic response</b>: when X happens, run Y, like a webhook that triggers a deploy."],
+ ["EventBridge recap","<b>Amazon EventBridge</b> (DEC bible) receives events from AWS services on the default event bus. A <b>rule</b> matches an event pattern and sends the event to targets: Lambda, SNS, SQS, Step Functions, SSM Automation and more."],
+ ["Events to know","Exam favourites: CloudWatch <b>alarm state changes</b>, <b>AWS API Call via CloudTrail</b> (e.g. someone called <code>StopLogging</code>), <b>Config rule compliance changes</b>, <b>EC2 instance state changes</b>, <b>AWS Health</b> events, GuardDuty findings and AWS Backup job states."],
+ ["AWS Health Dashboard","The <b>AWS Health Dashboard</b> shows public service status and, in your account view, events that affect <i>your</i> resources, such as a scheduled EC2 retirement or RDS maintenance. Health events also go to EventBridge."],
+ ["Example","Rule “EC2 instance scheduled for retirement” (an AWS Health event) → Lambda that stops and starts the EBS-backed instance so it moves to healthy hardware → SNS email to the team."],
+ ["Example 2","Rule “Config rule went NON_COMPLIANT for a public bucket” → SSM Automation runbook that turns on Block Public Access."]],
+ svg:{w:640,h:250,nodes:[{id:"a",x:10,y:10,w:170,h:44,t:"CloudWatch alarm",s:"state change"},{id:"b",x:10,y:70,w:170,h:44,t:"CloudTrail API call",s:"e.g. StopLogging"},{id:"c",x:10,y:130,w:170,h:44,t:"Config compliance",s:"NON_COMPLIANT"},{id:"d",x:10,y:190,w:170,h:44,t:"AWS Health",s:"EC2 retirement"},
+  {id:"bus",x:240,y:95,w:170,h:50,t:"EventBridge rule",s:"event pattern match",k:"acc"},
+  {id:"l",x:470,y:30,w:160,h:44,t:"Lambda",s:"auto-fix code"},{id:"s",x:470,y:100,w:160,h:44,t:"SNS",s:"page the team"},{id:"au",x:470,y:170,w:160,h:44,t:"SSM Automation",s:"runbook",k:"ok"}],
+  wires:[["a","bus"],["b","bus"],["c","bus"],["d","bus"],["bus","l"],["bus","s"],["bus","au"]]},
+ scope:"EventBridge rules on the default event bus are <b>Regional</b>: a rule sees events from services in <b>its own Region</b>. The AWS Health Dashboard is per <b>account</b> (and can be viewed organization-wide).",
+ mn:"<b>“BRIDGE TROLL with a stethoscope”</b>: the bridge troll (EventBridge) listens to the HEALTH doctor's pager (AWS Health events) and to alarm bells, then shoves a LAMBDA, a SNEEZE (SNS) or a robot RUNBOOK across the bridge (targets)."},
+
+{type:"lesson",nav:"AWS Backup",title:"AWS Backup",sub:"One policy engine for backups across services and accounts.",
+ steps:[
+ ["Context","Each service has its own backup feature: EBS snapshots, RDS automated backups, DynamoDB PITR, EFS backups. Managing them one by one across 50 accounts doesn't scale, and auditors want one report."],
+ ["What","<b>AWS Backup</b> is one central, policy-driven service to schedule, keep, copy, restore and audit backups across many AWS services. Like one cron job plus retention policy for all your data stores."],
+ ["Backup plan","A <b>backup plan</b> holds rules: <b>frequency</b> (e.g. hourly, daily, weekly, monthly, or a cron expression), a <b>backup window</b>, a <b>lifecycle</b> (move to cold storage after N days, delete after M days), the destination vault, and optional <b>copies</b>. You assign resources by <b>tag</b> (e.g. <code>backup=daily</code>) or by ID."],
+ ["Vault","A <b>backup vault</b> is a container for <b>recovery points</b> (the backups), encrypted with a KMS key and protected by an access policy."],
+ ["Copies","Copy recovery points to a vault in <b>another Region</b> (for DR) and/or <b>another account</b> (protects against a compromised account). Cross-account copy works inside AWS Organizations."],
+ ["Supported services","Among others: EC2 (saved as AMIs), EBS, S3, RDS, Aurora, DynamoDB, DocumentDB, Neptune, EFS, FSx, Storage Gateway volumes, Redshift, EKS, and VMware virtual machines."],
+ ["Continuous backup","For RDS, Aurora and S3, <b>continuous backup</b> allows <b>point-in-time restore</b> to any second within the last <b>35 days</b>."],
+ ["Org-wide","<b>Backup policies</b> in AWS Organizations push backup plans to every account in an OU, so new accounts are protected automatically. <b>AWS Backup Audit Manager</b> reports compliance; <b>restore testing</b> restores backups on a schedule to prove they work."]],
+ svg:{w:640,h:315,nodes:[{id:"res",x:10,y:30,w:170,h:50,t:"tagged resources",s:"backup=daily"},{id:"plan",x:230,y:30,w:180,h:50,t:"backup plan",s:"daily, keep 35 days",k:"acc"},{id:"vault",x:460,y:30,w:170,h:50,t:"backup vault",s:"Region A · KMS",k:"teal"},
+  {id:"xr",x:460,y:130,w:170,h:50,t:"vault Region B",s:"cross-Region copy"},{id:"xa",x:460,y:250,w:170,h:50,t:"vault, other acct",s:"cross-account copy"},{id:"org",x:230,y:180,w:180,h:50,t:"backup policy",s:"from Organizations"}],
+  wires:[["plan","res","selects"],["plan","vault","stores"],["vault","xr","copy"],["plan","xa","copy"],["org","plan","pushes"]]},
+ scope:"A backup vault and its recovery points are <b>Regional</b> and belong to <b>one account</b>. Backup plans are Regional too. A copy in another Region or account is a separate recovery point that lives there.",
+ mn:"<b>“BACKPACK with a timetable”</b>: a BACKPACK (AWS Backup) follows a TIMETABLE (backup plan), drops copies in a VAULT, and mails spares to another CITY (cross-Region copy) and another HOUSE (cross-account copy)."},
+
+{type:"lesson",nav:"Vault Lock",title:"Vault Lock and logically air-gapped vaults",sub:"Backups that nobody can delete early, not even root.",
+ steps:[
+ ["Context","Ransomware, or an attacker with admin rights, deletes your backups first. You need backups that <b>nobody</b> can delete before their time, not even the root user."],
+ ["What","<b>AWS Backup Vault Lock</b> makes a vault <b>WORM</b> (write once, read many): recovery points can't be deleted, and their lifecycle can't be changed, until retention ends. Optional minimum and maximum retention apply to new backups."],
+ ["Governance mode","<b>Governance mode</b>: users with the right IAM permissions can still remove the lock. Good for testing and internal controls."],
+ ["Compliance mode","<b>Compliance mode</b>: after a <b>grace time</b> (cooling-off period) of <b>at least 3 days (72 hours)</b>, the lock is immutable: no user, not root and not AWS can remove it while the vault holds recovery points. During the grace time you can still change or delete the lock."],
+ ["Don't confuse","<b>S3 Glacier Vault Lock</b> (S3S bible) locks a Glacier vault's policy. Same idea, different service."],
+ ["🆕 Logically air-gapped vault","A <b>logically air-gapped vault</b> (GA August 2024) is a special vault that is <b>always</b> locked in compliance mode, stores its backups in an account owned by AWS Backup, and can be <b>shared with other accounts through AWS RAM</b> (Resource Access Manager, AWS's service for sharing resources between accounts), so another account can restore quickly."],
+ ["🆕 Newer options","<b>Multi-party approval</b> (June 2025): a team of approvers can give a recovery account access to the vault even if the owning account is locked out or closed. Since November 2025 a logically air-gapped vault can be the <b>primary</b> backup target, not only a copy destination."]],
+ svg:{w:640,h:210,nodes:[{id:"adm",x:10,y:30,w:170,h:50,t:"admin or root",s:"tries to delete",k:"bad"},{id:"vl",x:230,y:30,w:180,h:50,t:"Vault Lock",s:"blocks early delete",k:"acc"},{id:"ram",x:460,y:30,w:170,h:50,t:"other account",s:"restore via RAM / MPA"},
+  {id:"gov",x:10,y:140,w:190,h:50,t:"governance mode",s:"IAM admins can unlock"},{id:"comp",x:230,y:140,w:180,h:50,t:"compliance mode",s:"immutable after ≥ 3 days",k:"ok"},{id:"lag",x:460,y:140,w:170,h:50,t:"air-gapped vault",s:"always compliance",k:"teal"}],
+  wires:[["adm","vl","delete?","bad"],["vl","gov"],["vl","comp"],["comp","lag","built in"],["ram","lag","shared to"]]},
+ scope:"Vault Lock is set on <b>one backup vault</b> (Regional, one account). A logically air-gapped vault is also Regional, but its backups can be <b>restored from other accounts</b> it is shared with.",
+ mn:"<b>“GOVERNOR vs COMPLY-ANTS”</b>: the GOVERNOR (governance mode) can still unlock the vault with his IAM key, but the COMPLY-ANTS (compliance mode) wait THREE days (72-hour grace time) and then cement the door shut, even against the ROOSTER (root user)."},
+
+{type:"lesson",nav:"RPO & RTO",title:"RPO and RTO",sub:"The two numbers every DR plan starts with.",
+ steps:[
+ ["Context","Before picking any DR design, get two numbers from the business, not from the engineers."],
+ ["RPO","<b>RPO (Recovery Point Objective)</b>: the most <b>data loss</b> you can accept, measured in time. RPO 1 hour = after a disaster you may lose up to the last hour of writes. It depends on <b>how often you back up or replicate</b>."],
+ ["RTO","<b>RTO (Recovery Time Objective)</b>: the most <b>downtime</b> you can accept, from the disaster until the service works again. It depends on <b>how much is already running</b> in the recovery site."],
+ ["Direction","On a timeline: last good copy ← RPO → disaster ← RTO → back online. RPO looks <b>backward</b> from the disaster; RTO looks <b>forward</b>."],
+ ["Web dev picture","RPO = how old your last pushed commit is when your laptop dies. RTO = how long until you're coding again on a new laptop."],
+ ["Cost","Smaller RPO and RTO cost more: more frequent copies, more standby servers. Pick the <b>cheapest strategy that meets both numbers</b>."],
+ ["HA vs DR","<b>High availability</b> (Multi-AZ, Auto Scaling across AZs) survives losing a server or an AZ. <b>Disaster recovery</b> covers losing a Region, or bad data (deletes, ransomware), which replication would copy too."]],
+ svg:{w:640,h:220,nodes:[{id:"bk",x:10,y:60,w:150,h:50,t:"last good copy",s:"backup / replica",k:"teal"},{id:"dis",x:245,y:60,w:150,h:50,t:"DISASTER",k:"bad"},{id:"up",x:480,y:60,w:150,h:50,t:"service back",s:"recovered",k:"ok"},
+  {id:"rpo",x:60,y:160,w:250,h:44,t:"RPO looks backward",k:"acc"},{id:"rto",x:330,y:160,w:250,h:44,t:"RTO looks forward",k:"acc"}],
+  wires:[["bk","dis","RPO = data lost"],["dis","up","RTO = downtime"]]},
+ scope:"RPO and RTO are set <b>per workload</b> (per application), not per account or per Region.",
+ mn:"<b>“REPO and RE-TOW”</b>: your REPO (RPO) shows how old the last commit is (data lost, looking backward); the RE-TOW truck (RTO) shows how long until your car is back on the road (downtime, looking forward)."},
+
+{type:"stepper",nav:"DR strategies",title:"The four DR strategies",sub:"From cheap and slow to costly and instant.",
+ svg:{w:640,h:310,nodes:[{id:"br",x:10,y:20,w:300,h:50,t:"1 Backup & restore",s:"RPO/RTO: hours · $"},{id:"pl",x:10,y:95,w:300,h:50,t:"2 Pilot light",s:"RPO/RTO: tens of minutes · $$"},{id:"ws",x:10,y:170,w:300,h:50,t:"3 Warm standby",s:"RPO/RTO: minutes · $$$",k:"acc"},{id:"aa",x:10,y:245,w:300,h:50,t:"4 Multi-site active/active",s:"RPO/RTO: near zero · $$$$",k:"ok"},
+  {id:"r1",x:380,y:20,w:250,h:50,t:"DR Region: backups only",s:"rebuild with IaC"},{id:"r2",x:380,y:95,w:250,h:50,t:"DR Region: data live",s:"app servers off"},{id:"r3",x:380,y:170,w:250,h:50,t:"DR Region: small copy",s:"running, takes traffic"},{id:"r4",x:380,y:245,w:250,h:50,t:"both Regions: full size",s:"serving users now"}],
+  wires:[["br","r1"],["pl","r2"],["ws","r3"],["aa","r4"],["br","pl"],["pl","ws"],["ws","aa"]]},
+ steps:[
+ {at:"br",on:["br","r1"],t:"1. Backup and restore",d:"Backups are copied to the DR Region: AWS Backup cross-Region copies, EBS snapshot and AMI copies, RDS snapshot copies, S3 replication. In a disaster you <b>redeploy the infrastructure with IaC</b> (AWS CloudFormation templates) and <b>restore the data</b>. Cheapest and slowest: <b>hours</b>.",kv:[["RPO/RTO","hours",1],["Runs in DR","nothing but backups"]]},
+ {at:"pl",on:["pl","r2"],t:"2. Pilot light",d:"The <b>data is live</b> in the DR Region through continuous replication: RDS cross-Region read replica, Aurora Global Database, DynamoDB global tables, S3 replication. Core infrastructure exists but <b>app servers are switched off</b> (AMIs ready, Auto Scaling group at 0). Failover = start servers, scale out, promote the database, switch DNS: <b>tens of minutes</b>.",kv:[["RPO/RTO","tens of minutes",1],["Runs in DR","data stores only"]]},
+ {at:"ws",on:["ws","r3"],t:"3. Warm standby",d:"A <b>scaled-down but fully working</b> copy runs all the time. It can take traffic <b>immediately</b> at reduced capacity. Failover = scale up with Auto Scaling, promote the database, switch DNS: <b>minutes</b>. Pilot light can't serve a request until you start servers; warm standby can.",kv:[["RPO/RTO","minutes",1],["Runs in DR","everything, smaller"]]},
+ {at:"aa",on:["aa","r4"],t:"4. Multi-site active/active",d:"The full workload runs in <b>two or more Regions</b>, all serving users (Route 53 latency or weighted routing, or Global Accelerator). Losing a Region just shifts traffic: <b>near-zero</b> RTO and RPO. The most expensive and complex. A variant, <b>hot standby</b>, is full size but passive.",kv:[["RPO/RTO","near zero",1],["Runs in DR","full size, live"]]},
+ {at:"r3",t:"Switching traffic",d:"Use <b>Route 53 failover routing</b> with health checks, or <b>Amazon Application Recovery Controller (ARC)</b> routing controls for a manual, reliable switch (both in the EDGE bible). <b>Global Accelerator</b> can also shift traffic between Regions.",kv:[["DNS switch","Route 53 failover / ARC",1]]},
+ {at:"aa",bad:true,t:"Replication copies mistakes too",d:"If someone deletes a table or ransomware encrypts data, replication copies the damage within seconds. <b>Every</b> strategy still needs <b>point-in-time backups</b> (AWS Backup, PITR, S3 versioning).",kv:[["Always also need","point-in-time backups",1]]}],
+ scope:"Each strategy spans <b>two or more Regions</b>: a primary and a recovery Region. AWS recommends a <b>separate account</b> for the recovery Region for the strongest isolation.",
+ mn:"<b>“BACKPACK, PILOT LIGHT, WARM ENGINE, TWIN CITIES”</b>: a BACKPACK of copies (backup and restore, hours), a furnace PILOT LIGHT with only the gas line live (data live, servers off, tens of minutes), a small car with a WARM ENGINE idling (scaled-down copy, minutes), and TWIN CITIES both open to visitors (active/active, near zero)."},
+
+{type:"lesson",nav:"Elastic DR",title:"AWS Elastic Disaster Recovery (DRS)",sub:"Pilot light for whole servers, as a service.",
+ steps:[
+ ["Context","Pilot light for whole servers, including on-premises VMs or servers in another cloud, is hard to build yourself: copy every disk, convert it to EC2, keep costs low while idle."],
+ ["What","<b>AWS Elastic Disaster Recovery</b> (AWS DRS) continuously replicates <b>source servers</b> (on-premises, another cloud, or EC2 in another Region) into AWS using <b>block-level replication</b> from an agent on each server."],
+ ["Staging area","Data lands in a <b>low-cost staging area subnet</b> in your account: small replication servers plus cheap EBS volumes. No full-size servers run until you need them."],
+ ["Recovery","In a disaster or a <b>drill</b>, launch <b>recovery instances</b> on EC2 <b>within minutes</b>, from the latest state or an earlier <b>point in time</b> (for example, before ransomware hit). DRS converts the servers to boot natively on AWS."],
+ ["Targets","AWS states <b>RPO of seconds</b> and <b>RTO of minutes</b>."],
+ ["Failback","When the original site is fixed, replicate back and <b>fail back</b> whenever you're ready. Drills don't disrupt the source servers."],
+ ["Fit","DRS is the pilot light strategy as a service, for servers. It replaced CloudEndure Disaster Recovery. Managed databases like RDS use their own replication instead."]],
+ svg:{w:640,h:300,zones:[[10,10,200,200,"source site"],[260,10,370,280,"AWS Region (your account)"]],nodes:[{id:"src",x:30,y:60,w:160,h:50,t:"source server",s:"agent: block-level"},
+  {id:"stg",x:290,y:50,w:200,h:50,t:"staging area subnet",s:"small servers + cheap EBS",k:"teal"},{id:"rec",x:290,y:180,w:200,h:50,t:"recovery instances",s:"launch in minutes",k:"ok"}],
+  wires:[["src","stg","continuous"],["stg","rec","launch"],["rec","src","failback"]]},
+ scope:"Replication goes into a <b>staging area subnet</b> in <b>one target Region</b> of your account. Recovery instances launch into the VPC and subnets you choose in that Region.",
+ mn:"<b>“ELASTIC DRESS rehearsal”</b>: each server keeps a stretchy DRESS (Elastic Disaster Recovery) copied stitch by stitch (block-level replication) in a cheap backstage closet (staging area), and in a fire it's on stage in MINUTES (RTO) missing only SECONDS of the show (RPO)."},
+
+{type:"compare",nav:"DR compared",title:"DR options side by side",sub:"★ marks rows the exam loves.",cols:["RPO / RTO","What runs in the DR Region","Typical AWS pieces"],rows:[
+ ["Backup & restore",1,"Hours","Nothing but backups","AWS Backup copies, AMI and snapshot copies, S3 replication, CloudFormation"],
+ ["Pilot light",1,"Tens of minutes","Data stores live; app servers off","RDS cross-Region replica, Aurora Global Database, DynamoDB global tables, AMIs, Auto Scaling group at 0"],
+ ["Warm standby",1,"Minutes","Small but working copy","All of the above + a running, scaled-down Auto Scaling group + Route 53 failover"],
+ ["Multi-site active/active",1,"Near zero","Full size, serving users","Aurora Global Database or DynamoDB global tables, Route 53 latency/weighted, Global Accelerator"],
+ ["Elastic Disaster Recovery",0,"Seconds / minutes","Staging area only","Agent + staging subnet + recovery instances on demand"],
+ ["Bad data (deletes, ransomware)",1,"A point in time","Backups in every strategy","AWS Backup, PITR, S3 versioning, Vault Lock"]]},
+
+{type:"tree",nav:"Which tool?",title:"Pick the right tool",sub:"Answer the questions; get the tool with the reason.",root:{q:"What do you need?",opts:[
+ ["See or alert on performance",{q:"What kind of data?",opts:[["CPU, requests or latency of AWS resources",{a:"CloudWatch metrics + alarms",why:"AWS services publish metrics for free; alarms act through SNS, Auto Scaling or EC2 actions."}],["Memory or disk space on EC2 or on-prem",{a:"The unified CloudWatch agent",why:"The hypervisor can't see inside the OS."}],["Text logs and error counts",{a:"CloudWatch Logs + metric filter + alarm",why:"The metric filter counts matching lines into a metric you can alarm on."}],["Is the website working for users?",{a:"CloudWatch Synthetics canary",why:"A scheduled script tests the site before users notice a problem."}]]}],
+ ["Know who did something",{q:"How far back, how wide?",opts:[["Who deleted it, in the last 90 days",{a:"CloudTrail event history",why:"Free, on by default, management events, 90 days, per Region."}],["Keep every call for years, all Regions and accounts",{a:"Multi-Region organization trail to S3 with integrity validation",why:"One trail covers every account and Region; hourly digest files prove nothing was changed."}],["Who read objects in a bucket",{a:"CloudTrail data events",why:"Object-level calls are data events, off by default."}]]}],
+ ["Know what changed and whether it's allowed",{a:"AWS Config (rules, conformance packs, aggregator)",why:"Records configuration history and evaluates rules; remediation runs SSM Automation."}],
+ ["Find out why network traffic is blocked",{a:"VPC Flow Logs",why:"ACCEPT/REJECT records per ENI show whether a security group or NACL dropped traffic."}],
+ ["Protect and recover data",{q:"Which need?",opts:[["Central backups across services and accounts",{a:"AWS Backup with Organizations backup policies",why:"One policy engine for many services and accounts."}],["Backups nobody can delete, even root",{a:"Backup Vault Lock in compliance mode (or a logically air-gapped vault)",why:"Immutable after the grace time of at least 3 days."}],["Recover whole servers to AWS, RPO of seconds",{a:"AWS Elastic Disaster Recovery",why:"Block-level replication into a cheap staging area; launch in minutes."}]]}]]}},
+
+{type:"numbers",nav:"The numbers",title:"The numbers wall",sub:"Guess, then tap to flip.",cards:[
+ ["5","min","EC2 basic monitoring","Free EC2 metrics every 5 minutes.","Detailed monitoring: every 1 minute, paid."],
+ ["1","min","EC2 detailed monitoring","Paid. Alarms and Auto Scaling react faster.",""],
+ ["1","second","High-resolution metrics","Custom metrics only. Read at 1, 5, 10 or 30 s.","High-resolution alarms: 10 or 30 s periods."],
+ ["15","months","Metric retention","1-hour data kept 455 days.","Under 60 s: 3 h · 1-minute: 15 days · 5-minute: 63 days."],
+ ["30","dimensions","Dimensions per metric","Each unique combination is a separate metric.","Metrics are Regional."],
+ ["Never","expire","Default log retention","Set per log group, from 1 day to 10 years.",""],
+ ["100","filters","Metric filters per log group","They count matching new log events into a metric.",""],
+ ["5","filters","Subscription filters per log group","🆕 Current docs say 5 (older guides say 2).","Plus 1 account-level filter per Region."],
+ ["1","task","Active log export tasks","Per account. Export to S3 is batch, not real-time.",""],
+ ["90","days","CloudTrail event history","Management events only, per Region, free.",""],
+ ["5","trails","Trails per Region","Can't be increased.",""],
+ ["1","hour","CloudTrail digest files","Integrity validation: SHA-256 hashes, signed with RSA.",""],
+ ["7 / 10","years","CloudTrail Lake retention","About 7 or 10 years, by pricing option.","🆕 Closed to new customers from May 31, 2026."],
+ ["10","min","Flow log default interval","Or 1 minute. Nitro instances: always 1 minute or less.",""],
+ ["3","days","Compliance-mode grace time","At least 72 hours; then the lock is immutable.",""],
+ ["35","days","AWS Backup continuous backup","Point-in-time restore for RDS, Aurora and S3.",""],
+ ["Seconds","RPO","Elastic Disaster Recovery","AWS's stated targets: RPO seconds, RTO minutes.",""]]},
+
+{type:"deep",nav:"Nano facts",title:"Nano facts",sub:"Every small rule, grouped. Open what you need.",groups:[
+ {h:"CloudWatch metrics & alarms",items:["Default EC2 metrics include CPUUtilization, NetworkIn/Out, DiskRead/Write (instance store) and StatusCheckFailed (system and instance).","Memory, disk space used and swap need the unified CloudWatch agent (CWAgent namespace).","Metric math combines metrics in a formula (e.g. errors ÷ requests × 100).","A statistic set sends pre-aggregated Min, Max, Sum and SampleCount in one call to save API costs.","Metric streams send metrics continuously to Amazon Data Firehose (for S3 or a third-party tool).","Missing data treatment: missing, notBreaching, breaching or ignore.","CloudWatch doesn't aggregate across Regions on its own; use metric math or a cross-Region dashboard."]},
+ {h:"CloudWatch Logs",items:["Log events older than 14 days or more than 2 hours in the future are rejected.","Log groups can't be renamed.","Live Tail streams new log events to your console in real time for troubleshooting.","Infrequent Access log class: cheaper storage, fewer features (no subscription filters).","Log data deleted by retention may take up to 72 hours to actually disappear.","Subscription delivery is at least once: duplicates can occur."]},
+ {h:"CloudTrail",items:["Management events are on by default; data, Insights and network activity events are off by default and cost extra.","Read-only vs write-only filtering: a trail can log only write management events to save money.","Log files are encrypted with SSE-S3 by default; choose SSE-KMS for your own key.","Protect the log bucket: separate log-archive account, MFA delete or S3 Object Lock, bucket policy denying deletes.","Events over 256 KB are not sent to CloudWatch Logs or EventBridge.","Use Amazon Athena to query trail logs stored in S3."]},
+ {h:"AWS Config",items:["Periodic rule frequencies: 1, 3, 6, 12 or 24 hours.","Advanced queries: SQL-like queries over the current configuration of your resources.","Config rules can also run in proactive mode for some resource types, checking a template before deployment; the default is detective.","Conformance packs deploy as a single entity; organization conformance packs reach every account.","Aggregators collect data only; they don't deploy rules."]},
+ {h:"Flow Logs & Systems Manager",items:["Flow log record fields include srcaddr, dstaddr, srcport, dstport, protocol, packets, bytes, action (ACCEPT/REJECT) and log-status.","Flow logs can include custom fields such as vpc-id, subnet-id, pkt-srcaddr and tcp-flags.","Session Manager can do port forwarding and works with private instances through VPC interface endpoints (ssm, ssmmessages, ec2messages).","Run Command, Patch Manager and Automation all use SSM documents.","Systems Manager Distributor installs software packages across a fleet."]},
+ {h:"Backup & DR",items:["AWS Backup can't restore automatically on a schedule except through restore testing; you start restores yourself.","Cold storage tiering: backups that move to cold storage must stay there at least 90 days.","AWS Backup for EC2 also saves instance type, VPC, security groups and IAM role (used when restoring in the same Region).","Aurora Global Database: up to 5 secondary Regions, typical replication under 1 second, promote a secondary in under a minute.","DynamoDB global tables: multi-Region, multi-writer, last writer wins.","Route 53 failover routing and ARC routing controls are covered in the EDGE bible.","Use IaC (CloudFormation, CDK) so the DR Region can be built the same way every time; StackSets deploy across accounts and Regions."]}]},
+
+{type:"traps",nav:"Trap cards",title:"Trap cards",sub:"Decide true or false, then tap.",cards:[
+ ["Metrics","CloudWatch shows EC2 memory utilization by default.","<b>False.</b> The hypervisor can't see memory. Install the unified CloudWatch agent."],
+ ["Metrics","Basic EC2 monitoring sends data every 1 minute.","<b>False.</b> Basic is every 5 minutes; detailed (paid) is every 1 minute."],
+ ["Metrics","High-resolution (1-second) data is available for default EC2 metrics.","<b>False.</b> High resolution is for custom metrics only."],
+ ["Logs","CloudWatch Logs deletes logs after 30 days by default.","<b>False.</b> The default retention is Never expire."],
+ ["Logs","Exporting a log group to S3 gives a real-time feed.","<b>False.</b> Export is a batch job. Use a subscription filter (e.g. to Firehose) for near real-time."],
+ ["Alarms","An alarm runs its action every minute while it stays in ALARM.","<b>False.</b> Actions run on state changes."],
+ ["Alarms","The EC2 recover action keeps the instance ID and private IP addresses.","<b>True.</b> Recover moves the instance to new hardware and keeps its ID, IPs and metadata."],
+ ["CloudTrail","CloudTrail must be turned on before it records anything.","<b>False.</b> Event history (90 days of management events) is on by default."],
+ ["CloudTrail","S3 GetObject calls appear in CloudTrail by default.","<b>False.</b> Those are data events, off by default; enable them on a trail."],
+ ["CloudTrail","Member accounts can delete an organization trail.","<b>False.</b> Only the management account (or delegated admin) manages it."],
+ ["Config","AWS Config can stop a user from opening port 22.","<b>False.</b> Config detects and can remediate afterwards; to prevent, use IAM or SCPs."],
+ ["Config","One Config recorder covers every Region of the account.","<b>False.</b> Config is Regional; turn it on in each Region."],
+ ["Flow Logs","VPC Flow Logs capture packet contents.","<b>False.</b> Only metadata: IPs, ports, protocol, bytes, ACCEPT/REJECT."],
+ ["Backup","In compliance mode, the root user can delete a recovery point early.","<b>False.</b> After the grace time, nobody can, not root and not AWS."],
+ ["DR","Pilot light can serve production traffic immediately, at low capacity.","<b>False.</b> That's warm standby. Pilot light must start its servers first."]]},
+
+{type:"triggers",nav:"Exam triggers",title:"Exam triggers",sub:"When the question says this, think that.",items:[
+ ["“Monitor memory / disk space on EC2”","Unified CloudWatch agent (custom metrics)"],
+ ["“Metrics every minute instead of five”","EC2 detailed monitoring"],
+ ["“Sub-minute / per-second custom metric”","High-resolution custom metric (1 s)"],
+ ["“Count ERROR lines in logs and alert”","Metric filter + CloudWatch alarm"],
+ ["“Stream logs in near real time to S3 / OpenSearch / another account”","Subscription filter → Firehose / Kinesis / Lambda (destination for cross-account)"],
+ ["“Alert only when CPU AND errors are high”","Composite alarm"],
+ ["“Automatically recover an impaired instance, same IP”","CloudWatch alarm with the EC2 recover action"],
+ ["“Who deleted / changed this resource?”","CloudTrail (event history or trail)"],
+ ["“Prove log files weren't tampered with”","CloudTrail log file integrity validation"],
+ ["“Log API activity for all accounts in the organization”","Organization trail (multi-Region)"],
+ ["“Track configuration changes / continuous compliance”","AWS Config rules (+ conformance packs, aggregator)"],
+ ["“Auto-fix non-compliant resources”","Config remediation with SSM Automation"],
+ ["“Why is traffic to my instance rejected?”","VPC Flow Logs"],
+ ["“Shell access with no SSH keys, no open ports, audited”","Systems Manager Session Manager"],
+ ["“Backups that can't be deleted, even by root”","AWS Backup Vault Lock, compliance mode"],
+ ["“Lowest cost DR, hours of downtime OK”","Backup and restore"],
+ ["“Replicate on-premises servers to AWS, RPO seconds”","AWS Elastic Disaster Recovery"]]}
+],
+mem:[
+ {ch:"Why monitor",f:"Four Jobs (CloudWatch = performance; CloudTrail = who did what; Config = what changed / compliance; Backup & DR = get it back)",m:"The CLOWN WATCH (CloudWatch) times the race, the CLAWED TRAIL (CloudTrail) shows who walked where, the CON-FIGURE SKATER (Config) poses for change photos, and the BACKPACK (AWS Backup) carries the spare copies."},
+ {ch:"Metrics",at:"A namespace is a folder",f:"Namespace (folder for metrics; AWS/service for AWS, your own name for custom; no default)",m:"Every number rides in a NAME-SPACESHIP (namespace): AWS ships are painted AWS-slash (AWS/EC2), yours get your own paint, and no ship is the default."},
+ {ch:"Metrics",at:"Up to 30 dimensions per metric",f:"Dimensions (name/value pairs like InstanceId; up to 30 per metric; each combination = a separate metric)",m:"The spaceship carries labelled DIMES (dimensions), THIRTY at most (30 per metric), and every new mix of dimes counts as a NEW coin jar (separate metric)."},
+ {ch:"Metrics",at:"EC2 sends metrics every 5 minutes",f:"EC2 Monitoring (basic = every 5 min, free; detailed = every 1 min, paid)",m:"The BASIC bus (basic monitoring) stops every FIVE minutes for free (5 min), the DETAILED taxi (detailed monitoring) every ONE minute (1 min), but you pay the fare."},
+ {ch:"Metrics",at:"can't see inside the OS",f:"Default EC2 Metrics Blind Spot (no memory, no disk space used, no processes: need the CloudWatch agent)",m:"The HYPERVISOR peeks through the window (hypervisor metrics) and sees the CPU running laps, but can't see the MEMORY in the closet or the DISK in the drawer (need the agent)."},
+ {ch:"Metrics",at:"It expires after 15 months",f:"Metric Scope & Lifetime (Regional; can't be deleted; expires after 15 months with no new data)",m:"Each metric lives in ONE town (Regional), can't be thrown away (no delete), and fades after FIFTEEN months of silence (15 months)."},
+ {ch:"Custom metrics",at:"available for custom metrics only",f:"High-resolution Metrics (1-second data; custom metrics only; read at 1, 5, 10, 30 s)",m:"The HIGH-RES HUMMINGBIRD flaps once per SECOND (1 s) only in cages you built (custom metrics only), and you can watch it at ONE, FIVE, TEN or THIRTY-second blinks (1/5/10/30 s periods)."},
+ {ch:"Custom metrics",at:"keeps data points with a period under",f:"Metric Retention Tiers (<60 s: 3 hours; 1 min: 15 days; 5 min: 63 days; 1 h: 455 days = 15 months)",m:"The hummingbird's photos last THREE hours (3 h), the MINUTE-movie FIFTEEN days (15 d), the FIVE-minute film SIXTY-THREE days (63 d), and the HOUR-long documentary FOUR-FIVE-FIVE days (455 d = 15 months)."},
+ {ch:"Custom metrics",at:"2 weeks in the past",f:"Custom Metric Timestamps (up to 2 weeks in the past, 2 hours in the future)",m:"A time-traveller may post a number TWO WEEKS late (2 weeks past) but only TWO HOURS early (2 h future)."},
+ {ch:"CloudWatch agent",at:"is a small program you install",f:"Unified CloudWatch Agent (EC2 and on-premises; memory, disk, swap, processes + log files; namespace CWAgent)",m:"The SECRET AGENT (CloudWatch agent) works in AWS houses and ON-PREM houses (EC2 and on-premises) and radios out RAM, DISK and LOG letters (memory, disk, logs) to the CW-AGENT mailbox (CWAgent namespace)."},
+ {ch:"CloudWatch agent",at:"CloudWatchAgentServerPolicy",f:"Agent Permissions & Config (IAM role with CloudWatchAgentServerPolicy; config JSON in SSM Parameter Store)",m:"The SECRET AGENT shows a ROLE badge (IAM role with CloudWatchAgentServerPolicy) and reads his orders from the PARAMETER locker (config in Parameter Store)."},
+ {ch:"CloudWatch Logs",at:"holds many streams that share settings",f:"Log Hierarchy (log event = one line; log stream = one source; log group = streams sharing settings)",m:"Each LOG (log event) floats down a STREAM (log stream, one source), and all streams flow into one LOG CABIN (log group) that sets the rules."},
+ {ch:"CloudWatch Logs",at:"The default is Never expire",f:"Log Retention (per log group; default Never expire; 1 day to 10 years)",m:"The LOG CABIN never burns (Never expire default) until you write a burn date on the door, from ONE day to TEN years (1 day–10 years)."},
+ {ch:"CloudWatch Logs",at:"counts matches into a CloudWatch metric",f:"Metric Filter (pattern → count into a metric → alarm; up to 100 per log group; new events only)",m:"A METAL FILTER (metric filter) sieves the river for ERROR pebbles, counts them on a scoreboard (metric) that rings an ALARM, with up to a HUNDRED sieves per cabin (100) and never sifting old sand (new events only)."},
+ {ch:"CloudWatch Logs",at:"runs ad-hoc queries over one or more log groups",f:"Logs Insights (ad-hoc pipe-style queries over log groups; pay per GB scanned)",m:"INSIGHT GLASSES (Logs Insights) let you query the cabins with a PIPE (pipe-style queries), and you pay by the GIGABYTE you look at (per GB scanned)."},
+ {ch:"CloudWatch Logs",at:"It is not real-time",f:"Export to S3 (CreateExportTask; batch, not real-time; 1 active task per account)",m:"The EXPORT barge to S3 sails in BATCHES (not real-time), and only ONE barge may sail at a time (1 active export task)."},
+ {ch:"CloudWatch Logs",at:"log centralization",f:"🆕 Log Centralization (Sept 2025; copies log groups from many accounts and Regions into one central account; set up from the management or delegated admin account)",m:"Since SEPTEMBER (Sept 2025) a LOG TRUCK (log centralization) drives round every account and Region and unloads all the logs at ONE central cabin (central account)."},
+ {ch:"Subscriptions",f:"Subscription Filter Destinations (Lambda, Kinesis Data Streams, Amazon Data Firehose, OpenSearch; near real-time; cross-account via a destination)",m:"The SUBWAY train (subscription filter) stops at LAMBDA, KINESIS, FIREHOSE and OPEN-SEARCH stations (destinations), right after each log arrives (near real-time), and crosses the border to another account through a DESTINATION gate (cross-account)."},
+ {ch:"Subscriptions",f:"🆕 Subscription Filter Limits (5 per log group in current docs, older guides say 2; 1 account-level filter per Region; Standard log class only)",m:"FIVE trains per cabin today (5 per log group; old timetables say TWO), ONE express for the whole account per Region (account-level filter), and no trains to the INFREQUENT cabins (Standard class only)."},
+ {ch:"Alarms",f:"Alarm States (OK, ALARM, INSUFFICIENT_DATA)",m:"The ALARM CLOCK shows a GREEN face (OK), a RED face (ALARM) or a SLEEPY face (INSUFFICIENT_DATA) when its batteries are new or the signal is gone."},
+ {ch:"Alarms",f:"Alarm Evaluation (period; N = evaluation periods; M = datapoints to alarm; M of N; actions only on state change)",m:"The ALARM CLOCK listens N ticks (evaluation periods) and rings only if M of them are loud (datapoints to alarm), then rings ONCE per change, not every minute (state changes only)."},
+ {ch:"Alarms",f:"Alarm Actions (SNS notify; Auto Scaling policy; EC2 stop, terminate, reboot, recover)",m:"When it rings, the clock can SNEEZE on everyone (SNS), STRETCH the team bigger or smaller (Auto Scaling), or STOP, TERMINATE, REBOOT or RESCUE the server (EC2 actions)."},
+ {ch:"Alarms",f:"EC2 Recover Action (new hardware; keeps instance ID, private IPs, Elastic IP, metadata; instance store lost)",m:"The RESCUE crane (recover action) lifts the server onto a new truck (new hardware) with the SAME licence plate and phone numbers (instance ID, IPs), but the glovebox junk falls out (instance store lost)."},
+ {ch:"Alarms",f:"High-resolution Alarms (10 s or 30 s periods on high-resolution metrics; cost more)",m:"The HUMMINGBIRD's alarm clock can ring every TEN or THIRTY seconds (10/30 s periods), for a pricier battery (costs more)."},
+ {ch:"Alarms",f:"Composite Alarm (watches other alarms with AND, OR, NOT; cuts noise; actions = SNS, Lambda, Systems Manager; no EC2 or Auto Scaling actions)",m:"A COMPASS ALARM (composite alarm) points only when the CPU clock AND the ERROR clock ring together (AND/OR/NOT), so the team hears ONE bell (less noise), and it can only shout or call a helper (SNS, Lambda, Systems Manager), never reboot a server (no EC2 or Auto Scaling actions)."},
+ {ch:"Dashboards & more",at:"A dashboard is global",f:"Dashboards (global; one dashboard can show many Regions and, with cross-account observability, many accounts)",m:"The DASH-BOARD skateboard rolls across the whole GLOBE (global) and picks up graphs from EVERY Region and every ACCOUNT it passes (cross-Region, cross-account)."},
+ {ch:"Dashboards & more",at:"Link source accounts to a monitoring account",f:"Cross-account Observability (source accounts linked to one monitoring account: metrics, logs, traces)",m:"Many SOURCE cameras (source accounts) feed ONE MONITORING room (monitoring account), so the guard never changes rooms."},
+ {ch:"Dashboards & more",at:"Synthetics canaries are scripts",f:"Synthetics Canaries (scheduled scripts, Node.js or Python, headless browser; test endpoints and UI before users notice)",m:"CANARY birds (Synthetics canaries) sing a SCRIPTED song on a TIMER (scheduled scripts) through the mine (your site) and fall silent before the miners notice the gas (find outages first)."},
+ {ch:"Dashboards & more",at:"Container Insights collects",f:"Container Insights & RUM (Container Insights = ECS/EKS/Kubernetes metrics and logs; RUM = real users' browser performance via a JS snippet)",m:"CONTAINER SHIPS (Container Insights) report each crate's health (ECS/EKS tasks and pods), while a RUM-bling stethoscope (RUM) listens to REAL visitors' browsers (real user monitoring)."},
+ {ch:"CloudTrail",at:"shows the last 90 days",f:"CloudTrail Event History (on by default; last 90 days; management events only; per Region; free)",m:"The CLAWED TRAIL in the snow is always there (on by default), but the snow melts after NINETY days (90 days), shows only MANAGER boots (management events), one town at a time (per Region), and costs nothing (free)."},
+ {ch:"CloudTrail",at:"Data events are operations",f:"Management vs Data Events (management = control plane, on by default; data = S3 object, Lambda Invoke, DynamoDB items, off by default, extra cost)",m:"MANAGER boots (management events) on the trail are always printed (on), but DATA mouse paws (data events: S3 objects, Lambda Invoke) are so many that you must switch on the special camera and pay for film (off, extra cost)."},
+ {ch:"CloudTrail",at:"learns your normal API call rate",f:"CloudTrail Insights (detects unusual API call or error rates; off by default; extra cost)",m:"An INSIGHT owl (CloudTrail Insights) learns how fast feet usually cross the trail and hoots at a sudden STAMPEDE (unusual call rate), once you pay it to watch (off, extra cost)."},
+ {ch:"CloudTrail",at:"Network activity events",f:"🆕 Network Activity Events (GA Feb 2025; API calls through VPC endpoints, including denied ones)",m:"Since FEBRUARY (Feb 2025) a TOLL-GATE camera (network activity events) at the private tunnel (VPC endpoint) snaps every car, even the ones turned away (denied calls)."},
+ {ch:"CloudTrail",at:"Events from global services",f:"CloudTrail Scope (event history per Region and per account; global services like IAM log in us-east-1)",m:"Each TOWN keeps its own snow (per Region), and the GLOBE-trotting IAM wanderer leaves prints only in VIRGINIA (us-east-1)."},
+ {ch:"Trails",f:"Trail Basics (log files to an S3 bucket about every 5 min; up to 5 trails per Region; multi-Region trail covers all Regions)",m:"FIVE TRAIL-RUNNERS per town (5 trails per Region) carry log bags to the BUCKET (S3), and the MULTI-REGION runner visits EVERY town, even new ones (all Regions)."},
+ {ch:"Trails",f:"Organization Trail (created in the management account or delegated admin; logs every member account; members can't change or delete it)",m:"The ORGAN-EYE-ZATION head (management account) hires ONE runner for every house (organization trail), and the house owners can't fire him (members can't delete)."},
+ {ch:"Trails",f:"Log File Integrity Validation (SHA-256 hash per file; hourly digest file signed with SHA-256 with RSA; validate with the AWS CLI)",m:"Every HOUR (hourly digest file) a NOTARY stamps a SHA-TWO-FIFTY-SIX seal (SHA-256 hash) with his RSA ring (RSA signature), so the CLI detective can prove no bag was swapped (validation)."},
+ {ch:"Trails",f:"Trail to CloudWatch Logs & EventBridge (metric filter + alarm on dangerous calls; EventBridge rule on API calls → Lambda)",m:"The runner drops a copy at the LOG CABIN (CloudWatch Logs) where a METAL FILTER spots ROOT boots and rings the ALARM, and the BRIDGE TROLL (EventBridge) sends a LAMBDA to fix it."},
+ {ch:"Trails",f:"🆕 CloudTrail Lake (SQL over event data stores; ~7 or ~10 years by pricing option; closed to new customers from May 31, 2026; alternative S3 + Athena)",m:"The trail's LAKE (CloudTrail Lake) answers SQL questions for SEVEN or TEN years (retention), but the gate closes to newcomers on MAY THIRTY-FIRST, 2026; latecomers fish in the S3 pond with an ATHENA rod (Athena)."},
+ {ch:"AWS Config",at:"Each recorded state of one resource",f:"AWS Config Basics (records configuration items over time; recorder + delivery channel to S3 and SNS; pay per item and per evaluation)",m:"The CON-FIGURE SKATER (Config) is PHOTOGRAPHED at every pose (configuration item); the photos go to a BUCKET album (S3) and a SNEEZE alert (SNS), and you pay per photo (per item)."},
+ {ch:"AWS Config",at:"AWS managed rules are ready-made",f:"Config Rules (managed = ready-made; custom = Lambda or Guard; COMPLIANT / NON_COMPLIANT)",m:"The JUDGES (Config rules) come ready-made from AWS (managed rules) or are built from LAMBDA or GUARD parts (custom), and hold up GREEN or RED cards (COMPLIANT / NON_COMPLIANT)."},
+ {ch:"AWS Config",at:"periodically",f:"Rule Triggers (on configuration change, or periodic every 1, 3, 6, 12 or 24 hours)",m:"A judge scores when the skater CHANGES pose (configuration change) or on a CLOCK at ONE, THREE, SIX, TWELVE or TWENTY-FOUR hours (periodic)."},
+ {ch:"AWS Config",at:"it doesn't",f:"Config Is Not Preventive (detects after the change; prevent with IAM/SCPs)",m:"The JUDGE can't stop the jump (not preventive): only the SCARY CAP and IAM rule book can forbid it beforehand (SCPs, IAM)."},
+ {ch:"AWS Config",at:"SSM Automation runbook",f:"Config Remediation (SSM Automation runbook; manual or automatic, with retries)",m:"After the red card, a COACH with a ROBOT RUNBOOK (SSM Automation) fixes the pose, by hand or by itself (manual or automatic)."},
+ {ch:"AWS Config",at:"A conformance pack bundles",f:"Conformance Packs vs Aggregators (pack = many rules + remediations as one YAML template, org-wide; aggregator = read-only view across accounts and Regions)",m:"A CONFORM-ANTS PACK (conformance pack) marches many judges in one YAML parade, while the AGGRE-GATOR (aggregator) only watches all rinks from one tower (read-only, multi-account, multi-Region)."},
+ {ch:"AWS Config",f:"Config Scope (Regional; recorder per Region per account; global resources like IAM recorded in one chosen Region)",m:"Each RINK (Region) needs its own camera crew (recorder per Region), and the GLOBE-trotting IAM skater is filmed in only ONE rink you choose."},
+ {ch:"VPC Flow Logs",at:"record IP traffic metadata",f:"VPC Flow Logs (metadata only, not contents; ACCEPT / REJECT; levels VPC, subnet, ENI; to CloudWatch Logs, S3 or Firehose)",m:"FLOE LOGS (flow logs) carry only ADDRESS labels (metadata, no contents), stamped ACCEPT or REJECT, float from a VPC lake, a SUBMARINE bay (subnet) or ANNIE's dock (ENI), and land in the LOG CABIN, a BUCKET or a FIREHOSE (destinations)."},
+ {ch:"VPC Flow Logs",at:"Not captured: traffic",f:"Not in Flow Logs (Amazon DNS server, 169.254.169.254 metadata, 169.254.169.123 Time Sync, DHCP, Windows license activation, default router reserved IP, ARP)",m:"Under the ice swim the DNS DUCKS (Amazon DNS), the META gulls at ONE-SIX-NINE (169.254.169.254), the TIME-SYNC clock fish (169.254.169.123), DHCP fish, WINDOWS licence eels and the ROUTER's ARP crabs, all unseen (not logged)."},
+ {ch:"VPC Flow Logs",at:"but the response shows",f:"Reading Flow Logs (inbound ACCEPT + response REJECT = NACL outbound rule, because NACLs are stateless)",m:"If the floe goes IN with ACCEPT but comes back OUT with REJECT, blame the forgetful KNUCKLEHEADS (NACL, stateless), not the SECURITY GUARDS who remember faces (SG, stateful)."},
+ {ch:"VPC Flow Logs",at:"10 minutes (default) or 1 minute",f:"Flow Log Rules (aggregation 10 min default or 1 min; can't edit after creation; no flow logs for a peered VPC in another account)",m:"Floes are counted every TEN minutes or every ONE (10 min default / 1 min), and once launched a floe can't be reshaped (no edits: delete and recreate)."},
+ {ch:"Systems Manager",at:"runs the SSM Agent",f:"Managed Node Requirements (SSM Agent; IAM role with AmazonSSMManagedInstanceCore; outbound HTTPS 443 or VPC endpoints)",m:"The SISTER MANAGER (Systems Manager) only talks to servers with an SSM AGENT inside, a CORE badge (AmazonSSMManagedInstanceCore role), and a phone that dials OUT on line FOUR-FOUR-THREE (outbound 443)."},
+ {ch:"Systems Manager",at:"no inbound ports, no SSH keys",f:"Session Manager (shell with no inbound ports, no SSH keys, no bastion; IAM-controlled; sessions logged to S3 / CloudWatch Logs)",m:"The SESSION MANATEE (Session Manager) swims in through no door (no inbound ports), needs no key (no SSH keys) and no BASTION castle, and writes every chat in the LOG CABIN (session logs)."},
+ {ch:"Systems Manager",at:"scans and installs OS patches",f:"Run Command, Patch Manager, Automation (run scripts on many nodes; patch baselines + maintenance windows; multi-step runbooks)",m:"A RUNNING COMMANDO (Run Command) shouts one order to the whole fleet, the PATCH PIRATE (Patch Manager) patches only on approved charts (patch baselines) during low tide (maintenance windows), and a ROBOT AUTOMATON follows the RUNBOOK (Automation)."},
+ {ch:"Systems Manager",at:"a queue of OpsItems",f:"Fleet Manager & OpsCenter (Fleet Manager = console UI for nodes; OpsCenter = queue of OpsItems from alarms, EventBridge, Config, with runbooks)",m:"The FLEET admiral's console (Fleet Manager) shows every ship, and the OPS CENTER desk (OpsCenter) keeps a to-do pile of OPS-ITEMS dropped by alarms and judges, each with a runbook to fix it."},
+ {ch:"Automated response",at:"Exam favourites",f:"EventBridge Automated Responses (sources: alarm state changes, CloudTrail API calls, Config compliance changes, EC2 state changes, AWS Health; targets: Lambda, SNS, SSM Automation)",m:"The BRIDGE TROLL (EventBridge) hears ALARM clocks, CLAWED TRAIL prints, JUDGES' red cards and the HEALTH doctor's pager (sources), then sends a LAMBDA, a SNEEZE or a ROBOT RUNBOOK across (targets)."},
+ {ch:"Automated response",at:"The AWS Health Dashboard shows",f:"AWS Health Dashboard (service status + your account's events, like scheduled EC2 retirement; events go to EventBridge)",m:"The HEALTH doctor's DASH-BOARD (AWS Health Dashboard) shows the whole city's fevers (service status) and YOUR patient's appointments (scheduled retirement), and pages the BRIDGE TROLL (EventBridge)."},
+ {ch:"AWS Backup",at:"is one central, policy-driven service",f:"AWS Backup (central, policy-driven backups across many services and accounts)",m:"One BACKPACK (AWS Backup) carries copies of EVERY gadget (many services) for EVERY house (many accounts), packed by RULES (policy-driven)."},
+ {ch:"AWS Backup",at:"A backup plan holds rules",f:"Backup Plan (frequency, window, lifecycle to cold storage and delete, copies; resources assigned by tag or ID)",m:"The BACKPACK's TIMETABLE (backup plan) says HOW OFTEN (frequency), WHEN (window), when to send copies to the COLD cellar and when to toss them (lifecycle), and picks gadgets by their TAG stickers (tag-based selection)."},
+ {ch:"AWS Backup",at:"Copy recovery points to a vault",f:"Cross-Region & Cross-account Copy (another Region for DR; another account against compromise; within Organizations)",m:"The BACKPACK mails spares to another CITY (cross-Region, for DR) and to a trusted neighbour's HOUSE (cross-account, against a burglar), inside the ORGAN family (Organizations)."},
+ {ch:"AWS Backup",at:"Point-in-time restore",f:"Continuous Backup (RDS, Aurora, S3; point-in-time restore within 35 days)",m:"For the RDS, AURORA and S3 gadgets the BACKPACK films NON-STOP (continuous backup), so you can rewind to any second of the last THIRTY-FIVE days (35 days)."},
+ {ch:"AWS Backup",at:"Backup policies in AWS Organizations",f:"Organizations Backup Policies (push backup plans to every account in an OU; new accounts protected automatically)",m:"The ORGAN head pins ONE TIMETABLE on every door in the corridor (backup policy on an OU), so new houses get it the day they're built (automatic)."},
+ {ch:"Vault Lock",at:"makes a vault",f:"Backup Vault Lock (WORM; recovery points can't be deleted or have lifecycle changed until retention ends, even by root)",m:"VAULT LOCK turns the vault into a WORM farm (write once, read many): the ROOSTER (root) himself can't dig a worm out early."},
+ {ch:"Vault Lock",at:"Compliance mode",f:"Governance vs Compliance Mode (governance = IAM-permitted users can remove; compliance = immutable after a grace time of at least 3 days / 72 hours, not even AWS)",m:"The GOVERNOR (governance mode) can unlock with his IAM key, but the COMPLY-ANTS (compliance mode) wait THREE days (72 h grace time) and then cement the door shut, even against AWS."},
+ {ch:"Vault Lock",at:"Logically air-gapped vault",f:"🆕 Logically Air-gapped Vault (GA Aug 2024; always compliance-mode locked; backups in an AWS Backup-owned account; shared to other accounts with AWS RAM)",m:"Since AUGUST 2024 an AIRSHIP VAULT (logically air-gapped vault) floats above the city, always cemented by COMPLY-ANTS (compliance lock), parked at AWS's own hangar (service-owned account), and lowers a RAM ladder (AWS RAM) to friendly houses."},
+ {ch:"Vault Lock",at:"Multi-party approval",f:"🆕 Multi-party Approval & Primary Target (MPA June 2025: approver team grants recovery access if the owner account is lost; primary backup target since Nov 2025)",m:"Since JUNE 2025 a COUNCIL of keyholders (multi-party approval) can lower the airship ladder even if the owner's house burned (account inaccessible), and since NOVEMBER 2025 the BACKPACK may fly straight to the airship (primary target)."},
+ {ch:"RPO & RTO",at:"the most data loss",f:"RPO (Recovery Point Objective = maximum acceptable data loss, in time; set by backup/replication frequency; looks backward)",m:"Your REPO (RPO) shows how OLD the last commit is when the laptop dies (data lost), so you look BACKWARD; commit more often to shrink it (backup frequency)."},
+ {ch:"RPO & RTO",at:"the most downtime",f:"RTO (Recovery Time Objective = maximum acceptable downtime; set by how much already runs in DR; looks forward)",m:"The RE-TOW truck (RTO) says how LONG until your car drives again (downtime), looking FORWARD; a car already idling in the next town (standby running) needs no tow."},
+ {ch:"RPO & RTO",at:"survives losing a server or an AZ",f:"HA vs DR (HA = Multi-AZ, survives server/AZ loss; DR = Region loss or bad data)",m:"HIGH-AVAILABILITY twins in two AZ rooms (Multi-AZ) survive one room's fire, but a CITY flood (Region loss) or a POISONED file (bad data) needs the DR plan."},
+ {ch:"DR strategies",f:"Four DR Strategies (backup & restore = hours; pilot light = tens of minutes; warm standby = minutes; multi-site active/active = near zero; cost rises in that order)",m:"A BACKPACK (backup & restore) takes HOURS to unpack, a PILOT LIGHT furnace (pilot light) heats in TENS of minutes, a WARM ENGINE (warm standby) drives off in MINUTES, and TWIN CITIES (active/active) never stop (near zero), each pricier than the last."},
+ {ch:"DR strategies",f:"Pilot Light vs Warm Standby (pilot light = data live, app servers off, can't serve until started; warm standby = scaled-down working copy, serves traffic at once)",m:"The PILOT LIGHT has only the gas line burning (data live) and the burners OFF (servers off), while the WARM ENGINE is already running in a small car (scaled-down copy) that can carry passengers NOW (serves traffic)."},
+ {ch:"DR strategies",f:"Backup & Restore Needs IaC (redeploy infrastructure with CloudFormation, then restore data in the DR Region)",m:"Unpacking the BACKPACK needs a FLAT-PACK blueprint (IaC, CloudFormation) to rebuild the house before you unpack the copies (restore data)."},
+ {ch:"DR strategies",f:"DR Traffic Switch (Route 53 failover routing with health checks, ARC routing controls, or Global Accelerator)",m:"ROUTE 53 drivers dodge CRASHES (failover routing), an ARC switchboard flips the road signs by hand (ARC routing controls), and GLOBAL ACCELERATOR's fast lane can swing to the other city."},
+ {ch:"Elastic DR",at:"continuously replicates",f:"AWS Elastic Disaster Recovery (DRS; agent-based continuous block-level replication from on-prem, other clouds or EC2 into AWS)",m:"An ELASTIC DRESS (Elastic Disaster Recovery) is copied STITCH by STITCH (block-level replication) NON-STOP (continuous) from any wardrobe: on-prem, other clouds or AWS."},
+ {ch:"Elastic DR",at:"low-cost staging area subnet",f:"DRS Staging Area (low-cost subnet with small replication servers and cheap EBS; full-size servers only on launch)",m:"The dress waits in a CHEAP backstage CLOSET (staging area subnet) on tiny hangers (small replication servers), and only the big STAGE lights cost money when the show starts (launch)."},
+ {ch:"Elastic DR",at:"RPO of seconds",f:"DRS Targets & Failback (RPO seconds, RTO minutes; point-in-time launch; non-disruptive drills; fail back to the source)",m:"The DRESS rehearsal loses only SECONDS of the show (RPO) and is on stage in MINUTES (RTO), can rewind to an earlier fitting (point in time), rehearses without stopping the real show (drills) and goes HOME afterwards (failback)."},
+ {ch:"The numbers",at:"Active log export tasks",f:"Log Export Limit (1 active export task per account)",m:"Only ONE export barge on the river at a time (1 active task per account)."},
+ {ch:"The numbers",at:"Trails per Region",f:"CloudTrail Trails Limit (5 per Region; can't be increased)",m:"FIVE trail-runners per town (5 per Region), and the mayor never hires a sixth (can't be increased)."}
+],
+quiz:[
+ {q:"How often does EC2 send metrics to CloudWatch with basic (free) monitoring?",o:["Every 5 minutes","Every 1 minute","Every 1 second","Every 15 minutes"],a:0,e:"Basic monitoring = 5 minutes; detailed monitoring (paid) = 1 minute.",
+  r:{q:"A team wants EC2 CPU data every minute so Auto Scaling reacts faster. What do they enable?",o:["Detailed monitoring","High-resolution alarms","CloudTrail data events","VPC Flow Logs"],a:0,e:"Detailed monitoring changes EC2 metrics from every 5 minutes to every 1 minute."}},
+ {q:"Which metric is NOT available for EC2 in CloudWatch without extra setup?",o:["Memory utilization","CPUUtilization","NetworkIn","StatusCheckFailed"],a:0,e:"The hypervisor can't see inside the OS. Memory needs the CloudWatch agent.",
+  r:{q:"An app's servers run out of RAM, but CloudWatch shows no memory metric. What fixes this?",o:["Install the unified CloudWatch agent","Turn on detailed monitoring","Create a CloudTrail trail","Enable AWS Config"],a:0,e:"Detailed monitoring only speeds up the default metrics; it doesn't add memory."}},
+ {q:"What is a CloudWatch namespace?",o:["A container that keeps groups of metrics apart, like AWS/EC2","A name/value pair that identifies a resource","A log group's retention setting","A Region where metrics are stored"],a:0,e:"Namespaces are folders for metrics; dimensions identify resources.",
+  r:{q:"InstanceId=i-0abc in a metric is an example of what?",o:["A dimension","A namespace","A log stream","An alarm state"],a:0,e:"A dimension is a name/value pair that says which resource a data point is about."}},
+ {q:"What is the finest resolution CloudWatch supports for custom metrics?",o:["1 second","1 minute","5 minutes","10 seconds"],a:0,e:"High-resolution custom metrics store 1-second data.",
+  r:{q:"Which metrics can be published at high resolution (1-second granularity)?",o:["Custom metrics","Default EC2 metrics","Default RDS metrics","Any AWS service metric"],a:0,e:"AWS service metrics are standard resolution; high resolution is for custom metrics."}},
+ {q:"How long does CloudWatch keep 1-hour metric data points?",o:["455 days (15 months)","63 days","15 days","Forever"],a:0,e:"Retention: <60 s for 3 h, 1 min for 15 days, 5 min for 63 days, 1 h for 455 days.",
+  r:{q:"You need metric data at 1-minute resolution from 30 days ago. What's true?",o:["It's only available at 5-minute resolution now","It's available at 1-minute resolution for 63 days","It was deleted after 15 days","It's available at 1-second resolution"],a:0,e:"1-minute points are kept 15 days, then rolled up to 5-minute points (kept 63 days)."}},
+ {q:"Which managed policy should the IAM role of an EC2 instance running the CloudWatch agent have?",o:["CloudWatchAgentServerPolicy","AmazonS3ReadOnlyAccess","AWSCloudTrail_FullAccess","AWSConfigRole"],a:0,e:"It allows the agent to put metrics and logs.",
+  r:{q:"Where is a good place to store one CloudWatch agent configuration file for a fleet of 200 instances?",o:["SSM Parameter Store","An S3 bucket policy","A CloudTrail trail","An EBS snapshot"],a:0,e:"Every agent can read the same config from Parameter Store."}},
+ {q:"What is the default retention of a new CloudWatch Logs log group?",o:["Never expire","30 days","90 days","1 year"],a:0,e:"Logs are kept indefinitely until you set a retention (1 day to 10 years).",
+  r:{q:"A team's CloudWatch Logs bill grows every month. Which setting most likely needs changing?",o:["The log group retention, which defaults to Never expire","The metric filter count","The log stream name","The alarm period"],a:0,e:"Without a retention setting, logs are stored forever."}},
+ {q:"How do you trigger an alarm when more than 10 ERROR lines appear in a log group within 5 minutes?",o:["Create a metric filter on the log group and an alarm on the resulting metric","Create a CloudTrail trail","Export the logs to S3 every 5 minutes","Enable VPC Flow Logs"],a:0,e:"Metric filters turn matching log events into a metric you can alarm on.",
+  r:{q:"What does a CloudWatch Logs metric filter do?",o:["Counts log events matching a pattern into a CloudWatch metric","Deletes log events that match a pattern","Sends matching events to Kinesis","Runs SQL across log groups"],a:0,e:"It counts matches; subscriptions send events; Logs Insights runs queries."}},
+ {q:"Which CloudWatch feature runs ad-hoc, pipe-style queries across log groups?",o:["CloudWatch Logs Insights","Metric filters","Synthetics","Container Insights"],a:0,e:"Logs Insights queries log data; you pay per GB scanned.",
+  r:{q:"An engineer wants to count 5xx errors per 5-minute bin in last week's logs, once. What's the quickest tool?",o:["CloudWatch Logs Insights","A new metric filter","A CloudWatch alarm","AWS Config"],a:0,e:"A metric filter only counts new events; Logs Insights can query existing logs."}},
+ {q:"Logs must reach an S3 bucket in near real time. What should you use?",o:["A subscription filter to Amazon Data Firehose","CreateExportTask every hour","A metric filter","CloudWatch Logs Insights"],a:0,e:"Export is a batch job; a subscription feeds Firehose continuously.",
+  r:{q:"What's true about exporting a log group to S3 with CreateExportTask?",o:["It's a batch copy, not real-time, and one task runs at a time per account","It streams every new event within seconds","It needs a Kinesis stream","It keeps exporting forever once started"],a:0,e:"For real-time, use a subscription filter."}},
+ {q:"Which is NOT a destination for a CloudWatch Logs subscription filter?",o:["Amazon SQS","AWS Lambda","Kinesis Data Streams","Amazon Data Firehose"],a:0,e:"Subscriptions go to Lambda, Kinesis Data Streams, Firehose and OpenSearch.",
+  r:{q:"Security wants every account's logs sent to a central account in near real time. What does the central account create?",o:["A CloudWatch Logs destination (wrapping its Kinesis stream or Firehose) with a policy allowing the other accounts","An SQS queue","A CloudTrail trail","An S3 export task"],a:0,e:"Source accounts point their subscription filters at that destination."}},
+ {q:"What are the three CloudWatch alarm states?",o:["OK, ALARM, INSUFFICIENT_DATA","OK, WARNING, CRITICAL","GREEN, YELLOW, RED","PENDING, ACTIVE, RESOLVED"],a:0,e:"INSUFFICIENT_DATA appears when the alarm just started or data is missing.",
+  r:{q:"A new alarm's metric hasn't reported any data yet. What state is the alarm in?",o:["INSUFFICIENT_DATA","OK","ALARM","PENDING"],a:0,e:"Not enough data to evaluate."}},
+ {q:"An alarm has evaluation periods = 5 and datapoints to alarm = 3. When does it go to ALARM?",o:["When 3 of the last 5 periods breach the threshold","When 5 periods in a row breach","After 3 minutes","When 8 periods breach"],a:0,e:"M of N: 3 breaching data points within the last 5 periods.",
+  r:{q:"Why set datapoints to alarm (M) lower than evaluation periods (N)?",o:["To alarm on a sustained problem while ignoring occasional gaps or a single good reading","To make the alarm cost less","To speed up metric collection","To change the alarm into a composite alarm"],a:0,e:"M of N trades off noise against speed."}},
+ {q:"Which action can a CloudWatch alarm take directly on an EC2 instance?",o:["Recover, reboot, stop or terminate it","Resize its EBS volume","Change its security group","Create an AMI of it"],a:0,e:"EC2 alarm actions: stop, terminate, reboot, recover.",
+  r:{q:"An instance fails its system status check. Which alarm action moves it to healthy hardware and keeps its instance ID and private IP?",o:["Recover","Reboot","Terminate","Stop"],a:0,e:"Recover keeps the ID, private IPs, Elastic IP and metadata."}},
+ {q:"What does a composite alarm do?",o:["Combines the states of other alarms with AND, OR and NOT","Watches two metrics from different Regions","Runs an EC2 action on many instances","Creates a metric from logs"],a:0,e:"It reduces noise by alarming only when a combination is true.",
+  r:{q:"The team gets paged for high CPU even when the app is fine. They want a page only when CPU is high AND errors are high. What should they use?",o:["A composite alarm","A metric filter","A high-resolution alarm","Detailed monitoring"],a:0,e:"A composite alarm with ALARM(cpu) AND ALARM(errors)."}},
+ {q:"What is the shortest period for a high-resolution alarm?",o:["10 seconds","1 second","60 seconds","5 minutes"],a:0,e:"High-resolution alarms use 10 s or 30 s periods.",
+  r:{q:"Which two periods are available only for high-resolution alarms?",o:["10 and 30 seconds","1 and 5 seconds","60 and 300 seconds","1 and 15 minutes"],a:0,e:"Other alarms use multiples of 60 seconds."}},
+ {q:"What is the scope of a CloudWatch dashboard?",o:["Global: it can show metrics from multiple Regions","One Region only","One Availability Zone","One VPC"],a:0,e:"Dashboards aren't tied to a Region and can include other accounts too.",
+  r:{q:"Ops wants one screen showing app metrics from us-east-1 and eu-west-1. What do they use?",o:["One CloudWatch dashboard with widgets from both Regions","Two dashboards; they can't be combined","A CloudTrail trail","An AWS Config aggregator"],a:0,e:"A single dashboard can be cross-Region."}},
+ {q:"Which feature runs scripted checks of your website on a schedule?",o:["CloudWatch Synthetics canaries","CloudWatch RUM","Container Insights","CloudTrail Insights"],a:0,e:"Canaries simulate users; RUM measures real users.",
+  r:{q:"What is the difference between CloudWatch RUM and Synthetics canaries?",o:["RUM measures real visitors' browsers; canaries run scripted tests on a schedule","RUM runs scripts; canaries measure real users","Both only monitor EC2","RUM is for containers; canaries are for logs"],a:0,e:"Real user monitoring vs scripted synthetic monitoring."}},
+ {q:"How long does CloudTrail event history keep management events?",o:["90 days","30 days","1 year","7 years"],a:0,e:"Free, on by default, per Region. Create a trail for longer.",
+  r:{q:"An auditor asks who deleted a security group 6 months ago. There is no trail. What's true?",o:["Event history only covers 90 days, so the record is gone","Event history keeps 1 year","AWS Config event history keeps it","CloudWatch Logs keeps it by default"],a:0,e:"Without a trail, CloudTrail keeps only 90 days."}},
+ {q:"Which of these is a CloudTrail data event?",o:["S3 GetObject","CreateBucket","RunInstances","AttachRolePolicy"],a:0,e:"Data events are operations on data inside resources; the others are management events.",
+  r:{q:"Who read objects in a bucket must be recorded. What must be enabled?",o:["CloudTrail data events for S3 on a trail","Nothing; management events include it","AWS Config","VPC Flow Logs"],a:0,e:"Data events are off by default."}},
+ {q:"What does CloudTrail Insights detect?",o:["Unusual API call volume or error rates","Unused IAM permissions","Non-compliant resources","Rejected network traffic"],a:0,e:"It learns a baseline and records Insights events when activity is unusual.",
+  r:{q:"A script suddenly calls TerminateInstances 300 times in a minute. Which CloudTrail feature would flag this as unusual?",o:["CloudTrail Insights","Log file integrity validation","Event history","Organization trail"],a:0,e:"Insights events record unusual activity."}},
+ {q:"How many trails can you create per Region?",o:["5","1","10","Unlimited"],a:0,e:"5 per Region; can't be increased.",
+  r:{q:"Which trail setting records events from all Regions, including Regions added later?",o:["Multi-Region trail","Single-Region trail","Insights selector","Data event selector"],a:0,e:"One multi-Region trail covers every Region."}},
+ {q:"What does CloudTrail log file integrity validation use?",o:["SHA-256 hashes and hourly digest files signed with RSA","MD5 checksums on each event","KMS key rotation","S3 Object Lock"],a:0,e:"Validate with the AWS CLI to prove files weren't changed or deleted.",
+  r:{q:"Auditors need proof that CloudTrail log files weren't modified after delivery. What do you turn on?",o:["Log file integrity validation","Detailed monitoring","CloudTrail Insights","An AWS Config rule"],a:0,e:"Digest files let you validate every log file."}},
+ {q:"Who can create an organization trail?",o:["The management account or a delegated administrator","Any member account","Only the root user of each member","AWS Support"],a:0,e:"It logs every account; members can't change or delete it.",
+  r:{q:"What can a member account do with an organization trail?",o:["See it, but not change or delete it","Delete it","Turn it off for its own account","Change its bucket"],a:0,e:"Only the management account (or delegated admin) manages it."}},
+ {q:"What changed for CloudTrail Lake in 2026?",o:["It is closed to new customers from May 31, 2026","Retention was cut to 90 days","It became free","It replaced event history"],a:0,e:"Existing customers keep using it; others can query trail logs in S3 with Athena.",
+  r:{q:"A brand-new customer in late 2026 wants SQL over CloudTrail logs. What's the usual approach?",o:["Deliver a trail to S3 and query it with Amazon Athena","Create a CloudTrail Lake event data store","Use event history","Use CloudWatch metrics"],a:0,e:"CloudTrail Lake isn't open to new customers after May 31, 2026."}},
+ {q:"What does AWS Config record?",o:["The configuration of resources over time (configuration items)","Every API call and who made it","CPU and memory metrics","Network packets"],a:0,e:"CloudTrail records API calls; CloudWatch records metrics.",
+  r:{q:"You need to see how a security group's rules looked last Tuesday. Which service?",o:["AWS Config","CloudWatch","VPC Flow Logs","Systems Manager"],a:0,e:"Config keeps the configuration history of resources."}},
+ {q:"Can AWS Config prevent a user from creating an unencrypted EBS volume?",o:["No, it detects and can remediate afterwards","Yes, rules block the API call","Only with conformance packs","Only in us-east-1"],a:0,e:"Config is detective. Prevent with IAM policies or SCPs.",
+  r:{q:"Which statement about AWS Config rules is true?",o:["They flag resources as NON_COMPLIANT after the change","They stop non-compliant API calls","They grant IAM permissions","They work only on EC2"],a:0,e:"Detection, then optional remediation."}},
+ {q:"How does AWS Config fix a non-compliant resource automatically?",o:["Remediation with an SSM Automation runbook","A CloudWatch alarm EC2 action","A CloudTrail Insights event","A backup plan"],a:0,e:"Remediation can run manually or automatically, with retries.",
+  r:{q:"A Config rule finds buckets without encryption. Which feature turns encryption on for them?",o:["Config remediation (SSM Automation)","An aggregator","A conformance pack alone","A metric filter"],a:0,e:"Remediation runs an Automation document against the resource."}},
+ {q:"What does an AWS Config aggregator do?",o:["Collects config and compliance data from many accounts and Regions into one view","Deploys rules to many accounts","Blocks non-compliant changes","Stores backups"],a:0,e:"Aggregators are read-only; conformance packs deploy rules.",
+  r:{q:"What is a conformance pack?",o:["A collection of Config rules and remediations deployed as one unit","A view of compliance across accounts","A set of CloudWatch alarms","A backup plan template"],a:0,e:"Packs can be deployed across an organization."}},
+ {q:"What is the scope of AWS Config?",o:["Regional: enable a recorder in each Region","Global: one recorder covers all Regions","One Availability Zone","One VPC"],a:0,e:"Global resources like IAM are recorded in one chosen Region.",
+  r:{q:"Config is on in us-east-1 only. A resource changes in eu-west-1. What happens?",o:["It isn't recorded, because Config is Regional","It's recorded in us-east-1","It's recorded by the aggregator anyway","CloudTrail turns Config on there"],a:0,e:"Turn on a recorder in each Region you want."}},
+ {q:"What do VPC Flow Logs capture?",o:["Metadata about IP traffic: addresses, ports, protocol, bytes, ACCEPT/REJECT","Full packet contents","API calls to AWS services","DNS query answers"],a:0,e:"No packet payloads. For contents, use Traffic Mirroring.",
+  r:{q:"At which levels can you create a VPC flow log?",o:["VPC, subnet or network interface (ENI)","Region, account or organization","Security group or NACL","Instance type"],a:0,e:"VPC and subnet levels cover every ENI inside."}},
+ {q:"Which traffic is NOT recorded in VPC Flow Logs?",o:["Requests to the instance metadata service at 169.254.169.254","SSH traffic from the internet","Traffic between two instances in the VPC","Traffic through a NAT gateway"],a:0,e:"Also not logged: Amazon DNS, Time Sync, DHCP, Windows activation, ARP.",
+  r:{q:"A flow log shows inbound ACCEPT but the outbound response as REJECT. What is the most likely cause?",o:["The subnet's NACL outbound rules (NACLs are stateless)","The security group's outbound rules","The route table","The IAM role"],a:0,e:"Security groups are stateful and allow the response automatically."}},
+ {q:"What does Systems Manager Session Manager remove the need for?",o:["Open inbound ports, SSH keys and bastion hosts","IAM roles","The SSM Agent","Outbound internet or VPC endpoints"],a:0,e:"It still needs the agent, a role and outbound 443.",
+  r:{q:"An instance in a private subnet has no internet access. What lets Session Manager reach it?",o:["VPC interface endpoints for Systems Manager","An inbound rule for port 22","A public IP","A bastion host"],a:0,e:"The agent connects outbound on 443 to the SSM endpoints."}},
+ {q:"Which Systems Manager feature installs OS patches according to baselines and maintenance windows?",o:["Patch Manager","Run Command","Session Manager","OpsCenter"],a:0,e:"Run Command runs any command; Patch Manager handles patching.",
+  r:{q:"What is the purpose of Systems Manager Run Command?",o:["Run a command or script on many managed nodes at once","Open an interactive shell","Approve patches","Store parameters"],a:0,e:"Target nodes by tag, with rate control."}},
+ {q:"How can you automatically run a Lambda function when someone calls StopLogging on CloudTrail?",o:["An EventBridge rule matching the CloudTrail API call event","A Config aggregator","A CloudWatch dashboard","A VPC flow log"],a:0,e:"EventBridge matches “AWS API Call via CloudTrail” events.",
+  r:{q:"Where do AWS Health events such as a scheduled EC2 retirement go for automatic handling?",o:["Amazon EventBridge","CloudWatch Logs Insights","AWS Config","S3 Object Lock"],a:0,e:"An EventBridge rule can start a Lambda or notify SNS."}},
+ {q:"What is the scope of an AWS Backup vault?",o:["One Region in one account","Global","One Availability Zone","Every account in the organization"],a:0,e:"Copy recovery points to other Regions or accounts for DR.",
+  r:{q:"Backups must survive the loss of their Region. What do you add to the backup plan?",o:["A copy rule to a vault in another Region","A longer retention","A second vault in the same Region","Vault Lock governance mode"],a:0,e:"Vaults are Regional, so copy across Regions."}},
+ {q:"How does a backup plan usually pick resources?",o:["By tags (or resource IDs)","By Availability Zone","By IAM user","By CloudTrail event"],a:0,e:"e.g. every resource tagged backup=daily.",
+  r:{q:"Every new account in an OU must get the same backup schedule automatically. What do you use?",o:["An AWS Organizations backup policy","A CloudWatch alarm","A Config aggregator","An SCP"],a:0,e:"Backup policies push plans to accounts."}},
+ {q:"In Backup Vault Lock compliance mode, what is the minimum grace time before the lock becomes immutable?",o:["3 days (72 hours)","24 hours","7 days","No grace time"],a:0,e:"During the grace time you can still change or remove the lock.",
+  r:{q:"What is the difference between Vault Lock governance and compliance mode?",o:["Governance can be removed by users with IAM permissions; compliance is immutable after the grace time","Governance is immutable; compliance can be removed","They are identical","Compliance only works with S3"],a:0,e:"Compliance mode can't be removed by anyone, including AWS."}},
+ {q:"What is special about an AWS Backup logically air-gapped vault?",o:["It is always locked in compliance mode and can be shared with other accounts through AWS RAM","It stores backups on tape","It works only for S3","It can be unlocked by root"],a:0,e:"GA August 2024; backups are stored in an AWS Backup-owned account.",
+  r:{q:"After a ransomware attack locks the main account, what lets a recovery account restore from a logically air-gapped vault?",o:["Sharing through AWS RAM or multi-party approval","Deleting the vault lock","A CloudTrail trail","A Config rule"],a:0,e:"Multi-party approval (June 2025) works even if the owner account is inaccessible."}},
+ {q:"What does RPO measure?",o:["The maximum acceptable data loss, as time","The maximum acceptable downtime","The cost of DR","The number of Regions"],a:0,e:"RPO looks backward to the last good copy; RTO is downtime.",
+  r:{q:"The business accepts losing at most 15 minutes of orders but can be down for 4 hours. Which is which?",o:["RPO = 15 minutes, RTO = 4 hours","RPO = 4 hours, RTO = 15 minutes","Both are 15 minutes","Both are 4 hours"],a:0,e:"Data loss = RPO; downtime = RTO."}},
+ {q:"Which DR strategy keeps data replicated live in the DR Region but leaves app servers switched off?",o:["Pilot light","Warm standby","Backup and restore","Multi-site active/active"],a:0,e:"Warm standby runs a small working copy; pilot light doesn't.",
+  r:{q:"Which DR strategy can serve production traffic immediately, at reduced capacity?",o:["Warm standby","Pilot light","Backup and restore","Cold backups in Glacier"],a:0,e:"Pilot light must start servers first."}},
+ {q:"A company wants the lowest-cost DR and accepts an RTO of several hours. Which strategy fits?",o:["Backup and restore","Multi-site active/active","Warm standby","Pilot light"],a:0,e:"Restore from backups and rebuild with IaC.",
+  r:{q:"An application must keep running with near-zero downtime even if a whole Region fails, and cost is not a concern. Which strategy?",o:["Multi-site active/active","Backup and restore","Pilot light","Single-Region Multi-AZ"],a:0,e:"Both Regions serve users all the time."}},
+ {q:"A company runs 100 VMware servers on premises and wants DR in AWS with an RPO of seconds and low cost while idle. What fits best?",o:["AWS Elastic Disaster Recovery","AWS Backup with daily plans","A multi-site active/active deployment","CloudWatch Synthetics"],a:0,e:"Continuous block-level replication to a low-cost staging area; launch in minutes.",
+  r:{q:"What does AWS Elastic Disaster Recovery keep running in AWS before a disaster?",o:["A low-cost staging area with small replication servers and cheap EBS volumes","Full-size copies of every server","Nothing at all","A second Region serving traffic"],a:0,e:"Full-size recovery instances launch only for drills or recovery."}},
+ {q:"A table was corrupted by a bad script, and the corruption has replicated to the DR Region through DynamoDB global tables. What should have been in place?",o:["Point-in-time backups (PITR or AWS Backup)","A second global table Region","A warm standby","A composite alarm"],a:0,e:"Replication copies mistakes; every DR strategy also needs point-in-time backups.",
+  r:{q:"Why isn't continuous cross-Region replication enough on its own for DR?",o:["It also replicates deletions and corruption, so you need point-in-time backups too","It is always too slow","It only works for S3","It doesn't work across Regions"],a:0,e:"Backups let you go back to before the damage."}}
+],
+checked:"Dec 2026",
+sources:[["CloudWatch metrics concepts","https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch_concepts.html"],["CloudWatch Logs subscriptions","https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/Subscriptions.html"],["CloudWatch Logs quotas","https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/cloudwatch_limits_cwl.html"],["Log groups and retention","https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/Working-with-log-groups-and-streams.html"],["Log centralization (2025)","https://aws.amazon.com/about-aws/whats-new/2025/09/amazon-cloudwatch-cross-account-cross-region-log-centralization"],["CloudTrail event history","https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events.html"],["CloudTrail quotas","https://docs.aws.amazon.com/awscloudtrail/latest/userguide/WhatIsCloudTrail-Limits.html"],["CloudTrail log file validation","https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-validation-intro.html"],["CloudTrail Lake","https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-lake.html"],["CloudTrail network activity events (2025)","https://aws.amazon.com/about-aws/whats-new/2025/02/aws-cloudtrail-network-activity-events-vpc-endpoints-generally-available"],["What is AWS Config","https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html"],["VPC Flow Logs limitations","https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs-limitations.html"],["Backup Vault Lock","https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html"],["Logically air-gapped vault","https://docs.aws.amazon.com/aws-backup/latest/devguide/logicallyairgappedvault.html"],["DR options whitepaper","https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"],["Elastic Disaster Recovery","https://docs.aws.amazon.com/drs/latest/userguide/what-is-drs.html"]]
+};
+window.BANK=[];</script>
+<script>
+/* Bible engine: renders window.D (topic data) and window.BANK (bank questions for this topic). */
+(function(){
+const D=window.D,BANK=window.BANK||[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const main=$("main"),rail=$("rail");
+document.title=D.short+" Bible";
+rail.innerHTML=`<a class="home" href="index.html">← All bibles</a><div class="brand">${esc(D.short)} <span>Bible</span></div>`;
+let html=`<header class="hero"><div class="eyebrow">SAA-C03 field guide · ${esc(D.title)}</div><h1>${D.h1}</h1><p>${D.intro}</p>${D.hooks?`<div class="tags">${D.hooks.map(h=>`<span class="tag">${h}</span>`).join("")}</div>`:""}</header>`;
+let n=0;
+const chs=D.chapters.concat(D.mem&&D.mem.length?[{type:"mem",nav:"Memory sheet",title:"Memory sheet: every fact + mnemonic",sub:"Every exam fact in this bible with its mnemonic, in the order taught. Cover the mnemonics to test yourself; tap one to peek."}]:[]).concat([{type:"quiz",title:"Boss quiz",sub:""}]);
+chs.forEach((c,i)=>{n++;const id="c"+n,num=String(n).padStart(2,"0");
+  rail.insertAdjacentHTML("beforeend",`<a href="#${id}"><b>${num}</b>${esc(c.nav||c.title)}</a>`);
+  html+=`<section class="ch t-${c.type}" id="${id}"><div class="num">CHAPTER ${num}</div><h2>${c.title}</h2>${c.sub?`<p class="sub">${c.sub}</p>`:""}<div class="cb" data-i="${i}"></div>${c.scope?`<div class="callout scope"><span class="sl">📍 Where it lives</span>${c.scope}</div>`:""}${c.mn?`<div class="mnem"><span class="ml">🎈 Memory picture</span>${c.mn}</div>`:""}${c.callout?`<div class="callout">${c.callout}</div>`:""}${c.after||""}</section>`;});
+main.innerHTML=html;
+const links=[...rail.querySelectorAll("a[href^='#']")];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle("cur",a.getAttribute("href")==="#"+e.target.id));}),{rootMargin:"-40% 0px -55% 0px"});
+document.querySelectorAll("section.ch").forEach(s=>io.observe(s));
+
+/* Line diagram from {w,h,zones,nodes,wires}. Wires: [fromId,toId,label?,kind?] drawn as arrows clipped to the boxes. Returns the open <svg> (caller closes it). */
+let SV=0;
+function drawSvg(S,label){const uid="ah"+(++SV)+Math.random().toString(36).slice(2,5),R={},ctr={},dot={};
+  S.nodes.forEach(nd=>{R[nd.id]=nd;ctr[nd.id]=[nd.x+nd.w/2,nd.y+nd.h/2];dot[nd.id]=[nd.x+nd.w-14,nd.y+nd.h/2];});
+  const edge=(nd,dx,dy)=>{const hw=nd.w/2+3,hh=nd.h/2+3,t=Math.min(dx?hw/Math.abs(dx):1e9,dy?hh/Math.abs(dy):1e9),c=ctr[nd.id];return [c[0]+dx*t,c[1]+dy*t];};
+  let svg=`<svg viewBox="0 0 ${S.w} ${S.h}" role="img" aria-label="${esc(label||"diagram")}"><defs><marker id="${uid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahd" d="M0,0 L10,5 L0,10 z"/></marker></defs>`;
+  (S.zones||[]).forEach(z=>svg+=`<rect class="zone" x="${z[0]}" y="${z[1]}" width="${z[2]}" height="${z[3]}" rx="12"/><text class="zl" x="${z[0]+10}" y="${z[1]+18}">${esc(z[4])}</text>`);
+  (S.wires||[]).forEach(w=>{if(typeof w==="string"){svg+=`<path class="wire" d="${w}"/>`;return;}
+    const a=R[w[0]],b=R[w[1]];if(!a||!b)return;const dx=ctr[b.id][0]-ctr[a.id][0],dy=ctr[b.id][1]-ctr[a.id][1],p=edge(a,dx,dy),q=edge(b,-dx,-dy);
+    svg+=`<path class="wire a ${w[3]||""}" d="M${p[0].toFixed(1)},${p[1].toFixed(1)} L${q[0].toFixed(1)},${q[1].toFixed(1)}" marker-end="url(#${uid})"/>`;
+    if(w[2]){const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,hz=Math.abs(dx)>=Math.abs(dy);svg+=`<text class="wl" x="${(hz?mx:mx+6).toFixed(0)}" y="${(hz?my-5:my+3).toFixed(0)}"${hz?' text-anchor="middle"':""}>${esc(w[2])}</text>`;}});
+  S.nodes.forEach(nd=>svg+=`<g class="node${nd.k?" k-"+nd.k:""}" data-id="${nd.id}"><rect x="${nd.x}" y="${nd.y}" width="${nd.w}" height="${nd.h}" rx="9"/><text x="${nd.x+10}" y="${nd.y+(nd.s?20:nd.h/2+4)}">${esc(nd.t)}</text>${nd.s?`<text class="s" x="${nd.x+10}" y="${nd.y+37}">${esc(nd.s)}</text>`:""}</g>`);
+  return {svg,ctr,dot};}
+
+const T={
+story(c,el){el.innerHTML=`<div class="story">${c.panels.map(p=>`<div class="panel"><div class="em">${p[0]}</div><b>${p[1]}</b>${p[2]}</div>`).join("")}</div>${c.svg?`<div class="jsvg lsvg">${drawSvg(c.svg,c.title).svg}</svg></div>`:""}${c.body||""}`;},
+html(c,el){el.innerHTML=c.body;},
+lesson(c,el){const sv=c.svgRaw||(c.svg?drawSvg(c.svg,c.title).svg+"</svg>":"");const li=s=>`<li><span class="lt">${s[0]}</span>${s[1]}</li>`;
+  el.innerHTML=`<ol class="lsteps">${li(c.steps[0])}</ol>${sv?`<div class="jsvg lsvg">${sv}</div>`:""}<ol class="lsteps">${c.steps.slice(1).map(li).join("")}</ol>${c.body||""}`;},
+stepper(c,el){const G=drawSvg(c.svg,c.title),ctr=G.ctr,dot=G.dot;
+  const svg=G.svg+`<g class="pkt"><circle r="8" cx="0" cy="0"/></g></svg>`;
+  el.innerHTML=`<div class="jgrid"><div><div class="jsvg">${svg}</div><div class="row" style="margin-top:10px"><button class="btn sp" type="button">← Back</button><button class="btn pri sn" type="button">Next step →</button><button class="btn sr" type="button">Restart</button></div></div><div><div class="kv"></div><div class="jtext"><div class="stepn"></div><h4></h4><div class="jd"></div></div></div></div>`;
+  let k=0;const pk=el.querySelector(".pkt");
+  function go(i){k=Math.max(0,Math.min(c.steps.length-1,i));const s=c.steps[k];
+    if(s.at&&ctr[s.at]){pk.style.opacity=1;pk.style.transform=`translate(${dot[s.at][0]}px,${dot[s.at][1]}px)`;}else pk.style.opacity=0;
+    pk.classList.toggle("bad",!!s.bad);
+    el.querySelectorAll(".node").forEach(g=>g.classList.toggle("on",(s.on||[s.at]).includes(g.dataset.id)));
+    el.querySelector(".kv").innerHTML=s.kv?`<div class="hdr">${s.kv.map(r=>`<div class="r"><div class="k">${esc(r[0])}</div><div class="v${r[2]?" chg":""}">${r[1]}</div></div>`).join("")}</div>`:"";
+    el.querySelector(".stepn").textContent=`STEP ${k+1} OF ${c.steps.length}`;el.querySelector("h4").innerHTML=s.t;el.querySelector(".jd").innerHTML=s.d;
+    el.querySelector(".sp").disabled=k===0;el.querySelector(".sn").disabled=k===c.steps.length-1;}
+  el.querySelector(".sp").onclick=()=>go(k-1);el.querySelector(".sn").onclick=()=>go(k+1);el.querySelector(".sr").onclick=()=>go(0);go(0);},
+numbers(c,el){el.innerHTML=`<div class="nums">${c.cards.map(n=>`<button type="button" class="flip" aria-label="${esc(n[2])}: tap to flip"><div class="in"><div class="fa"><span class="lab">${n[2]}</span><span class="hint">tap to flip</span><span class="big">${n[0]}</span><span class="hint">${n[1]}</span></div><div class="ba">${n[3]}${n[4]?`<i>${n[4]}</i>`:""}</div></div></button>`).join("")}</div>`;
+  el.querySelectorAll(".flip").forEach(f=>f.onclick=()=>f.classList.toggle("f"));},
+tree(c,el){let path=[];function node(){let nd=c.root;path.forEach(i=>nd=nd.opts[i][1]);return nd;}
+  function draw(){const nd=node();let crumbs="";let cur=c.root;path.forEach(i=>{crumbs+=`<span class="crumb">${cur.q} → <b>${cur.opts[i][0]}</b></span>`;cur=cur.opts[i][1];});
+    el.innerHTML=`<div class="tree">${crumbs?`<div class="crumbs">${crumbs}</div>`:""}${nd.a?`<div class="leaf"><div class="src">Answer</div><div class="big2">${nd.a}</div><p>${nd.why||""}</p></div>`:`<div class="tq">${nd.q}</div><div class="row">${nd.opts.map((o,i)=>`<button class="btn" type="button" data-i="${i}">${o[0]}</button>`).join("")}</div>`}<div class="row" style="margin-top:12px">${path.length?`<button class="btn" type="button" data-b="1">← Back</button><button class="btn" type="button" data-r="1">Start over</button>`:""}</div></div>`;
+    el.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{path.push(+b.dataset.i);draw();});
+    const bb=el.querySelector("[data-b]");if(bb)bb.onclick=()=>{path.pop();draw();};const rr=el.querySelector("[data-r]");if(rr)rr.onclick=()=>{path=[];draw();};}
+  draw();},
+compare(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn ox" type="button" aria-pressed="false">Show ★ rows only</button></div><div class="tw"><table class="cmp"><thead><tr><th>Feature</th>${c.cols.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${c.rows.map(r=>`<tr class="${r[1]?"ex":""}"><td>${r[0]}</td>${r.slice(2).map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const b=el.querySelector(".ox");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);el.querySelector(".cmp").classList.toggle("only",on);};},
+deep(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn oa" type="button">Open all</button><button class="btn ca" type="button">Close all</button></div><div class="deep">${c.groups.map(g=>`<details><summary>${g.h}<span class="cnt">${g.items.length} facts</span></summary><ul>${g.items.map(x=>`<li>${x}</li>`).join("")}</ul></details>`).join("")}</div>`;
+  el.querySelector(".oa").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=true);el.querySelector(".ca").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=false);},
+traps(c,el){el.innerHTML=`<div class="traps">${c.cards.map(t=>`<button type="button" class="trap"><span class="t1">${t[0]} · true or false?</span><div class="q">${t[1]}</div><span class="tap">tap to reveal</span><div class="a">${t[2]}</div></button>`).join("")}</div>`;
+  el.querySelectorAll(".trap").forEach(b=>b.onclick=()=>b.classList.toggle("open"));},
+triggers(c,el){el.innerHTML=`<div class="trg">${c.items.map(g=>`<details><summary>${g[0]}</summary><p>→ ${g[1]}</p></details>`).join("")}</div>`;},
+mem(c,el){const g={};D.mem.forEach(x=>(g[x.ch]=g[x.ch]||[]).push(x));
+  el.innerHTML=`<div class="row" style="margin-bottom:6px"><button class="btn mcov" type="button" aria-pressed="false">Cover the mnemonics (self-test)</button></div>`+Object.keys(g).map(k=>`<h3>${k}</h3>${g[k].map(memHTML).join("")}`).join("");
+  const sec=el.closest("section"),b=el.querySelector(".mcov");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);sec.classList.toggle("cov",on);};
+  el.querySelectorAll(".memf").forEach(m=>m.onclick=()=>{if(sec.classList.contains("cov"))m.classList.toggle("rev");});},
+quiz(c,el){quiz(el);}
+};
+/*MEM-ENGINE*/
+const memHTML=x=>`<div class="memf"><p><span class="mk">Knowledge fact to remember:</span> ${x.f}</p><p><span class="mk mm">Mnemonic:</span> ${x.m}</p></div>`;
+function placeMem(){if(!D.mem)return;const secs=[...document.querySelectorAll("section.ch")];
+  const norm=s=>String(s).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().toLowerCase();
+  const findSec=ch=>secs.find(s=>{const cb=s.querySelector(".cb");const c=cb&&chs[+cb.dataset.i];return c&&c.type!=="mem"&&(norm(c.nav||"")===norm(ch)||norm(c.title)===norm(ch));});
+  D.mem.forEach(x=>{const sec=findSec(x.ch);if(!sec)return;const cb=sec.querySelector(".cb");let el=null;
+    if(x.at){const t=norm(x.at);el=[...cb.querySelectorAll("li,.flip,.panel,.trap,tbody tr,.trg details")].find(e=>norm(e.textContent).includes(t));}
+    const h=memHTML(x);
+    if(el&&el.tagName==="LI"){el.insertAdjacentHTML("beforeend",h);return;}
+    const anchor=el?(el.closest(".nums,.story,.traps,.trg,.tw")||el):cb;
+    let box=anchor.nextElementSibling;
+    if(!box||!box.classList.contains("memgrp")){anchor.insertAdjacentHTML("afterend",'<div class="memgrp"></div>');box=anchor.nextElementSibling;}
+    box.insertAdjacentHTML("beforeend",h);});}
+document.querySelectorAll(".cb").forEach(el=>{const c=chs[+el.dataset.i];T[c.type](c,el);});
+placeMem();
+
+/* ---- quiz (question-bank pattern) + reworded retries ----
+   st[id] = {p, ok} for the first try; st[id].r = {p, ok} for the reworded retry (question field r).
+   Accuracy counts first tries; "Missed" counts misses not yet fixed by a correct reworded retry. */
+function quiz(el){
+  const sec=el.closest("section");sec.classList.add("qz");
+  const QB=[];(D.quiz||[]).forEach(q=>QB.push(Object.assign({c:"X"},q)));BANK.forEach(q=>QB.push({c:"B",q:q.q,o:q.o,a:q.a,e:q.e,n:q.n,r:q.r}));
+  QB.forEach((q,i)=>q.id=i);
+  const QC={X:"Bible questions",B:"From your question bank"};
+  const hasBank=BANK.length>0;
+  sec.querySelector(".sub")?.remove();
+  el.innerHTML=`<p class="sub">${hasBank?`${QB.length} questions: ${(D.quiz||[]).length} new ones from this bible, plus all ${BANK.length} from your question bank's "${esc(D.title)}" topic (each shows its bank Q#).`:`${QB.length} questions written for this bible, facts first, then scenarios.`} Miss one and you can retry it in new wording. Progress saves in this browser.</p>
+  <div class="qstats"><div class="qs"><b class="qTotal">0</b><span>Questions</span></div><div class="qs"><b class="qDone">0</b><span>Answered</span></div><div class="qs"><b class="qPct">–</b><span>First-try accuracy</span></div><div class="qs"><b class="qMiss">0</b><span>Missed, not fixed</span></div></div>
+  <div class="bar"><i class="qBar"></i></div>
+  <div class="qctl"><select class="qCat" aria-label="Source"${hasBank?"":" hidden"}><option value="all">All questions (${QB.length})</option><option value="X">Bible questions (${(D.quiz||[]).length})</option><option value="B">From your bank (${BANK.length})</option></select>
+  <select class="qMode" aria-label="Mode"><option value="all">All questions</option><option value="new">Unanswered only</option><option value="miss">Missed only (reworded)</option></select>
+  <button class="btn qShuf" type="button">Shuffle: off</button><button class="btn qReset" type="button">Reset ${D.code} progress</button>
+  <form class="qjump"><input type="number" min="1" inputmode="numeric" placeholder="Go to Q#" aria-label="Go to question number"><button class="btn" type="submit">Go</button></form></div>
+  <div class="qcard"></div><p class="src">Keys (while the quiz is on screen): 1–4 or A–D to answer · ← → to move · Enter for next</p>
+  ${D.sources?`<p class="src" style="margin-top:22px">Sources: ${D.sources.map(s=>`<a href="${s[1]}">${esc(s[0])}</a>`).join(" · ")}. Checked ${D.checked||"Nov 2026"}.</p>`:""}`;
+  const q$=s=>el.querySelector(s);
+  const KEY="bible-"+D.code+"-v1";let st={};try{st=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+  const perm={},alt={};const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const fixed=id=>!!(st[id]&&st[id].r&&st[id].r.ok);
+  const missed=id=>!!(st[id]&&!st[id].ok);
+  /* The card a question shows right now: the original, or its reworded twin. */
+  function view(q){const useAlt=q.r&&missed(q.id)&&(alt[q.id]||q$(".qMode").value==="miss");
+    if(!useAlt)return {alt:false,q,s:st[q.id],pk:q.id};
+    return {alt:true,q:{id:q.id,c:q.c,n:q.n,q:q.r.q,o:q.r.o,a:q.r.a,e:q.r.e||q.e},s:st[q.id].r,pk:"r"+q.id};}
+  const ord=V=>perm[V.pk]||(perm[V.pk]=sh(V.q.o.map((_,i)=>i)));
+  let deck=[],pos=0,shuf=false;
+  function build(){const c=q$(".qCat").value,m=q$(".qMode").value;deck=QB.filter(q=>(c==="all"||q.c===c)&&(m==="all"||(m==="new"&&!st[q.id])||(m==="miss"&&missed(q.id)&&!fixed(q.id))));if(shuf)deck=sh(deck);pos=0;}
+  function stats(){const ans=QB.filter(q=>st[q.id]),ok=ans.filter(q=>st[q.id].ok).length,unfixed=ans.filter(q=>!st[q.id].ok&&!fixed(q.id)).length;q$(".qTotal").textContent=QB.length;q$(".qDone").textContent=ans.length;q$(".qPct").textContent=ans.length?Math.round(ok/ans.length*100)+"%":"–";q$(".qMiss").textContent=unfixed;q$(".qBar").style.width=(ans.length/QB.length*100)+"%";}
+  function render(){stats();const box=q$(".qcard");if(!deck.length){box.innerHTML=`<p>${q$(".qMode").value==="miss"?"No unfixed misses. Nice work.":"No questions match this filter."}</p>`;return;}
+    const base=deck[pos],V=view(base),q=V.q,s=V.s,L="ABCD";
+    let retry="";
+    if(!V.alt&&s&&!s.ok&&base.r)retry=fixed(base.id)?`<span class="fixed">✓ Fixed on a reworded retry</span>`:`<button type="button" class="btn rtry">🔁 Retry in new wording</button>`;
+    if(V.alt&&s&&!s.ok)retry=`<button type="button" class="btn rtry2">🔁 Try the reworded one again</button><button type="button" class="btn rorig">See the original</button>`;
+    if(V.alt&&s&&s.ok)retry=`<span class="fixed">✓ Fixed: you got it in new wording</span><button type="button" class="btn rorig">See the original</button>`;
+    if(V.alt&&!s)retry=`<button type="button" class="btn rorig">See the original</button>`;
+    box.innerHTML=`<div class="qhead"><span class="qtag${V.alt?" alt":""}">${V.alt?"🔁 Reworded retry":QC[q.c]}${q.n?` · bank Q${q.n}`:""}</span><span class="qpos">Q${q.id+1} · ${pos+1} / ${deck.length}</span></div><div class="q">${esc(q.q)}</div>
+    <div class="opts">${ord(V).map((oi,k)=>{let cl="";if(s){if(oi===q.a)cl=" ok";else if(oi===s.p)cl=" no";}return `<button type="button" class="btn opt${cl}" data-o="${oi}"${s?" disabled":""}><span class="L">${L[k]}</span><span>${esc(q.o[oi])}</span></button>`;}).join("")}</div>
+    ${s?`<div class="why ${s.ok?"ok":"no"}"><b>${s.ok?"✓ Correct.":"✗ Not quite."}</b> ${esc(q.e)}</div>`:""}
+    ${retry?`<div class="retry">${retry}</div>`:""}
+    <div class="qnav"><button class="btn qp" type="button"${pos===0?" disabled":""}>← Prev</button><button class="btn pri qn" type="button"${pos===deck.length-1?" disabled":""}>Next →</button></div>`;
+    box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(+b.dataset.o));window.Tutor&&Tutor.attach(box,q,s);box.querySelector(".qp").onclick=()=>go(-1);box.querySelector(".qn").onclick=()=>go(1);
+    const r1=box.querySelector(".rtry");if(r1)r1.onclick=()=>{alt[base.id]=true;render();};
+    const r2=box.querySelector(".rtry2");if(r2)r2.onclick=()=>{delete st[base.id].r;delete perm["r"+base.id];save();render();};
+    const ro=box.querySelector(".rorig");if(ro)ro.onclick=()=>{alt[base.id]=false;if(q$(".qMode").value==="miss"){q$(".qMode").value="all";const id=base.id;build();pos=Math.max(0,deck.findIndex(x=>x.id===id));}render();};}
+  function pick(oi){const base=deck[pos];if(!base)return;const V=view(base);if(V.s)return;const rec={p:oi,ok:oi===V.q.a};
+    if(V.alt)st[base.id].r=rec;else st[base.id]=rec;save();render();}
+  function go(d){const k=pos+d;if(k<0||k>=deck.length)return;pos=k;render();try{history.replaceState(null,"","#q="+(deck[pos].id+1));}catch(e){}}
+  function jump(v){v=parseInt(v,10);if(!(v>=1&&v<=QB.length))return false;let i=deck.findIndex(q=>q.id===v-1);if(i<0){q$(".qCat").value="all";q$(".qMode").value="all";build();i=deck.findIndex(q=>q.id===v-1);}pos=i;render();try{history.replaceState(null,"","#q="+v);}catch(e){}return true;}
+  q$(".qCat").onchange=q$(".qMode").onchange=()=>{build();render();};
+  q$(".qShuf").onclick=()=>{shuf=!shuf;q$(".qShuf").textContent="Shuffle: "+(shuf?"on":"off");build();render();};
+  q$(".qReset").onclick=()=>{if(!confirm("Reset all "+D.code+" quiz answers? Your other bibles keep their progress."))return;st={};save();for(const k in perm)delete perm[k];for(const k in alt)delete alt[k];build();render();};
+  q$(".qjump").onsubmit=e=>{e.preventDefault();const inp=q$(".qjump input");if(jump(inp.value)){inp.value="";q$(".qcard").scrollIntoView({block:"nearest"});}};
+  let vis=false;new IntersectionObserver(es=>es.forEach(e=>vis=e.isIntersecting),{threshold:.2}).observe(sec);
+  document.addEventListener("keydown",e=>{if(!vis||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;const base=deck[pos];if(!base)return;const V=view(base);const k=e.key.toUpperCase();
+    let idx="1234".indexOf(k);if(idx<0)idx="ABCD".indexOf(k);
+    if(k.length===1&&idx>=0){const oi=ord(V)[idx];if(oi!==undefined){pick(oi);e.preventDefault();}}
+    else if(e.key==="ArrowRight"||(e.key==="Enter"&&V.s)){go(1);e.preventDefault();}else if(e.key==="ArrowLeft"){go(-1);e.preventDefault();}});
+  build();const m=(location.hash+"&"+location.search).match(/(?:^|[#?&])(?:q|page)=(\d+)/i);if(m&&jump(m[1]))setTimeout(()=>sec.scrollIntoView(),60);else render();
+}
+})();
+</script>
+</body>
+</html>
