@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hooks Toolbox Bible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="bible.css">
+<script src="tutor.js"></script><script src="practice.js"></script><script src="lab.js"></script>
+</head>
+<body>
+<div class="shell"><nav class="rail" id="rail" aria-label="Chapters"></nav><main id="main"></main></div>
+<script>window.D={
+code:"HOOKS",short:"Hooks Toolbox",title:"useRef, useMemo, useCallback, useReducer, useContext & Custom Hooks",
+tagline:"rules of hooks, refs, memoization, reducers, context, custom hooks, React 19 additions",
+h1:"Hooks are just <code>function calls</code>, in the same order, every render.",
+intro:"Past useState and useEffect, interviewers probe the rest of the toolbox: when a ref beats state, what useMemo and useCallback really buy you (and why the React Compiler changes the answer), when to reach for useReducer, and how to write a custom hook. This bible covers each with the traps that come up.",
+hooks:["same order every render","ref = box that doesn't re-render","memo = cache, not magic","reducer = pure (state, action)","custom hooks share logic, not state"],
+chapters:[
+{type:"story",nav:"Why hooks",title:"The toolbox in four panels",sub:"Four panels.",panels:[
+ ["🪝","Hooks plug into React","A hook is a function starting with <code>use</code> that lets a component keep state, cache values, read context or sync with the outside, without classes."],
+ ["📋","React tracks them by call order","Hooks have no names inside React. The 1st call gets slot 1, the 2nd slot 2. That's why they must run <b>unconditionally</b> at the top level."],
+ ["🧰","Each one solves one problem","State that renders → useState / useReducer. A value that shouldn't render → useRef. Caching → useMemo / useCallback. Deep data → useContext."],
+ ["🧩","Compose your own","A custom hook like <code>useDebounce</code> is just a function that calls other hooks. Each component that uses it gets its <b>own</b> copy of the state."]],
+ callout:"<b>Interview one-liner:</b> “Hooks are stored by call order on the component's fiber, so they must be called at the top level. I use refs for values that don't affect rendering, memo hooks only when they measurably help, reducers for complex transitions, and custom hooks to share logic.”"},
+{type:"stepper",nav:"Call order",title:"Why the rules of hooks exist",sub:"Watch React match hook calls to slots by position.",
+ svg:{w:640,h:330,zones:[[10,6,620,200,"one render of Form()"],[10,236,620,86,"what goes wrong"]],
+  nodes:[{id:"render",x:24,y:28,w:170,h:46,t:"Form() runs",s:"hook cursor = 0"},{id:"s1",x:235,y:28,w:170,h:46,t:"#1 useState(\"\")",s:"slot 0: name"},{id:"s2",x:446,y:28,w:170,h:46,t:"#2 useRef(null)",s:"slot 1: inputRef"},
+   {id:"s3",x:446,y:145,w:170,h:46,t:"#3 useEffect(…)",s:"slot 2: effect + deps"},{id:"list",x:235,y:145,w:170,h:46,t:"fiber's hook list",s:"[name, ref, effect]"},{id:"again",x:24,y:145,w:170,h:46,t:"next render",s:"same order, same slots"},
+   {id:"cond",x:235,y:256,w:170,h:46,t:"if (x) useState()",s:"order shifts → bug"}],
+  wires:[["render","s1"],["s1","s2"],["s2","s3"],["s3","list"],["list","again"],["again","render"],["list","cond"]]},
+ steps:[
+ {at:"render",t:"React starts rendering Form",d:"React sets a cursor to the first hook slot of this component instance (its fiber). Your hooks don't have names or keys: only their <b>position</b> matters.",kv:[["cursor","0"]]},
+ {at:"s1",t:"1st call → slot 0",d:"<code>useState(\"\")</code> is the first hook call, so it owns slot 0. On the first render it stores \"\"; later renders read the current value from slot 0.",kv:[["slot 0","name = \"\"",1]]},
+ {at:"s2",t:"2nd call → slot 1",d:"<code>useRef(null)</code> owns slot 1: the <b>same</b> <code>{ current }</code> object on every render.",kv:[["slot 0","name"],["slot 1","{ current: null }",1]]},
+ {at:"s3",t:"3rd call → slot 2",d:"<code>useEffect</code> stores its function and deps in slot 2, so next render React can compare the deps.",kv:[["slot 2","effect, deps",1]]},
+ {at:"list",t:"The fiber keeps the list",d:"After the render the component instance holds <code>[name, ref, effect]</code>. Two instances of Form have two separate lists. That's why state is per instance."},
+ {at:"again",t:"Next render: same order, same slots",d:"Calls run in the same order, so call 1 reads slot 0 again, call 2 slot 1, and so on. Everything lines up.",kv:[["call 1","slot 0 ✓"],["call 2","slot 1 ✓"]]},
+ {at:"cond",bad:true,t:"A hook inside an if breaks the mapping",d:"If <code>if (show) useState()</code> runs only sometimes, every later hook shifts by one: the ref reads the state's slot. React throws <i>“Rendered more hooks than during the previous render”</i>. Rules: call hooks at the top level, only from components or custom hooks. (React 19's <code>use</code> is the one exception that may be called conditionally.)"}]},
+{type:"numbers",nav:"Flash cards",title:"Flash cards",sub:"Tap to flip. The facts you get asked about.",cards:[
+ ["{ current }","same object","useRef","Mutate ref.current freely. Changing it does not re-render.","Don't read or write refs during render (except lazy init)."],
+ ["cached value","returns","useMemo(fn, deps)","Re-runs fn only when a dep changes (Object.is). A performance hint, not a guarantee.",""],
+ ["cached function","returns","useCallback(fn, deps)","useCallback(fn, d) === useMemo(() =&gt; fn, d). Helps only if someone compares the function.",""],
+ ["(state, action)","→ new state","reducer","Must be pure: no mutation, no side effects, no fetch. Same input → same output.",""],
+ ["stable","identity","dispatch & setState","Never change between renders, so they're safe to omit from deps.",""],
+ ["nearest Provider","reads","useContext","Falls back to the createContext default only when there's no Provider above.",""],
+ [":r1:","unique per instance","useId","For label/input and aria ids. Never use it for list keys.",""],
+ ["use…","must start with","custom hook","The prefix tells React and the linter to apply the rules of hooks inside it.",""]]},
+{type:"compare",nav:"Hook table",title:"useState vs useRef vs useMemo vs useCallback",sub:"★ marks what interviewers poke at.",cols:["useState","useRef","useMemo","useCallback"],rows:[
+ ["Returns",1,"[value, setValue]","{ current } object","The cached result of fn()","The cached fn itself"],
+ ["Changing it re-renders",1,"Yes (setValue)","No","n/a: recomputed during render","n/a"],
+ ["Survives re-renders",0,"Yes","Yes, same object","Yes, until a dep changes","Yes, until a dep changes"],
+ ["Read during render",1,"Yes","Avoid (except lazy init)","Yes","Yes"],
+ ["Typical use",0,"Anything shown on screen","DOM nodes, timer ids, previous value, instance flags","Expensive calc, stable object for a memo child or a dep","Stable handler for a React.memo child or an effect dep"],
+ ["With React Compiler",1,"Unchanged","Unchanged","Mostly automatic","Mostly automatic"]]},
+{type:"tree",nav:"Which hook?",title:"Which hook do I need?",sub:"Answer the questions.",root:{q:"What do you need to do?",opts:[
+ ["Remember a value",{q:"Does changing it need to update the screen?",opts:[["Yes",{q:"How complex are the updates?",opts:[["Simple (a few independent values)",{a:"useState",why:"Call the setter; React re-renders."}],["Many actions or next state depends on several fields",{a:"useReducer",why:"Put the transitions in a pure reducer; the component just dispatches actions."}]]}],["No",{a:"useRef",why:"Timer ids, previous values, flags. ref.current changes without a render."}]]}],
+ ["Touch a DOM node (focus, scroll, measure)",{a:"useRef + ref={…}",why:"React sets ref.current to the node after commit. Use it in handlers or effects."}],
+ ["Avoid recomputing or re-creating something",{q:"What is it?",opts:[["A computed value",{a:"useMemo (or let the React Compiler do it)",why:"Only when the calculation is slow or the identity matters to a memo child / dep."}],["A function passed to a memo child or a dep",{a:"useCallback (or the React Compiler)",why:"Without React.memo on the child, a stable function changes nothing."}]]}],
+ ["Read data without passing props through every level",{a:"useContext",why:"Wrap the tree in &lt;Ctx.Provider value={…}&gt; (or &lt;Ctx value&gt; in React 19)."}],
+ ["Keep typing smooth while something heavy renders",{a:"useTransition or useDeferredValue",why:"Mark the heavy update as non-urgent, or render a lagging copy of the value."}],
+ ["Reuse stateful logic in many components",{a:"Write a custom hook (useSomething)",why:"Each caller gets its own state; only the logic is shared."}]]}},
+{type:"predict",nav:"Predict output",title:"Predict the output",sub:"Say it out loud first, then reveal.",cards:[
+ {t:"refs don't render",code:"function Clicker() {\n  const ref = useRef(0);\n  return (\n    <button onClick={() => {\n      ref.current++;\n      console.log(ref.current);\n    }}>\n      {ref.current}\n    </button>\n  );\n}\n// click 3 times",out:"Logs 1, 2, 3. The button still shows 0.",why:"Mutating a ref doesn't schedule a render. Use state for anything on screen."},
+ {t:"mutating reducer",code:"function reducer(state, action) {\n  state.count++;\n  return state;\n}\n// dispatch({ type: \"inc\" }) from a button",out:"The UI stays at 0",why:"Same object back means Object.is says “no change”, so React bails out. Return <code>{ ...state, count: state.count + 1 }</code>."},
+ {t:"useCallback without memo",code:"function Parent() {\n  const [n, setN] = useState(0);\n  const onSave = useCallback(() => {}, []);\n  return <>\n    <button onClick={() => setN(n + 1)}>+</button>\n    <Child onSave={onSave} />  {/* not memo'd */}\n  </>;\n}",out:"Child re-renders on every click",why:"A parent render re-renders all children by default. A stable prop only helps if Child is wrapped in <code>memo</code>."},
+ {t:"context without a Provider",code:"const Theme = createContext(\"light\");\nfunction Badge() {\n  return <p>{useContext(Theme)}</p>;\n}\n// <App> renders <Badge /> with no Provider",out:"light",why:"With no Provider above, useContext returns the default passed to createContext."},
+ {t:"custom hooks don't share state",code:"function useCounter() {\n  const [c, setC] = useState(0);\n  return [c, () => setC(x => x + 1)];\n}\nfunction App() {\n  const [a, incA] = useCounter();\n  const [b] = useCounter();\n  // incA() is called once\n}",out:"a = 1, b = 0",why:"Each call to a custom hook creates its own state. Share state by lifting it up or using context."},
+ {t:"useRef initial value",code:"function Chart() {\n  const engine = useRef(new HeavyEngine());\n  // ... renders 10 times\n}",out:"HeavyEngine is constructed 10 times (9 thrown away)",why:"The argument is evaluated on every render. Lazy init: <code>if (ref.current === null) ref.current = new HeavyEngine()</code>."},
+ {t:"conditional hook",code:"function Panel({ open }) {\n  if (open) {\n    const [tab, setTab] = useState(0);\n  }\n  const ref = useRef(null);\n  // open goes false → true\n}",out:"Error: Rendered more hooks than during the previous render",why:"The number and order of hook calls changed. Call the hook unconditionally and use the value conditionally."},
+ {t:"useMemo with a fresh array",code:"function List({ items }) {\n  const sorted = useMemo(() => {\n    console.log(\"sort\");\n    return items.toSorted();\n  }, [items]);\n}\n// parent: <List items={data.filter(x => x.ok)} />\n// parent re-renders 3 times",out:"“sort” logs 4 times",why:"filter returns a new array every parent render, so the dep always changed. Memoize upstream, or the memo is useless."}]},
+{type:"deep",nav:"Nano facts",title:"Nano facts",sub:"Grouped details.",groups:[
+ {h:"Rules of hooks",items:["Only call hooks at the top level: not in loops, conditions, nested functions, try/catch, or after an early return.","Only call them from function components or custom hooks, never from plain functions or class components.","Why: React stores hook state in a list on the fiber and matches calls by order.","<code>eslint-plugin-react-hooks</code> enforces this (rules-of-hooks, exhaustive-deps). Turn it on.","Exception: React 19's <code>use(promise | context)</code> may be called inside if/loops (still not in try/catch)."]},
+ {h:"useRef",items:["<code>useRef(initial)</code> returns the same <code>{ current }</code> object for the component's lifetime.","DOM refs: <code>&lt;input ref={inputRef} /&gt;</code>; React sets <code>.current</code> after commit and back to null on unmount.","Mutable instance values: timer ids, AbortControllers, “is mounted”, the previous value, the latest callback.","Don't read or write <code>ref.current</code> during render (except lazy init); it makes rendering impure.","React 19: <code>ref</code> is a normal prop for function components; <code>forwardRef</code> is no longer needed (and will be deprecated).","React 19: ref callbacks can return a cleanup function."]},
+ {h:"useMemo, useCallback &amp; the Compiler",items:["useMemo caches a <b>value</b>; useCallback caches a <b>function</b>. Both re-compute when a dep changes.","They help in three cases: a slow calculation, a prop to a <code>memo</code> child, or a value used as an effect/hook dependency.","Wrapping everything adds noise and memory and rarely helps: measure first (React DevTools Profiler).","Deps compare with Object.is: a new object/array/function dep defeats the memo.","React may drop cached values (e.g. in dev on file edit); don't rely on useMemo for correctness.","React Compiler (v1.0, Oct 2025) memoizes components and values automatically at build time, so most manual useMemo/useCallback/memo becomes unnecessary in new code."]},
+ {h:"useReducer",items:["<code>const [state, dispatch] = useReducer(reducer, initialArg, init?)</code>.","Pick it when the next state depends on several fields, when there are many named actions, or to test the logic without rendering.","Reducers must be pure: return a new object, never mutate, no side effects. StrictMode calls them twice to check.","dispatch is stable; pass it down instead of many callbacks (often via context).","Throw on unknown action types so typos fail loudly.","Immer's <code>useImmerReducer</code> lets you write “mutating” code that produces immutable updates."]},
+ {h:"Context, useId &amp; friends",items:["<code>useContext(Ctx)</code> reads the nearest Provider's value; every consumer re-renders when that value changes (memo doesn't stop it).","Memoize object values (<code>useMemo(() =&gt; ({ user, login }), [user])</code>) or split contexts to avoid extra renders.","<code>useId()</code> gives a stable id that matches between server and client: perfect for <code>htmlFor</code>/<code>aria-describedby</code>.","<code>useLayoutEffect</code>: same as useEffect but before paint, for measuring.","<code>useImperativeHandle(ref, () =&gt; ({ focus, reset }))</code> exposes a small custom API instead of the raw DOM node.","<code>useTransition</code> marks a state update as non-urgent (isPending flag); <code>useDeferredValue(value)</code> gives a lagging copy that renders in the background.","<code>useSyncExternalStore(subscribe, getSnapshot)</code> subscribes to a non-React store safely in concurrent rendering."]},
+ {h:"Custom hooks",items:["A function whose name starts with <code>use</code> and calls other hooks.","Each component that calls it gets independent state; they share code, not data.","Return whatever is convenient: a value, a tuple <code>[on, toggle]</code>, or an object <code>{ data, error, loading }</code>.","Wrap returned functions in useCallback if callers may put them in deps or pass them to memo children.","Good candidates: useDebounce, useToggle, usePrevious, useLocalStorage, useOnlineStatus, useMediaQuery, useFetch.","Don't make a “hook” that calls no hooks: name it like a normal function."]},
+ {h:"React 19 hooks to know",items:["<code>use(promise)</code> suspends until a (cached) promise resolves; <code>use(context)</code> reads context, even conditionally.","<code>useActionState(action, initial)</code> manages a form action's result and pending state.","<code>useFormStatus()</code> (react-dom) reads the parent form's pending status from a child button.","<code>useOptimistic(state, update)</code> shows an optimistic value while an async action runs.","<code>useEffectEvent</code> (19.2) reads the latest values inside effects without making them dependencies."]}]},
+{type:"traps",nav:"Trap cards",title:"Trap cards",sub:"True or false?",cards:[
+ ["useRef","Updating ref.current re-renders the component.","<b>False.</b> Refs are an escape hatch for values that don't affect rendering. Use state if it shows on screen."],
+ ["useCallback","useCallback makes the function run faster.","<b>False.</b> It only keeps the same function identity between renders. It helps only if something compares it."],
+ ["useMemo","Wrap every calculation in useMemo to be safe.","<b>False.</b> It costs memory and comparisons, and hides bugs. Use it for measured slow work or identity, or let the Compiler handle it."],
+ ["Rules","You can call a hook inside an if as long as it's always true in practice.","<b>False.</b> The rule is about guaranteed order. Use the linter and call hooks unconditionally (except use())."],
+ ["Custom hooks","Two components using useAuthForm() share the same form state.","<b>False.</b> Each call has its own state. Share state through context or a store."],
+ ["useReducer","A reducer can call fetch and dispatch when it's done.","<b>False.</b> Reducers are pure. Do side effects in event handlers or effects, then dispatch the result."],
+ ["Context","React.memo stops a component from re-rendering when a context it reads changes.","<b>False.</b> Context consumers always re-render when the Provider value changes."],
+ ["useId","useId is a good way to generate keys for list items.","<b>False.</b> Keys should come from your data. useId is for accessibility attributes."]]},
+{type:"triggers",nav:"Interview triggers",title:"Interview triggers",sub:"Interviewer says → you say.",items:[
+ ["“Why can't hooks be in an if?”","React matches hooks by call order; a conditional call shifts every slot after it"],["“Focus the input when the button is clicked”","useRef on the input, inputRef.current.focus() in the handler"],
+ ["“useMemo vs useCallback?”","useMemo caches a value, useCallback caches a function; useCallback(fn) = useMemo(() =&gt; fn)"],["“Should I wrap everything in useCallback?”","No; only for memo children or deps. With the React Compiler, mostly never by hand"],
+ ["“useState vs useReducer?”","Reducer when transitions are complex or many actions touch related fields; easier to test"],["“Store a value without re-rendering”","useRef: timer id, previous value, latest callback"],
+ ["“Write a useDebounce hook”","State + useEffect with setTimeout, cleanup clears the timer, deps [value, delay]"],["“Do custom hooks share state?”","No, they share logic; each call is independent"],
+ ["“Expose a focus() method to the parent”","useImperativeHandle with forwardRef (or ref as a prop in React 19)"],["“What's new in React 19 hooks?”","use, useActionState, useFormStatus, useOptimistic; ref as a prop; useEffectEvent in 19.2"]]},
+{type:"lab",nav:"Code lab",title:"Code lab: the toolbox in action",sub:"Write real code, run it, and let the tests grade you. Each line of the checklist is one test. (The preview runs React 18, so React 19-only APIs aren't available here.)",challenges:[
+ {id:"focus",title:"Focus with useRef",level:"Warm-up",brief:"<p>Wire up the two buttons with a ref on <code>&lt;input id=\"name\"&gt;</code>:</p><ul><li><b>Focus</b> puts the cursor in the input.</li><li><b>Clear</b> empties it and focuses it.</li></ul><p>No <code>document.querySelector</code> or <code>getElementById</code>: that's what refs are for.</p>",
+  starter:`import { useRef, useState } from "react";
+
+export default function App() {
+  const [name, setName] = useState("");
+  // TODO: create a ref and attach it to the input
+
+  function focusInput() {
+    // TODO
+  }
+
+  function clearAndFocus() {
+    setName("");
+    // TODO
+  }
+
+  return (
+    <div>
+      <input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" />
+      <button onClick={focusInput}>Focus</button>
+      <button onClick={clearAndFocus}>Clear</button>
+    </div>
+  );
+}
+`,
+  solution:`import { useRef, useState } from "react";
+
+export default function App() {
+  const [name, setName] = useState("");
+  const inputRef = useRef(null);
+
+  function focusInput() {
+    inputRef.current.focus();
+  }
+
+  function clearAndFocus() {
+    setName("");
+    inputRef.current.focus();
+  }
+
+  return (
+    <div>
+      <input id="name" ref={inputRef} value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" />
+      <button onClick={focusInput}>Focus</button>
+      <button onClick={clearAndFocus}>Clear</button>
+    </div>
+  );
+}
+`,
+  explain:"React fills <code>inputRef.current</code> with the DOM node after commit, so it's ready by the time any click handler runs. Refs are the React way to reach a DOM node; querying the document breaks as soon as there are two instances of the component.",
+  hints:["<code>const inputRef = useRef(null);</code>","Attach it: <code>&lt;input ref={inputRef} … /&gt;</code>.","In the handlers: <code>inputRef.current.focus();</code>"],
+  tests:[
+   {n:"Clicking Focus focuses #name",f:async t=>{const el=t.$("#name");let called=false;const F=el.focus;el.focus=function(){called=true;return F.apply(this,arguments);};if(document.activeElement)document.activeElement.blur();await t.click(t.button(/^focus$/));t.assert(called||document.activeElement===el,"#name wasn't focused: call inputRef.current.focus().");}},
+   {n:"Clear empties #name and focuses it",f:async t=>{const el=t.$("#name");let called=false;const F=el.focus;el.focus=function(){called=true;return F.apply(this,arguments);};await t.type(el,"Ada");if(document.activeElement)document.activeElement.blur();await t.click(t.button(/^clear$/));t.eq(t.$("#name").value,"","#name value:");t.assert(called||document.activeElement===el,"#name isn't focused after Clear.");}},
+   {n:"Uses useRef, not document.querySelector / getElementById",f:async t=>{const src=String(t.mod.default);t.assert(/useRef/.test(src),"App doesn't call useRef.");t.assert(!/querySelector|getElementById/.test(src),"Don't query the document: use the ref.");}}]},
+ {id:"cart",title:"Cart with useReducer",level:"Core",brief:"<p>The UI is done and already dispatches actions. Write the pure <code>cartReducer(cart, action)</code> (it's exported, and tests call it directly). The cart is an array of <code>{ id, name, price, qty }</code>.</p><ul><li><code>{ type: \"added\", product }</code>: new product → append with <code>qty: 1</code>; already there → qty + 1.</li><li><code>{ type: \"incremented\", id }</code> / <code>{ type: \"decremented\", id }</code>: change qty by 1; a line that hits 0 is removed.</li><li><code>{ type: \"cleared\" }</code>: empty cart.</li><li>Any other type: <code>throw new Error(\"Unknown action: \" + action.type)</code>.</li></ul><p>Never mutate: tests pass frozen state.</p>",
+  starter:`import { useReducer } from "react";
+
+const products = [
+  { id: 1, name: "Tea", price: 3 },
+  { id: 2, name: "Cake", price: 5 },
+];
+
+export function cartReducer(cart, action) {
+  switch (action.type) {
+    // TODO: "added", "incremented", "decremented", "cleared"
+    default:
+      return cart; // TODO: throw for unknown actions
+  }
+}
+
+export default function App() {
+  const [cart, dispatch] = useReducer(cartReducer, []);
+  const total = cart.reduce((sum, line) => sum + line.price * line.qty, 0);
+
+  return (
+    <div>
+      {products.map((p) => (
+        <button key={p.id} onClick={() => dispatch({ type: "added", product: p })}>
+          Add {p.name}
+        </button>
+      ))}
+      <ul>
+        {cart.map((line) => (
+          <li key={line.id}>
+            {line.name} × {line.qty}{" "}
+            <button onClick={() => dispatch({ type: "incremented", id: line.id })}>+</button>
+            <button onClick={() => dispatch({ type: "decremented", id: line.id })}>-</button>
+          </li>
+        ))}
+      </ul>
+      <p>Total: <b id="total">{total}</b></p>
+      <button onClick={() => dispatch({ type: "cleared" })}>Clear cart</button>
+    </div>
+  );
+}
+`,
+  solution:`import { useReducer } from "react";
+
+const products = [
+  { id: 1, name: "Tea", price: 3 },
+  { id: 2, name: "Cake", price: 5 },
+];
+
+export function cartReducer(cart, action) {
+  switch (action.type) {
+    case "added": {
+      const exists = cart.some((line) => line.id === action.product.id);
+      if (exists) {
+        return cart.map((line) =>
+          line.id === action.product.id ? { ...line, qty: line.qty + 1 } : line
+        );
+      }
+      return [...cart, { ...action.product, qty: 1 }];
+    }
+    case "incremented":
+      return cart.map((line) => (line.id === action.id ? { ...line, qty: line.qty + 1 } : line));
+    case "decremented":
+      return cart
+        .map((line) => (line.id === action.id ? { ...line, qty: line.qty - 1 } : line))
+        .filter((line) => line.qty > 0);
+    case "cleared":
+      return [];
+    default:
+      throw new Error("Unknown action: " + action.type);
+  }
+}
+
+export default function App() {
+  const [cart, dispatch] = useReducer(cartReducer, []);
+  const total = cart.reduce((sum, line) => sum + line.price * line.qty, 0);
+
+  return (
+    <div>
+      {products.map((p) => (
+        <button key={p.id} onClick={() => dispatch({ type: "added", product: p })}>
+          Add {p.name}
+        </button>
+      ))}
+      <ul>
+        {cart.map((line) => (
+          <li key={line.id}>
+            {line.name} × {line.qty}{" "}
+            <button onClick={() => dispatch({ type: "incremented", id: line.id })}>+</button>
+            <button onClick={() => dispatch({ type: "decremented", id: line.id })}>-</button>
+          </li>
+        ))}
+      </ul>
+      <p>Total: <b id="total">{total}</b></p>
+      <button onClick={() => dispatch({ type: "cleared" })}>Clear cart</button>
+    </div>
+  );
+}
+`,
+  explain:"All the “how does the cart change” logic lives in one pure function you can test without React. The component only says <i>what happened</i> (dispatch an action). Note the total isn't stored: it's derived during render.",
+  hints:["Start with <code>case \"cleared\": return [];</code> and the <code>default: throw …</code>.","added: <code>cart.some(l =&gt; l.id === action.product.id)</code> ? map and bump qty : <code>[...cart, { ...action.product, qty: 1 }]</code>.","decremented: map qty − 1, then <code>.filter(l =&gt; l.qty &gt; 0)</code>."],
+  tests:[
+   {n:"added: a new product is appended with qty 1",f:async t=>{const N=a=>a.map(o=>({id:o.id,name:o.name,price:o.price,qty:o.qty}));t.eq(N(t.mod.cartReducer(Object.freeze([]),{type:"added",product:{id:1,name:"Tea",price:3}})),[{id:1,name:"Tea",price:3,qty:1}]);}},
+   {n:"added: an existing product gets qty + 1, without mutating state",f:async t=>{const N=a=>a.map(o=>({id:o.id,name:o.name,price:o.price,qty:o.qty}));const s=Object.freeze([Object.freeze({id:1,name:"Tea",price:3,qty:1}),Object.freeze({id:2,name:"Cake",price:5,qty:1})]);t.eq(N(t.mod.cartReducer(s,{type:"added",product:{id:1,name:"Tea",price:3}})),[{id:1,name:"Tea",price:3,qty:2},{id:2,name:"Cake",price:5,qty:1}]);t.eq(s[0].qty,1,"Original state changed:");}},
+   {n:"decremented to 0 removes the line; incremented adds 1",f:async t=>{const R=t.mod.cartReducer;const s=Object.freeze([Object.freeze({id:1,name:"Tea",price:3,qty:1}),Object.freeze({id:2,name:"Cake",price:5,qty:2})]);t.eq(R(s,{type:"decremented",id:1}).map(l=>[l.id,l.qty]),[[2,2]]);t.eq(R(s,{type:"incremented",id:2}).map(l=>[l.id,l.qty]),[[1,1],[2,3]]);}},
+   {n:"cleared empties the cart; unknown actions throw",f:async t=>{const R=t.mod.cartReducer;t.eq(R(Object.freeze([{id:1,name:"Tea",price:3,qty:4}]),{type:"cleared"}),[]);let threw=false;try{R([],{type:"oops"});}catch(e){threw=true;}t.assert(threw,"cartReducer should throw on an unknown action type.");}},
+   {n:"UI: Tea ×2 + Cake → total 11; “-” on Tea twice → total 5; Clear → 0",f:async t=>{await t.click(t.button(/add tea/));await t.click(t.button(/add tea/));await t.click(t.button(/add cake/));t.eq(t.$$("li").length,2,"Cart lines:");t.eq(t.text("#total").trim(),"11","#total:");const minus=()=>t.$$("li")[0].querySelectorAll("button")[1];await t.click(minus());await t.click(minus());t.eq(t.$$("li").length,1,"Cart lines after removing Tea:");t.eq(t.text("#total").trim(),"5","#total:");await t.click(t.button(/clear cart/));t.eq(t.$$("li").length,0,"Cart lines after Clear:");t.eq(t.text("#total").trim(),"0","#total:");}}]},
+ {id:"toggle",title:"Custom hook: useToggle",level:"Core",brief:"<p>Write and export <code>useToggle(initial = false)</code>. It returns <code>[on, toggle]</code>, where <code>toggle()</code> flips the value. The App already uses it twice: Wi-Fi starts OFF, Bluetooth starts ON (<code>useToggle(true)</code>).</p><p>Make <code>toggle</code> keep the <b>same identity</b> across renders, so callers can pass it to memo children or effect deps.</p>",
+  starter:`import { useState, useCallback } from "react";
+
+export function useToggle(initial = false) {
+  const [on, setOn] = useState(initial);
+  const toggle = () => {
+    // TODO: flip on (and keep this function stable across renders)
+  };
+  return [on, toggle];
+}
+
+export default function App() {
+  const [wifi, toggleWifi] = useToggle();
+  const [bluetooth, toggleBluetooth] = useToggle(true);
+
+  return (
+    <div>
+      <p>Wi-Fi: <b id="wifi">{wifi ? "ON" : "OFF"}</b> <button onClick={toggleWifi}>Toggle Wi-Fi</button></p>
+      <p>Bluetooth: <b id="bluetooth">{bluetooth ? "ON" : "OFF"}</b> <button onClick={toggleBluetooth}>Toggle Bluetooth</button></p>
+    </div>
+  );
+}
+`,
+  solution:`import { useState, useCallback } from "react";
+
+export function useToggle(initial = false) {
+  const [on, setOn] = useState(initial);
+  const toggle = useCallback(() => setOn((v) => !v), []);
+  return [on, toggle];
+}
+
+export default function App() {
+  const [wifi, toggleWifi] = useToggle();
+  const [bluetooth, toggleBluetooth] = useToggle(true);
+
+  return (
+    <div>
+      <p>Wi-Fi: <b id="wifi">{wifi ? "ON" : "OFF"}</b> <button onClick={toggleWifi}>Toggle Wi-Fi</button></p>
+      <p>Bluetooth: <b id="bluetooth">{bluetooth ? "ON" : "OFF"}</b> <button onClick={toggleBluetooth}>Toggle Bluetooth</button></p>
+    </div>
+  );
+}
+`,
+  explain:"Two calls to <code>useToggle</code> give two independent pieces of state: custom hooks share logic, not state. The updater <code>v =&gt; !v</code> means the callback reads nothing from the render, so <code>[]</code> deps are honest and the function never changes.",
+  hints:["Flip with the updater form: <code>setOn(v =&gt; !v)</code>.","Wrap it: <code>const toggle = useCallback(() =&gt; setOn(v =&gt; !v), []);</code>","Because it uses the updater, the callback needs no deps."],
+  tests:[
+   {n:"useToggle is exported and its name starts with “use”",f:async t=>{t.assert(typeof t.mod.useToggle==="function","Export a function called useToggle.");t.assert(/^use[A-Z]/.test(t.mod.useToggle.name),"Hook names must start with use.");}},
+   {n:"Wi-Fi starts OFF and Bluetooth starts ON",f:async t=>{t.eq(t.text("#wifi").trim(),"OFF","#wifi:");t.eq(t.text("#bluetooth").trim(),"ON","#bluetooth:");}},
+   {n:"Toggle Wi-Fi flips #wifi each click",f:async t=>{const b=t.button(/toggle wi-fi/);await t.click(b);t.eq(t.text("#wifi").trim(),"ON","After 1 click:");await t.click(b);t.eq(t.text("#wifi").trim(),"OFF","After 2 clicks:");}},
+   {n:"The two toggles are independent",f:async t=>{await t.click(t.button(/toggle wi-fi/));t.eq(t.text("#wifi").trim(),"ON","#wifi:");t.eq(t.text("#bluetooth").trim(),"ON","#bluetooth should not change:");await t.click(t.button(/toggle bluetooth/));t.eq(t.text("#bluetooth").trim(),"OFF","#bluetooth:");t.eq(t.text("#wifi").trim(),"ON","#wifi should not change:");}},
+   {n:"toggle keeps the same identity across renders",f:async t=>{const seen=[];let flip=null;function Probe(){const r=t.mod.useToggle(false);seen.push(r[1]);flip=r[1];return React.createElement("i",null,String(r[0]));}const el=document.createElement("div");const root=ReactDOM.createRoot(el);try{ReactDOM.flushSync(()=>root.render(React.createElement(Probe)));ReactDOM.flushSync(()=>flip());ReactDOM.flushSync(()=>flip());t.eq(el.textContent,"false","After two toggles:");t.assert(seen.length>=3,"The probe didn't re-render after toggle().");t.assert(seen.every(f=>f===seen[0]),"toggle is a new function on each render: wrap it in useCallback.");}finally{root.unmount();}}}]},
+ {id:"debounce",title:"Custom hook: useDebounce",level:"Interview classic",brief:"<p>Write and export <code>useDebounce(value, delay)</code>: it returns <code>value</code>, but only after <code>value</code> has stopped changing for <code>delay</code> ms. The App shows the debounced text in <code>#debounced</code> and logs one “search” <code>&lt;li&gt;</code> per debounced value.</p><p>Typing “react” quickly must trigger <b>one</b> search, not five. Clear the pending timer in the cleanup.</p>",
+  starter:`import { useState, useEffect } from "react";
+
+export function useDebounce(value, delay) {
+  // TODO: keep a debounced copy in state and update it with a timer
+  return value;
+}
+
+export default function App() {
+  const [query, setQuery] = useState("");
+  const debounced = useDebounce(query, 300);
+  const [searches, setSearches] = useState([]);
+
+  useEffect(() => {
+    if (debounced) setSearches((s) => [...s, debounced]); // pretend this calls an API
+  }, [debounced]);
+
+  return (
+    <div>
+      <input id="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search…" />
+      <p>Searching for: <b id="debounced">{debounced}</b></p>
+      <ul>
+        {searches.map((s, i) => <li key={i}>{s}</li>)}
+      </ul>
+    </div>
+  );
+}
+`,
+  solution:`import { useState, useEffect } from "react";
+
+export function useDebounce(value, delay) {
+  const [debounced, setDebounced] = useState(value);
+
+  useEffect(() => {
+    const id = setTimeout(() => setDebounced(value), delay);
+    return () => clearTimeout(id); // a new keystroke cancels the old timer
+  }, [value, delay]);
+
+  return debounced;
+}
+
+export default function App() {
+  const [query, setQuery] = useState("");
+  const debounced = useDebounce(query, 300);
+  const [searches, setSearches] = useState([]);
+
+  useEffect(() => {
+    if (debounced) setSearches((s) => [...s, debounced]); // pretend this calls an API
+  }, [debounced]);
+
+  return (
+    <div>
+      <input id="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search…" />
+      <p>Searching for: <b id="debounced">{debounced}</b></p>
+      <ul>
+        {searches.map((s, i) => <li key={i}>{s}</li>)}
+      </ul>
+    </div>
+  );
+}
+`,
+  explain:"Every keystroke changes <code>value</code>, so React runs the cleanup (clearing the pending timer) and starts a new one. Only when typing pauses for 300 ms does a timer survive and update the debounced state. The same cleanup also stops a late update after unmount.",
+  hints:["Keep a copy in state: <code>const [debounced, setDebounced] = useState(value);</code>","In an effect on <code>[value, delay]</code>: <code>const id = setTimeout(() =&gt; setDebounced(value), delay);</code>","<code>return () =&gt; clearTimeout(id);</code> and return <code>debounced</code> from the hook."],
+  tests:[
+   {n:"The input updates instantly but #debounced waits",f:async t=>{await t.type("#search","r");t.eq(t.$("#search").value,"r","Input value:");t.eq(t.text("#debounced").trim(),"","#debounced right after typing:");}},
+   {n:"~300 ms after typing stops, #debounced shows the text",f:async t=>{await t.type("#search","hooks");await t.sleep(500);t.eq(t.text("#debounced").trim(),"hooks","#debounced:");}},
+   {n:"Typing “react” quickly triggers exactly one search",f:async t=>{for(const v of ["r","re","rea","reac","react"]){await t.type("#search",v);await t.sleep(60);}await t.sleep(700);t.eq(t.$$("li").map(l=>l.textContent),["react"],"Searches:");}},
+   {n:"Unmounting clears the pending timer",f:async t=>{const ids=[],cleared=[],ST=window.setTimeout,CT=window.clearTimeout;window.setTimeout=function(fn,ms){const id=ST.apply(window,arguments);if(ms===300)ids.push(id);return id;};window.clearTimeout=function(id){cleared.push(id);return CT.call(window,id);};try{await t.type("#search","abc");t.assert(ids.length>0,"No setTimeout(…, 300) was started after typing.");const old=ids.slice();await t.remount();await t.sleep(50);t.assert(old.every(id=>cleared.includes(id)),"A debounce timer was still pending after unmount: clear it in the cleanup.");}finally{window.setTimeout=ST;window.clearTimeout=CT;}}}]},
+ {id:"previous",title:"Custom hook: usePrevious",level:"Core",brief:"<p>Write and export <code>usePrevious(value)</code>: it returns the value from the <b>previous render</b> (<code>undefined</code> on the first). The App shows the current count in <code>#now</code> and the previous one in <code>#prev</code> (“none” when undefined).</p>",
+  starter:`import { useState, useRef, useEffect } from "react";
+
+export function usePrevious(value) {
+  // TODO: remember value for next time, return the one from last time
+  return undefined;
+}
+
+export default function App() {
+  const [count, setCount] = useState(0);
+  const prev = usePrevious(count);
+
+  return (
+    <div>
+      <p>Now: <b id="now">{count}</b></p>
+      <p>Before: <b id="prev">{prev === undefined ? "none" : prev}</b></p>
+      <button onClick={() => setCount((c) => c + 1)}>+1</button>
+    </div>
+  );
+}
+`,
+  solution:`import { useState, useRef, useEffect } from "react";
+
+export function usePrevious(value) {
+  const ref = useRef(undefined);
+  useEffect(() => {
+    ref.current = value; // runs after render, so this render still returned the old one
+  }, [value]);
+  return ref.current;
+}
+
+export default function App() {
+  const [count, setCount] = useState(0);
+  const prev = usePrevious(count);
+
+  return (
+    <div>
+      <p>Now: <b id="now">{count}</b></p>
+      <p>Before: <b id="prev">{prev === undefined ? "none" : prev}</b></p>
+      <button onClick={() => setCount((c) => c + 1)}>+1</button>
+    </div>
+  );
+}
+`,
+  explain:"During render the hook returns what the ref holds (last render's value); the effect then stores the current value for next time. This is the classic interview answer. Note react.dev discourages reading refs during render; its alternative stores the previous value in state and updates it during render when the value changes. Both pass these tests.",
+  hints:["A ref survives renders without causing one: <code>const ref = useRef();</code>","Return <code>ref.current</code> during render (it still holds the old value).","Update it after the render: <code>useEffect(() =&gt; { ref.current = value; }, [value]);</code>"],
+  tests:[
+   {n:"usePrevious is exported",f:async t=>{t.assert(typeof t.mod.usePrevious==="function","Export a function called usePrevious.");}},
+   {n:"First render: #prev shows “none”",f:async t=>{t.eq(t.text("#now").trim(),"0","#now:");t.eq(t.text("#prev").trim(),"none","#prev:");}},
+   {n:"After one click: #now 1, #prev 0",f:async t=>{await t.click(t.button(/^\+1$/));t.eq(t.text("#now").trim(),"1","#now:");t.eq(t.text("#prev").trim(),"0","#prev:");}},
+   {n:"After three clicks: #now 3, #prev 2",f:async t=>{const b=t.button(/^\+1$/);await t.click(b);await t.click(b);await t.click(b);t.eq(t.text("#now").trim(),"3","#now:");t.eq(t.text("#prev").trim(),"2","#prev:");}}]}
+]}
+],
+quiz:[
+ {q:"Why must hooks be called at the top level, not inside conditions?",o:["React identifies each hook by its call order, so the order must be the same every render","Hooks are slower inside conditions","The linter can't parse them otherwise","Conditions run after rendering"],a:0,e:"Hook state lives in a list on the fiber, matched by position. A conditional call shifts every later hook.",steps:["Hooks have no names inside React. On each render React walks a list: 1st call, 2nd call, 3rd call…","If a hook is skipped this render, the next hook reads the skipped one's slot.","Values end up in the wrong place, or React throws “Rendered more/fewer hooks”. So: top level, every time."]},
+ {q:"What does clicking 3 times show on the button?",code:"const ref = useRef(0);\nreturn <button onClick={() => ref.current++}>{ref.current}</button>;",o:["0","3","1","It throws"],a:0,e:"Changing ref.current doesn't re-render. The value is 3, but the screen still shows 0."},
+ {q:"Which is the right job for useRef?",o:["Storing an interval id you'll need to clear later","Storing the list of todos shown on screen","Deriving a total from props","Sharing data with distant components"],a:0,e:"Refs hold values that don't affect what's rendered. On-screen data belongs in state."},
+ {q:"What's the difference between useMemo and useCallback?",o:["useMemo caches the result of calling a function; useCallback caches the function itself","useCallback runs the function immediately","useMemo is for effects, useCallback for events","There is no difference"],a:0,e:"useCallback(fn, deps) is the same as useMemo(() => fn, deps)."},
+ {q:"Parent wraps onSave in useCallback and passes it to <Child>. Child still re-renders on every parent render. Why?",o:["Child isn't wrapped in React.memo, so it re-renders whenever its parent does","useCallback is broken","The deps array is empty","Functions can't be props"],a:0,e:"A stable prop only matters if something compares props, like memo."},
+ {q:"How does the React Compiler change the advice on useMemo/useCallback?",o:["It memoizes automatically at build time, so manual memo hooks are rarely needed in new code","It makes them throw errors","It requires wrapping every function in useCallback","It only works with class components"],a:0,e:"React Compiler 1.0 (2025) auto-memoizes components and values; keep manual memo for rare edge cases."},
+ {q:"Why doesn't this update the screen?",code:"function reducer(state, action) {\n  if (action.type === \"inc\") {\n    state.count += 1;\n    return state;\n  }\n  return state;\n}",o:["It mutates and returns the same object, so React sees no change","dispatch is async","reducers can't handle numbers","action.type is misspelled"],a:0,e:"Return a new object: { ...state, count: state.count + 1 }."},
+ {q:"When is useReducer a better fit than useState?",o:["When many actions update related fields and the next state depends on the previous one","For a single boolean","Only for global state","When you need a DOM node"],a:0,e:"A reducer centralizes transitions in one pure, testable function."},
+ {q:"Which is allowed inside a reducer?",o:["Computing and returning a new state object","Calling fetch","Writing to localStorage","Calling dispatch again"],a:0,e:"Reducers are pure. Side effects go in handlers or effects."},
+ {q:"Two components call useCounter(). One clicks increment. What happens to the other?",o:["Nothing: each call has its own state","It increments too","It re-renders with the new value","React throws"],a:0,e:"Custom hooks share logic, not state."},
+ {q:"What does this useDebounce need so that fast typing triggers one update?",code:"function useDebounce(value, delay) {\n  const [d, setD] = useState(value);\n  useEffect(() => {\n    const id = setTimeout(() => setD(value), delay);\n    // ???\n  }, [value, delay]);\n  return d;\n}",o:["return () => clearTimeout(id);","Remove value from the deps","Use useLayoutEffect","Call setD(value) directly as well"],a:0,e:"Each new value cleans up the old timer, so only the last one fires.",steps:["Each keystroke changes value, so the effect re-runs.","Before re-running, React calls the cleanup from the previous run.","If that cleanup clears the old timer, only the timer for the final value survives the 300 ms."]},
+ {q:"Where should useId be used?",o:["Linking a <label htmlFor> to an <input id> in a reusable component","As key for list items","As a database id","To identify the current user"],a:0,e:"useId is for accessibility ids that must be unique per instance and match on server and client."},
+ {q:"A component reads a context and is wrapped in React.memo. The Provider value changes. Does it re-render?",o:["Yes, context changes always re-render consumers","No, memo blocks it","Only if its props changed too","Only in StrictMode"],a:0,e:"memo compares props only. Split contexts or memoize the value to reduce re-renders."},
+ {q:"In React 19, how can a function component receive a ref from its parent?",o:["As a regular ref prop: function Input({ ref }) { … }","Only through forwardRef","Refs can't be passed to function components","Through useContext"],a:0,e:"React 19 makes ref a normal prop for function components; forwardRef still works but is no longer needed."},
+ {q:"Which hook may be called inside an if statement?",o:["use (React 19)","useState","useContext","useMemo"],a:0,e:"use(promise | context) is the one exception to the top-level rule (still not inside try/catch)."},
+ {q:"Typing in a search box feels laggy because a huge list re-renders on each key. Which hook helps without debouncing?",o:["useDeferredValue on the query (or useTransition for the list update)","useRef","useLayoutEffect","useId"],a:0,e:"React renders the deferred value in the background and keeps the input responsive."},
+ {q:"What's the problem?",code:"const chart = useRef(new ChartEngine());",o:["new ChartEngine() runs on every render, even though only the first result is kept","The ref is null","ChartEngine is created only once, nothing wrong","useRef can't hold objects"],a:0,e:"Arguments are evaluated every call. Lazily init: if (ref.current === null) ref.current = new ChartEngine()."}],
+sources:[["Rules of Hooks (react.dev)","https://react.dev/reference/rules/rules-of-hooks"],["useRef (react.dev)","https://react.dev/reference/react/useRef"],["useMemo (react.dev)","https://react.dev/reference/react/useMemo"],["useCallback (react.dev)","https://react.dev/reference/react/useCallback"],["useReducer (react.dev)","https://react.dev/reference/react/useReducer"],["Reusing Logic with Custom Hooks (react.dev)","https://react.dev/learn/reusing-logic-with-custom-hooks"],["React Compiler (react.dev)","https://react.dev/learn/react-compiler"],["React 19 (react.dev blog)","https://react.dev/blog/2024/12/05/react-19"]]
+};</script>
+<script src="engine.js"></script>
+</body>
+</html>

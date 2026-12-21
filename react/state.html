@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>State & Events Bible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="bible.css">
+<script src="tutor.js"></script><script src="practice.js"></script><script src="lab.js"></script>
+</head>
+<body>
+<div class="shell"><nav class="rail" id="rail" aria-label="Chapters"></nav><main id="main"></main></div>
+<script>window.D={
+code:"STATE",short:"State & Events",title:"useState, Events & Re-renders",
+tagline:"state is a snapshot, updates are batched, handlers take functions",
+h1:"State is a snapshot. Setting it asks for a <code>new render</code>.",
+intro:"useState questions are in every React interview: why <code>setCount(count + 1)</code> three times only adds one, why mutating an object doesn't re-render, where state should live, and what you should <i>not</i> store in state at all. This bible covers state, event handlers and exactly when components re-render.",
+hooks:["state = snapshot","updates are batched","c => c + 1","never mutate","lift state up","derive, don't store"],
+chapters:[
+{type:"story",nav:"Why state",title:"Why components need state",sub:"Four panels.",panels:[
+ ["🧠","Local variables forget","A <code>let count = 0</code> inside a component resets on every render, and changing it doesn't tell React to re-render."],
+ ["🪝","useState remembers","<code>const [count, setCount] = useState(0)</code> gives you a value React keeps between renders, and a setter to change it."],
+ ["📸","Each render is a snapshot","During one render, <code>count</code> is a constant. Calling <code>setCount</code> doesn't change it: it schedules a new render with the new value."],
+ ["🔁","New render, new UI","React calls your component again, gets new JSX, compares it with the old one, and updates only what changed in the DOM."]],
+ callout:"<b>Interview one-liner:</b> “State is per-component memory. Setting it schedules a re-render; inside the current render the value is a snapshot, so I use the updater form <code>setX(prev =&gt; …)</code> when the next value depends on the previous one.”"},
+{type:"stepper",nav:"Click → render",title:"What happens when you click “+1”",sub:"From a click to a DOM update.",
+ svg:{w:640,h:330,zones:[[10,6,620,80,"your code"],[10,120,620,190,"React"]],
+  nodes:[{id:"click",x:24,y:28,w:170,h:46,t:"click event",s:"onClick={handleClick}"},{id:"handler",x:235,y:28,w:170,h:46,t:"handler runs",s:"setCount(c => c + 1)"},{id:"queue",x:446,y:28,w:170,h:46,t:"update queued",s:"count is still 0 here"},
+   {id:"render",x:446,y:145,w:170,h:46,t:"re-render",s:"Counter() called again"},{id:"diff",x:235,y:145,w:170,h:46,t:"compare",s:"old JSX vs new JSX"},{id:"dom",x:24,y:145,w:170,h:46,t:"commit",s:"text 0 → 1"},
+   {id:"same",x:235,y:250,w:170,h:46,t:"same value?",s:"Object.is → bail out"}],
+  wires:[["click","handler"],["handler","queue"],["queue","render"],["render","diff"],["diff","dom"],["queue","same"]]},
+ steps:[
+ {at:"click",t:"The user clicks",d:"React's root listener receives the native click and calls your <code>onClick</code> with a <b>synthetic event</b> (a cross-browser wrapper around the native event).",kv:[["count","0"]]},
+ {at:"handler",t:"Your handler runs",d:"<code>setCount(c =&gt; c + 1)</code>. Setting state doesn't change the variable: <code>count</code> is a constant in this render.",kv:[["count","0"],["queue","[c => c + 1]",1]]},
+ {at:"queue",t:"Updates are queued and batched",d:"React waits until the handler finishes. Every set call in the same event (and since React 18, in timeouts and promises too) is <b>batched</b> into one re-render.",kv:[["console.log(count)","0 (snapshot)"]]},
+ {at:"render",t:"React calls the component again",d:"<code>useState</code> now returns 1. React processes the queue in order: each updater gets the result of the previous one.",kv:[["count","1",1]]},
+ {at:"diff",t:"Compare the new JSX",d:"React compares the new element tree with the previous one. Only the text inside the <code>&lt;p&gt;</code> differs."},
+ {at:"dom",t:"Commit only the change",d:"One text node changes from “0” to “1”. Then effects run if their dependencies changed."},
+ {at:"same",bad:true,t:"Same value? React may skip it",d:"If the new state is the same as the old one by <code>Object.is</code>, React bails out. That's why <code>items.push(x); setItems(items)</code> does nothing: it's the <b>same array</b> reference."}]},
+{type:"numbers",nav:"Flash cards",title:"Flash cards",sub:"Tap to flip. The facts you get asked about.",cards:[
+ ["[value, setter]","returns","useState(initial)","The initial value is only used on the first render. Later renders ignore it.",""],
+ ["+1","not +3","setCount(count + 1) ×3","All three read the same snapshot (0), so all set 1. Use setCount(c =&gt; c + 1) three times to get 3.",""],
+ ["1","re-render","batching","React 18+ batches all updates from one event, timeout or promise into one render. flushSync opts out.",""],
+ ["Object.is","bail-out check","same value","If the next state is identical to the current one, React can skip the re-render.",""],
+ ["new object","always","objects & arrays in state","{ ...user, name } and [...items, x]. Mutate and React sees the same reference.",""],
+ ["top level","only","Rules of Hooks","Call hooks at the top of the component, never in loops, conditions or nested functions. React tracks them by call order.",""],
+ ["useState(() => …)","lazy init","expensive initial value","Pass a function so the expensive work runs once, not on every render.","useState(() => JSON.parse(localStorage.todos))"],
+ ["key","change it to","reset state","A different key makes React throw away the component and its state and mount a fresh one.",""],
+ ["onClick={fn}","not fn()","event handlers","Pass the function. onClick={fn()} calls it during render (and often loops forever).",""]]},
+{type:"compare",nav:"Props vs state",title:"Props, state, derived values and refs",sub:"★ marks what interviewers poke at.",cols:["props","state (useState)","derived value","ref (useRef)"],rows:[
+ ["Who owns it",1,"The parent","This component","Nobody: computed in render","This component"],
+ ["Can this component change it",1,"No (read-only)","Yes, with the setter","Change its inputs instead","Yes, ref.current = x"],
+ ["Changing it re-renders",1,"Yes (parent re-renders)","Yes","n/a","No"],
+ ["Survives re-renders",0,"Comes in fresh each render","Yes","Recomputed every render","Yes"],
+ ["Typical use",0,"Config and data from above","User input, toggles, fetched data","Totals, filtered lists, fullName","DOM nodes, timer ids, previous values"],
+ ["Red flag",1,"Copying props into state “just because”","Storing something you can compute","Syncing it with useEffect + setState","Reading ref.current during render for UI"]]},
+{type:"tree",nav:"Need state?",title:"Does this need to be state? Where should it live?",sub:"The react.dev questions, as a tree.",root:{q:"Does the value change over time (by user action, fetch, timer)?",opts:[
+ ["No, it stays the same",{a:"Not state: a constant or a prop",why:"Put it outside the component or pass it as a prop."}],
+ ["Yes",{q:"Can you compute it from existing props or state?",opts:[
+  ["Yes",{a:"Not state: derive it during render",why:"const total = items.reduce(…). Storing it twice means keeping two copies in sync, and bugs when you forget."}],
+  ["No",{q:"Does changing it need to update the screen?",opts:[
+   ["No (timer id, previous value, DOM node)",{a:"useRef",why:"Refs persist between renders but don't trigger them."}],
+   ["Yes",{q:"Do several components need it?",opts:[
+    ["Only this one",{a:"useState in this component",why:"Keep state as close as possible to where it's used."}],
+    ["Siblings need it",{a:"Lift it up to the closest common parent",why:"The parent holds the state and passes the value plus a setter callback down as props."}],
+    ["Many distant components",{a:"Context (or a store like Zustand / Redux)",why:"Avoids passing props through many layers. Use it for app-wide things like theme, user, cart."}]]}]]}]]}]]}},
+{type:"predict",nav:"Predict output",title:"Predict the output",sub:"Say it out loud first, then reveal.",cards:[
+ {t:"three set calls",code:"const [count, setCount] = useState(0);\nfunction handleClick() {\n  setCount(count + 1);\n  setCount(count + 1);\n  setCount(count + 1);\n}\n// click once",out:"count is 1",why:"Every call uses the same snapshot: setCount(0 + 1) three times. Use <code>setCount(c =&gt; c + 1)</code>."},
+ {t:"updater functions",code:"function handleClick() {\n  setCount(c => c + 1);\n  setCount(c => c + 1);\n  setCount(c => c + 1);\n}\n// count was 0, click once",out:"count is 3",why:"Updaters are queued and each receives the result of the previous one: 0 → 1 → 2 → 3."},
+ {t:"log after set",code:"function handleClick() {\n  setCount(count + 1);\n  console.log(count);\n}\n// count is 0, click once",out:"0",why:"State is a snapshot. The new value shows up on the <b>next</b> render."},
+ {t:"mixing value and updater",code:"// count is 0\nsetCount(count + 5);\nsetCount(c => c + 1);",out:"6",why:"Queue: replace with 5, then 5 + 1. A plain value means “replace with”; a function means “update from previous”."},
+ {t:"mutating an array",code:"const [items, setItems] = useState([\"a\"]);\nfunction add() {\n  items.push(\"b\");\n  setItems(items);\n}",out:"No re-render (screen still shows a)",why:"Same array reference, so <code>Object.is</code> says nothing changed. Use <code>setItems([...items, \"b\"])</code>."},
+ {t:"calling instead of passing",code:"<button onClick={setCount(count + 1)}>+1</button>",out:"Error: Too many re-renders",why:"<code>setCount(...)</code> runs during render, which renders again, which calls it again… Pass a function: <code>onClick={() =&gt; setCount(count + 1)}</code>."},
+ {t:"setTimeout and snapshots",code:"// count is 0\nfunction handleClick() {\n  setCount(count + 1);\n  setTimeout(() => alert(count), 3000);\n}",out:"alerts 0",why:"The timeout closes over the snapshot from the render where the click happened."},
+ {t:"bubbling",code:"<div onClick={() => console.log(\"div\")}>\n  <button onClick={() => console.log(\"btn\")}>Go</button>\n</div>\n// click the button",out:"btn\ndiv",why:"Events bubble from the target up. Call <code>e.stopPropagation()</code> in the button handler to stop the div from hearing it."}]},
+{type:"deep",nav:"Nano facts",title:"Nano facts",sub:"Grouped details.",groups:[
+ {h:"useState basics",items:["<code>const [value, setValue] = useState(initial)</code>. Name them <code>[thing, setThing]</code> by convention.","The initial value is used only on the first render.","Lazy init: <code>useState(() =&gt; expensive())</code> calls the function once. <code>useState(expensive())</code> calls it every render and throws the result away.","Each component instance has its own state. Two <code>&lt;Counter /&gt;</code>s don't share counts.","State is tied to the component's <b>position</b> in the tree. Same component at the same spot keeps its state; a different component or a different <code>key</code> resets it.","Hooks must be called at the top level, in the same order every render. No hooks in conditions, loops or after an early return."]},
+ {h:"Updating state",items:["Setting state <b>requests</b> a re-render; it doesn't change the variable in the current render.","Use the updater <code>setX(prev =&gt; next)</code> when the next value depends on the previous one.","Updates in one event are batched. Since React 18 this also applies inside <code>setTimeout</code>, promises and native handlers (automatic batching).","If the next value is the same (<code>Object.is</code>), React may skip re-rendering the component's children.","Objects: <code>setUser({ ...user, name: \"Ada\" })</code>. Nested: copy every level you change: <code>{ ...user, address: { ...user.address, city } }</code>.","Arrays: add <code>[...a, x]</code>, remove <code>a.filter(…)</code>, update <code>a.map(…)</code>. Never push/splice/sort the state array itself.","Immer (or <code>useImmer</code>) lets you write “mutating” code that produces a new object. Good to mention for deep updates.","Many related fields changing together? <code>useReducer</code> centralizes the update logic."]},
+ {h:"Structuring state",items:["Don't store what you can compute: derive <code>fullName</code>, totals and filtered lists during render.","Don't copy props into state unless you mean “initial value only” (name it <code>initialColor</code>).","Avoid duplication: store <code>selectedId</code>, not a copy of the selected object.","Group state that always changes together (<code>{x, y}</code>); split state that changes independently.","Avoid contradictions: one <code>status</code> (\"idle\" | \"sending\" | \"sent\") beats <code>isSending</code> + <code>isSent</code>.","Lifting state up: move it to the closest common parent, pass the value and a setter callback down. This gives one <b>source of truth</b>."]},
+ {h:"Events",items:["Handlers are camelCase props that take a <b>function</b>: <code>onClick={handleClick}</code> or <code>onClick={() =&gt; remove(id)}</code>.","React passes a <b>synthetic event</b> with the same interface as the native one (<code>e.target</code>, <code>e.preventDefault()</code>). The native one is at <code>e.nativeEvent</code>.","Since React 17, React attaches listeners to the <b>root container</b>, not to document.","Events bubble up through React components. <code>e.stopPropagation()</code> stops it; <code>e.preventDefault()</code> stops the browser default (form submit, link navigation).","<code>onScroll</code> doesn't bubble in React. Capture-phase handlers end in Capture: <code>onClickCapture</code>.","Event pooling was removed in React 17: you can read <code>e.target</code> in async code safely.","Name handler props <code>onSomething</code> and handler functions <code>handleSomething</code>."]},
+ {h:"When does a component re-render?",items:["When its own state changes.","When its parent re-renders (even if its props didn't change), unless it's wrapped in <code>memo</code> and props are shallow-equal. In React 19 the React Compiler can memoize automatically.","When a context it reads changes.","Re-rendering ≠ touching the DOM. React only commits differences.","Changing a ref or a regular variable does <b>not</b> re-render."]}]},
+{type:"traps",nav:"Trap cards",title:"Trap cards",sub:"True or false?",cards:[
+ ["Snapshot","After setCount(5), the next line console.log(count) prints 5.","<b>False.</b> It prints the old value. The new value arrives on the next render."],
+ ["Batching","Three setState calls in one click handler cause three re-renders.","<b>False.</b> React batches them into one render."],
+ ["Batching","Updates inside setTimeout are not batched.","<b>False.</b> That was React 17. Since React 18 (createRoot), all updates are batched automatically."],
+ ["Mutation","user.name = \"Ada\"; setUser(user); updates the screen.","<b>False.</b> Same object reference. Use setUser({ ...user, name: \"Ada\" })."],
+ ["Events","onClick={handleClick()} attaches the handler.","<b>False.</b> It calls handleClick during render and passes its return value. Use onClick={handleClick}."],
+ ["Derived","A total that depends on cart items should be kept in its own useState and synced with useEffect.","<b>False.</b> Compute it during render. Extra state means extra renders and bugs when the two drift."],
+ ["Init","useState(initialValue) re-applies initialValue when the prop changes.","<b>False.</b> The initial value is used once. Use a key to reset, or derive from the prop."],
+ ["Hooks","You may call useState inside an if, as long as the condition is usually true.","<b>False.</b> Hooks must run in the same order on every render. Put the condition inside the hook logic instead."]]},
+{type:"triggers",nav:"Interview triggers",title:"Interview triggers",sub:"Interviewer says → you say.",items:[
+ ["“Why does count only go up by 1?”","State is a snapshot; use the updater setCount(c => c + 1)"],["“What is batching?”","React groups state updates from one event into a single re-render (everywhere since React 18)"],
+ ["“Why doesn't my list update after push?”","Same reference; create a new array with spread / filter / map"],["“Two siblings need the same data”","Lift state up to the common parent, pass value + callback down"],
+ ["“Should I store the filtered list in state?”","No, derive it during render from the list and the query"],["“How do you reset a form when the user changes?”","Give the component key={userId}"],
+ ["“Synthetic event?”","React's cross-browser wrapper around the native event"],["“When does a component re-render?”","Its state changes, its parent re-renders, or a context it uses changes"],
+ ["“useState vs useReducer?”","useReducer when many related fields change together or the next state depends on complex logic"],["“Expensive initial state”","Lazy initializer: useState(() => compute())"]]},
+{type:"lab",nav:"Code lab",title:"Code lab: state for real",sub:"Write real code, run it, and let the tests grade you. Each line of the checklist is one test.",challenges:[
+ {id:"counter",title:"Counter: +1, +3, −1, Reset",level:"Warm-up",brief:"<p>The count is shown in <code>&lt;p id=\"count\"&gt;</code>. Make the buttons work:</p><ul><li><b>+1</b> adds 1, <b>+3</b> adds 3 (by calling the setter three times with the <b>updater form</b>)</li><li><b>-1</b> subtracts 1 but never goes below 0</li><li><b>Reset</b> goes back to 0</li></ul>",
+  starter:`import { useState } from "react";
+
+export default function App() {
+  const [count, setCount] = useState(0);
+
+  function addThree() {
+    setCount(count + 1);
+    setCount(count + 1);
+    setCount(count + 1);
+  }
+
+  return (
+    <div>
+      <p id="count">{count}</p>
+      <button onClick={() => setCount(count + 1)}>+1</button>{" "}
+      <button onClick={addThree}>+3</button>{" "}
+      <button onClick={() => setCount(count - 1)}>-1</button>{" "}
+      <button>Reset</button>
+    </div>
+  );
+}
+`,
+  solution:`import { useState } from "react";
+
+export default function App() {
+  const [count, setCount] = useState(0);
+
+  function addThree() {
+    setCount((c) => c + 1);
+    setCount((c) => c + 1);
+    setCount((c) => c + 1);
+  }
+
+  return (
+    <div>
+      <p id="count">{count}</p>
+      <button onClick={() => setCount((c) => c + 1)}>+1</button>{" "}
+      <button onClick={addThree}>+3</button>{" "}
+      <button onClick={() => setCount((c) => Math.max(0, c - 1))}>-1</button>{" "}
+      <button onClick={() => setCount(0)}>Reset</button>
+    </div>
+  );
+}
+`,
+  explain:"<code>setCount(count + 1)</code> three times reads the same snapshot each time. The updater <code>c =&gt; c + 1</code> receives the <i>queued</i> value, so the three calls chain: 0 → 1 → 2 → 3.",
+  hints:["<code>count</code> doesn't change until the next render. Which form of the setter sees the latest queued value?","Use <code>setCount(c =&gt; c + 1)</code> three times in addThree.","-1: <code>setCount(c =&gt; Math.max(0, c - 1))</code>. Reset: <code>onClick={() =&gt; setCount(0)}</code>."],
+  tests:[
+   {n:"Starts at 0",f:async t=>{t.eq(t.text("#count").trim(),"0","#count:");}},
+   {n:"+1 then +1 shows 2",f:async t=>{const b=t.button(/^\+1$/);await t.click(b);await t.click(b);t.eq(t.text("#count").trim(),"2","#count:");}},
+   {n:"+3 adds 3 in one click",f:async t=>{await t.click(t.button(/^\+3$/));t.eq(t.text("#count").trim(),"3","#count after one +3:");await t.click(t.button(/^\+3$/));t.eq(t.text("#count").trim(),"6","#count after two +3:");}},
+   {n:"-1 never goes below 0",f:async t=>{await t.click(t.button(/^\+1$/));const m=t.button(/^-1$/);await t.click(m);await t.click(m);await t.click(m);t.eq(t.text("#count").trim(),"0","#count:");}},
+   {n:"Reset goes back to 0",f:async t=>{await t.click(t.button(/^\+3$/));await t.click(t.button(/^reset$/));t.eq(t.text("#count").trim(),"0","#count after Reset:");}}]},
+ {id:"accordion",title:"Accordion: only one open",level:"Core",brief:"<p>Each section has a header <code>&lt;button&gt;</code> and, when open, a <code>&lt;div className=\"panel\"&gt;</code> with its text. Right now every section has its own <code>isOpen</code>, so several can be open at once.</p><p><b>Lift the state up</b> into App: store which section is open (an index or id, or <code>null</code>). Clicking a closed header opens it and closes the others; clicking the open header closes it. All closed at the start.</p>",
+  starter:`import { useState } from "react";
+
+const faqs = [
+  { id: "ship", title: "Shipping", body: "We ship worldwide in 3-5 days." },
+  { id: "ret", title: "Returns", body: "Free returns within 30 days." },
+  { id: "war", title: "Warranty", body: "Two years on every product." },
+];
+
+function Section({ title, body }) {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <div>
+      <button onClick={() => setIsOpen(!isOpen)}>{title}</button>
+      {isOpen && <div className="panel">{body}</div>}
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <div>
+      {faqs.map((f) => (
+        <Section key={f.id} title={f.title} body={f.body} />
+      ))}
+    </div>
+  );
+}
+`,
+  solution:`import { useState } from "react";
+
+const faqs = [
+  { id: "ship", title: "Shipping", body: "We ship worldwide in 3-5 days." },
+  { id: "ret", title: "Returns", body: "Free returns within 30 days." },
+  { id: "war", title: "Warranty", body: "Two years on every product." },
+];
+
+function Section({ title, body, isOpen, onToggle }) {
+  return (
+    <div>
+      <button onClick={onToggle}>{title}</button>
+      {isOpen && <div className="panel">{body}</div>}
+    </div>
+  );
+}
+
+export default function App() {
+  const [openId, setOpenId] = useState(null);
+  return (
+    <div>
+      {faqs.map((f) => (
+        <Section
+          key={f.id}
+          title={f.title}
+          body={f.body}
+          isOpen={openId === f.id}
+          onToggle={() => setOpenId(openId === f.id ? null : f.id)}
+        />
+      ))}
+    </div>
+  );
+}
+`,
+  explain:"Section is now <b>controlled</b> by its parent: it gets <code>isOpen</code> and <code>onToggle</code> as props. One piece of state in App (<code>openId</code>) is the single source of truth, so “only one open” is guaranteed.",
+  hints:["Move the state to App: <code>const [openId, setOpenId] = useState(null)</code>.","Pass <code>isOpen={openId === f.id}</code> and <code>onToggle={…}</code> to each Section; remove Section's own useState.","Toggle: <code>setOpenId(openId === f.id ? null : f.id)</code>."],
+  tests:[
+   {n:"All panels are closed at the start",f:async t=>{t.eq(t.$$(".panel").length,0,"Open panels:");}},
+   {n:"Clicking “Shipping” opens only its panel",f:async t=>{await t.click(t.button(/^shipping$/));const p=t.$$(".panel");t.eq(p.length,1,"Open panels:");t.assert(/worldwide/.test(p[0].textContent),"The Shipping text should show.");}},
+   {n:"Opening “Returns” closes “Shipping”",f:async t=>{await t.click(t.button(/^shipping$/));await t.click(t.button(/^returns$/));const p=t.$$(".panel");t.eq(p.length,1,"Open panels:");t.assert(/30 days/.test(p[0].textContent),"Only the Returns text should show.");}},
+   {n:"Clicking the open header closes it",f:async t=>{await t.click(t.button(/^warranty$/));await t.click(t.button(/^warranty$/));t.eq(t.$$(".panel").length,0,"Open panels:");}}]},
+ {id:"temp",title:"Lifting state: °C ⇄ °F",level:"Core",brief:"<p>Two inputs: <code>&lt;input id=\"celsius\"&gt;</code> and <code>&lt;input id=\"fahrenheit\"&gt;</code>. Typing in either one updates the other. Keep <b>one</b> source of truth (the value typed and which scale it's in) and <b>derive</b> the other value.</p><ul><li>F = C × 9 / 5 + 32, C = (F − 32) × 5 / 9</li><li>round the converted value to 1 decimal: <code>Math.round(x * 10) / 10</code></li><li>if the typed text is empty or not a number, the other input is empty</li></ul>",
+  starter:`import { useState } from "react";
+
+export default function App() {
+  const [celsius, setCelsius] = useState("");
+  const [fahrenheit, setFahrenheit] = useState("");
+
+  return (
+    <div>
+      <label>
+        °C <input id="celsius" value={celsius} onChange={(e) => setCelsius(e.target.value)} />
+      </label>
+      <br />
+      <label>
+        °F <input id="fahrenheit" value={fahrenheit} onChange={(e) => setFahrenheit(e.target.value)} />
+      </label>
+    </div>
+  );
+}
+`,
+  solution:`import { useState } from "react";
+
+const round = (x) => Math.round(x * 10) / 10;
+const toF = (c) => c * 9 / 5 + 32;
+const toC = (f) => (f - 32) * 5 / 9;
+
+function convert(text, fn) {
+  if (text.trim() === "" || Number.isNaN(Number(text))) return "";
+  return String(round(fn(Number(text))));
+}
+
+export default function App() {
+  const [temp, setTemp] = useState({ scale: "c", value: "" });
+
+  const celsius = temp.scale === "c" ? temp.value : convert(temp.value, toC);
+  const fahrenheit = temp.scale === "f" ? temp.value : convert(temp.value, toF);
+
+  return (
+    <div>
+      <label>
+        °C <input id="celsius" value={celsius} onChange={(e) => setTemp({ scale: "c", value: e.target.value })} />
+      </label>
+      <br />
+      <label>
+        °F <input id="fahrenheit" value={fahrenheit} onChange={(e) => setTemp({ scale: "f", value: e.target.value })} />
+      </label>
+    </div>
+  );
+}
+`,
+  explain:"This is the classic react.dev “lifting state up” example. Storing both temperatures would mean two sources of truth that can disagree. Storing what the user typed plus its scale lets you <b>derive</b> the other one every render.",
+  hints:["Store one thing: <code>useState({ scale: \"c\", value: \"\" })</code>.","Each input's onChange sets both the scale and the value it typed.","Compute the other input's value during render with a <code>convert(text, fn)</code> helper that returns \"\" for empty / NaN input."],
+  tests:[
+   {n:"Typing 100 in °C shows 212 in °F",f:async t=>{await t.type("#celsius","100");t.eq(t.$("#fahrenheit").value,"212","°F value:");}},
+   {n:"Typing 37 in °C shows 98.6 in °F",f:async t=>{await t.type("#celsius","37");t.eq(t.$("#fahrenheit").value,"98.6","°F value:");}},
+   {n:"Typing 212 in °F shows 100 in °C",f:async t=>{await t.type("#fahrenheit","212");t.eq(t.$("#celsius").value,"100","°C value:");}},
+   {n:"Typing 0 in °F shows -17.8 in °C",f:async t=>{await t.type("#fahrenheit","0");t.eq(t.$("#celsius").value,"-17.8","°C value:");}},
+   {n:"Empty or non-numeric input empties the other field",f:async t=>{await t.type("#celsius","20");await t.type("#celsius","");t.eq(t.$("#fahrenheit").value,"","°F after clearing:");await t.type("#celsius","abc");t.eq(t.$("#fahrenheit").value,"","°F for “abc”:");}}]},
+ {id:"cart",title:"Cart: quantities and a derived total",level:"Interview classic",brief:"<p>Each <code>&lt;li&gt;</code> has a <code>&lt;button aria-label=\"decrease\"&gt;</code>, a <code>&lt;span className=\"qty\"&gt;</code> and a <code>&lt;button aria-label=\"increase\"&gt;</code>.</p><ul><li>+ / − update that item's quantity <b>immutably</b> (the starter mutates, so nothing re-renders)</li><li>quantity never goes below 0</li><li><code>#items</code> shows the total quantity and <code>#total</code> shows the total price like <code>$8.00</code>. <b>Derive</b> both during render (the starter keeps the total in its own state and it goes stale).</li></ul>",
+  starter:`import { useState } from "react";
+
+const initial = [
+  { id: 1, name: "Coffee", price: 3.5, qty: 1 },
+  { id: 2, name: "Bagel", price: 2.25, qty: 2 },
+  { id: 3, name: "Juice", price: 4, qty: 0 },
+];
+
+export default function App() {
+  const [items, setItems] = useState(initial);
+  const [total] = useState(8); // TODO: derive instead
+
+  function change(id, delta) {
+    const item = items.find((i) => i.id === id);
+    item.qty += delta;
+    setItems(items);
+  }
+
+  return (
+    <div>
+      <ul>
+        {items.map((i) => (
+          <li key={i.id}>
+            {i.name} (\${i.price.toFixed(2)}){" "}
+            <button aria-label="decrease" onClick={() => change(i.id, -1)}>-</button>{" "}
+            <span className="qty">{i.qty}</span>{" "}
+            <button aria-label="increase" onClick={() => change(i.id, +1)}>+</button>
+          </li>
+        ))}
+      </ul>
+      <p>Items: <span id="items">3</span></p>
+      <p>Total: <span id="total">\${total.toFixed(2)}</span></p>
+    </div>
+  );
+}
+`,
+  solution:`import { useState } from "react";
+
+const initial = [
+  { id: 1, name: "Coffee", price: 3.5, qty: 1 },
+  { id: 2, name: "Bagel", price: 2.25, qty: 2 },
+  { id: 3, name: "Juice", price: 4, qty: 0 },
+];
+
+export default function App() {
+  const [items, setItems] = useState(initial);
+
+  const count = items.reduce((sum, i) => sum + i.qty, 0);
+  const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
+
+  function change(id, delta) {
+    setItems((prev) =>
+      prev.map((i) => (i.id === id ? { ...i, qty: Math.max(0, i.qty + delta) } : i))
+    );
+  }
+
+  return (
+    <div>
+      <ul>
+        {items.map((i) => (
+          <li key={i.id}>
+            {i.name} (\${i.price.toFixed(2)}){" "}
+            <button aria-label="decrease" onClick={() => change(i.id, -1)}>-</button>{" "}
+            <span className="qty">{i.qty}</span>{" "}
+            <button aria-label="increase" onClick={() => change(i.id, +1)}>+</button>
+          </li>
+        ))}
+      </ul>
+      <p>Items: <span id="items">{count}</span></p>
+      <p>Total: <span id="total">\${total.toFixed(2)}</span></p>
+    </div>
+  );
+}
+`,
+  explain:"Two lessons in one: update arrays with <code>map</code> + spread (new array, new object for the changed item), and don't store values you can compute. The total can never be stale if it's recalculated every render.",
+  hints:["Replace the mutation with <code>setItems(prev =&gt; prev.map(i =&gt; i.id === id ? { ...i, qty: … } : i))</code>.","Clamp with <code>Math.max(0, i.qty + delta)</code>.","Delete the total state. Compute <code>count</code> and <code>total</code> with <code>reduce</code> right before the return."],
+  tests:[
+   {n:"Starts with 3 items and $8.00",f:async t=>{t.eq(t.text("#items").trim(),"3","#items:");t.eq(t.text("#total").trim(),"$8.00","#total:");}},
+   {n:"+ on Juice updates its qty, the count and the total",f:async t=>{await t.click(t.$$("li")[2].querySelector("[aria-label=increase]"));t.eq(t.$$("li")[2].querySelector(".qty").textContent,"1","Juice qty:");t.eq(t.text("#items").trim(),"4","#items:");t.eq(t.text("#total").trim(),"$12.00","#total:");}},
+   {n:"− on Bagel lowers its qty and the total",f:async t=>{await t.click(t.$$("li")[1].querySelector("[aria-label=decrease]"));t.eq(t.$$("li")[1].querySelector(".qty").textContent,"1","Bagel qty:");t.eq(t.text("#total").trim(),"$5.75","#total:");}},
+   {n:"Quantity never goes below 0",f:async t=>{const b=()=>t.$$("li")[0].querySelector("[aria-label=decrease]");await t.click(b());await t.click(b());await t.click(b());t.eq(t.$$("li")[0].querySelector(".qty").textContent,"0","Coffee qty:");t.eq(t.text("#total").trim(),"$4.50","#total:");}}]},
+ {id:"resetkey",title:"Reset state with a key",level:"Advanced",brief:"<p>Pick a contact with the buttons, edit the name in the <code>&lt;input&gt;</code>. Bug: the <code>Editor</code> keeps its <code>draft</code> state when you switch contacts, so Bob's editor shows Alice's name.</p><p>Fix it the React way: make React <b>reset</b> the Editor when the contact changes (don't add a useEffect). Unsaved edits should be thrown away when you switch.</p>",
+  starter:`import { useState } from "react";
+
+const contacts = [
+  { id: 1, name: "Alice" },
+  { id: 2, name: "Bob" },
+  { id: 3, name: "Carol" },
+];
+
+function Editor({ contact }) {
+  const [draft, setDraft] = useState(contact.name);
+  return (
+    <div>
+      <input value={draft} onChange={(e) => setDraft(e.target.value)} />
+      <p>Editing contact #{contact.id}</p>
+    </div>
+  );
+}
+
+export default function App() {
+  const [selectedId, setSelectedId] = useState(1);
+  const contact = contacts.find((c) => c.id === selectedId);
+  return (
+    <div>
+      {contacts.map((c) => (
+        <button key={c.id} onClick={() => setSelectedId(c.id)}>
+          {c.name}
+        </button>
+      ))}
+      <Editor contact={contact} />
+    </div>
+  );
+}
+`,
+  solution:`import { useState } from "react";
+
+const contacts = [
+  { id: 1, name: "Alice" },
+  { id: 2, name: "Bob" },
+  { id: 3, name: "Carol" },
+];
+
+function Editor({ contact }) {
+  const [draft, setDraft] = useState(contact.name);
+  return (
+    <div>
+      <input value={draft} onChange={(e) => setDraft(e.target.value)} />
+      <p>Editing contact #{contact.id}</p>
+    </div>
+  );
+}
+
+export default function App() {
+  const [selectedId, setSelectedId] = useState(1);
+  const contact = contacts.find((c) => c.id === selectedId);
+  return (
+    <div>
+      {contacts.map((c) => (
+        <button key={c.id} onClick={() => setSelectedId(c.id)}>
+          {c.name}
+        </button>
+      ))}
+      <Editor key={contact.id} contact={contact} />
+    </div>
+  );
+}
+`,
+  explain:"React keeps state as long as the same component stays at the same position. A different <code>key</code> tells React it's a <i>different</i> editor, so it unmounts the old one and mounts a fresh one with <code>useState(contact.name)</code> run again. No effect, no extra render.",
+  hints:["The initial value of useState is only read on the first mount.","How can you tell React “this is a different Editor now”?","Add <code>key={contact.id}</code> to <code>&lt;Editor /&gt;</code>."],
+  tests:[
+   {n:"Shows Alice at the start",f:async t=>{t.eq(t.$("input").value,"Alice","Input:");}},
+   {n:"Switching to Bob shows “Bob” in the input",f:async t=>{await t.click(t.button(/^bob$/));t.eq(t.$("input").value,"Bob","Input:");t.assert(/#2/.test(t.text()),"Should say contact #2.");}},
+   {n:"Unsaved edits are thrown away when you switch",f:async t=>{await t.type("input","Alicia");t.eq(t.$("input").value,"Alicia","Typing should work:");await t.click(t.button(/^carol$/));t.eq(t.$("input").value,"Carol","After switching to Carol:");await t.click(t.button(/^alice$/));t.eq(t.$("input").value,"Alice","Back on Alice:");}},
+   {n:"No useEffect needed",f:async t=>{t.assert(!/useEffect/.test(String(t.mod.default)),"Solve it without useEffect.");}}]}
+]}
+],
+quiz:[
+ {q:"count is 0. What is it after one click?",code:"function handleClick() {\n  setCount(count + 1);\n  setCount(count + 1);\n  setCount(count + 1);\n}",o:["1","3","0","It throws"],a:0,e:"Each call uses the same snapshot (0), so each sets 1.",steps:["During this render, <code>count</code> is the constant 0.","Each line queues “replace with 0 + 1”.","Three times “replace with 1” is still 1. The updater form <code>c =&gt; c + 1</code> would give 3."]},
+ {q:"count is 0. What is it after one click?",code:"function handleClick() {\n  setCount(c => c + 1);\n  setCount(c => c + 1);\n  setCount(c => c + 1);\n}",o:["3","1","0","6"],a:0,e:"Updaters are queued and chained: 0 → 1 → 2 → 3."},
+ {q:"What does console.log print after the click (count was 0)?",code:"function handleClick() {\n  setCount(count + 1);\n  console.log(count);\n}",o:["0","1","undefined","It depends on batching"],a:0,e:"State is a snapshot for the whole render; the new value shows up next render."},
+ {q:"count is 0. What is it after this handler?",code:"setCount(count + 5);\nsetCount(c => c + 1);\nsetCount(42);",o:["42","6","48","5"],a:0,e:"Queue: replace with 5 → 5 + 1 = 6 → replace with 42.",steps:["React processes the queue in order.","<code>count + 5</code> → 5; then <code>c =&gt; c + 1</code> → 6.","<code>42</code> is a plain value: “replace with 42”. Final: 42."]},
+ {q:"Why doesn't this update the screen?",code:"function addTodo(t) {\n  todos.push(t);\n  setTodos(todos);\n}",o:["It's the same array reference, so React sees no change","push is async","setTodos needs a callback","Arrays can't be state"],a:0,e:"Create a new array: setTodos([...todos, t]) or setTodos(prev => [...prev, t])."},
+ {q:"How do you update one field of an object in state?",o:["setUser({ ...user, name: \"Ada\" })","user.name = \"Ada\"; setUser(user)","setUser.name(\"Ada\")","setUser(Object.assign(user, { name: \"Ada\" }))"],a:0,e:"Object.assign(user, …) mutates and returns the same object. Spread creates a new one."},
+ {q:"What's wrong here?",code:"<button onClick={handleDelete(id)}>Delete</button>",o:["handleDelete runs during render instead of on click","Nothing","onClick must be lowercase","id must be a string"],a:0,e:"Pass a function: onClick={() => handleDelete(id)}."},
+ {q:"Since React 18, are state updates inside setTimeout batched?",o:["Yes, automatic batching applies everywhere with createRoot","No, only inside React event handlers","Only in StrictMode","Only if you use flushSync"],a:0,e:"React 17 only batched inside React events; React 18+ batches timeouts, promises and native handlers too."},
+ {q:"A cart has items in state. Where should the total live?",o:["Computed during render from items","In a second useState kept in sync with useEffect","In a ref","In a global variable"],a:0,e:"Derived values shouldn't be stored. Compute them; useMemo only if it's measurably expensive."},
+ {q:"Two sibling components must show and edit the same selected item. What do you do?",o:["Lift the state to their closest common parent and pass it down with a setter","Give each sibling its own copy and sync them with effects","Use a ref in one sibling","Store it in the DOM"],a:0,e:"One source of truth in the parent."},
+ {q:"When the selected user changes, a profile form should forget its unsaved edits. Simplest fix?",o:["<ProfileForm key={user.id} user={user} />","useEffect(() => setDraft(user.name), [user])","Reload the page","Store the draft in a ref"],a:0,e:"A new key remounts the component with fresh state. The effect approach works but renders with stale state first."},
+ {q:"Which is the lazy initializer that reads localStorage once?",o:["useState(() => JSON.parse(localStorage.getItem(\"todos\")) ?? [])","useState(JSON.parse(localStorage.getItem(\"todos\")) ?? [])","useState(async () => localStorage.todos)","useLazyState(\"todos\")"],a:0,e:"Passing a function means React calls it only on the first render."},
+ {q:"What does e.stopPropagation() do in a React click handler?",o:["Stops the event from bubbling to parent handlers","Prevents the browser's default action","Cancels the re-render","Removes the listener"],a:0,e:"preventDefault stops the default action (like a form submit); stopPropagation stops bubbling."},
+ {q:"Which of these does NOT cause a component to re-render?",o:["Changing ref.current","Its state changes","Its parent re-renders","A context it reads changes"],a:0,e:"Refs are mutable boxes React doesn't watch."},
+ {q:"Why must hooks be called at the top level, in the same order?",o:["React identifies each hook by its call order within the component","For performance only","Because hooks are async","So they can be tree-shaken"],a:0,e:"A conditional hook shifts the order and React would hand the wrong state to the wrong hook."},
+ {q:"What's the problem with this state shape?",code:"const [isSending, setIsSending] = useState(false);\nconst [isSent, setIsSent] = useState(false);",o:["It allows impossible combos (both true); use one status: 'typing' | 'sending' | 'sent'","Booleans can't be state","It causes two renders per click","Nothing"],a:0,e:"react.dev: avoid contradictions in state; a single status value can't disagree with itself."},
+ {q:"You call setCount(5) and count is already 5. What happens?",o:["React can bail out without re-rendering the children (Object.is equal)","It always re-renders the whole tree","It throws","It sets 10"],a:0,e:"React compares with Object.is and skips work when nothing changed."},
+ {q:"What does React pass to your onClick handler?",o:["A SyntheticEvent that wraps the native event (native one at e.nativeEvent)","The raw DOM event only","Nothing","The component's state"],a:0,e:"Synthetic events have the same interface as native ones and work the same across browsers."}],
+sources:[["State: a component's memory (react.dev)","https://react.dev/learn/state-a-components-memory"],["State as a snapshot (react.dev)","https://react.dev/learn/state-as-a-snapshot"],["Queueing a series of state updates (react.dev)","https://react.dev/learn/queueing-a-series-of-state-updates"],["Updating objects in state (react.dev)","https://react.dev/learn/updating-objects-in-state"],["Choosing the state structure (react.dev)","https://react.dev/learn/choosing-the-state-structure"],["Sharing state between components (react.dev)","https://react.dev/learn/sharing-state-between-components"],["Preserving and resetting state (react.dev)","https://react.dev/learn/preserving-and-resetting-state"],["Responding to events (react.dev)","https://react.dev/learn/responding-to-events"]]
+};</script>
+<script src="engine.js"></script>
+</body>
+</html>

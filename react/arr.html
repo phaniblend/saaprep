@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arrays & Lists Bible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="bible.css">
+<script src="tutor.js"></script><script src="practice.js"></script><script src="lab.js"></script>
+</head>
+<body>
+<div class="shell"><nav class="rail" id="rail" aria-label="Chapters"></nav><main id="main"></main></div>
+<script>window.D={
+code:"ARR",short:"Arrays & Lists",title:"Array Methods & Rendering Lists",
+tagline:"map, filter, reduce, find, sort, keys, immutable updates",
+h1:"Data in, UI out: one <code>.map()</code> at a time.",
+intro:"Almost every React screen is an array turned into elements. This bible covers the array methods interviewers expect you to use without thinking, how keys work, and how to update arrays in state without mutating them.",
+hooks:["map → elements","filter → subset","reduce → one value","key = stable id","never mutate state"],
+chapters:[
+{type:"story",nav:"Why arrays",title:"Why array methods are React's bread and butter",sub:"Four panels.",panels:[
+ ["📦","Data comes as arrays","An API returns <code>[{id:1,…},{id:2,…}]</code>. Users, products, posts, comments: almost always a list."],
+ ["🪄","JSX needs elements","React can render an <b>array of elements</b>. <code>.map()</code> turns each item into one: <code>users.map(u =&gt; &lt;li&gt;…&lt;/li&gt;)</code>."],
+ ["🔑","React tracks them by key","When the list changes, React matches old and new items by <code>key</code> to decide what to update, move or remove."],
+ ["🧊","State is never edited in place","To change a list in state you build a <b>new</b> array (map / filter / spread). Mutating the old one means React sees no change."]],
+ callout:"<b>Interview one-liner:</b> “I derive UI from data with map/filter, give each item a stable key from its id, and update arrays immutably so React can detect the change.”"},
+{type:"stepper",nav:"Data → DOM",title:"From an array to the DOM",sub:"Follow 5 products through filter, map, keys and React's diff.",
+ svg:{w:640,h:330,zones:[[10,6,620,80,"plain JavaScript"],[10,120,620,90,"React"]],
+  nodes:[{id:"data",x:24,y:28,w:170,h:46,t:"products[]",s:"5 items"},{id:"filter",x:235,y:28,w:170,h:46,t:".filter(inStock)",s:"→ new array, 3"},{id:"map",x:446,y:28,w:170,h:46,t:".map(p => <Row/>)",s:"→ 3 elements"},
+   {id:"jsx",x:446,y:145,w:170,h:46,t:"elements[]",s:"<Row key=…/> ×3"},{id:"diff",x:235,y:145,w:170,h:46,t:"reconcile",s:"match by key"},{id:"dom",x:24,y:145,w:170,h:46,t:"DOM",s:"<tr> ×3"},
+   {id:"idx",x:235,y:260,w:170,h:46,t:"key = index?",s:"rows get mixed up"}],
+  wires:[["data","filter"],["filter","map"],["map","jsx"],["jsx","diff"],["diff","dom"],["diff","idx"]]},
+ steps:[
+ {at:"data",t:"Start with data",d:"You have 5 products from an API. Nothing is on screen yet: it's just an array of objects.",kv:[["products","[{id:1…}, … ×5]"]]},
+ {at:"filter",t:"filter() keeps a subset",d:"<code>products.filter(p =&gt; p.inStock)</code> returns a <b>new</b> array with the 3 in-stock items. The original 5 are untouched.",kv:[["result","3 items",1],["original","still 5"]]},
+ {at:"map",t:"map() turns data into elements",d:"<code>.map(p =&gt; &lt;Row key={p.id} product={p} /&gt;)</code> returns a new array of the <b>same length</b>: one React element per item.",kv:[["result","3 elements",1]]},
+ {at:"jsx",t:"JSX renders the array",d:"Put the array inside JSX: <code>&lt;tbody&gt;{rows}&lt;/tbody&gt;</code>. React renders each element in order. Each one carries a <code>key</code>.",kv:[["keys","1, 4, 5"]]},
+ {at:"diff",t:"Next render: React compares by key",d:"Say product 4 sells out. The new list has keys <b>1, 5</b>. React sees key 4 is gone and removes just that row; rows 1 and 5 are kept as they are.",kv:[["before","1, 4, 5"],["after","1, 5",1]]},
+ {at:"dom",t:"Only the change touches the DOM",d:"One <code>&lt;tr&gt;</code> removed. Input values, focus and component state inside rows 1 and 5 survive, because their keys didn't change."},
+ {at:"idx",bad:true,t:"What if key = index?",d:"With index keys, after removing the middle item, the last row now has key <b>1</b>, so React reuses the <i>old second row's</i> state for it. Typed text and checkboxes can show up on the wrong row. Use a stable id."}]},
+{type:"numbers",nav:"Flash cards",title:"Flash cards",sub:"Tap to flip. The facts you get asked about.",cards:[
+ ["new array","returned","map / filter / slice / concat","They never change the original. That's why they're safe for React state.",""],
+ ["in place","mutates","sort / reverse / splice / push","These change the original array. Copy first, or use toSorted / toReversed / toSpliced (ES2023).",""],
+ ["same length","as input","map()","map always returns exactly one item per input item. To drop items, filter first.",""],
+ ["undefined","if not found","find()","find returns the first match or undefined. findIndex returns -1. filter returns [].",""],
+ ["initial value","always pass it","reduce()","Without one, reduce on an empty array throws a TypeError.","list.reduce((sum, x) => sum + x.price, 0)"],
+ ["(a, b) => a − b","comparator","sort numbers","Without a comparator, sort compares strings: [10, 9, 1].sort() → [1, 10, 9].",""],
+ ["siblings","unique among","key scope","Keys only need to be unique among siblings in the same list, not globally.",""],
+ ["not a prop","inside the child","key","The child can't read props.key. Pass the id again as a normal prop if it needs it.",""]]},
+{type:"compare",nav:"Method table",title:"The big five, side by side",sub:"★ marks what interviewers poke at.",cols:["map","filter","reduce","find","forEach"],rows:[
+ ["Returns",1,"New array, same length","New array, 0..n items","One value (any type)","First match or undefined","undefined"],
+ ["Mutates the original",1,"No","No","No","No","No (but your callback might)"],
+ ["Use it in JSX to…",1,"Turn items into elements","Show a subset","Compute totals, group, count","Show one selected item","Nothing: it returns nothing to render"],
+ ["Stops early",0,"No","No","No","Yes, at the first match","No (can't break)"],
+ ["On an empty array",0,"[]","[]","Your initial value (TypeError if none)","undefined","Does nothing"],
+ ["Chainable",0,"Yes","Yes","Depends on the result","No (returns an item)","No"]]},
+{type:"tree",nav:"Which method?",title:"Which array method do I need?",sub:"Answer the questions.",root:{q:"What do you want back?",opts:[
+ ["An array",{q:"Same length as the input?",opts:[["Yes, transformed",{a:".map()",why:"One output per input. In React: data → elements."}],["No, fewer items",{a:".filter()",why:"Keep items that pass a test. Chain .map() after it to render them."}],["Same items, new order",{a:"[...arr].sort(cmp) or arr.toSorted(cmp)",why:"Copy first: sort() mutates. toSorted() returns a new array."}],["Flattened",{a:".flatMap() or .flat()",why:"flatMap = map then flat(1). Handy when each item expands to 0..n items."}]]}],
+ ["One item",{a:".find() (or .findIndex() for its position)",why:"Stops at the first match. Returns undefined / -1 when nothing matches."}],
+ ["A yes / no",{q:"True if…",opts:[["any item matches",{a:".some()",why:"Stops at the first true."}],["every item matches",{a:".every()",why:"Stops at the first false. True for an empty array!"}],["the array contains a value",{a:".includes()",why:"Uses SameValueZero, so it even finds NaN."}]]}],
+ ["A single value (sum, object, map)",{a:".reduce()",why:"Fold the list into anything: a number, an object keyed by id, a grouped map. Always pass an initial value."}]]}},
+{type:"predict",nav:"Predict output",title:"Predict the output",sub:"Say it out loud first, then reveal.",cards:[
+ {t:"sort without a comparator",code:"console.log([10, 1, 9, 100].sort());",out:"[1, 10, 100, 9]",why:"Default sort converts items to strings and compares them as text. Use <code>.sort((a, b) =&gt; a - b)</code>."},
+ {t:"map with parseInt",code:'console.log(["1", "2", "3"].map(parseInt));',out:"[1, NaN, NaN]",why:"map passes (item, index): parseInt(\"2\", 1) and parseInt(\"3\", 2) are NaN. Use <code>.map(Number)</code> or <code>.map(s =&gt; parseInt(s, 10))</code>."},
+ {t:"find vs filter",code:"const a = [5, 12, 8, 130];\nconsole.log(a.find(x => x > 10));\nconsole.log(a.filter(x => x > 10));",out:"12\n[12, 130]",why:"find returns the first match only; filter returns all matches as an array."},
+ {t:"mutation leaks",code:"const a = [3, 1, 2];\nconst b = a.sort();\nconsole.log(a, a === b);",out:"[1, 2, 3] true",why:"sort sorts in place and returns the same array. In React state that means no new reference, so no re-render."},
+ {t:"reduce without initial value",code:"console.log([].reduce((s, x) => s + x));",out:"TypeError: Reduce of empty array with no initial value",why:"Always pass an initial value: <code>reduce(fn, 0)</code>."},
+ {t:"every on empty",code:"console.log([].every(x => x > 100));\nconsole.log([].some(x => x > 100));",out:"true\nfalse",why:"“Every item passes” is vacuously true when there are no items."},
+ {t:"rendering 0",code:"// items = []\n<div>{items.length && <List items={items} />}</div>",out:"Renders the text “0”",why:"<code>0 &amp;&amp; …</code> evaluates to 0, and React renders numbers. Use <code>items.length &gt; 0 &amp;&amp;</code>."},
+ {t:"spread is shallow",code:"const a = [{ n: 1 }];\nconst b = [...a];\nb[0].n = 99;\nconsole.log(a[0].n);",out:"99",why:"Spread copies the array, not the objects inside it. Update items with <code>map(x =&gt; x.id === id ? { ...x, n: 99 } : x)</code>."}]},
+{type:"deep",nav:"Nano facts",title:"Nano facts",sub:"Grouped details.",groups:[
+ {h:"Rendering lists",items:["JSX can render arrays of elements directly: <code>{items.map(…)}</code>.","Every item in a rendered array needs a <code>key</code> prop, or React warns: <i>Each child in a list should have a unique \"key\" prop.</i>","Put the key on the outermost element returned by map (or on the <code>&lt;Fragment key&gt;</code>).","Keys must be stable, unique among siblings, and not generated during render (no <code>Math.random()</code> or <code>crypto.randomUUID()</code> inside map).","Index as key is fine only if the list is static: never reordered, filtered, or inserted into.","Changing a component's key remounts it: a common trick to reset a form's state."]},
+ {h:"Immutable update patterns",items:["Add: <code>[...todos, newTodo]</code> (or <code>[newTodo, ...todos]</code> to prepend).","Remove: <code>todos.filter(t =&gt; t.id !== id)</code>.","Update one: <code>todos.map(t =&gt; t.id === id ? { ...t, done: !t.done } : t)</code>.","Insert at i: <code>[...a.slice(0, i), x, ...a.slice(i)]</code> or <code>a.toSpliced(i, 0, x)</code>.","Sort/reverse a copy: <code>[...a].sort(cmp)</code>, <code>a.toSorted(cmp)</code>, <code>a.toReversed()</code>.","Replace at index: <code>a.with(i, value)</code> (ES2023)."]},
+ {h:"Method details",items:["map, filter, find, some, every, reduce all receive <code>(item, index, array)</code>.","find / findIndex / findLast / findLastIndex stop early; some stops at the first true; every at the first false.","<code>includes</code> finds NaN; <code>indexOf</code> doesn't.","<code>flatMap(fn)</code> = <code>map(fn).flat(1)</code>; return <code>[]</code> to drop an item.","<code>Object.groupBy(list, fn)</code> (ES2024) groups into an object; reduce works everywhere.","<code>Array.from({ length: 5 }, (_, i) =&gt; i)</code> → [0, 1, 2, 3, 4]: great for rendering placeholders.","forEach ignores the return value and can't be stopped with break; use for…of if you need to break."]},
+ {h:"Performance",items:["Filtering/sorting a few hundred items each render is cheap; don't reach for useMemo by default.","For thousands of rows, use virtualization (react-window, TanStack Virtual) so only visible rows mount.","Derive filtered/sorted lists during render instead of storing them in extra state."]}]},
+{type:"traps",nav:"Trap cards",title:"Trap cards",sub:"True or false?",cards:[
+ ["Keys","Keys must be unique across the whole app.","<b>False.</b> Only among siblings in the same array."],
+ ["Keys","Using the array index as key is always wrong.","<b>False.</b> It's fine for static lists that never reorder, filter or insert. It's wrong when they do."],
+ ["Keys","A child component can read its key with props.key.","<b>False.</b> key is used by React and not passed down. Pass the id as a separate prop."],
+ ["forEach","You can render a list with forEach inside JSX.","<b>False.</b> forEach returns undefined, so nothing renders. Use map."],
+ ["sort","[...arr].sort() leaves the original array alone.","<b>True.</b> The spread makes a copy first. arr.sort() alone would mutate it."],
+ ["State","todos.push(t); setTodos(todos); re-renders the list.","<b>False.</b> Same array reference, so React bails out. Use setTodos([...todos, t])."],
+ ["Spread","[...users] gives you a deep copy you can edit freely.","<b>False.</b> It's shallow: the objects inside are shared. Copy the item you change: { ...u, name }."],
+ ["map","map can return fewer items than the input if the callback returns nothing.","<b>False.</b> It returns undefined for those slots (same length). Filter first."]]},
+{type:"triggers",nav:"Interview triggers",title:"Interview triggers",sub:"Interviewer says → you say.",items:[
+ ["“Render this array of users as cards”","users.map(u => <Card key={u.id} … />)"],["“Why do lists need keys?”","So React can match items between renders and keep state with the right item"],
+ ["“Can I use the index as a key?”","Only for static lists; otherwise use a stable id"],["“Show only the active ones, sorted by name”","filter then toSorted / [...].sort with localeCompare"],
+ ["“Total of the cart”","reduce((sum, i) => sum + i.price * i.qty, 0)"],["“Remove an item from state”","setItems(items.filter(i => i.id !== id))"],
+ ["“Toggle one todo”","map and replace the matching item with { ...t, done: !t.done }"],["“10,000 rows are slow”","Virtualize the list (react-window / TanStack Virtual)"],
+ ["“Group these orders by status”","reduce into an object, or Object.groupBy"],["“Difference between map and forEach?”","map returns a new array; forEach returns undefined"]]},
+{type:"lab",nav:"Code lab",title:"Code lab: lists for real",sub:"Write real code, run it, and let the tests grade you. Each line of the checklist is one test.",challenges:[
+ {id:"cards",title:"Cards with map",level:"Warm-up",brief:"<p>Render one <code>&lt;div className=\"card\"&gt;</code> per user. Each card shows the name in an <code>&lt;h3&gt;</code> and the email in a <code>&lt;p&gt;</code>. Don't forget the key.</p>",
+  starter:`const users = [
+  { id: 1, name: "Leanne Graham", email: "Sincere@april.biz" },
+  { id: 2, name: "Ervin Howell", email: "Shanna@melissa.tv" },
+  { id: 3, name: "Clementine Bauch", email: "Nathan@yesenia.net" },
+];
+
+export default function App() {
+  return (
+    <div>
+      <h2>Team</h2>
+      {/* TODO: one <div className="card"> per user */}
+    </div>
+  );
+}
+`,
+  solution:`const users = [
+  { id: 1, name: "Leanne Graham", email: "Sincere@april.biz" },
+  { id: 2, name: "Ervin Howell", email: "Shanna@melissa.tv" },
+  { id: 3, name: "Clementine Bauch", email: "Nathan@yesenia.net" },
+];
+
+export default function App() {
+  return (
+    <div>
+      <h2>Team</h2>
+      {users.map((user) => (
+        <div className="card" key={user.id}>
+          <h3>{user.name}</h3>
+          <p>{user.email}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+`,
+  hints:["Inside the JSX, open curly braces and call <code>users.map(...)</code>.","Return JSX from the arrow function: <code>users.map(user =&gt; ( &lt;div …&gt;…&lt;/div&gt; ))</code>.","Put <code>key={user.id}</code> on the outer div."],
+  tests:[
+   {n:"Renders 3 elements with class “card”",f:async t=>{t.eq(t.$$(".card").length,3,"Number of .card elements:");}},
+   {n:"Each card has the user's name in an <h3>, in order",f:async t=>{t.eq(t.$$(".card h3").map(h=>h.textContent.trim()),["Leanne Graham","Ervin Howell","Clementine Bauch"]);}},
+   {n:"Each card shows the email in a <p>",f:async t=>{t.eq(t.$$(".card p").map(p=>p.textContent.trim()),["Sincere@april.biz","Shanna@melissa.tv","Nathan@yesenia.net"]);}},
+   {n:"No “unique key” warning in the console",f:async t=>{t.assert(!t.logs.some(l=>/unique "key" prop/.test(l.text)),"React warned about missing keys: add key={user.id}.");}}]},
+ {id:"table",title:"Table: filter, sort, total",level:"Core",brief:"<p>Render a <code>&lt;table&gt;</code> of products: only the ones <b>in stock</b>, sorted by <b>price, lowest first</b>. Each <code>&lt;tbody&gt;</code> row has the name in the first cell and the price in the second. Put the sum of the visible prices (2 decimals) in an element with <code>id=\"total\"</code>.</p><p>Watch out: <code>sort()</code> mutates. The test checks that <code>products</code> keeps its original order.</p>",
+  starter:`export const products = [
+  { id: 1, name: "Keyboard", price: 49.99, inStock: true },
+  { id: 2, name: "Mouse", price: 19.5, inStock: true },
+  { id: 3, name: "Monitor", price: 189, inStock: false },
+  { id: 4, name: "USB-C hub", price: 34.25, inStock: true },
+  { id: 5, name: "Webcam", price: 64, inStock: false },
+  { id: 6, name: "Headset", price: 79.9, inStock: true },
+];
+
+export default function App() {
+  // TODO: derive the visible rows and the total here (no extra state needed)
+  return (
+    <table>
+      <thead>
+        <tr><th>Name</th><th>Price</th></tr>
+      </thead>
+      <tbody>{/* rows */}</tbody>
+      <tfoot>
+        <tr><td>Total</td><td id="total">{/* total */}</td></tr>
+      </tfoot>
+    </table>
+  );
+}
+`,
+  solution:`export const products = [
+  { id: 1, name: "Keyboard", price: 49.99, inStock: true },
+  { id: 2, name: "Mouse", price: 19.5, inStock: true },
+  { id: 3, name: "Monitor", price: 189, inStock: false },
+  { id: 4, name: "USB-C hub", price: 34.25, inStock: true },
+  { id: 5, name: "Webcam", price: 64, inStock: false },
+  { id: 6, name: "Headset", price: 79.9, inStock: true },
+];
+
+export default function App() {
+  const visible = products
+    .filter((p) => p.inStock)
+    .toSorted((a, b) => a.price - b.price); // or [...].sort(...)
+  const total = visible.reduce((sum, p) => sum + p.price, 0);
+
+  return (
+    <table>
+      <thead>
+        <tr><th>Name</th><th>Price</th></tr>
+      </thead>
+      <tbody>
+        {visible.map((p) => (
+          <tr key={p.id}>
+            <td>{p.name}</td>
+            <td>\${p.price.toFixed(2)}</td>
+          </tr>
+        ))}
+      </tbody>
+      <tfoot>
+        <tr><td>Total</td><td id="total">\${total.toFixed(2)}</td></tr>
+      </tfoot>
+    </table>
+  );
+}
+`,
+  hints:["Chain them: <code>products.filter(…).toSorted(…)</code>. filter already returns a new array, so sorting <i>that</i> is safe too.","Numbers need a comparator: <code>(a, b) =&gt; a.price - b.price</code>.","Total: <code>visible.reduce((sum, p) =&gt; sum + p.price, 0).toFixed(2)</code>."],
+  tests:[
+   {n:"Shows only the 4 in-stock products",f:async t=>{t.eq(t.$$("tbody tr").length,4,"Rows in <tbody>:");}},
+   {n:"Rows are sorted by price, lowest first",f:async t=>{t.eq(t.$$("tbody tr").map(r=>r.cells[0].textContent.trim()),["Mouse","USB-C hub","Keyboard","Headset"]);}},
+   {n:"#total shows 183.64",f:async t=>{const el=t.$("#total");t.assert(el,"No element with id=\"total\".");t.assert(/183\.64/.test(el.textContent),"#total says \""+el.textContent+"\", expected 183.64.");}},
+   {n:"The exported products array keeps its original order",f:async t=>{t.eq(t.mod.products.map(p=>p.id),[1,2,3,4,5,6],"products order:");}}]},
+ {id:"reduce",title:"reduce: count and group",level:"Core",mode:"js",brief:"<p>Plain JavaScript, no React. Implement both functions with <code>reduce</code> and without mutating the input.</p><ul><li><code>countBy([\"a\",\"b\",\"a\"])</code> → <code>{ a: 2, b: 1 }</code></li><li><code>groupBy(users, \"city\")</code> → <code>{ Paris: [u1, u3], Rome: [u2] }</code> (items keep their order)</li></ul><p>Use <code>console.log</code> freely: output shows in the Console tab.</p>",
+  starter:`export function countBy(list) {
+  // TODO: return an object { value: count }
+}
+
+export function groupBy(list, key) {
+  // TODO: return an object { [item[key]]: [items...] }
+}
+
+console.log(countBy(["react", "vue", "react"]));
+`,
+  solution:`export function countBy(list) {
+  return list.reduce((acc, value) => {
+    acc[value] = (acc[value] || 0) + 1;
+    return acc;
+  }, {});
+}
+
+export function groupBy(list, key) {
+  return list.reduce((acc, item) => {
+    const k = item[key];
+    (acc[k] ||= []).push(item);
+    return acc;
+  }, {});
+}
+
+console.log(countBy(["react", "vue", "react"]));
+`,
+  explain:"Mutating the <i>accumulator</i> you created with <code>{}</code> is fine: it's a brand-new object. What you must not touch is the input list or its items.",
+  hints:["Start from an empty object: <code>list.reduce((acc, x) =&gt; { …; return acc; }, {})</code>.","Count: <code>acc[x] = (acc[x] || 0) + 1</code>.","Group: <code>(acc[k] ||= []).push(item)</code>, or <code>acc[k] = [...(acc[k] || []), item]</code>."],
+  tests:[
+   {n:"countBy counts each value",f:async t=>{t.eq(t.mod.countBy(["a","b","a","c","a"]),{a:3,b:1,c:1});}},
+   {n:"countBy([]) returns {}",f:async t=>{t.eq(t.mod.countBy([]),{});}},
+   {n:"groupBy groups by the given key, keeping order",f:async t=>{const u=[{n:1,city:"Paris"},{n:2,city:"Rome"},{n:3,city:"Paris"}];t.eq(t.mod.groupBy(u,"city"),{Paris:[{n:1,city:"Paris"},{n:3,city:"Paris"}],Rome:[{n:2,city:"Rome"}]});}},
+   {n:"Doesn't mutate the input (works on frozen data)",f:async t=>{const u=Object.freeze([Object.freeze({n:1,c:"x"}),Object.freeze({n:2,c:"y"})]);t.eq(t.mod.groupBy(u,"c"),{x:[{n:1,c:"x"}],y:[{n:2,c:"y"}]});t.eq(t.mod.countBy(Object.freeze(["q","q"])),{q:2});}},
+   {n:"Both functions use reduce",f:async t=>{t.assert(/\.reduce\(/.test(String(t.mod.countBy))&&/\.reduce\(/.test(String(t.mod.groupBy)),"Use .reduce( in both functions.");}}]},
+ {id:"todos",title:"Todos: immutable updates",level:"Core",brief:"<p>Finish <code>add</code>, <code>toggle</code> and <code>remove</code>. Every update must create a <b>new</b> array: <code>push</code> + <code>setTodos(todos)</code> won't re-render.</p>",
+  starter:`import { useState } from "react";
+
+const initial = [
+  { id: 1, title: "Learn map()", done: true },
+  { id: 2, title: "Learn filter()", done: false },
+];
+
+export default function App() {
+  const [todos, setTodos] = useState(initial);
+  const [text, setText] = useState("");
+
+  function add() {
+    // TODO: ignore empty text; append { id: Date.now(), title: text, done: false }; clear the input
+  }
+  function toggle(id) {
+    // TODO: flip done for this id (hint: map)
+  }
+  function remove(id) {
+    // TODO: drop this id (hint: filter)
+  }
+
+  return (
+    <div>
+      <input value={text} onChange={(e) => setText(e.target.value)} placeholder="New todo" />
+      <button onClick={add}>Add</button>
+      <ul>
+        {todos.map((t) => (
+          <li key={t.id} className={t.done ? "done" : ""}>
+            <span onClick={() => toggle(t.id)}>{t.title}</span>{" "}
+            <button onClick={() => remove(t.id)}>✕</button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+`,
+  solution:`import { useState } from "react";
+
+const initial = [
+  { id: 1, title: "Learn map()", done: true },
+  { id: 2, title: "Learn filter()", done: false },
+];
+
+export default function App() {
+  const [todos, setTodos] = useState(initial);
+  const [text, setText] = useState("");
+
+  function add() {
+    const title = text.trim();
+    if (!title) return;
+    setTodos((prev) => [...prev, { id: Date.now(), title, done: false }]);
+    setText("");
+  }
+  function toggle(id) {
+    setTodos((prev) => prev.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
+  }
+  function remove(id) {
+    setTodos((prev) => prev.filter((t) => t.id !== id));
+  }
+
+  return (
+    <div>
+      <input value={text} onChange={(e) => setText(e.target.value)} placeholder="New todo" />
+      <button onClick={add}>Add</button>
+      <ul>
+        {todos.map((t) => (
+          <li key={t.id} className={t.done ? "done" : ""}>
+            <span onClick={() => toggle(t.id)}>{t.title}</span>{" "}
+            <button onClick={() => remove(t.id)}>✕</button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+`,
+  hints:["Add: <code>setTodos([...todos, newTodo])</code>, then <code>setText(\"\")</code>.","Toggle: <code>todos.map(t =&gt; t.id === id ? { ...t, done: !t.done } : t)</code>.","Remove: <code>todos.filter(t =&gt; t.id !== id)</code>. The functional form <code>setTodos(prev =&gt; …)</code> is even safer."],
+  tests:[
+   {n:"Typing a title and clicking Add appends it",f:async t=>{await t.type("input","Ship it");await t.click(t.button(/^add$/));const li=t.$$("li");t.eq(li.length,3,"Number of todos:");t.assert(/Ship it/.test(li[2].textContent),"The last todo should be “Ship it”.");}},
+   {n:"Add clears the input",f:async t=>{await t.type("input","Ship it");await t.click(t.button(/^add$/));t.eq(t.$("input").value,"","Input value:");}},
+   {n:"Add with an empty (or spaces-only) input adds nothing",f:async t=>{await t.type("input","   ");await t.click(t.button(/^add$/));t.eq(t.$$("li").length,2,"Number of todos:");}},
+   {n:"Clicking a title toggles the “done” class",f:async t=>{const li=()=>t.$$("li")[1];t.assert(!li().classList.contains("done"),"Starts not done.");await t.click(li().querySelector("span"));t.assert(li().classList.contains("done"),"After one click it should be done.");await t.click(li().querySelector("span"));t.assert(!li().classList.contains("done"),"After two clicks it should be not done again.");}},
+   {n:"✕ removes only that todo",f:async t=>{await t.click(t.$$("li")[0].querySelector("button"));const li=t.$$("li");t.eq(li.length,1,"Number of todos:");t.assert(/Learn filter/.test(li[0].textContent),"“Learn filter()” should remain.");}}]},
+ {id:"search",title:"Live search filter",level:"Interview classic",brief:"<p>Filter the list as the user types into the <code>&lt;input&gt;</code>, <b>case-insensitive</b>, matching anywhere in the name. Show <code>&lt;p&gt;No results&lt;/p&gt;</code> when nothing matches. Derive the filtered list during render: don't store it in a second state.</p>",
+  starter:`import { useState } from "react";
+
+const frameworks = ["React", "Vue", "Angular", "Svelte", "Solid", "Preact", "Qwik", "Ember", "Lit", "Remix"];
+
+export default function App() {
+  const [query, setQuery] = useState("");
+  // TODO: compute the visible list from query
+
+  return (
+    <div>
+      <input placeholder="Search…" value={query} onChange={(e) => setQuery(e.target.value)} />
+      <ul>
+        {frameworks.map((f) => (
+          <li key={f}>{f}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+`,
+  solution:`import { useState } from "react";
+
+const frameworks = ["React", "Vue", "Angular", "Svelte", "Solid", "Preact", "Qwik", "Ember", "Lit", "Remix"];
+
+export default function App() {
+  const [query, setQuery] = useState("");
+  const q = query.trim().toLowerCase();
+  const visible = frameworks.filter((f) => f.toLowerCase().includes(q));
+
+  return (
+    <div>
+      <input placeholder="Search…" value={query} onChange={(e) => setQuery(e.target.value)} />
+      {visible.length === 0 ? (
+        <p>No results</p>
+      ) : (
+        <ul>
+          {visible.map((f) => (
+            <li key={f}>{f}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+`,
+  hints:["<code>const visible = frameworks.filter(f =&gt; f.toLowerCase().includes(query.toLowerCase()))</code>.","Render <code>visible</code> instead of <code>frameworks</code>.","<code>{visible.length === 0 ? &lt;p&gt;No results&lt;/p&gt; : &lt;ul&gt;…&lt;/ul&gt;}</code>"],
+  tests:[
+   {n:"Shows all 10 items at first",f:async t=>{t.eq(t.$$("li").length,10,"Items:");}},
+   {n:"Typing “re” shows React, Preact, Remix",f:async t=>{await t.type("input","re");t.eq(t.$$("li").map(l=>l.textContent),["React","Preact","Remix"]);}},
+   {n:"It's case-insensitive (“SVEL” finds Svelte)",f:async t=>{await t.type("input","SVEL");t.eq(t.$$("li").map(l=>l.textContent),["Svelte"]);}},
+   {n:"No matches → “No results” and no items",f:async t=>{await t.type("input","zzz");t.eq(t.$$("li").length,0,"Items:");t.assert(/No results/i.test(t.text()),"Show “No results”.");}},
+   {n:"Clearing the input brings everything back",f:async t=>{await t.type("input","vue");await t.type("input","");t.eq(t.$$("li").length,10,"Items:");}}]}
+]}
+],
+quiz:[
+ {q:"What does this render?",code:"const nums = [1, 2, 3];\nreturn <ul>{nums.forEach(n => <li>{n}</li>)}</ul>;",o:["An empty <ul>","Three <li> items","An error","The text “undefined”"],a:0,e:"forEach returns undefined, and React renders nothing for undefined. Use map.",steps:["React renders whatever expression is inside the curly braces.","<code>forEach</code> runs the callback but <b>returns undefined</b>; the &lt;li&gt; elements are created and thrown away.","React renders nothing for undefined, so you get an empty &lt;ul&gt;. Use <code>map</code>."]},
+ {q:"Why does React need a key on list items?",o:["To match items between renders so it can update, move or remove the right ones","To style each item","To make the list sortable","Keys are only for performance warnings; they change nothing"],a:0,e:"Keys give items identity across renders, which also keeps each item's state attached to it."},
+ {q:"When is the array index an acceptable key?",o:["When the list is static: never reordered, filtered, or inserted into","Always","Never","Only for lists longer than 100 items"],a:0,e:"With a static list the index never points to a different item."},
+ {q:"Which update removes the todo with id 3 from state correctly?",o:["setTodos(todos.filter(t => t.id !== 3))","todos.splice(2, 1); setTodos(todos)","delete todos[2]; setTodos(todos)","setTodos(todos.pop())"],a:0,e:"filter returns a new array. The others mutate the existing one (or set the wrong value)."},
+ {q:"What's logged?",code:"console.log([3, 20, 100].sort());",o:["[100, 20, 3]","[3, 20, 100]","[100, 3, 20]","[20, 3, 100]"],a:0,e:"Default sort compares strings: \"100\" < \"20\" < \"3\"."},
+ {q:"Which one does NOT mutate the original array?",o:["toSorted()","sort()","reverse()","splice()"],a:0,e:"toSorted, toReversed, toSpliced and with() are the ES2023 copying versions."},
+ {q:"What does find() return when nothing matches?",o:["undefined","null","-1","[]"],a:0,e:"findIndex returns -1; filter returns []."},
+ {q:"You need the cart total from [{price, qty}]. Best choice?",o:["items.reduce((sum, i) => sum + i.price * i.qty, 0)","items.map(i => i.price * i.qty)","items.forEach(i => total + i.price)","items.find(i => i.price)"],a:0,e:"reduce folds a list into one value. Pass 0 as the initial value."},
+ {q:"How do you toggle done on one todo immutably?",o:["todos.map(t => t.id === id ? { ...t, done: !t.done } : t)","todos.find(t => t.id === id).done = true","todos[id].done = !todos[id].done","todos.filter(t => t.done)"],a:0,e:"map creates a new array; spread creates a new object for the changed item only."},
+ {q:"What renders when items is an empty array?",code:"<div>{items.length && <List items={items} />}</div>",o:["The text “0”","Nothing","An empty List","false"],a:0,e:"0 && … is 0, and React renders numbers. Use items.length > 0 &&."},
+ {q:"A component inside a list needs its id. The parent wrote <Row key={u.id} />. What does Row get in props.key?",o:["undefined: key isn't passed to the component","The id","A generated string","null"],a:0,e:"Pass it explicitly too: <Row key={u.id} id={u.id} />."},
+ {q:"Where does the key go here?",code:"users.map(u => (\n  <li>\n    <Avatar user={u} />\n    <span>{u.name}</span>\n  </li>\n))",o:["On the <li>","On <Avatar>","On the <span>","On the <ul> outside"],a:0,e:"On the outermost element returned from map."},
+ {q:"What's [\"1\",\"2\",\"3\"].map(parseInt)?",o:["[1, NaN, NaN]","[1, 2, 3]","[NaN, NaN, NaN]","TypeError"],a:0,e:"map passes the index as parseInt's radix."},
+ {q:"Why is key={Math.random()} a bad idea?",o:["Keys change every render, so React remounts every item and loses their state","It's slower to compute","Keys must be strings","It works fine"],a:0,e:"Keys must be stable across renders."},
+ {q:"You show users filtered by a search box. Where should the filtered list live?",o:["Computed during render from users and query","In a second useState updated by a useEffect","In a ref","In localStorage"],a:0,e:"Derived data shouldn't be duplicated in state; compute it."},
+ {q:"[].every(x => x > 5) returns…",o:["true","false","undefined","TypeError"],a:0,e:"Vacuous truth: no item fails."},
+ {q:"How do you render 5 skeleton placeholders without an array of data?",o:["Array.from({ length: 5 }, (_, i) => <Skeleton key={i} />)","new Array(5).map(() => <Skeleton />)","[5].map(() => <Skeleton />)","for (let i = 0; i < 5; i++) in JSX"],a:0,e:"new Array(5) has empty slots that map skips. Array.from fills them. Index keys are fine here: the list is static."}],
+sources:[["Rendering lists (react.dev)","https://react.dev/learn/rendering-lists"],["Updating arrays in state (react.dev)","https://react.dev/learn/updating-arrays-in-state"],["Array (MDN)","https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array"]]
+};</script>
+<script src="engine.js"></script>
+</body>
+</html>

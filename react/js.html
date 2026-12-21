@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JavaScript for React Bible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="bible.css">
+<script src="tutor.js"></script><script src="practice.js"></script><script src="lab.js"></script>
+</head>
+<body>
+<div class="shell"><nav class="rail" id="rail" aria-label="Chapters"></nav><main id="main"></main></div>
+<script>window.D={
+code:"JS",short:"JavaScript for React",title:"JavaScript Fundamentals for React Interviews",
+tagline:"scope & TDZ, closures, this, spread, ?? and ?., equality & copies, modules, promises, async/await, event loop, debounce, curry",
+h1:"React is <code>just JavaScript</code>. Know the JavaScript.",
+intro:"Most “React” interview rounds open with plain JavaScript: closures, <code>this</code>, copying objects, promises and the event loop. Every one of them shows up again in React as stale closures, state that won't update, or effects that run in the wrong order. This bible covers the language features React leans on, the output puzzles interviewers love, and the utility functions you're asked to write from scratch.",
+hooks:["closures remember","arrow = no own this","spread is shallow","microtasks first","Object.is compares refs"],
+chapters:[
+{type:"story",nav:"Why JS",title:"Why JavaScript fundamentals decide React interviews",sub:"Four panels.",panels:[
+ ["🧠","Components are functions","Every render calls your component again. Each call has its own <b>closure</b> with its own props and state. Understand closures and you understand stale state."],
+ ["🔗","React compares references","State updates, memo and dependency arrays use <code>Object.is</code>. Mutating an object keeps the same reference, so React sees “no change”. Copying correctly is a core skill."],
+ ["⏳","Data arrives asynchronously","Fetching, effects and transitions are promises and callbacks. Knowing <code>async</code>/<code>await</code>, error handling and the event loop explains <i>when</i> your code runs."],
+ ["🛠️","They'll ask you to build the tools","Debounce a search box, deep-compare props, write <code>Promise.all</code>. These small functions test closures, timers and recursion in one go."]],
+ callout:"<b>Interview one-liner:</b> “A component is a function that closes over one render's props and state. React decides what changed by reference, so I update immutably, and I reason about async code with the event loop: sync code, then all microtasks, then the next task.”"},
+{type:"stepper",nav:"Event loop",title:"The event loop, one step at a time",sub:"Why does this print 1, 4, 3, 2? <code>console.log(1); setTimeout(() =&gt; console.log(2)); Promise.resolve().then(() =&gt; console.log(3)); console.log(4);</code>",
+ svg:{w:640,h:330,zones:[[10,6,620,96,"JavaScript engine (one thread)"],[10,122,620,96,"browser / runtime"]],
+  nodes:[{id:"code",x:20,y:34,w:135,h:46,t:"script",s:"one macrotask"},{id:"stack",x:175,y:34,w:135,h:46,t:"call stack",s:"runs sync code"},{id:"out",x:485,y:34,w:135,h:46,t:"console",s:"output"},
+   {id:"webapi",x:20,y:150,w:135,h:46,t:"Web APIs",s:"timers, fetch"},{id:"macro",x:175,y:150,w:135,h:46,t:"task queue",s:"setTimeout, events"},{id:"micro",x:330,y:150,w:135,h:46,t:"microtask queue",s:"then, await"},{id:"loop",x:485,y:150,w:135,h:46,t:"event loop",s:"stack empty?"},
+   {id:"render",x:330,y:262,w:135,h:46,t:"render / paint",s:"between tasks"}],
+  wires:[["code","stack"],["stack","out"],["stack","webapi"],["webapi","macro"],["stack","micro"],["micro","loop"],["macro","loop"],["loop","stack"],["loop","render"]]},
+ steps:[
+ {at:"code",t:"The script is one task",d:"The browser runs your whole script as a single <b>macrotask</b>. Nothing else can run until it finishes: JavaScript has one main thread.",kv:[["output","(empty)"],["microtasks","[]"],["tasks","[]"]]},
+ {at:"stack",t:"console.log(1) runs now",d:"Synchronous code runs on the call stack, top to bottom.",kv:[["output","1",1],["microtasks","[]"],["tasks","[]"]]},
+ {at:"webapi",t:"setTimeout hands the callback to the browser",d:"<code>setTimeout(cb)</code> doesn't run <code>cb</code>. The browser's timer holds it and, after the delay (0 here, at least ~0–4 ms), puts it in the <b>task queue</b>.",kv:[["output","1"],["microtasks","[]"],["tasks","[log 2]",1]]},
+ {at:"micro",t:".then() queues a microtask",d:"The promise is already resolved, so its <code>.then</code> callback goes straight into the <b>microtask queue</b>. Still not run: the stack is busy.",kv:[["output","1"],["microtasks","[log 3]",1],["tasks","[log 2]"]]},
+ {at:"out",t:"console.log(4) runs",d:"Still the same synchronous script.",kv:[["output","1 4",1],["microtasks","[log 3]"],["tasks","[log 2]"]]},
+ {at:"loop",t:"Stack empty: drain ALL microtasks",d:"When the current task ends, the event loop runs <b>every</b> microtask, including ones queued by other microtasks, before anything else.",kv:[["output","1 4 3",1],["microtasks","[]"],["tasks","[log 2]"]]},
+ {at:"render",t:"Maybe render",d:"Between tasks the browser may run <code>requestAnimationFrame</code> callbacks, layout and paint. A long task or an endless microtask chain blocks this: the page freezes."},
+ {at:"macro",t:"Next task: the timeout",d:"Only now does the event loop take the next macrotask: the timer callback. Final output: <b>1 4 3 2</b>.",kv:[["output","1 4 3 2",1],["microtasks","[]"],["tasks","[]"]]},
+ {at:"stack",t:"await works the same way",d:"Code after <code>await</code> continues as a <b>microtask</b>, even if you await a plain value. So <code>async</code> functions run synchronously up to the first <code>await</code>, then yield."}]},
+{type:"numbers",nav:"Flash cards",title:"Flash cards",sub:"Tap to flip. The facts you get asked about.",cards:[
+ ["8","falsy values","false 0 -0 0n \"\" null undefined NaN","Everything else is truthy, including [], {}, \"0\" and \"false\".","{0 &amp;&amp; &lt;List/&gt;} renders 0. Use a boolean: count &gt; 0 &amp;&amp; …"],
+ ["TDZ","temporal dead zone","let / const / class","They're hoisted but can't be touched before their declaration line: ReferenceError. var is hoisted as undefined.",""],
+ ["??","only null / undefined","nullish coalescing","0 ?? 5 → 0, \"\" ?? \"x\" → \"\". || would replace them because they're falsy.",""],
+ ["Object.is","NaN equals NaN","+0 ≠ -0","Like === except Object.is(NaN, NaN) is true and Object.is(0, -0) is false. React uses it for state and deps.",""],
+ ["no own this","arrow functions","lexical this","Arrows take this (and arguments) from where they're defined. Don't use them as object methods that need this.",""],
+ ["micro → macro","event loop order","then/await before setTimeout","After each task, all microtasks run before the next task or render.",""],
+ ["shallow","spread & Object.assign","one level only","Nested objects are shared. structuredClone(obj) makes a deep copy (no functions, DOM nodes or class prototypes).",""],
+ ["binding, not value","const","not immutable","const stops reassignment. You can still mutate the object: Object.freeze is shallow too.",""],
+ ["Promise","async functions return","always","Even return 5 becomes Promise&lt;5&gt;. A throw becomes a rejected promise.",""]]},
+{type:"compare",nav:"var / let / const",title:"var vs let vs const",sub:"★ marks what interviewers poke at.",cols:["var","let","const"],rows:[
+ ["Scope",1,"Function","Block { }","Block { }"],
+ ["Hoisted?",1,"Yes, initialized to undefined","Yes, but in the TDZ until declared","Yes, but in the TDZ until declared"],
+ ["Use before declaration",1,"undefined","ReferenceError","ReferenceError"],
+ ["Reassign",0,"Yes","Yes","No (TypeError)"],
+ ["Redeclare in same scope",0,"Yes (silently)","SyntaxError","SyntaxError"],
+ ["In a for loop with setTimeout",1,"One shared i: logs 3, 3, 3","A new i per iteration: logs 0, 1, 2","Can't be the counter (i++ reassigns)"],
+ ["Top-level in a script",0,"Becomes a window property","Not on window","Not on window"],
+ ["In React code",0,"Avoid","Values that change in a function","Default for everything"]]},
+{type:"tree",nav:"Which tool?",title:"Which async / timing tool do I need?",sub:"Answer the questions.",root:{q:"What do you need?",opts:[
+ ["Wait for several promises",{q:"What should happen when one fails?",opts:[["Fail fast, else get all results",{a:"Promise.all",why:"Resolves with results in input order, rejects with the first error. Great for parallel fetches that all must succeed."}],["Keep going, I want every outcome",{a:"Promise.allSettled",why:"Never rejects. Gives [{status: \"fulfilled\", value} | {status: \"rejected\", reason}]."}],["I want the first one to succeed",{a:"Promise.any",why:"Ignores rejections until all fail, then rejects with an AggregateError."}],["Whichever settles first (e.g. a timeout)",{a:"Promise.race",why:"Settles like the first promise to settle, success or failure."}]]}],
+ ["Limit how often a function runs",{q:"When should it run?",opts:[["After the user stops typing",{a:"debounce",why:"Restarts a timer on every call; fires once after a quiet period. Search boxes, autosave."}],["At most once every N ms while it keeps firing",{a:"throttle",why:"Runs at a steady rate during continuous events: scroll, resize, mousemove."}],["Only the first time",{a:"once",why:"A closure flag remembers it already ran and returns the first result."}]]}],
+ ["Cancel a request",{a:"AbortController",why:"Pass controller.signal to fetch and call controller.abort() (e.g. in a useEffect cleanup). The fetch rejects with an AbortError."}],
+ ["Run after the current code, before the next task",{a:"queueMicrotask / Promise.resolve().then",why:"Runs as soon as the stack is empty, before timers and rendering."}]]}},
+{type:"predict",nav:"Predict output",title:"Predict the output",sub:"Say it out loud first, then reveal. All snippets run as ES modules (strict mode).",cards:[
+ {t:"microtasks vs tasks",code:`setTimeout(() => console.log("timeout"), 0);
+Promise.resolve()
+  .then(() => {
+    console.log("p1");
+    setTimeout(() => console.log("t2"), 0);
+  })
+  .then(() => console.log("p2"));
+queueMicrotask(() => console.log("micro"));
+console.log("sync");`,out:"sync\np1\nmicro\np2\ntimeout\nt2",why:"Sync first. Then the microtask queue in order: p1 (which queues p2 behind micro), micro, p2. Then tasks in order: timeout, then t2."},
+ {t:"async runs sync until await",code:`async function f() {
+  console.log("a");
+  await null;
+  console.log("b");
+}
+console.log("start");
+f();
+console.log("end");`,out:"start\na\nend\nb",why:"An async function runs synchronously until its first <code>await</code>. The rest continues as a microtask, after the current sync code."},
+ {t:"var vs let in a loop",code:`for (var i = 0; i < 3; i++) setTimeout(() => console.log("var", i));
+for (let j = 0; j < 3; j++) setTimeout(() => console.log("let", j));`,out:"var 3\nvar 3\nvar 3\nlet 0\nlet 1\nlet 2",why:"<code>var</code> has one <code>i</code> for the whole function; by the time the timers fire it's 3. <code>let</code> creates a fresh binding per iteration."},
+ {t:"losing this",code:`const user = {
+  name: "Ada",
+  hi() { return "hi " + this.name; },
+};
+const hi = user.hi;
+console.log(user.hi());
+console.log(hi());`,out:"hi Ada\nTypeError: Cannot read properties of undefined (reading 'name')",why:"<code>this</code> depends on how a function is <i>called</i>. <code>hi()</code> has no object before the dot, so in strict mode <code>this</code> is undefined. Fix with <code>user.hi.bind(user)</code> or an arrow wrapper."},
+ {t:"arrow as a method",code:`const counter = {
+  count: 5,
+  regular() { return this.count; },
+  arrow: () => this?.count,
+};
+console.log(counter.regular(), counter.arrow());`,out:"5 undefined",why:"Arrows don't get their own <code>this</code>; this one uses the module's top-level <code>this</code>, which is undefined."},
+ {t:"hoisting & TDZ",code:`console.log(typeof hello, typeof bye, a);
+function hello() {}
+var bye = function () {};
+var a = 1;
+console.log(b);
+let b = 2;`,out:"function undefined undefined\nReferenceError: Cannot access 'b' before initialization",why:"Function declarations are hoisted whole. <code>var</code> is hoisted as undefined (only the declaration, not the function expression). <code>let</code> is in the TDZ."},
+ {t:"|| vs ?? vs &&",code:`console.log([0 || "x", 0 ?? "x", "" ?? "y", null ?? "z", 0 && "never"]);`,out:"[\"x\", 0, \"\", \"z\", 0]",why:"<code>||</code> replaces any falsy value; <code>??</code> only null/undefined. <code>0 &amp;&amp; …</code> returns 0: in JSX that renders a literal “0”."},
+ {t:"equality",code:`console.log([] == false, NaN === NaN, Object.is(NaN, NaN), {} === {});`,out:"true false true false",why:"<code>==</code> coerces [] → \"\" → 0 and false → 0. NaN never === itself, but Object.is says yes. Two object literals are two different references."},
+ {t:"shallow copy",code:`const a = { user: { name: "Ada" }, tags: ["x"] };
+const b = { ...a };
+const c = structuredClone(a);
+b.user.name = "Grace";
+c.tags.push("y");
+console.log(a.user.name, a.tags.length);`,out:"Grace 1",why:"Spread copies one level, so <code>b.user</code> <i>is</i> <code>a.user</code>. <code>structuredClone</code> copies deeply, so <code>c.tags</code> is a new array."},
+ {t:"closure counters",code:`function makeCounter() {
+  let n = 0;
+  return () => ++n;
+}
+const a = makeCounter();
+const b = makeCounter();
+a(); a();
+console.log(a(), b());`,out:"3 1",why:"Each call to makeCounter creates a new <code>n</code>. The returned function keeps its own <code>n</code> alive: that's a closure."},
+ {t:"stale state in React",code:`function Counter() {
+  const [n, setN] = useState(0);
+  function add3() {
+    setN(n + 1);
+    setN(n + 1);
+    setN(n + 1);
+  }
+  return <button onClick={add3}>{n}</button>;
+}
+// click once. What's shown?`,out:"1",why:"All three calls close over the same render's <code>n</code> (0), so each asks for 0 + 1. Use the updater form: <code>setN(prev =&gt; prev + 1)</code>."},
+ {t:"try/catch without await",code:`async function load() { throw new Error("boom"); }
+try {
+  load();
+  console.log("ok");
+} catch (e) {
+  console.log("caught");
+}`,out:"ok\n(Uncaught (in promise) Error: boom)",why:"<code>load()</code> returns a rejected promise; it doesn't throw synchronously. Use <code>await load()</code> inside an async function (or <code>.catch</code>) for try/catch to see it."}]},
+{type:"deep",nav:"Nano facts",title:"Nano facts",sub:"Grouped details.",groups:[
+ {h:"Scope, hoisting, closures",items:["A <b>closure</b> is a function plus the variables it captured from where it was created. They stay alive as long as the function does.","Each render of a component is a new function call, so handlers and effects close over <b>that render's</b> props and state: a “stale closure” is one still holding an old render's values.","Fix stale closures with the updater form (<code>setX(prev =&gt; …)</code>), correct effect deps, or a ref for the latest value.","Function declarations are hoisted with their body; <code>var</code> as undefined; <code>let</code>/<code>const</code>/<code>class</code> are in the TDZ.","Closures enable private state (module pattern, once, memoize, debounce)."]},
+ {h:"this & functions",items:["<code>this</code> is set by the call: <code>obj.f()</code> → obj; plain <code>f()</code> → undefined in strict mode; <code>new F()</code> → the new object; <code>f.call(x)</code> / <code>apply</code> / <code>bind</code> → x.","Arrow functions have no own <code>this</code>, <code>arguments</code> or <code>prototype</code>, and can't be called with <code>new</code>.","Class components needed <code>this.handle = this.handle.bind(this)</code> or arrow class fields. Function components and hooks avoid <code>this</code> entirely.","<code>bind</code> returns a new function each time: calling it during render breaks memo the same way an inline arrow does."]},
+ {h:"Destructuring, spread, rest",items:["<code>const { name, age = 18, ...rest } = user</code>: defaults apply only for undefined (not null).","Rename while destructuring: <code>const { id: userId } = user</code>.","Props destructuring: <code>function Card({ title, children, ...props })</code> then <code>&lt;div {...props}&gt;</code>.","Array destructuring powers hooks: <code>const [value, setValue] = useState(0)</code>.","Spread copies one level: <code>{ ...obj, key: v }</code>, <code>[...arr, item]</code>. Later keys win.","Rest params: <code>(...args) =&gt; args</code> gives a real array (unlike <code>arguments</code>)."]},
+ {h:"Operators & truthiness",items:["<code>a?.b?.c</code> returns undefined if any link is null/undefined; <code>fn?.()</code> calls only if fn exists; <code>arr?.[0]</code> for indexes.","<code>??</code> falls back only for null/undefined; mixing it with <code>||</code>/<code>&amp;&amp;</code> needs parentheses (SyntaxError otherwise).","<code>??=</code>, <code>||=</code>, <code>&amp;&amp;=</code> assign conditionally.","In JSX, <code>{cond &amp;&amp; &lt;X/&gt;}</code> renders <code>cond</code> itself if it's falsy-but-renderable: <b>0</b> and NaN show up; false/null/undefined render nothing.","<code>typeof null === \"object\"</code>; <code>Array.isArray</code> is the reliable array check."]},
+ {h:"Equality & copying",items:["Prefer <code>===</code>. <code>==</code> coerces types (<code>\"1\" == 1</code>, <code>null == undefined</code>).","Objects compare by reference: <code>{} === {}</code> is false. That's why React needs new objects to notice changes.","<code>structuredClone</code> deep-copies Dates, Maps, Sets and cycles; it throws on functions and DOM nodes and drops class prototypes.","<code>JSON.parse(JSON.stringify(x))</code> loses undefined, functions, Dates (become strings), Infinity/NaN (become null) and throws on cycles.","<code>Object.freeze</code> is shallow; <code>const</code> doesn't freeze anything."]},
+ {h:"Modules",items:["Named: <code>export function A</code> → <code>import { A } from \"./a\"</code> (exact name, can rename with <code>as</code>).","Default: <code>export default function App</code> → <code>import Anything from \"./App\"</code>. One default per module.","<code>React.lazy</code> needs a default export (or map a named one: <code>.then(m =&gt; ({ default: m.Chart }))</code>).","Modules run once, are strict by default, have their own scope, and top-level <code>this</code> is undefined.","Imports are live, read-only bindings and are hoisted. <code>import()</code> is dynamic and returns a promise (code splitting)."]},
+ {h:"Promises & async/await",items:["States: pending → fulfilled or rejected (settled once, forever).","<code>.then</code> returns a new promise; returning a value passes it on, throwing rejects it.","<code>async</code> functions always return a promise; <code>await</code> pauses only that function.","Sequential awaits are slow for independent work: <code>await Promise.all([a(), b()])</code> runs them in parallel.","<code>fetch</code> only rejects on network errors. Check <code>res.ok</code> for 404/500.","<code>forEach</code> ignores async callbacks' promises; use <code>for…of</code> with await, or <code>Promise.all(arr.map(…))</code>.","useEffect callbacks can't be async; define an async function inside and call it, with an ignore flag or AbortController for cleanup."]},
+ {h:"Errors",items:["try/catch only catches async errors you <code>await</code>.","An unhandled rejection logs “Uncaught (in promise)”; add <code>.catch</code> or try/catch around await.","<code>finally</code> runs either way: good for <code>setLoading(false)</code>.","Throw <code>Error</code> objects (stack traces), not strings. <code>new Error(msg, { cause })</code> chains errors.","React Error Boundaries catch errors during rendering, not in event handlers or async code."]},
+ {h:"Utility patterns",items:["<b>debounce</b>: clearTimeout + setTimeout in a closure; fires after a quiet period.","<b>throttle</b>: fires at most once per interval (track the last run time).","<b>memoize</b>: cache results in a Map keyed by args; only for pure functions.","<b>curry</b>: collect args until <code>fn.length</code> is reached, then call.","In React, debounce a value with a <code>useEffect</code> + setTimeout + cleanup, or keep a debounced function stable with <code>useMemo</code>/<code>useRef</code>."]}]},
+{type:"traps",nav:"Trap cards",title:"Trap cards",sub:"True or false?",cards:[
+ ["const","const makes an object immutable.","<b>False.</b> It only prevents reassigning the variable. The object's contents can still change."],
+ ["Hoisting","let and const are not hoisted.","<b>False.</b> They are hoisted, but stay in the temporal dead zone until their declaration runs, so reading them early throws."],
+ ["Arrows","Arrow functions have their own this.","<b>False.</b> They use the this of the scope where they were defined."],
+ ["Async","await blocks the whole page until the promise settles.","<b>False.</b> It pauses only the current async function. Other code and rendering keep going."],
+ ["Event loop","setTimeout(fn, 0) runs before a resolved promise's .then callback.","<b>False.</b> Microtasks (then, await) all run before the next macrotask (setTimeout)."],
+ ["Copying","{ ...obj } gives you a deep copy.","<b>False.</b> It's shallow: nested objects and arrays are shared with the original."],
+ ["Operators","x ?? y and x || y always give the same result.","<b>False.</b> They differ for 0, \"\", false and NaN: ?? keeps them, || replaces them."],
+ ["fetch","fetch rejects when the server returns 404.","<b>False.</b> It resolves with res.ok === false. Only network failures reject."],
+ ["typeof","typeof null is \"object\".","<b>True.</b> A historical bug kept for compatibility. Check null with === null."],
+ ["Equality","Object.is(NaN, NaN) is true.","<b>True.</b> Unlike ===, which says NaN !== NaN. React uses Object.is."]]},
+{type:"triggers",nav:"Interview triggers",title:"Interview triggers",sub:"Interviewer says → you say.",items:[
+ ["“What is a closure?”","A function that remembers variables from the scope where it was created, even after that scope finished"],
+ ["“Why does my interval always show 1?”","Stale closure: the callback captured the first render's state. Use setCount(c =&gt; c + 1) or correct deps"],
+ ["“Explain the event loop”","Run the sync code, then drain all microtasks, maybe render, then take the next task. Repeat"],
+ ["“Difference between let, const and var?”","Block vs function scope, TDZ vs undefined hoisting, const can't be reassigned"],
+ ["“How does this work?”","Set by how the function is called; arrows inherit it from where they're defined"],
+ ["“How do you copy an object?”","Spread for one level, structuredClone for deep; never mutate state in place"],
+ ["“Why does React need immutable updates?”","It compares with Object.is: a mutated object is the same reference, so React sees no change"],
+ ["“Debounce vs throttle?”","Debounce waits for a pause (search box); throttle caps the rate (scroll)"],
+ ["“Run these 3 requests faster”","Start them together with Promise.all instead of awaiting one by one"],
+ ["“Default vs named export?”","One default per module, imported with any name; named exports use exact names in braces"]]},
+{type:"lab",nav:"Code lab",title:"Code lab: write the classics",sub:"Write real code, run it, and let the tests grade you. Each line of the checklist is one test. Most are plain JavaScript: the tests call your exports.",challenges:[
+ {id:"debounce",title:"debounce",level:"Interview classic",mode:"js",brief:"<p>Implement <code>debounce(fn, wait)</code>. It returns a new function. Each call restarts a <code>wait</code> ms timer; when the timer finally fires, call <code>fn</code> once with the <b>latest</b> arguments and the same <code>this</code>.</p><p>Typical use: run a search only after the user stops typing.</p>",
+  starter:`export function debounce(fn, wait) {
+  // TODO: return a function that only calls fn after
+  // "wait" ms have passed since the LAST call.
+  return fn;
+}
+
+const log = debounce((q) => console.log("search:", q), 200);
+log("r");
+log("re");
+log("rea"); // only "rea" should be logged, once
+`,
+  solution:`export function debounce(fn, wait) {
+  let timer;
+  return function (...args) {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn.apply(this, args), wait);
+  };
+}
+
+const log = debounce((q) => console.log("search:", q), 200);
+log("r");
+log("re");
+log("rea"); // only "rea" should be logged, once
+`,
+  explain:"The returned function closes over <code>timer</code>, so every call can cancel the previous one. A regular <code>function</code> (not an arrow) receives the caller's <code>this</code>; the arrow inside setTimeout then reuses it.",
+  hints:["Keep a <code>let timer</code> outside the returned function (in the closure).","On every call: <code>clearTimeout(timer)</code>, then <code>timer = setTimeout(…, wait)</code>.","Return <code>function (...args) { … fn.apply(this, args) … }</code> to pass both the arguments and <code>this</code>."],
+  tests:[
+   {n:"Three quick calls → fn runs once, with the last arguments",f:async t=>{const calls=[];const d=t.mod.debounce(x=>calls.push(x),50);d(1);d(2);d(3);t.eq(calls,[],"Calls right away:");await t.sleep(250);t.eq(calls,[3],"Calls after the wait:");}},
+   {n:"Doesn't call fn before the wait is over",f:async t=>{const calls=[];const d=t.mod.debounce(x=>calls.push(x),200);d("a");await t.sleep(60);t.eq(calls,[],"Calls after 60 ms:");await t.sleep(350);t.eq(calls,["a"],"Calls after 410 ms:");}},
+   {n:"Each new call restarts the timer",f:async t=>{const calls=[];const d=t.mod.debounce(x=>calls.push(x),150);d(1);await t.sleep(60);d(2);await t.sleep(60);d(3);await t.sleep(60);t.eq(calls,[],"Calls 60 ms after the 3rd call:");await t.sleep(350);t.eq(calls,[3],"Calls after the quiet period:");}},
+   {n:"Keeps this and all arguments",f:async t=>{let seen=null;const obj={name:"ada",save:t.mod.debounce(function(a,b){seen=[this&&this.name,a,b];},30)};obj.save(1,2);await t.sleep(200);t.eq(seen,["ada",1,2]);}},
+   {n:"Fires again after a quiet period",f:async t=>{const calls=[];const d=t.mod.debounce(x=>calls.push(x),40);d(1);await t.sleep(200);d(2);await t.sleep(200);t.eq(calls,[1,2]);}}]},
+ {id:"oncememo",title:"once & memoize",level:"Core",mode:"js",brief:"<p>Two closure classics:</p><ul><li><code>once(fn)</code>: the returned function calls <code>fn</code> the first time only; every later call returns that first result (even if it was <code>undefined</code>).</li><li><code>memoize(fn)</code>: caches results by arguments (use <code>JSON.stringify(args)</code> as the key). Same arguments → return the cached value without calling <code>fn</code>. Each memoized function has its own cache.</li></ul>",
+  starter:`export function once(fn) {
+  // TODO
+  return fn;
+}
+
+export function memoize(fn) {
+  // TODO
+  return fn;
+}
+
+const slowSquare = memoize((n) => {
+  console.log("computing", n);
+  return n * n;
+});
+console.log(slowSquare(4), slowSquare(4)); // "computing 4" should appear once
+`,
+  solution:`export function once(fn) {
+  let called = false;
+  let result;
+  return function (...args) {
+    if (!called) {
+      called = true;
+      result = fn.apply(this, args);
+    }
+    return result;
+  };
+}
+
+export function memoize(fn) {
+  const cache = new Map();
+  return function (...args) {
+    const key = JSON.stringify(args);
+    if (!cache.has(key)) cache.set(key, fn.apply(this, args));
+    return cache.get(key);
+  };
+}
+
+const slowSquare = memoize((n) => {
+  console.log("computing", n);
+  return n * n;
+});
+console.log(slowSquare(4), slowSquare(4)); // "computing 4" should appear once
+`,
+  explain:"Both keep private state in a closure: a flag + result for <code>once</code>, a Map for <code>memoize</code>. Use a separate <code>called</code> flag rather than checking <code>result === undefined</code>, or functions that return nothing would run again. <code>cache.has</code> (not a truthy check) also handles cached 0 or undefined.",
+  hints:["Variables declared inside <code>once</code> but outside the returned function survive between calls.","once: <code>let called = false, result;</code> flip the flag on the first call.","memoize: <code>const cache = new Map()</code>; key = <code>JSON.stringify(args)</code>; check with <code>cache.has(key)</code>."],
+  tests:[
+   {n:"once: fn runs only one time",f:async t=>{let n=0;const f=t.mod.once(()=>++n);f();f();f();t.eq(n,1,"fn calls:");}},
+   {n:"once: every call returns the first result",f:async t=>{const f=t.mod.once(x=>x*2);t.eq([f(2),f(5),f(9)],[4,4,4]);}},
+   {n:"once: runs once even when fn returns undefined",f:async t=>{let n=0;const f=t.mod.once(()=>{n++;});f();f();f();t.eq(n,1,"fn calls:");}},
+   {n:"memoize: same arguments → fn isn't called again",f:async t=>{let n=0;const m=t.mod.memoize((a,b)=>{n++;return a+b;});t.eq(m(1,2),3);t.eq(m(1,2),3);t.eq(n,1,"fn calls:");}},
+   {n:"memoize: different arguments are cached separately",f:async t=>{let n=0;const m=t.mod.memoize((a,b)=>{n++;return a-b;});t.eq([m(5,2),m(2,5),m(5,2)],[3,-3,3]);t.eq(n,2,"fn calls:");}},
+   {n:"memoize: each memoized function has its own cache",f:async t=>{const m1=t.mod.memoize(x=>x+1),m2=t.mod.memoize(x=>x*10);t.eq([m1(2),m2(2)],[3,20]);}}]},
+ {id:"deep",title:"deepEqual & deepClone",level:"Core",mode:"js",brief:"<p>Implement both recursively for plain objects, arrays and primitives:</p><ul><li><code>deepEqual(a, b)</code>: true when both have the same structure and values. Arrays and objects are different types; extra or missing keys mean not equal.</li><li><code>deepClone(value)</code>: a copy where no nested object or array is shared with the original. Arrays stay arrays; primitives are returned as is.</li></ul><p>Don't use <code>structuredClone</code> or JSON: write the recursion.</p>",
+  starter:`export function deepEqual(a, b) {
+  // TODO: compare nested objects/arrays by value
+  return a === b;
+}
+
+export function deepClone(value) {
+  // TODO: copy every level
+  return { ...value };
+}
+
+console.log(deepEqual({ a: [1, { b: 2 }] }, { a: [1, { b: 2 }] })); // true
+`,
+  solution:`export function deepEqual(a, b) {
+  if (Object.is(a, b)) return true;
+  if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  const keysA = Object.keys(a);
+  const keysB = Object.keys(b);
+  if (keysA.length !== keysB.length) return false;
+  return keysA.every((k) => Object.prototype.hasOwnProperty.call(b, k) && deepEqual(a[k], b[k]));
+}
+
+export function deepClone(value) {
+  if (value === null || typeof value !== "object") return value;
+  if (Array.isArray(value)) return value.map(deepClone);
+  const out = {};
+  for (const key of Object.keys(value)) out[key] = deepClone(value[key]);
+  return out;
+}
+
+console.log(deepEqual({ a: [1, { b: 2 }] }, { a: [1, { b: 2 }] })); // true
+`,
+  explain:"Base case first: primitives (and the same reference) are compared directly. Then rule out type mismatches, compare key counts, and recurse into each key. React itself only does a <i>shallow</i> compare (one level of Object.is) because deep compares are expensive: that's why immutable updates matter.",
+  hints:["Start with the base case: if either side isn't an object (or is null), compare with <code>Object.is</code> / return the value.","deepEqual: check <code>Array.isArray</code> on both, then compare <code>Object.keys</code> lengths, then recurse with <code>every</code>.","deepClone: arrays → <code>value.map(deepClone)</code>; objects → build <code>{}</code> key by key with deepClone."],
+  tests:[
+   {n:"deepEqual: equal nested objects and arrays → true",f:async t=>{t.eq(t.mod.deepEqual({a:1,b:[1,{c:2}],d:{e:"x"}},{a:1,b:[1,{c:2}],d:{e:"x"}}),true);t.eq(t.mod.deepEqual("x","x"),true,"Primitives:");}},
+   {n:"deepEqual: a different nested value → false",f:async t=>{t.eq(t.mod.deepEqual({a:{b:[1,2,3]}},{a:{b:[1,2,4]}}),false);}},
+   {n:"deepEqual: extra or missing keys → false",f:async t=>{t.eq(t.mod.deepEqual({a:1},{a:1,b:undefined}),false,"{a:1} vs {a:1,b:undefined}:");t.eq(t.mod.deepEqual({a:1,b:2},{a:1}),false,"{a:1,b:2} vs {a:1}:");}},
+   {n:"deepEqual: types matter ([] vs {}, 1 vs \"1\", null vs {})",f:async t=>{t.eq([t.mod.deepEqual([],{}),t.mod.deepEqual(1,"1"),t.mod.deepEqual(null,{}),t.mod.deepEqual({},null)],[false,false,false,false]);}},
+   {n:"deepClone: same data, but no shared nested objects",f:async t=>{const src={a:[1,{b:2}],c:{d:"x"}};const c=t.mod.deepClone(src);t.eq(c,src,"Clone contents:");t.assert(c!==src&&c.a!==src.a&&c.a[1]!==src.a[1]&&c.c!==src.c,"Some nested object is shared with the original.");}},
+   {n:"deepClone: changing the clone leaves the original alone",f:async t=>{const src={a:[1,{b:2}]};const c=t.mod.deepClone(src);c.a[1].b=99;c.a.push(3);t.eq(src,{a:[1,{b:2}]},"Original after editing the clone:");}},
+   {n:"deepClone: arrays stay arrays, primitives pass through",f:async t=>{const c=t.mod.deepClone([1,[2,3]]);t.assert(Array.isArray(c)&&Array.isArray(c[1]),"Arrays should stay arrays.");t.eq(c,[1,[2,3]]);t.eq([t.mod.deepClone(5),t.mod.deepClone("s"),t.mod.deepClone(null)],[5,"s",null],"Primitives:");}}]},
+ {id:"promiseall",title:"Promise.all from scratch",level:"Interview classic",mode:"js",brief:"<p>Implement <code>promiseAll(items)</code> without using <code>Promise.all</code>, <code>allSettled</code>, <code>any</code> or <code>race</code>. It returns one promise that:</p><ul><li>resolves with every result, <b>in the same order as the input</b>, even if they finish out of order;</li><li>rejects with the first error, <b>as soon as</b> any item rejects;</li><li>accepts plain values mixed with promises, and resolves <code>[]</code> for an empty array.</li></ul>",
+  starter:`export function promiseAll(items) {
+  // TODO: return ONE promise (new Promise((resolve, reject) => ...))
+  return Promise.resolve([]);
+}
+
+const wait = (value, ms) => new Promise((r) => setTimeout(() => r(value), ms));
+promiseAll([wait("a", 300), wait("b", 100), "c"]).then((v) => console.log(v)); // ["a", "b", "c"]
+`,
+  solution:`export function promiseAll(items) {
+  return new Promise((resolve, reject) => {
+    const results = new Array(items.length);
+    let remaining = items.length;
+    if (remaining === 0) {
+      resolve([]);
+      return;
+    }
+    items.forEach((item, i) => {
+      Promise.resolve(item).then((value) => {
+        results[i] = value; // by index, not push: keeps input order
+        remaining -= 1;
+        if (remaining === 0) resolve(results);
+      }, reject); // first rejection wins; later calls are ignored
+    });
+  });
+}
+
+const wait = (value, ms) => new Promise((r) => setTimeout(() => r(value), ms));
+promiseAll([wait("a", 300), wait("b", 100), "c"]).then((v) => console.log(v)); // ["a", "b", "c"]
+`,
+  explain:"Store each result at its own index and count down how many are left; <code>push</code> would record them in finishing order. <code>Promise.resolve(item)</code> turns plain values into promises. A promise can only settle once, so after the first <code>reject</code> the rest are ignored automatically.",
+  hints:["Return <code>new Promise((resolve, reject) =&gt; { … })</code> and handle the empty array first.","Loop with the index: <code>items.forEach((item, i) =&gt; Promise.resolve(item).then(…, reject))</code>.","Save <code>results[i] = value</code>, decrement a counter, and <code>resolve(results)</code> when it hits 0."],
+  tests:[
+   {n:"Resolves with every result in input order (even when they finish out of order)",f:async t=>{const delay=(v,ms)=>new Promise(r=>setTimeout(()=>r(v),ms));t.eq(await t.mod.promiseAll([delay("a",150),delay("b",20),delay("c",80)]),["a","b","c"]);}},
+   {n:"Accepts plain values mixed with promises",f:async t=>{t.eq(await t.mod.promiseAll([1,Promise.resolve(2),3]),[1,2,3]);}},
+   {n:"An empty array resolves to []",f:async t=>{t.eq(await t.mod.promiseAll([]),[]);}},
+   {n:"Rejects with the first error",f:async t=>{const delay=(v,ms)=>new Promise(r=>setTimeout(()=>r(v),ms));let err=null;const bad=Promise.reject(new Error("boom"));bad.catch(()=>{});try{await t.mod.promiseAll([delay(1,50),bad,delay(3,80)]);}catch(e){err=e;}t.assert(err,"It resolved, but one item rejected.");t.eq(err.message,"boom","Error message:");}},
+   {n:"Rejects fast, without waiting for slow items",f:async t=>{const t0=Date.now();let err=null;const bad=new Promise((_,rej)=>setTimeout(()=>rej(new Error("fail")),50));bad.catch(()=>{});try{await t.mod.promiseAll([new Promise(r=>setTimeout(()=>r(1),2000)),bad]);}catch(e){err=e;}t.assert(err,"It should reject.");const ms=Date.now()-t0;t.assert(ms<1000,"Took "+ms+" ms: it waited for the slow promise.");}},
+   {n:"Doesn't use Promise.all / allSettled / any / race",f:async t=>{t.assert(!/Promise\.(all|allSettled|any|race)\b/.test(String(t.mod.promiseAll)),"Write it without the built-in combinators.");}}]},
+ {id:"curry",title:"curry & flatten",level:"Core",mode:"js",brief:"<ul><li><code>curry(fn)</code>: returns a function that collects arguments across calls until it has <code>fn.length</code> of them, then calls <code>fn</code>. <code>curry(add3)(1)(2)(3)</code>, <code>(1, 2)(3)</code>, <code>(1)(2, 3)</code> and <code>(1, 2, 3)</code> all work. Partial results must be reusable.</li><li><code>flatten(arr)</code>: flattens nested arrays of any depth, keeping order. Don't use <code>.flat()</code>.</li></ul>",
+  starter:`export function curry(fn) {
+  // TODO
+  return fn;
+}
+
+export function flatten(arr) {
+  // TODO: any depth, no .flat()
+  return arr;
+}
+
+const add3 = (a, b, c) => a + b + c;
+// Uncomment once curry works (until then it throws "is not a function"):
+// console.log(curry(add3)(1)(2)(3)); // 6
+console.log(flatten([1, [2, [3, [4]]]])); // [1, 2, 3, 4]
+`,
+  solution:`export function curry(fn) {
+  return function curried(...args) {
+    if (args.length >= fn.length) return fn.apply(this, args);
+    return (...more) => curried.apply(this, [...args, ...more]);
+  };
+}
+
+export function flatten(arr) {
+  return arr.reduce(
+    (out, item) => (Array.isArray(item) ? [...out, ...flatten(item)] : [...out, item]),
+    []
+  );
+}
+
+const add3 = (a, b, c) => a + b + c;
+console.log(curry(add3)(1)(2)(3)); // 6
+console.log(flatten([1, [2, [3, [4]]]])); // [1, 2, 3, 4]
+`,
+  explain:"<code>fn.length</code> is the number of declared parameters. Each partial call returns a <b>new</b> function that closes over a new args array, so <code>add1 = c(1)</code> can be reused safely. Pushing into one shared array would leak arguments between calls.",
+  hints:["curry: return a named function <code>curried(...args)</code>; if <code>args.length &gt;= fn.length</code>, call fn.","Otherwise return <code>(...more) =&gt; curried(...args, ...more)</code>: a new array each time.","flatten: reduce; if the item is an array, spread <code>flatten(item)</code> in, else add the item."],
+  tests:[
+   {n:"curry(add3)(1)(2)(3) → 6",f:async t=>{const c=t.mod.curry((a,b,c)=>a+b+c);t.eq(c(1)(2)(3),6);}},
+   {n:"Grouped arguments work: (1, 2)(3), (1)(2, 3), (1, 2, 3)",f:async t=>{const c=t.mod.curry((a,b,c)=>a+b+c);t.eq([c(1,2)(3),c(1)(2,3),c(1,2,3)],[6,6,6]);}},
+   {n:"Partial applications can be reused",f:async t=>{const c=t.mod.curry((a,b,c)=>a+b+c);const add1=c(1);t.eq([add1(2)(3),add1(10)(20),add1(0,0)],[6,31,1]);}},
+   {n:"flatten works at any depth",f:async t=>{t.eq(t.mod.flatten([1,[2,[3,[4,[5]]]],6]),[1,2,3,4,5,6]);}},
+   {n:"flatten keeps order and drops empty arrays",f:async t=>{t.eq(t.mod.flatten([[],[1],[[2,[]]],3]),[1,2,3]);}},
+   {n:"flatten doesn't use .flat()",f:async t=>{t.assert(!/\.flat\(/.test(String(t.mod.flatten)),"Write the recursion yourself.");}}]},
+ {id:"stale",title:"Fix the stale closures",level:"Interview classic",brief:"<p>A React component with two classic stale-closure bugs:</p><ul><li><code>#ticks</code> should go up every 100 ms, but it gets stuck at 1.</li><li>The <b>+3</b> button should add 3 to <code>#count</code>, but it adds 1.</li></ul><p>Fix both without adding extra intervals.</p>",
+  starter:`import { useState, useEffect } from "react";
+
+export default function App() {
+  const [ticks, setTicks] = useState(0);
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setTicks(ticks + 1);
+    }, 100);
+    return () => clearInterval(id);
+  }, []);
+
+  function addThree() {
+    setCount(count + 1);
+    setCount(count + 1);
+    setCount(count + 1);
+  }
+
+  return (
+    <div>
+      <p>Ticks: <span id="ticks">{ticks}</span></p>
+      <p>Count: <span id="count">{count}</span></p>
+      <button onClick={addThree}>+3</button>
+    </div>
+  );
+}
+`,
+  solution:`import { useState, useEffect } from "react";
+
+export default function App() {
+  const [ticks, setTicks] = useState(0);
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setTicks((t) => t + 1); // reads the latest value, not the captured one
+    }, 100);
+    return () => clearInterval(id);
+  }, []);
+
+  function addThree() {
+    setCount((c) => c + 1);
+    setCount((c) => c + 1);
+    setCount((c) => c + 1);
+  }
+
+  return (
+    <div>
+      <p>Ticks: <span id="ticks">{ticks}</span></p>
+      <p>Count: <span id="count">{count}</span></p>
+      <button onClick={addThree}>+3</button>
+    </div>
+  );
+}
+`,
+  explain:"The effect runs once, so its interval callback closes over the <i>first</i> render, where <code>ticks</code> is 0 forever: it keeps setting 1. In <code>addThree</code>, all three calls see the same <code>count</code>. The updater form <code>setX(prev =&gt; …)</code> gets the latest queued value from React instead of the closure.",
+  hints:["Log <code>ticks</code> inside the interval: it's always 0. Why? The effect ran once, in the first render.","State setters accept a function: <code>setTicks(t =&gt; t + 1)</code>.","Same fix for addThree: three updater functions queue up and apply in order."],
+  tests:[
+   {n:"#ticks keeps counting up (at least 3 after ~600 ms)",f:async t=>{await t.sleep(600);const n=+t.text("#ticks");t.assert(n>=3,"#ticks is "+n+" after 600 ms.");}},
+   {n:"Only one interval runs (no more than 9 ticks after ~600 ms)",f:async t=>{await t.sleep(600);const n=+t.text("#ticks");t.assert(n<=9,"#ticks is "+n+": too fast, are several intervals running?");}},
+   {n:"Clicking +3 adds 3",f:async t=>{await t.click(t.button(/^\+3$/));t.eq(t.text("#count"),"3","#count:");}},
+   {n:"Clicking +3 twice gives 6",f:async t=>{await t.click(t.button(/^\+3$/));await t.click(t.button(/^\+3$/));t.eq(t.text("#count"),"6","#count:");}}]}
+]}
+],
+quiz:[
+ {q:"What's the output order?",code:`console.log(1);
+setTimeout(() => console.log(2), 0);
+Promise.resolve().then(() => console.log(3));
+console.log(4);`,o:["1 4 3 2","1 2 3 4","1 4 2 3","1 3 4 2"],a:0,e:"Sync code first (1, 4), then all microtasks (3), then the next task (2).",steps:["Run all synchronous code: 1, then 4.","The .then callback is a microtask; the setTimeout callback is a macrotask.","When the stack empties, every microtask runs first: 3.","Then the next macrotask: 2."]},
+ {q:"What does this log?",code:`for (var i = 0; i < 3; i++) {
+  setTimeout(() => console.log(i), 0);
+}`,o:["3 3 3","0 1 2","0 0 0","undefined ×3"],a:0,e:"var gives one shared i, which is 3 when the timers fire. let would log 0 1 2."},
+ {q:"What happens?",code:`console.log(x);
+let x = 5;`,o:["ReferenceError (temporal dead zone)","undefined","5","null"],a:0,e:"let is hoisted but uninitialized until its line runs. With var it would log undefined."},
+ {q:"What is 0 ?? 5?",o:["0","5","undefined","false"],a:0,e:"?? only falls back for null or undefined. 0 || 5 would give 5."},
+ {q:"count is 0. What does this JSX render?",code:`<div>{count && <Badge count={count} />}</div>`,o:["The text 0","Nothing","An empty Badge","false"],a:0,e:"0 && … evaluates to 0, which React renders. Use count > 0 && …"},
+ {q:"Inside an arrow function defined in an object literal at module top level, what is this?",o:["The surrounding scope's this (undefined in a module)","The object","window","The function itself"],a:0,e:"Arrows have no own this; they use the this of where they're written."},
+ {q:"Why does React compare state with Object.is instead of deep equality?",o:["It's O(1) and works because state is updated immutably","Deep equality isn't possible in JavaScript","Object.is also compares nested values","To support class components"],a:0,e:"Reference checks are instant. If you always create new objects for changes, a reference check is enough."},
+ {q:"What does b.user.name === \"Grace\" tell you?",code:`const a = { user: { name: "Ada" } };
+const b = { ...a };
+b.user.name = "Grace";
+console.log(a.user.name);`,o:["Spread is shallow: a.user.name is also \"Grace\"","a.user.name is still \"Ada\"","It throws: b is frozen","a.user is undefined"],a:0,e:"b.user and a.user are the same object. Copy the nested level too: { ...a, user: { ...a.user, name } }."},
+ {q:"Which value can structuredClone NOT copy?",o:["A function","A Date","A Map with nested objects","An object with a circular reference"],a:0,e:"Functions (and DOM nodes) throw a DataCloneError. Dates, Maps, Sets and cycles are fine."},
+ {q:"What does an async function return?",code:`async function getUser() {
+  return { id: 1 };
+}
+const x = getUser();`,o:["A Promise that resolves to { id: 1 }","{ id: 1 }","undefined","A generator"],a:0,e:"Async functions always return a promise. You need await or .then to get the value."},
+ {q:"You fetch /user, /posts and /settings; none depends on another. Fastest correct approach?",o:["await Promise.all([fetch(a), fetch(b), fetch(c)])","Three sequential awaits","Promise.race","A for…of loop with await"],a:0,e:"Promise.all starts them together and waits for all. Sequential awaits add the latencies up."},
+ {q:"For a search box that calls an API, which technique fits best?",o:["Debounce: wait until typing pauses","Throttle: call every 100 ms while typing","once: call only the first time","Call on every keystroke"],a:0,e:"Debounce fires once after a quiet period. Throttle is for continuous events like scroll."},
+ {q:"How do you import this?",code:`// math.js
+export default function add(a, b) { return a + b; }
+export const PI = 3.14;`,o:["import add, { PI } from \"./math\"","import { add, PI } from \"./math\"","import add, PI from \"./math\"","import * as add from \"./math\""],a:0,e:"Default import has no braces and any name; named imports go in braces with the exact name."},
+ {q:"What is typeof null?",o:["\"object\"","\"null\"","\"undefined\"","\"number\""],a:0,e:"A long-standing quirk. Test for null with value === null."},
+ {q:"This interval shows 1 forever. Best fix?",code:`useEffect(() => {
+  const id = setInterval(() => setCount(count + 1), 1000);
+  return () => clearInterval(id);
+}, []);`,o:["setCount(c => c + 1)","Remove the cleanup","Add count to a ref and never update it","Use setTimeout instead of setInterval"],a:0,e:"The callback closes over the first render's count (0). The updater form always gets the latest value.",steps:["The effect runs once (empty deps), during the first render.","Its interval callback captured that render's <code>count</code>, which is 0.","Every second it calls <code>setCount(0 + 1)</code>: always 1.","<code>setCount(c =&gt; c + 1)</code> asks React for the current value instead."]},
+ {q:"What is a closure?",o:["A function together with the variables it captured from the scope where it was created","A function that has finished running","A way to close a modal","An object with private fields"],a:0,e:"The inner function keeps those variables alive after the outer function returns."},
+ {q:"The server returns 404. What does fetch do?",o:["Resolves; res.ok is false","Rejects with an Error","Returns null","Throws synchronously"],a:0,e:"fetch only rejects on network failure. Check res.ok (or res.status) and throw yourself."},
+ {q:"Why isn't the error caught?",code:`try {
+  fetchUser(); // async, rejects
+} catch (e) {
+  showError(e);
+}`,o:["The promise isn't awaited, so the rejection happens after try/catch has finished","catch only works with Error objects","Async functions can't throw","try/catch doesn't work in browsers"],a:0,e:"Use await fetchUser() inside an async function, or fetchUser().catch(showError)."}],
+sources:[["Closures (MDN)","https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures"],["this (MDN)","https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/this"],["Event loop & microtasks (MDN)","https://developer.mozilla.org/en-US/docs/Web/API/HTML_DOM_API/Microtask_guide/In_depth"],["Using promises (MDN)","https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises"],["structuredClone (MDN)","https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone"],["JavaScript modules (MDN)","https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules"],["Nullish coalescing (MDN)","https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Nullish_coalescing"],["Queueing a series of state updates (react.dev)","https://react.dev/learn/queueing-a-series-of-state-updates"],["State as a snapshot (react.dev)","https://react.dev/learn/state-as-a-snapshot"]]
+};</script>
+<script src="engine.js"></script>
+</body>
+</html>

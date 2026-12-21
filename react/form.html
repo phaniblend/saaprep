@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Forms Bible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="bible.css">
+<script src="tutor.js"></script><script src="practice.js"></script><script src="lab.js"></script>
+</head>
+<body>
+<div class="shell"><nav class="rail" id="rail" aria-label="Chapters"></nav><main id="main"></main></div>
+<script>window.D={
+code:"FORM",short:"Forms",title:"Forms: Controlled, Uncontrolled & Validation",
+tagline:"value + onChange, defaultValue + FormData, validation, submit, React 19 actions",
+h1:"Who owns the input's value: <code>React</code> or the DOM?",
+intro:"Forms are the most common take-home and live-coding task. This bible covers controlled vs uncontrolled inputs, the differences between checkbox, radio, select and textarea, one handler for many fields, submitting with <code>preventDefault</code>, validation and error messages, posting to an API, and what React 19 adds with form actions, <code>useActionState</code> and <code>useFormStatus</code>.",
+hooks:["value + onChange","defaultValue + FormData","e.preventDefault()","[e.target.name]","checked, not value","React 19 actions"],
+chapters:[
+{type:"story",nav:"Why forms",title:"Two ways to own an input",sub:"Four panels.",panels:[
+ ["🎛️","Controlled","React state holds the value: <code>&lt;input value={name} onChange={e =&gt; setName(e.target.value)} /&gt;</code>. Every keystroke goes through state."],
+ ["📄","Uncontrolled","The DOM holds the value: <code>&lt;input name=\"name\" defaultValue=\"\" /&gt;</code>. You read it when you need it, with <code>FormData</code> or a ref."],
+ ["🛑","Submitting","A form submit reloads the page by default. In a classic <code>onSubmit</code> handler you call <code>e.preventDefault()</code>, validate, then save."],
+ ["⚡","React 19 actions","<code>&lt;form action={fn}&gt;</code> calls your function with the <code>FormData</code>, handles pending state with <code>useFormStatus</code> / <code>useActionState</code>, and resets the form after success."]],
+ callout:"<b>Interview one-liner:</b> “Controlled inputs keep the value in state, so I can validate and transform on every keystroke. Uncontrolled inputs leave it in the DOM and I read it on submit with FormData: less code and fewer re-renders. For big forms I'd use React Hook Form with a Zod schema.”"},
+{type:"stepper",nav:"Keystroke loop",title:"The controlled input loop, then submit",sub:"What happens when the user types “a” and then presses Enter.",
+ svg:{w:640,h:330,zones:[[10,6,620,80,"browser"],[10,120,620,190,"React"]],
+  nodes:[{id:"key",x:24,y:28,w:170,h:46,t:"keystroke “a”",s:"native input event"},{id:"change",x:235,y:28,w:170,h:46,t:"onChange(e)",s:"e.target.value = \"a\""},{id:"set",x:446,y:28,w:170,h:46,t:"setName(\"a\")",s:"state update queued"},
+   {id:"render",x:446,y:145,w:170,h:46,t:"re-render",s:"value={name} → \"a\""},{id:"dom",x:235,y:145,w:170,h:46,t:"input shows “a”",s:"DOM matches state"},{id:"submit",x:24,y:145,w:170,h:46,t:"onSubmit(e)",s:"e.preventDefault()"},
+   {id:"valid",x:235,y:250,w:170,h:46,t:"validate → save",s:"errors or fetch()"}],
+  wires:[["key","change"],["change","set"],["set","render"],["render","dom"],["dom","submit"],["submit","valid"]]},
+ steps:[
+ {at:"key",t:"The user types",d:"The browser fires a native <code>input</code> event. React listens for it at the root.",kv:[["name (state)","\"\""]]},
+ {at:"change",t:"React calls onChange",d:"React's <code>onChange</code> fires on <b>every keystroke</b> (unlike the DOM's change event, which waits for blur). Read the new text from <code>e.target.value</code>.",kv:[["e.target.value","\"a\"",1]]},
+ {at:"set",t:"You store it in state",d:"<code>setName(e.target.value)</code>. You could also transform it here: <code>e.target.value.toUpperCase()</code>, strip spaces, limit length…"},
+ {at:"render",t:"React re-renders",d:"The component runs again with <code>name = \"a\"</code>. The JSX says <code>value={name}</code>.",kv:[["name (state)","\"a\"",1]]},
+ {at:"dom",t:"The DOM follows state",d:"React makes the input show exactly what state says. If you <i>don't</i> call setName, React puts the old value back: the input looks frozen. That's “controlled”."},
+ {at:"submit",t:"Enter submits the form",d:"Pressing Enter in a text input, or clicking a <code>&lt;button&gt;</code> (default <code>type=\"submit\"</code>), fires <code>onSubmit</code> on the <code>&lt;form&gt;</code>. Call <code>e.preventDefault()</code> or the browser reloads the page."},
+ {at:"valid",t:"Validate, then save",d:"Check the values, store errors in state to show them, or send the data with <code>fetch</code>. Track a status (<code>\"idle\" | \"saving\" | \"error\"</code>) to disable the button while saving."}]},
+{type:"numbers",nav:"Flash cards",title:"Flash cards",sub:"Tap to flip. The facts you get asked about.",cards:[
+ ["value + onChange","both needed","controlled input","value without onChange makes the input read-only (React warns). Use readOnly if that's what you want.",""],
+ ["defaultValue","initial only","uncontrolled input","The DOM owns the value after the first render. Checkboxes use defaultChecked.",""],
+ ["checked","not value","checkbox / radio","Controlled: checked={on} onChange={e =&gt; setOn(e.target.checked)}. e.target.value is just “on”.",""],
+ ["string","always","e.target.value","Even for type=\"number\". Convert with Number(…) or e.target.valueAsNumber.",""],
+ ["[e.target.name]","computed key","one handler, many fields","setForm({ ...form, [e.target.name]: e.target.value })",""],
+ ["e.preventDefault()","in onSubmit","stop the reload","Without it the browser navigates and your app state is gone.",""],
+ ["FormData","read on submit","uncontrolled forms","Object.fromEntries(new FormData(e.currentTarget)). Unchecked checkboxes are missing from it.",""],
+ ["\"\" not undefined","initial state","avoid the warning","Starting with undefined then switching to a string triggers “changing an uncontrolled input to be controlled”.",""],
+ ["action={fn}","React 19","form actions","fn receives FormData; pending state via useFormStatus / useActionState; uncontrolled fields reset after success.",""]]},
+{type:"compare",nav:"Approaches",title:"Controlled vs uncontrolled vs React 19 actions",sub:"★ marks what interviewers poke at.",cols:["Controlled","Uncontrolled","React 19 form action"],rows:[
+ ["Source of truth",1,"React state","The DOM","The DOM (FormData), result in action state"],
+ ["How you read values",1,"From state, any time","FormData or refs, usually on submit","formData.get(\"name\") inside the action"],
+ ["Re-renders while typing",1,"Every keystroke","None","None"],
+ ["Live validation / formatting",1,"Easy","Harder (on blur / submit)","On submit (return errors as state)"],
+ ["Initial value",0,"useState(initial) → value","defaultValue / defaultChecked","defaultValue / defaultChecked"],
+ ["Reset after submit",0,"setForm(initial)","form.reset()","Automatic for uncontrolled fields"],
+ ["Pending / loading state",0,"Your own status state","Your own status state","useFormStatus / isPending from useActionState"],
+ ["Typical use",0,"Search boxes, dependent fields, instant feedback","Simple forms, file inputs","Mutations, server functions (Next.js, RSC)"]]},
+{type:"tree",nav:"Which approach?",title:"How should I build this form?",sub:"Answer the questions.",root:{q:"What kind of form is it?",opts:[
+ ["One or two fields, read on submit",{a:"Uncontrolled + FormData",why:"name attributes + defaultValue, then Object.fromEntries(new FormData(e.currentTarget)) in onSubmit. Minimal code."}],
+ ["UI reacts to what's typed (live search, char counter, dependent fields)",{a:"Controlled inputs (value + onChange)",why:"You need the value in state on every keystroke anyway."}],
+ ["Many fields with validation rules",{q:"Can you add a library?",opts:[["Yes",{a:"React Hook Form + Zod (zodResolver)",why:"Uncontrolled under the hood (few re-renders), schema-based validation, typed values, error handling built in."}],["No (or it's an interview)",{a:"One state object + one handleChange + a validate() function",why:"setValues({ ...values, [e.target.name]: value }); validate on submit, then on change for fields already touched."}]]}],
+ ["Posts to a server, React 19 / Next.js",{a:"&lt;form action={fn}&gt; + useActionState",why:"React handles the pending state and passes FormData. Server functions (\"use server\") can be the action directly."}],
+ ["File upload",{a:"Uncontrolled &lt;input type=\"file\"&gt;",why:"A file input's value is read-only, so it's always uncontrolled. Read e.target.files or use FormData."}]]}},
+{type:"predict",nav:"Predict output",title:"Predict what happens",sub:"Say it out loud first, then reveal.",cards:[
+ {t:"value without onChange",code:"const [name] = useState(\"Ada\");\nreturn <input value={name} />;\n// the user types \"x\"",out:"Nothing changes: the input stays “Ada” (and React warns)",why:"React keeps the DOM equal to <code>value</code>. Add an onChange that updates state, use <code>defaultValue</code>, or add <code>readOnly</code>."},
+ {t:"checkbox value",code:"<input type=\"checkbox\" onChange={e => console.log(e.target.value)} />\n// the user ticks it",out:"\"on\"",why:"A checkbox's value attribute defaults to “on” whether it's ticked or not. Read <code>e.target.checked</code>."},
+ {t:"number inputs",code:"<input type=\"number\" onChange={e => console.log(typeof e.target.value)} />\n// the user types 42",out:"\"string\"",why:"DOM values are always strings. Use <code>Number(e.target.value)</code> or <code>e.target.valueAsNumber</code>."},
+ {t:"undefined → string",code:"const [email, setEmail] = useState();\n<input value={email} onChange={e => setEmail(e.target.value)} />",out:"Warning: A component is changing an uncontrolled input to be controlled",why:"<code>value={undefined}</code> means uncontrolled. Start with <code>useState(\"\")</code>."},
+ {t:"no preventDefault",code:"<form onSubmit={() => console.log(\"sent\")}>\n  <input name=\"q\" />\n  <button>Go</button>\n</form>",out:"Logs “sent”, then the page reloads",why:"The browser's default submit navigates. Call <code>e.preventDefault()</code> first (not needed with a React 19 function action)."},
+ {t:"FormData and checkboxes",code:"// <input type=\"checkbox\" name=\"news\" /> left unticked\nObject.fromEntries(new FormData(form))",out:"{ } (no news key at all)",why:"Unchecked boxes aren't submitted. Use <code>formData.has(\"news\")</code> or <code>formData.get(\"news\") === \"on\"</code>."},
+ {t:"a button inside a form",code:"<form onSubmit={save}>\n  <button onClick={openHelp}>Help</button>\n</form>",out:"Clicking Help also submits the form",why:"A <code>&lt;button&gt;</code> inside a form defaults to <code>type=\"submit\"</code>. Write <code>type=\"button\"</code> for non-submit buttons."},
+ {t:"select value",code:"<select value=\"b\" onChange={…}>\n  <option value=\"a\">A</option>\n  <option value=\"b\">B</option>\n</select>",out:"B is selected",why:"React uses <code>value</code> on <code>&lt;select&gt;</code> instead of the <code>selected</code> attribute on options."}]},
+{type:"deep",nav:"Nano facts",title:"Nano facts",sub:"Grouped details.",groups:[
+ {h:"Controlled inputs",items:["Controlled = <code>value</code> (or <code>checked</code>) comes from state + an onChange that updates it.","React's <code>onChange</code> fires on every keystroke, like the DOM <code>input</code> event.","Initial state should be <code>\"\"</code>, not <code>undefined</code>/<code>null</code>, to avoid the uncontrolled → controlled warning.","Typing feels slow? Heavy components re-render on every keystroke. Keep the input state local, or use <code>useDeferredValue</code> for the expensive part.","One object for many fields: <code>setForm(f =&gt; ({ ...f, [e.target.name]: e.target.value }))</code>."]},
+ {h:"Uncontrolled inputs",items:["Use <code>defaultValue</code> / <code>defaultChecked</code> for the initial value.","Read values on submit: <code>new FormData(e.currentTarget)</code>, then <code>.get(\"email\")</code> or <code>Object.fromEntries(…)</code>.","Every field needs a <code>name</code> to appear in FormData.","A ref works too: <code>inputRef.current.value</code>. Good for focusing, file inputs and integrating non-React widgets.","<code>e.currentTarget.reset()</code> restores the default values.","<code>&lt;input type=\"file\"&gt;</code> is always uncontrolled."]},
+ {h:"Element differences",items:["<b>textarea</b>: use <code>value</code> / <code>defaultValue</code>, not children.","<b>select</b>: put <code>value</code> on the select. Multi-select: <code>multiple</code> and an array value; read <code>[...e.target.selectedOptions].map(o =&gt; o.value)</code>.","<b>checkbox</b>: <code>checked</code> + <code>e.target.checked</code> (boolean).","<b>radio</b>: same <code>name</code> for the group; <code>checked={choice === \"a\"}</code> on each; read <code>e.target.value</code>.","<b>number</b>: the value is still a string.","<b>label</b>: <code>htmlFor</code> + matching <code>id</code>, or wrap the input inside the label. Use <code>useId()</code> to generate ids for reusable components."]},
+ {h:"Submitting",items:["Put the logic in <code>onSubmit</code> on the form, not onClick on the button: that way Enter works too.","Call <code>e.preventDefault()</code> first.","Buttons in a form default to <code>type=\"submit\"</code>. Others need <code>type=\"button\"</code>.","Track a status: disable the button and show “Saving…” while the request is in flight, to stop double submits.","Check <code>res.ok</code>: fetch only rejects on network errors, not on 4xx/5xx.","<code>noValidate</code> on the form turns off the browser's built-in validation bubbles when you show your own errors."]},
+ {h:"Validation",items:["<b>On submit</b>: simplest; show all errors at once.","<b>On blur</b>: validate a field when the user leaves it (track <code>touched</code>).","<b>On change</b>: instant, but don't yell at users while they're still typing: common pattern is on-change only after the first submit or blur.","Store errors as an object keyed by field: <code>{ email: \"Enter a valid email\" }</code>; derive <code>isValid = Object.keys(errors).length === 0</code>.","Accessibility: <code>aria-invalid=\"true\"</code> on the field and <code>aria-describedby</code> pointing at the error's id.","Always validate on the server too. Client validation is for UX, not security.","HTML attributes (<code>required</code>, <code>minLength</code>, <code>type=\"email\"</code>, <code>pattern</code>) give free validation; check <code>form.checkValidity()</code>."]},
+ {h:"React 19: actions",items:["<code>&lt;form action={fn}&gt;</code>: React calls <code>fn(formData)</code> on submit. No preventDefault needed. Works with async functions.","After a successful action React <b>resets uncontrolled fields</b> automatically. Call <code>requestFormReset</code> to do it manually.","<code>const [state, formAction, isPending] = useActionState(fn, initialState)</code>: fn gets <code>(prevState, formData)</code> and returns the next state (e.g. errors or a success message).","<code>useFormStatus()</code> (from <code>react-dom</code>) returns <code>{ pending, data, method, action }</code> for the <b>parent</b> form. It must be called in a component rendered <i>inside</i> the form, like a SubmitButton.","<code>useOptimistic</code> shows the expected result immediately while the action is running.","In Next.js, a server function (<code>\"use server\"</code>) can be passed straight to <code>action</code>."]},
+ {h:"Libraries (talking points)",items:["<b>React Hook Form</b>: <code>register(\"email\", { required: true })</code>, uncontrolled under the hood, so very few re-renders. <code>handleSubmit</code>, <code>formState.errors</code>.","<b>Zod</b>: define a schema once (<code>z.object({ email: z.string().email() })</code>), reuse it on client and server, infer TypeScript types. Plug into RHF with <code>zodResolver</code>.","<b>Formik</b>: older, controlled, more re-renders. Still in many codebases.","For an interview without libraries, show you can do it by hand, then mention you'd use RHF + Zod in production."]}]},
+{type:"traps",nav:"Trap cards",title:"Trap cards",sub:"True or false?",cards:[
+ ["Controlled","&lt;input value={name} /&gt; without onChange lets the user type freely.","<b>False.</b> React snaps the value back: the field is read-only. Add onChange, or use defaultValue."],
+ ["Checkbox","For a checkbox, e.target.value tells you if it's ticked.","<b>False.</b> value is “on” either way. Read e.target.checked."],
+ ["Submit","Putting the submit logic in the button's onClick is the same as onSubmit.","<b>False.</b> onSubmit also catches Enter in a field and keeps the logic on the form. Use onSubmit + preventDefault."],
+ ["Buttons","A &lt;button&gt; inside a form does nothing unless you give it type=\"submit\".","<b>False.</b> The default type is submit. Non-submit buttons need type=\"button\"."],
+ ["fetch","fetch rejects when the server responds with 400 or 500.","<b>False.</b> It resolves. Check res.ok and throw yourself."],
+ ["FormData","Object.fromEntries(new FormData(form)) gives false for an unchecked checkbox.","<b>False.</b> The key is missing entirely. Use formData.has(\"name\")."],
+ ["React 19","useFormStatus works when called in the same component that renders the &lt;form&gt;.","<b>False.</b> It reads the status of a parent form, so it must be in a child component rendered inside the form."],
+ ["Validation","Client-side validation is enough to protect your API.","<b>False.</b> Anyone can bypass it. Validate on the server too."]]},
+{type:"triggers",nav:"Interview triggers",title:"Interview triggers",sub:"Interviewer says → you say.",items:[
+ ["“Controlled vs uncontrolled?”","Controlled: value lives in state. Uncontrolled: the DOM keeps it, read with FormData or a ref"],["“Why does my input not let me type?”","value without onChange: it's controlled and read-only"],
+ ["“Handle 10 fields without 10 handlers”","One state object and handleChange with [e.target.name]"],["“Stop the page from reloading”","e.preventDefault() in onSubmit"],
+ ["“Validate an email”","Check on submit (regex or type=email), store errors by field, show them next to the input"],["“Prevent double submit”","Status state: disable the button while saving"],
+ ["“Read a checkbox”","checked + e.target.checked"],["“What's new for forms in React 19?”","Form actions, useActionState, useFormStatus, useOptimistic, auto reset"],
+ ["“Big form with complex rules?”","React Hook Form + Zod schema, validate on the server too"],["“Make errors accessible”","aria-invalid and aria-describedby linking the error message"]]},
+{type:"lab",nav:"Code lab",title:"Code lab: forms for real",sub:"Write real code, run it, and let the tests grade you. Each line of the checklist is one test.",challenges:[
+ {id:"login",title:"Login form with validation",level:"Interview classic",brief:"<p>Validate on <b>submit</b>. Show errors only after the user submits:</p><ul><li>email must look like <code>a@b.c</code> → otherwise <code>&lt;p id=\"error-email\" className=\"error\"&gt;Enter a valid email&lt;/p&gt;</code></li><li>password needs at least 8 characters → otherwise <code>&lt;p id=\"error-password\" className=\"error\"&gt;Password must be at least 8 characters&lt;/p&gt;</code></li><li>when both are valid: no errors, and <code>&lt;p id=\"success\"&gt;Welcome, {email}&lt;/p&gt;</code></li></ul><p>The inputs have <code>name=\"email\"</code> and <code>name=\"password\"</code>; the button says <b>Sign in</b>.</p>",
+  starter:`import { useState } from "react";
+
+export default function App() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [errors, setErrors] = useState({});
+  const [user, setUser] = useState(null);
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    // TODO: validate, store errors by field, and setUser(email) when valid
+  }
+
+  return (
+    <form onSubmit={handleSubmit} noValidate>
+      <label>
+        Email <input name="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+      </label>
+      {/* TODO: email error */}
+      <br />
+      <label>
+        Password <input name="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+      </label>
+      {/* TODO: password error */}
+      <br />
+      <button type="submit">Sign in</button>
+      {/* TODO: success message */}
+    </form>
+  );
+}
+`,
+  solution:`import { useState } from "react";
+
+function validate(email, password) {
+  const errors = {};
+  if (!/^\\S+@\\S+\\.\\S+$/.test(email)) errors.email = "Enter a valid email";
+  if (password.length < 8) errors.password = "Password must be at least 8 characters";
+  return errors;
+}
+
+export default function App() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [errors, setErrors] = useState({});
+  const [user, setUser] = useState(null);
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    const found = validate(email, password);
+    setErrors(found);
+    setUser(Object.keys(found).length === 0 ? email : null);
+  }
+
+  return (
+    <form onSubmit={handleSubmit} noValidate>
+      <label>
+        Email{" "}
+        <input
+          name="email"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          aria-invalid={!!errors.email}
+          aria-describedby="error-email"
+        />
+      </label>
+      {errors.email && <p id="error-email" className="error">{errors.email}</p>}
+      <label>
+        Password{" "}
+        <input
+          name="password"
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          aria-invalid={!!errors.password}
+          aria-describedby="error-password"
+        />
+      </label>
+      {errors.password && <p id="error-password" className="error">{errors.password}</p>}
+      <br />
+      <button type="submit">Sign in</button>
+      {user && <p id="success">Welcome, {user}</p>}
+    </form>
+  );
+}
+`,
+  explain:"Errors live in one object keyed by field. Each submit recomputes them from scratch, so a fixed field's error disappears automatically. <code>noValidate</code> turns off the browser's own bubbles so your messages are the only ones.",
+  hints:["Write <code>validate()</code> that returns an object like <code>{ email: \"…\", password: \"…\" }</code> with only the failing fields.","In handleSubmit: <code>const found = validate(); setErrors(found);</code> and if <code>Object.keys(found).length === 0</code>, <code>setUser(email)</code>.","Render <code>{errors.email &amp;&amp; &lt;p id=\"error-email\" className=\"error\"&gt;{errors.email}&lt;/p&gt;}</code>, same for the password. A simple email regex: <code>/^\\S+@\\S+\\.\\S+$/</code>."],
+  tests:[
+   {n:"No errors are shown before submitting",f:async t=>{t.assert(!t.$("#error-email")&&!t.$("#error-password"),"Errors should only show after submit.");}},
+   {n:"Submitting an empty form shows both errors",f:async t=>{await t.click(t.button(/sign in/));t.eq(t.$("#error-email")&&t.$("#error-email").textContent.trim(),"Enter a valid email","#error-email:");t.eq(t.$("#error-password")&&t.$("#error-password").textContent.trim(),"Password must be at least 8 characters","#error-password:");}},
+   {n:"A bad email with a good password shows only the email error",f:async t=>{await t.type("input[name=email]","ada@example");await t.type("input[name=password]","longenough");await t.click(t.button(/sign in/));t.assert(t.$("#error-email"),"Expected #error-email for “ada@example”.");t.assert(!t.$("#error-password"),"The password is fine: no #error-password.");t.assert(!t.$("#success"),"No #success while invalid.");}},
+   {n:"A 7-character password is rejected",f:async t=>{await t.type("input[name=email]","ada@example.com");await t.type("input[name=password]","1234567");await t.click(t.button(/sign in/));t.assert(t.$("#error-password"),"Expected #error-password.");t.assert(!t.$("#error-email"),"The email is fine: no #error-email.");}},
+   {n:"Valid input shows “Welcome, <email>” and no errors",f:async t=>{await t.type("input[name=email]","ada@example.com");await t.type("input[name=password]","12345678");await t.click(t.button(/sign in/));t.eq(t.$("#success")&&t.$("#success").textContent.trim(),"Welcome, ada@example.com","#success:");t.eq(t.$$(".error").length,0,"Error messages:");}},
+   {n:"Fixing the field and resubmitting clears its error",f:async t=>{await t.click(t.button(/sign in/));t.assert(t.$("#error-email"),"Expected #error-email first.");await t.type("input[name=email]","ada@example.com");await t.type("input[name=password]","12345678");await t.click(t.button(/sign in/));t.assert(!t.$("#error-email")&&!t.$("#error-password"),"Errors should be gone after a valid submit.");}}]},
+ {id:"signup",title:"One handleChange for many fields",level:"Core",brief:"<p>All four fields share <b>one</b> function called <code>handleChange</code> and one state object. Fix it so that:</p><ul><li>typing in one field keeps the others (the starter wipes them)</li><li>the checkbox <code>name=\"terms\"</code> stores a <b>boolean</b> (use <code>checked</code>)</li><li>the <b>Create account</b> button is disabled until the username isn't blank and terms is ticked</li></ul><p><code>&lt;pre id=\"preview\"&gt;</code> shows the state as JSON so you can watch it.</p>",
+  starter:`import { useState } from "react";
+
+const initial = { username: "", email: "", age: "", terms: false };
+
+export default function App() {
+  const [values, setValues] = useState(initial);
+  const [done, setDone] = useState(false);
+
+  function handleChange(e) {
+    // TODO: keep the other fields; use checked for checkboxes
+    setValues({ [e.target.name]: e.target.value });
+  }
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    setDone(true);
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <input name="username" placeholder="Username" value={values.username} onChange={handleChange} />
+      <input name="email" placeholder="Email" value={values.email} onChange={handleChange} />
+      <input name="age" type="number" placeholder="Age" value={values.age} onChange={handleChange} />
+      <label>
+        <input name="terms" type="checkbox" checked={values.terms} onChange={handleChange} /> I accept the terms
+      </label>
+      <button type="submit">Create account</button>
+      <pre id="preview">{JSON.stringify(values)}</pre>
+      {done && <p id="done">Account created for {values.username}</p>}
+    </form>
+  );
+}
+`,
+  solution:`import { useState } from "react";
+
+const initial = { username: "", email: "", age: "", terms: false };
+
+export default function App() {
+  const [values, setValues] = useState(initial);
+  const [done, setDone] = useState(false);
+
+  function handleChange(e) {
+    const { name, type, value, checked } = e.target;
+    setValues((prev) => ({ ...prev, [name]: type === "checkbox" ? checked : value }));
+  }
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    setDone(true);
+  }
+
+  const canSubmit = values.username.trim() !== "" && values.terms;
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <input name="username" placeholder="Username" value={values.username} onChange={handleChange} />
+      <input name="email" placeholder="Email" value={values.email} onChange={handleChange} />
+      <input name="age" type="number" placeholder="Age" value={values.age} onChange={handleChange} />
+      <label>
+        <input name="terms" type="checkbox" checked={values.terms} onChange={handleChange} /> I accept the terms
+      </label>
+      <button type="submit" disabled={!canSubmit}>Create account</button>
+      <pre id="preview">{JSON.stringify(values)}</pre>
+      {done && <p id="done">Account created for {values.username}</p>}
+    </form>
+  );
+}
+`,
+  explain:"The computed key <code>[name]</code> picks the field from the input's <code>name</code> attribute. Spreading <code>prev</code> keeps every other field. <code>canSubmit</code> is <b>derived</b>, not stored.",
+  hints:["Spread the old values: <code>setValues(prev =&gt; ({ ...prev, [e.target.name]: … }))</code>.","For the checkbox use <code>e.target.checked</code>: <code>type === \"checkbox\" ? checked : value</code>.","<code>const canSubmit = values.username.trim() !== \"\" &amp;&amp; values.terms;</code> then <code>disabled={!canSubmit}</code>."],
+  tests:[
+   {n:"Typing in two fields keeps both",f:async t=>{await t.type("input[name=username]","ada");await t.type("input[name=email]","ada@example.com");const v=JSON.parse(t.text("#preview"));t.eq([v.username,v.email],["ada","ada@example.com"],"username, email:");}},
+   {n:"Age is stored from its number input",f:async t=>{await t.type("input[name=age]","36");await t.type("input[name=username]","ada");const v=JSON.parse(t.text("#preview"));t.assert(String(v.age)==="36","age should be 36, got "+JSON.stringify(v.age));}},
+   {n:"Ticking terms stores true (a boolean)",f:async t=>{await t.click("input[name=terms]");const v=JSON.parse(t.text("#preview"));t.eq(v.terms,true,"terms:");await t.click("input[name=terms]");t.eq(JSON.parse(t.text("#preview")).terms,false,"terms after unticking:");}},
+   {n:"Create account is disabled until username + terms",f:async t=>{const b=()=>t.button(/create account/);t.assert(b().disabled,"Disabled at the start.");await t.type("input[name=username]","ada");t.assert(b().disabled,"Still disabled without terms.");await t.click("input[name=terms]");t.assert(!b().disabled,"Enabled with username + terms.");await t.type("input[name=username]","   ");t.assert(b().disabled,"Disabled again with a blank username.");}},
+   {n:"Submitting shows “Account created for ada”",f:async t=>{await t.type("input[name=username]","ada");await t.click("input[name=terms]");await t.click(t.button(/create account/));t.eq(t.$("#done")&&t.$("#done").textContent.trim(),"Account created for ada","#done:");}},
+   {n:"Every field uses the same handleChange",f:async t=>{const n=(String(t.mod.default).match(/onChange:\s*handleChange\b/g)||[]).length;t.assert(n>=4,"Expected 4 fields with onChange={handleChange}, found "+n+".");}}]},
+ {id:"plan",title:"Select, radio and checkbox",level:"Core",brief:"<p>Build a plan picker with controlled inputs:</p><ul><li><code>&lt;select id=\"plan\"&gt;</code> with options <code>Basic</code> ($5), <code>Pro</code> ($12), <code>Team</code> ($30) per month</li><li>two radios <code>name=\"billing\"</code> with values <code>monthly</code> (default) and <code>yearly</code>. Yearly costs 10 × the monthly price</li><li>a checkbox <code>id=\"support\"</code>: priority support adds $3 per month</li></ul><p>Show <code>&lt;p id=\"summary\"&gt;</code> like <code>Pro plan, billed yearly, with priority support</code> (or <code>Basic plan, billed monthly</code> without support) and <code>&lt;p id=\"price\"&gt;</code> like <code>$150</code>.</p>",
+  starter:`import { useState } from "react";
+
+const PRICES = { Basic: 5, Pro: 12, Team: 30 };
+
+export default function App() {
+  const [plan, setPlan] = useState("Basic");
+  // TODO: billing ("monthly" | "yearly") and support (boolean) state
+
+  const price = PRICES[plan];
+
+  return (
+    <form>
+      <select id="plan" value={plan}>
+        <option value="Basic">Basic</option>
+        <option value="Pro">Pro</option>
+        <option value="Team">Team</option>
+      </select>
+      <label><input type="radio" name="billing" value="monthly" /> Monthly</label>
+      <label><input type="radio" name="billing" value="yearly" /> Yearly</label>
+      <label><input type="checkbox" id="support" /> Priority support</label>
+      <p id="summary">{plan} plan</p>
+      <p id="price">\${price}</p>
+    </form>
+  );
+}
+`,
+  solution:`import { useState } from "react";
+
+const PRICES = { Basic: 5, Pro: 12, Team: 30 };
+
+export default function App() {
+  const [plan, setPlan] = useState("Basic");
+  const [billing, setBilling] = useState("monthly");
+  const [support, setSupport] = useState(false);
+
+  const monthly = PRICES[plan] + (support ? 3 : 0);
+  const price = billing === "yearly" ? monthly * 10 : monthly;
+  const summary = plan + " plan, billed " + billing + (support ? ", with priority support" : "");
+
+  return (
+    <form>
+      <select id="plan" value={plan} onChange={(e) => setPlan(e.target.value)}>
+        <option value="Basic">Basic</option>
+        <option value="Pro">Pro</option>
+        <option value="Team">Team</option>
+      </select>
+      <label>
+        <input type="radio" name="billing" value="monthly" checked={billing === "monthly"} onChange={(e) => setBilling(e.target.value)} /> Monthly
+      </label>
+      <label>
+        <input type="radio" name="billing" value="yearly" checked={billing === "yearly"} onChange={(e) => setBilling(e.target.value)} /> Yearly
+      </label>
+      <label>
+        <input type="checkbox" id="support" checked={support} onChange={(e) => setSupport(e.target.checked)} /> Priority support
+      </label>
+      <p id="summary">{summary}</p>
+      <p id="price">\${price}</p>
+    </form>
+  );
+}
+`,
+  explain:"Three input types, three patterns: <code>select</code> uses <code>value</code>, a radio group uses <code>checked={billing === value}</code> on each radio, and a checkbox uses <code>checked</code> + <code>e.target.checked</code>. Price and summary are derived.",
+  hints:["Add <code>onChange={e =&gt; setPlan(e.target.value)}</code> to the select.","Radios: <code>checked={billing === \"yearly\"}</code> and <code>onChange={e =&gt; setBilling(e.target.value)}</code>. Checkbox: <code>checked={support}</code> and <code>e.target.checked</code>.","<code>const monthly = PRICES[plan] + (support ? 3 : 0); const price = billing === \"yearly\" ? monthly * 10 : monthly;</code>"],
+  tests:[
+   {n:"Defaults: Basic, monthly, $5",f:async t=>{t.eq(t.text("#summary").trim(),"Basic plan, billed monthly","#summary:");t.eq(t.text("#price").trim(),"$5","#price:");t.assert(t.$("input[value=monthly]").checked,"Monthly should be checked by default.");}},
+   {n:"Choosing Pro shows $12",f:async t=>{await t.type("#plan","Pro");t.eq(t.$("#plan").value,"Pro","Select value:");t.eq(t.text("#price").trim(),"$12","#price:");t.eq(t.text("#summary").trim(),"Pro plan, billed monthly","#summary:");}},
+   {n:"Yearly billing costs 10 × monthly",f:async t=>{await t.type("#plan","Pro");await t.click("input[value=yearly]");t.assert(t.$("input[value=yearly]").checked,"Yearly should be checked.");t.eq(t.text("#price").trim(),"$120","#price:");t.eq(t.text("#summary").trim(),"Pro plan, billed yearly","#summary:");}},
+   {n:"Priority support adds $3 per month",f:async t=>{await t.click("#support");t.eq(t.text("#price").trim(),"$8","#price (Basic monthly + support):");await t.type("#plan","Pro");await t.click("input[value=yearly]");t.eq(t.text("#price").trim(),"$150","#price (Pro yearly + support):");t.eq(t.text("#summary").trim(),"Pro plan, billed yearly, with priority support","#summary:");}},
+   {n:"Switching back to monthly works",f:async t=>{await t.click("input[value=yearly]");await t.click("input[value=monthly]");t.assert(t.$("input[value=monthly]").checked&&!t.$("input[value=yearly]").checked,"Monthly should be the only checked radio.");t.eq(t.text("#price").trim(),"$5","#price:");}}]},
+ {id:"formdata",title:"Uncontrolled form + FormData",level:"Core",brief:"<p>No state for the fields: they're <b>uncontrolled</b> (<code>defaultValue</code> only). On submit:</p><ol><li>read the form with <code>new FormData(e.currentTarget)</code></li><li>build <code>{ title, body, category, featured }</code> where <code>featured</code> is a <b>boolean</b> (an unticked checkbox is missing from FormData)</li><li>store it in state and show it as JSON in <code>&lt;pre id=\"result\"&gt;</code></li><li>reset the form (<code>e.currentTarget.reset()</code>)</li></ol>",
+  starter:`import { useState } from "react";
+
+export default function App() {
+  const [result, setResult] = useState(null);
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    // TODO: read the fields with FormData, setResult({...}), reset the form
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <input name="title" placeholder="Title" defaultValue="" />
+      <br />
+      <textarea name="body" placeholder="Body" defaultValue="" />
+      <br />
+      <select name="category" defaultValue="news">
+        <option value="news">News</option>
+        <option value="tips">Tips</option>
+        <option value="jobs">Jobs</option>
+      </select>
+      <label>
+        <input type="checkbox" name="featured" /> Featured
+      </label>
+      <br />
+      <button type="submit">Save</button>
+      {result && <pre id="result">{JSON.stringify(result, null, 2)}</pre>}
+    </form>
+  );
+}
+`,
+  solution:`import { useState } from "react";
+
+export default function App() {
+  const [result, setResult] = useState(null);
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const data = new FormData(form);
+    setResult({
+      title: data.get("title"),
+      body: data.get("body"),
+      category: data.get("category"),
+      featured: data.has("featured"),
+    });
+    form.reset();
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <input name="title" placeholder="Title" defaultValue="" />
+      <br />
+      <textarea name="body" placeholder="Body" defaultValue="" />
+      <br />
+      <select name="category" defaultValue="news">
+        <option value="news">News</option>
+        <option value="tips">Tips</option>
+        <option value="jobs">Jobs</option>
+      </select>
+      <label>
+        <input type="checkbox" name="featured" /> Featured
+      </label>
+      <br />
+      <button type="submit">Save</button>
+      {result && <pre id="result">{JSON.stringify(result, null, 2)}</pre>}
+    </form>
+  );
+}
+`,
+  explain:"The DOM keeps the values; React only reads them once, on submit. <code>Object.fromEntries(data)</code> is a handy shortcut, but it would leave <code>featured</code> out when unticked, so build the object explicitly or use <code>data.has()</code>. This is exactly what a React 19 <code>&lt;form action={fn}&gt;</code> hands you: a FormData.",
+  hints:["<code>const data = new FormData(e.currentTarget);</code> then <code>data.get(\"title\")</code>.","<code>featured: data.has(\"featured\")</code> gives true/false.","Grab the form first (<code>const form = e.currentTarget</code>) and call <code>form.reset()</code> at the end."],
+  tests:[
+   {n:"Submitting shows the typed values in #result",f:async t=>{await t.type("input[name=title]","Hello");await t.type("textarea[name=body]","World");await t.type("select[name=category]","tips");await t.click("input[name=featured]");await t.click(t.button(/save/));t.assert(t.$("#result"),"No #result after submit.");const r=JSON.parse(t.text("#result"));t.eq([r.title,r.body,r.category,r.featured],["Hello","World","tips",true],"title, body, category, featured:");}},
+   {n:"An unticked checkbox gives featured: false",f:async t=>{await t.type("input[name=title]","Hi");await t.click(t.button(/save/));t.assert(t.$("#result"),"No #result after submit.");const r=JSON.parse(t.text("#result"));t.eq(r.featured,false,"featured:");t.eq(r.category,"news","category (defaultValue):");}},
+   {n:"The form is reset after submit",f:async t=>{await t.type("input[name=title]","Hello");await t.type("select[name=category]","jobs");await t.click(t.button(/save/));t.eq(t.$("input[name=title]").value,"","title after submit:");t.eq(t.$("select[name=category]").value,"news","category after submit:");}},
+   {n:"The fields stay uncontrolled (no value prop)",f:async t=>{const props=el=>{const k=Object.keys(el).find(k=>k.startsWith("__reactProps"));return k?el[k]:{};};["input[name=title]","textarea[name=body]","select[name=category]"].forEach(s=>t.assert(props(t.$(s)).value===undefined,s+" has a value prop: use defaultValue."));}}]},
+ {id:"post",title:"POST to an API with status",level:"Advanced",brief:"<p>On submit, send the post to <code>https://jsonplaceholder.typicode.com/posts</code>:</p><ul><li><code>method: \"POST\"</code>, header <code>\"Content-Type\": \"application/json\"</code> (a plain object), body <code>JSON.stringify({ title, body, userId: 1 })</code></li><li>while saving, the button is <b>disabled</b> and says <code>Publishing…</code></li><li>on success show <code>&lt;p id=\"created\"&gt;Created post #{id}&lt;/p&gt;</code> with the id from the response (the real API returns 101)</li><li>if <code>res.ok</code> is false or fetch fails, show <code>&lt;p className=\"error\"&gt;Could not publish&lt;/p&gt;</code> and enable the button again</li><li>the button is also disabled while the title is blank</li></ul>",
+  starter:`import { useState } from "react";
+
+export default function App() {
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  // TODO: status: "idle" | "saving" | "done" | "error", and the created post
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    // TODO: POST to https://jsonplaceholder.typicode.com/posts
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <input name="title" placeholder="Title" value={title} onChange={(e) => setTitle(e.target.value)} />
+      <br />
+      <textarea name="body" placeholder="Body" value={body} onChange={(e) => setBody(e.target.value)} />
+      <br />
+      <button type="submit">Publish</button>
+    </form>
+  );
+}
+`,
+  solution:`import { useState } from "react";
+
+export default function App() {
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const [status, setStatus] = useState("idle"); // "idle" | "saving" | "done" | "error"
+  const [created, setCreated] = useState(null);
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setStatus("saving");
+    try {
+      const res = await fetch("https://jsonplaceholder.typicode.com/posts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, body, userId: 1 }),
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      setCreated(data);
+      setStatus("done");
+    } catch (err) {
+      console.error(err);
+      setStatus("error");
+    }
+  }
+
+  const saving = status === "saving";
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <input name="title" placeholder="Title" value={title} onChange={(e) => setTitle(e.target.value)} />
+      <br />
+      <textarea name="body" placeholder="Body" value={body} onChange={(e) => setBody(e.target.value)} />
+      <br />
+      <button type="submit" disabled={saving || title.trim() === ""}>
+        {saving ? "Publishing…" : "Publish"}
+      </button>
+      {status === "done" && <p id="created">Created post #{created.id}</p>}
+      {status === "error" && <p className="error">Could not publish</p>}
+    </form>
+  );
+}
+`,
+  explain:"One <code>status</code> string models the whole request, so the UI can't be “saving” and “error” at the same time. <code>fetch</code> doesn't reject on HTTP errors, so check <code>res.ok</code>. In React 19 you could write the same thing with <code>useActionState</code>, which gives you <code>isPending</code> for free.",
+  hints:["Add <code>const [status, setStatus] = useState(\"idle\")</code> and <code>const [created, setCreated] = useState(null)</code>.","In handleSubmit: <code>setStatus(\"saving\")</code>, then <code>await fetch(url, { method: \"POST\", headers: { \"Content-Type\": \"application/json\" }, body: JSON.stringify({ title, body, userId: 1 }) })</code>. Throw if <code>!res.ok</code>.","Wrap it in try/catch; set \"done\" with the parsed JSON, or \"error\". Button: <code>disabled={status === \"saving\" || title.trim() === \"\"}</code>."],
+  tests:[
+   {n:"Publish is disabled while the title is blank",f:async t=>{t.assert(t.button(/publish/).disabled,"Publish should be disabled with an empty title.");await t.type("input[name=title]","Hello");t.assert(!t.button(/publish/).disabled,"Publish should be enabled once there's a title.");}},
+   {n:"Sends a JSON POST to /posts with title and body",f:async t=>{t.mockFetch(()=>t.json({id:101}));await t.remount();await t.type("input[name=title]","Hello");await t.type("textarea[name=body]","World");await t.click(t.button(/publish/));await t.waitFor(()=>t.fetchLog.length,3000);const c=t.fetchLog[0],init=c.init||{};
+     t.assert(/jsonplaceholder\.typicode\.com\/posts$/.test(c.url),"URL was "+c.url);t.eq(String(init.method||"GET").toUpperCase(),"POST","method:");const h=init.headers||{};const ct=h["Content-Type"]||h["content-type"]||(h.get&&h.get("content-type"))||"";t.assert(/application\/json/.test(ct),"Set the Content-Type: application/json header.");
+     let b;try{b=JSON.parse(init.body);}catch(e){throw new Error("body should be JSON.stringify({...}).");}t.eq([b.title,b.body],["Hello","World"],"body title, body:");}},
+   {n:"Shows “Created post #101” from the response",f:async t=>{t.mockFetch(()=>t.json({id:101,title:"Hello"}));await t.remount();await t.type("input[name=title]","Hello");await t.click(t.button(/publish/));const el=await t.waitFor(()=>t.$("#created"),3000);t.eq(el.textContent.trim(),"Created post #101","#created:");}},
+   {n:"While saving: button disabled and says “Publishing…”",f:async t=>{t.mockFetch(()=>t.json({id:101},{delay:600}));await t.remount();await t.type("input[name=title]","Hello");await t.click(t.button(/publish/));await t.sleep(80);const b=t.button(/publish/);t.assert(b&&b.disabled,"The button should be disabled while saving.");t.assert(/publishing/i.test(b.textContent),"The button should say Publishing…, it says “"+b.textContent+"”.");await t.waitFor(()=>t.$("#created"),3000);t.assert(/^publish$/i.test(t.button(/publish/).textContent.trim()),"Back to “Publish” afterwards.");}},
+   {n:"A server error shows p.error and re-enables the button",f:async t=>{t.mockFetch(()=>t.json({},{status:500}));await t.remount();await t.type("input[name=title]","Hello");await t.click(t.button(/publish/));const el=await t.waitFor(()=>t.$("p.error"),3000);t.assert(/could not publish/i.test(el.textContent),"p.error text: "+el.textContent);t.assert(!t.button(/publish/).disabled,"The button should be enabled again.");t.assert(!t.$("#created"),"No #created on error.");}}]}
+]}
+],
+quiz:[
+ {q:"What makes an input “controlled”?",o:["Its value comes from React state and onChange updates that state","It has a ref","It has a name attribute","It's inside a <form>"],a:0,e:"value (or checked) + onChange. The DOM always shows what state says."},
+ {q:"The user can't type in this input. Why?",code:"const [name, setName] = useState(\"\");\nreturn <input value={name} />;",o:["value without onChange makes it read-only","useState(\"\") is invalid for inputs","The input needs a name","It needs type=\"text\""],a:0,e:"Add onChange={e => setName(e.target.value)}, or use defaultValue for an uncontrolled input."},
+ {q:"How do you read whether a checkbox is ticked in onChange?",o:["e.target.checked","e.target.value","e.target.selected","e.checked"],a:0,e:"value is the string “on” by default, ticked or not."},
+ {q:"What's the cleanest single handler for many text fields?",code:"const [form, setForm] = useState({ name: \"\", email: \"\" });",o:["setForm(f => ({ ...f, [e.target.name]: e.target.value }))","setForm({ [e.target.name]: e.target.value })","form[e.target.name] = e.target.value; setForm(form)","setForm(e.target.value)"],a:0,e:"Spread keeps the other fields; the computed key picks the field by its name attribute.",steps:["Every input gets a <code>name</code> matching a key in the state object.","<code>[e.target.name]</code> is a computed key: it uses the name's <i>value</i> as the property.","<code>...f</code> copies the other fields so they aren't lost; the new object makes React re-render."]},
+ {q:"What happens if onSubmit doesn't call e.preventDefault()?",o:["The browser submits the form and reloads/navigates the page","Nothing","React throws an error","The inputs are cleared but the page stays"],a:0,e:"The default form submission is a full page navigation. (React 19 function actions handle this for you.)"},
+ {q:"How do you read all fields of an uncontrolled form on submit?",o:["Object.fromEntries(new FormData(e.currentTarget))","e.target.values","useState for every field","document.forms.values()"],a:0,e:"Each field needs a name. Unchecked checkboxes are missing from the result."},
+ {q:"What's the type of e.target.value for <input type=\"number\">?",o:["string","number","number or NaN","bigint"],a:0,e:"Always a string. Convert with Number() or use e.target.valueAsNumber."},
+ {q:"Why does React warn “A component is changing an uncontrolled input to be controlled”?",o:["value started as undefined (or null) and later became a string","The input has both a name and an id","onChange is an arrow function","The input is inside a fragment"],a:0,e:"Initialize text state with \"\" instead of undefined."},
+ {q:"A “Show password” button inside a form submits the form. Fix?",o:["Give it type=\"button\"","Move it into onSubmit","Call e.stopPropagation() in onSubmit","Use a <div> as the form"],a:0,e:"Buttons in forms default to type=\"submit\"."},
+ {q:"fetch() to your API returns 422. What does the promise do?",o:["Resolves; you must check res.ok","Rejects with an HTTP error","Retries automatically","Returns null"],a:0,e:"fetch only rejects on network failure (or abort)."},
+ {q:"In React 19, what does <form action={save}> pass to save?",o:["A FormData object with the form's fields","The submit event","The form's React state","Nothing; you read refs"],a:0,e:"React calls the action with FormData, manages the transition, and resets uncontrolled fields after success."},
+ {q:"What does useActionState return?",code:"const [a, b, c] = useActionState(submitAction, { error: null });",o:["[state, formAction, isPending]","[formData, submit, error]","[value, setValue, reset]","[pending, data, method]"],a:0,e:"Pass formAction to <form action={formAction}>. The action receives (previousState, formData) and returns the next state."},
+ {q:"Where must useFormStatus() be called?",o:["In a component rendered inside the <form> (e.g. a SubmitButton)","In the component that renders the <form>","Anywhere in the app","Only in server components"],a:0,e:"It reads the status of the parent form, like a context consumer.",steps:["useFormStatus comes from react-dom.","It returns { pending, data, method, action } for the closest <b>parent</b> &lt;form&gt;.","Calling it in the component that renders the form finds no parent form, so pending is always false. Extract a &lt;SubmitButton /&gt;."]},
+ {q:"How should you select an option in a controlled <select>?",o:["value on the <select> plus onChange","selected on the <option>","defaultSelected on the <select>","checked on the <option>"],a:0,e:"React uses value/defaultValue on the select element."},
+ {q:"What's a good way to show errors accessibly?",o:["aria-invalid on the field and aria-describedby pointing at the error element's id","Only red borders","alert() on every keystroke","console.error"],a:0,e:"Screen readers then announce the field as invalid and read the message."},
+ {q:"Why is React Hook Form often faster than a hand-written controlled form?",o:["It registers uncontrolled inputs, so typing doesn't re-render the whole form","It uses web workers","It skips validation","It memoizes the DOM"],a:0,e:"Values live in the DOM/refs; only fields with errors or watched values re-render."},
+ {q:"You validate the email with a regex in the browser. Do you still need server validation?",o:["Yes: client checks are for UX and can be bypassed","No, the regex is enough","Only for passwords","Only in production"],a:0,e:"Never trust the client. Libraries like Zod let you share one schema between client and server."},
+ {q:"Best place to disable the submit button while a request is in flight?",o:["Derive it from a status state: disabled={status === \"saving\"}","Set button.disabled = true with a ref","Remove the onSubmit handler","Use a global variable"],a:0,e:"One status value drives the button label, the disabled flag and the messages, so they can't disagree."}],
+sources:[["<input> (react.dev)","https://react.dev/reference/react-dom/components/input"],["<form> (react.dev)","https://react.dev/reference/react-dom/components/form"],["useActionState (react.dev)","https://react.dev/reference/react/useActionState"],["useFormStatus (react.dev)","https://react.dev/reference/react-dom/hooks/useFormStatus"],["FormData (MDN)","https://developer.mozilla.org/en-US/docs/Web/API/FormData"],["Using fetch (MDN)","https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"],["React Hook Form","https://react-hook-form.com/"]]
+};</script>
+<script src="engine.js"></script>
+</body>
+</html>

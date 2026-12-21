@@ -1,0 +1,785 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>React Router Bible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="bible.css">
+<script src="tutor.js"></script><script src="practice.js"></script><script src="lab.js"></script>
+</head>
+<body>
+<div class="shell"><nav class="rail" id="rail" aria-label="Chapters"></nav><main id="main"></main></div>
+<script>window.D={
+code:"ROUTER",short:"React Router",title:"React Router: Routes, Params, Nesting & Navigation",
+tagline:"Routes, useParams, nested routes + Outlet, Link vs NavLink, useNavigate, useSearchParams, protected routes, 404, lazy routes, loaders",
+h1:"The URL is state. <code>&lt;Routes&gt;</code> renders it.",
+intro:"Single-page apps still need real URLs: deep links, the Back button, shareable filters. React Router maps the URL to components. This bible covers the v6/v7 API interviewers ask about: Routes and params, nested layouts with <code>&lt;Outlet&gt;</code>, Link vs NavLink, programmatic navigation, search params, protected routes, 404s, code splitting, and the data APIs (loaders and actions).",
+hooks:["URL → matching route → element","useParams() returns strings","layout + &lt;Outlet&gt;","NavLink = Link + active","&lt;Navigate replace&gt; for redirects","v7: one package, 3 modes"],
+chapters:[
+{type:"story",nav:"Why a router",title:"Why SPAs need a router",sub:"Four panels.",panels:[
+ ["🔗","URLs are part of the UI","Users bookmark <code>/users/2</code>, share <code>/products?category=books</code>, and press Back. Without a router, every screen lives at the same URL."],
+ ["⚡","But no page reloads","A plain <code>&lt;a href&gt;</code> asks the server for a new page and throws away all React state. The router intercepts the click, updates the URL with the History API, and re-renders."],
+ ["🧩","Routes are components","<code>&lt;Route path=\"/users/:id\" element={&lt;User /&gt;} /&gt;</code>. The router picks the best match and renders its element. Nested routes render inside their parent's <code>&lt;Outlet /&gt;</code>."],
+ ["📦","v7: one package, three modes","React Router v7 merged Remix into it. Use it as a plain component library (declarative), with data loaders (data mode), or as a full framework with SSR (framework mode)."]],
+ callout:"<b>Interview one-liner:</b> “React Router keeps the UI in sync with the URL: it intercepts link clicks, pushes history entries, matches the location against a route tree, and renders the matching elements, with nested layouts through Outlet.”"},
+{type:"stepper",nav:"A click, step by step",title:"What happens when you click a &lt;Link&gt;",sub:"Follow a click on “Ervin Howell” from the users list to <code>/users/2</code>.",
+ svg:{w:640,h:330,zones:[[10,6,620,80,"the click"],[10,120,620,90,"matching + rendering"],[10,235,620,88,"when things go wrong"]],
+  nodes:[{id:"click",x:24,y:28,w:170,h:46,t:"click <Link>",s:"to=\"/users/2\""},{id:"prevent",x:235,y:28,w:170,h:46,t:"preventDefault()",s:"no request to server"},{id:"push",x:446,y:28,w:170,h:46,t:"history.pushState",s:"URL → /users/2"},
+   {id:"match",x:446,y:145,w:170,h:46,t:"match route tree",s:"best: users/:id"},{id:"render",x:235,y:145,w:170,h:46,t:"render elements",s:"<Layout> → <Outlet>"},{id:"params",x:24,y:145,w:170,h:46,t:"useParams()",s:"{ id: \"2\" } (a string)"},
+   {id:"reload",x:24,y:260,w:170,h:46,t:"<a href> instead",s:"full reload, state lost"},{id:"nf",x:446,y:260,w:170,h:46,t:"nothing matches",s:"→ path=\"*\" (404)"}],
+  wires:[["click","prevent"],["prevent","push"],["push","match"],["match","render"],["render","params"],["match","nf"],"M24,51 H16 V283 H24"]},
+ steps:[
+ {at:"click",t:"The user clicks a &lt;Link&gt;",d:"<code>&lt;Link to=\"/users/2\"&gt;Ervin Howell&lt;/Link&gt;</code> renders a real <code>&lt;a href=\"/users/2\"&gt;</code>, so right-click → open in new tab and screen readers still work. It also has an onClick handler.",kv:[["URL","/"],["element","&lt;a href=\"/users/2\"&gt;"]]},
+ {at:"prevent",t:"The router cancels the browser's navigation",d:"For a normal left click (no Ctrl/Cmd, no <code>target=\"_blank\"</code>), Link calls <code>event.preventDefault()</code>. The browser never asks the server for a new page, so React state survives.",kv:[["server request","none",1]]},
+ {at:"push",t:"The URL changes via the History API",d:"The router calls <code>history.pushState(…, \"/users/2\")</code>: the address bar updates and a new entry goes on the Back stack. (<code>replace</code> would overwrite the current entry instead.) The router's location state updates and React re-renders.",kv:[["URL","/users/2",1],["history","[/, /users/2]",1]]},
+ {at:"match",t:"Match the location against the route tree",d:"Routes are <b>ranked</b> by specificity, not by order: <code>/users/new</code> beats <code>/users/:id</code> for “/users/new”, and any real path beats <code>*</code>. The match includes the parent route and the child route.",kv:[["matches","/ → users/:id",1],["params","{ id: \"2\" }",1]]},
+ {at:"render",t:"Render the matched elements, nested",d:"The parent route's element (a layout with nav) renders, and wherever it puts <code>&lt;Outlet /&gt;</code>, the child route's element appears. The layout doesn't remount: only the outlet content changes.",kv:[["layout","kept",0],["outlet","&lt;UserDetail /&gt;",1]]},
+ {at:"params",t:"The page reads the URL with hooks",d:"Inside <code>UserDetail</code>, <code>const { id } = useParams()</code> gives <code>\"2\"</code>, a <b>string</b>. Compare with <code>Number(id)</code> or <code>String(u.id)</code>. Fetch with <code>[id]</code> in the effect deps, since the same component stays mounted when you go from /users/2 to /users/3.",kv:[["id","\"2\"",1],["typeof id","string"]]},
+ {at:"reload",bad:true,t:"Bad: a plain &lt;a href&gt; for internal links",d:"The browser does a full request for <code>/users/2</code>: the JS bundle reloads, every bit of React state (form input, cache, auth in memory) is lost. And if the server isn't set up to return index.html for every path, you get the server's 404."},
+ {at:"nf",bad:true,t:"Bad: nothing matches",d:"No route matches <code>/pricing</code>. Without a catch-all, the router renders nothing (and warns in dev). Add <code>&lt;Route path=\"*\" element={&lt;NotFound /&gt;} /&gt;</code> as the last child, or an <code>errorElement</code> in data routers."}]},
+{type:"numbers",nav:"Flash cards",title:"Flash cards",sub:"Tap to flip. The facts you get asked about.",cards:[
+ ["string","always","useParams()","URL params are strings: { id: \"2\" }. users.find(u => u.id === id) fails for numeric ids. Use Number(id).",""],
+ ["\"active\"","default class","NavLink","NavLink adds class=\"active\" and aria-current=\"page\" when its route matches. className can also be a function: ({ isActive }) => …",""],
+ ["end","exact match","NavLink to=\"/\"","Without end, a link to \"/\" is active on every page, because every path starts with \"/\".",""],
+ ["*","catch-all","404 route","&lt;Route path=\"*\"&gt; matches anything no other route matched. Ranking puts it last no matter where you write it.",""],
+ ["replace","no history entry","&lt;Navigate replace&gt;","Redirects without leaving the old URL in the Back stack, so Back doesn't bounce the user into the redirect again.",""],
+ ["-1","go back","navigate(-1)","useNavigate() accepts a number for history steps: -1 is Back, 1 is Forward.",""],
+ ["index","default child","&lt;Route index&gt;","Renders in the parent's Outlet when the URL is exactly the parent's path. It has no path of its own.",""],
+ ["react-router","v7 package","one import","In v7, import everything from \"react-router\". \"react-router-dom\" still works and re-exports it, for easier upgrades.",""],
+ ["404 on refresh","server config","deep links","With BrowserRouter, the server must return index.html for every app path. Otherwise refreshing /users/2 hits the server and 404s. HashRouter avoids it with /#/users/2.",""]]},
+{type:"compare",nav:"Navigation tools",title:"Five ways to change the URL",sub:"★ marks what interviewers poke at.",cols:["&lt;Link&gt;","&lt;NavLink&gt;","useNavigate()","&lt;Navigate /&gt;","&lt;a href&gt;"],rows:[
+ ["What it is",1,"Component (renders &lt;a&gt;)","Link + active state","Hook returning a function","Component that redirects when rendered","Plain HTML"],
+ ["Use it for",1,"Normal in-app links","Menus, tabs, sidebars","After an event: submit, login, delete","Redirects during render (guards, old URLs)","External sites only"],
+ ["Page reload",1,"No","No","No","No","Yes: full request to the server"],
+ ["Active styling",0,"No","class \"active\", aria-current, isActive fn","n/a","n/a","No"],
+ ["Replace instead of push",0,"&lt;Link replace&gt;","&lt;NavLink replace&gt;","navigate(to, { replace: true })","&lt;Navigate replace /&gt;","n/a"],
+ ["Pass state",0,"state={…}","state={…}","navigate(to, { state })","state={…}","No"],
+ ["Gotcha",1,"Relative to the current route if no leading /","Needs end on \"/\"","Don't call it during render","Renders → redirects; use in a component tree","Loses all React state"]]},
+{type:"compare",nav:"Router setups",title:"Three ways to set up the router (v6.4+ / v7)",sub:"Same library, increasing power.",cols:["Declarative","Data router","Framework mode (v7)"],rows:[
+ ["Entry point",1,"&lt;BrowserRouter&gt; + &lt;Routes&gt;/&lt;Route&gt;","createBrowserRouter([...]) + &lt;RouterProvider&gt;","routes.ts + route modules, Vite plugin"],
+ ["Data loading",1,"Your own (useEffect, TanStack Query)","loader per route, useLoaderData()","loader / clientLoader, typed with typegen"],
+ ["Form submissions",0,"onSubmit handlers","action + &lt;Form&gt;, useActionData(), useFetcher()","Same, plus server actions"],
+ ["Pending UI",0,"Your own","useNavigation().state","useNavigation(), streaming"],
+ ["Errors",0,"Your own error boundary","errorElement / ErrorBoundary per route","ErrorBoundary export per route"],
+ ["SSR / code splitting",1,"Manual (React.lazy)","lazy route property","Built in: SSR, SSG, automatic route splitting"],
+ ["Pick it when",0,"Small apps, existing apps, interviews","SPA that wants loaders without a framework","New full-stack app (what Remix used to be)"]]},
+{type:"tree",nav:"Which API?",title:"Which React Router API do I need?",sub:"Answer the questions.",root:{q:"What are you trying to do?",opts:[
+ ["Read something from the URL",{q:"Which part?",opts:[
+  ["A path segment like /users/:id",{a:"useParams()",why:"Returns an object of strings: const { id } = useParams()."}],
+  ["The query string ?category=books",{a:"useSearchParams()",why:"[searchParams, setSearchParams]. searchParams.get(\"category\") returns a string or null."}],
+  ["The whole location (pathname, state, hash)",{a:"useLocation()",why:"Handy for analytics, “redirect back after login” (location.state.from), and modals."}]]}],
+ ["Go somewhere",{q:"When?",opts:[
+  ["When the user clicks a link",{q:"Does the link need an active style?",opts:[["Yes",{a:"&lt;NavLink&gt; (add end on “/”)",why:"Adds class=\"active\" and aria-current=\"page\"."}],["No",{a:"&lt;Link to=…&gt;",why:"Renders an accessible &lt;a&gt; without reloading the page."}]]}],
+  ["After an event (submit, login, delete)",{a:"const navigate = useNavigate(); navigate(\"/done\")",why:"Use { replace: true } after login so Back doesn't return to the login form; navigate(-1) goes back."}],
+  ["Immediately while rendering (guard, old URL)",{a:"&lt;Navigate to=\"/login\" replace /&gt;",why:"Calling navigate() during render is a side effect; Navigate is the declarative version. In data routers, redirect() from a loader is even earlier."}]]}],
+ ["Share UI between pages",{a:"A layout route with &lt;Outlet /&gt;",why:"Parent route renders the nav/sidebar and an Outlet; child routes render inside. Add an index route for the default child."}],
+ ["Load data for a route",{q:"Which setup?",opts:[["Data router / framework mode",{a:"loader + useLoaderData()",why:"Data starts loading in parallel with the route code, before render. No effect waterfalls."}],["&lt;BrowserRouter&gt;",{a:"useParams() + useEffect (or TanStack Query) keyed on the param",why:"Put the param in the deps: the component is reused when only the param changes."}]]}]]}},
+{type:"html",nav:"Patterns",title:"Patterns to know by heart",sub:"Type these from memory in a live-coding round.",body:`
+<h3>1. Declarative routes with a layout, index route and 404</h3>
+<pre>import { BrowserRouter, Routes, Route, NavLink, Outlet } from "react-router-dom"; // v7: "react-router"
+
+function Layout() {
+  return (
+    &lt;&gt;
+      &lt;nav&gt;
+        &lt;NavLink to="/" end&gt;Home&lt;/NavLink&gt;
+        &lt;NavLink to="/users"&gt;Users&lt;/NavLink&gt;
+      &lt;/nav&gt;
+      &lt;main&gt;&lt;Outlet /&gt;&lt;/main&gt;
+    &lt;/&gt;
+  );
+}
+
+export default function App() {
+  return (
+    &lt;BrowserRouter&gt;
+      &lt;Routes&gt;
+        &lt;Route path="/" element={&lt;Layout /&gt;}&gt;
+          &lt;Route index element={&lt;Home /&gt;} /&gt;
+          &lt;Route path="users" element={&lt;Users /&gt;} /&gt;
+          &lt;Route path="users/:id" element={&lt;UserDetail /&gt;} /&gt;
+          &lt;Route path="*" element={&lt;NotFound /&gt;} /&gt;
+        &lt;/Route&gt;
+      &lt;/Routes&gt;
+    &lt;/BrowserRouter&gt;
+  );
+}</pre>
+<h3>2. Params + fetching for that param</h3>
+<pre>function UserDetail() {
+  const { id } = useParams();                 // "2": a string
+  const [user, setUser] = useState(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(\`https://jsonplaceholder.typicode.com/users/\${id}\`, { signal: controller.signal })
+      .then((r) => r.json()).then(setUser).catch(() => {});
+    return () => controller.abort();
+  }, [id]);                                   // same component, new id → refetch
+  ...
+}</pre>
+<h3>3. Protected route</h3>
+<pre>function RequireAuth({ children }) {
+  const { user } = useAuth();
+  const location = useLocation();
+  if (!user) return &lt;Navigate to="/login" replace state={{ from: location }} /&gt;;
+  return children;                            // or &lt;Outlet /&gt; as a layout route
+}
+
+// after login:
+navigate(location.state?.from?.pathname ?? "/dashboard", { replace: true });</pre>
+<h3>4. Search params as state</h3>
+<pre>const [searchParams, setSearchParams] = useSearchParams();
+const category = searchParams.get("category") ?? "all";       // string | null
+setSearchParams({ category: "books" });                         // replaces ALL params
+setSearchParams((prev) => { prev.set("page", "2"); return prev; }); // keep the others</pre>
+<h3>5. Code splitting a route</h3>
+<pre>const Admin = lazy(() => import("./Admin"));
+
+&lt;Route path="admin" element={
+  &lt;Suspense fallback={&lt;p&gt;Loading…&lt;/p&gt;}&gt;&lt;Admin /&gt;&lt;/Suspense&gt;
+} /&gt;</pre>
+<h3>6. Data router: loader, action, error element</h3>
+<pre>const router = createBrowserRouter([
+  {
+    path: "/",
+    element: &lt;Layout /&gt;,
+    errorElement: &lt;ErrorPage /&gt;,
+    children: [
+      { index: true, element: &lt;Home /&gt; },
+      {
+        path: "posts/:id",
+        loader: async ({ params }) => {
+          const res = await fetch(\`https://jsonplaceholder.typicode.com/posts/\${params.id}\`);
+          if (!res.ok) throw new Response("Not found", { status: 404 });
+          return res.json();                  // v7: return plain data (json() is deprecated)
+        },
+        element: &lt;Post /&gt;,                   // inside: const post = useLoaderData();
+      },
+      { path: "admin", lazy: () => import("./admin-route") },
+    ],
+  },
+]);
+
+&lt;RouterProvider router={router} /&gt;           // v7: import from "react-router/dom" (or "react-router")</pre>`},
+{type:"predict",nav:"Predict output",title:"Predict the output",sub:"Say it out loud first, then reveal.",cards:[
+ {t:"params are strings",code:"// URL: /users/2   route: users/:id\nconst users = [{ id: 1 }, { id: 2 }];\nconst { id } = useParams();\nconsole.log(users.find((u) => u.id === id));",out:"undefined",why:"<code>id</code> is the string \"2\"; <code>2 === \"2\"</code> is false. Use <code>Number(id)</code>."},
+ {t:"NavLink to “/”",code:"// URL: /settings\n<NavLink to=\"/\">Home</NavLink>\n<NavLink to=\"/settings\">Settings</NavLink>",out:"Both links get class=\"active\"",why:"“/” matches the start of every path. Add <code>end</code>: <code>&lt;NavLink to=\"/\" end&gt;</code>."},
+ {t:"forgot the Outlet",code:"<Route path=\"/\" element={<Layout />}>\n  <Route path=\"about\" element={<About />} />\n</Route>\n// Layout returns <nav>…</nav> only\n// URL: /about",out:"Only the nav. About never shows.",why:"The child renders where the parent puts <code>&lt;Outlet /&gt;</code>. No Outlet, no child. No error either."},
+ {t:"route order",code:"<Routes>\n  <Route path=\"/users/:id\" element={<User />} />\n  <Route path=\"/users/new\" element={<NewUser />} />\n</Routes>\n// URL: /users/new",out:"<NewUser />",why:"v6+ ranks routes by specificity, not by order. A static segment beats a dynamic one. (v5's &lt;Switch&gt; took the first match.)"},
+ {t:"search params",code:"// URL: /products?page=2\nconst [sp] = useSearchParams();\nconsole.log(sp.get(\"page\") + 1, sp.get(\"sort\"));",out:"21 null",why:"Values are strings (\"2\" + 1 = \"21\") and a missing key is <code>null</code>. Convert: <code>Number(sp.get(\"page\") ?? 1)</code>."},
+ {t:"setSearchParams replaces",code:"// URL: /products?category=books&page=3\nsetSearchParams({ page: \"4\" });\n// new URL?",out:"/products?page=4",why:"An object replaces the whole query string. To keep the others: <code>setSearchParams(prev =&gt; { prev.set(\"page\", \"4\"); return prev; })</code>."},
+ {t:"same component, new param",code:"// on /users/1, click <Link to=\"/users/2\">\nfunction User() {\n  const { id } = useParams();\n  useEffect(() => { console.log(\"fetch\", id); }, []);\n}",out:"fetch 1   (and nothing for 2)",why:"The route element stays mounted; only the param changed. With <code>[]</code> deps the effect never re-runs. Use <code>[id]</code>."},
+ {t:"navigate during render",code:"function Dashboard() {\n  const navigate = useNavigate();\n  if (!user) navigate(\"/login\");\n  return <h1>Dashboard</h1>;\n}",out:"Warning: You should call navigate() in a React.useEffect(), not when your component is first rendered.",why:"Navigation is a side effect. Return <code>&lt;Navigate to=\"/login\" replace /&gt;</code> instead (or redirect in a loader)."}]},
+{type:"deep",nav:"Nano facts",title:"Nano facts",sub:"Grouped details.",groups:[
+ {h:"Routes and matching",items:["<code>&lt;Routes&gt;</code> looks at all its children and renders the <b>best</b> match (v5's <code>&lt;Switch&gt;</code> rendered the first match).","Paths in nested routes are relative: <code>&lt;Route path=\"users\"&gt;</code> under \"/\" matches /users.","Dynamic segments: <code>:id</code>. Optional: <code>:lang?</code>. Splat: <code>files/*</code> → <code>params[\"*\"]</code>.","<code>&lt;Route index&gt;</code> = the default child at the parent's exact path. It can't have children.","A pathless layout route (<code>&lt;Route element={&lt;Layout /&gt;}&gt;</code>) groups children under shared UI without adding a URL segment.","<code>useRoutes([...])</code> is the object-config version of &lt;Routes&gt;.","<code>exact</code> is gone: v6+ matches exactly by default; add <code>/*</code> to match deeper paths."]},
+ {h:"Links and navigation",items:["<code>&lt;Link to=\"settings\"&gt;</code> (no leading slash) is relative to the current route; <code>..</code> goes up one route.","<code>&lt;Link&gt;</code> renders a real &lt;a href&gt;: Ctrl-click, middle-click and open-in-new-tab still work.","<code>useNavigate()</code> replaced v5's <code>useHistory()</code>. <code>navigate(-1)</code> = back.","<code>navigate(to, { replace: true, state: { from } })</code>: replace the history entry and pass invisible state (read with <code>useLocation().state</code>).","<code>&lt;Navigate&gt;</code> replaced v5's <code>&lt;Redirect&gt;</code>.","NavLink's <code>className</code>, <code>style</code> and children can be functions of <code>{ isActive, isPending }</code>."]},
+ {h:"Reading the URL",items:["<code>useParams()</code>: path params, always strings (or undefined).","<code>useSearchParams()</code>: a <code>URLSearchParams</code> + setter. <code>get</code> returns string | null; <code>getAll</code> for repeated keys.","Search params are great state for filters, sort and page: shareable, bookmarkable, survive refresh.","<code>useLocation()</code>: { pathname, search, hash, state, key }.","<code>useMatch(\"/users/:id\")</code> tells you if a pattern matches the current URL."]},
+ {h:"Guards, errors and 404s",items:["Protected route: a wrapper (or layout route) that returns <code>&lt;Navigate to=\"/login\" replace state={{ from: location }} /&gt;</code> when logged out.","After login, send the user back to <code>location.state?.from?.pathname</code>.","Client-side guards are UX, not security: the API must check auth too.","404: <code>&lt;Route path=\"*\"&gt;</code>. In data routers, <code>errorElement</code> also catches thrown loader errors and unmatched routes; read it with <code>useRouteError()</code>.","Data routers can guard earlier: <code>loader: () =&gt; { if (!user) throw redirect(\"/login\"); }</code>."]},
+ {h:"Performance and hosting",items:["Code split routes with <code>React.lazy</code> + <code>&lt;Suspense&gt;</code>, or the data router's <code>lazy</code> route property (loads the route module in parallel with its loader).","BrowserRouter needs the server to serve index.html for all app paths (Netlify _redirects, Vercel rewrites, nginx <code>try_files</code>).","<code>HashRouter</code> puts the path after # (no server config) but URLs are uglier and it's not SEO-friendly.","<code>MemoryRouter</code> keeps history in memory: tests, Storybook, React Native-like embeds.","Data routers add <code>&lt;ScrollRestoration /&gt;</code>; with BrowserRouter you handle scroll yourself."]},
+ {h:"v7 and the data APIs",items:["v7 (Nov 2024) merged Remix: install <code>react-router</code>; <code>react-router-dom</code> re-exports it.","Three modes: declarative (&lt;BrowserRouter&gt;), data (<code>createBrowserRouter</code> + <code>&lt;RouterProvider&gt;</code>), framework (Vite plugin, <code>routes.ts</code>, route modules, SSR).","<code>loader</code> runs before the route renders; read it with <code>useLoaderData()</code>. In v7 return plain objects; <code>json()</code> and <code>defer()</code> are deprecated.","<code>action</code> handles <code>&lt;Form method=\"post\"&gt;</code> submissions; after an action, loaders revalidate automatically.","<code>useNavigation().state</code> is \"idle\" | \"loading\" | \"submitting\": global pending UI.","<code>useFetcher()</code> calls loaders/actions without navigating (likes, inline edits).","v6 “future flags” (v7_startTransition, v7_relativeSplatPath…) opt into v7 behavior early; enable them before upgrading."]}]},
+{type:"traps",nav:"Trap cards",title:"Trap cards",sub:"True or false?",cards:[
+ ["Routes","In v6+, the order of &lt;Route&gt;s decides which one wins.","<b>False.</b> Routes are ranked by specificity. /users/new beats /users/:id wherever you write them."],
+ ["Params","useParams() returns numbers for numeric segments.","<b>False.</b> Always strings. Convert with Number(id)."],
+ ["Links","&lt;a href=\"/about\"&gt; works the same as &lt;Link to=\"/about\"&gt;.","<b>False.</b> The &lt;a&gt; reloads the whole page and loses React state. Use it only for external URLs."],
+ ["NavLink","&lt;NavLink to=\"/\"&gt; is only active on the home page.","<b>False.</b> It's active on every page unless you add end."],
+ ["Nesting","A nested route renders automatically below its parent.","<b>False.</b> It renders where the parent element puts &lt;Outlet /&gt;. No Outlet, nothing shows."],
+ ["Navigate","It's fine to call navigate() directly in the component body.","<b>False.</b> That's a side effect during render. Use &lt;Navigate /&gt;, an effect, or an event handler."],
+ ["Security","A ProtectedRoute keeps private data safe.","<b>False.</b> It only hides UI. Anyone can call your API, so the server must check auth."],
+ ["Hosting","BrowserRouter deep links work on any static host out of the box.","<b>False.</b> Refreshing /users/2 asks the server for that path. Configure a fallback to index.html (or use HashRouter)."]]},
+{type:"triggers",nav:"Interview triggers",title:"Interview triggers",sub:"Interviewer says → you say.",items:[
+ ["“Add routing to this app”","BrowserRouter at the root, Routes with a Route per page, Link for navigation"],
+ ["“Show a user's page at /users/:id”","Route path=\"users/:id\", useParams in the page, Number(id), fetch with [id] in the deps"],
+ ["“The nav should stay while pages change”","Layout route that renders the nav and an &lt;Outlet /&gt;; pages are child routes"],
+ ["“Highlight the current menu item”","NavLink (class \"active\" / isActive function), end on the root link"],
+ ["“Redirect to the dashboard after login”","useNavigate in the handler: navigate(from ?? \"/dashboard\", { replace: true })"],
+ ["“Only logged-in users can see /dashboard”","RequireAuth wrapper returning &lt;Navigate to=\"/login\" replace state={{ from }} /&gt;; the API checks auth too"],
+ ["“Unknown URLs should show a 404 page”","&lt;Route path=\"*\" element={&lt;NotFound /&gt;} /&gt; (or errorElement in a data router)"],
+ ["“Keep filters in the URL so they can be shared”","useSearchParams: read with get(), update with setSearchParams"],
+ ["“The bundle is huge”","Route-level code splitting: React.lazy + Suspense, or the route's lazy property"],
+ ["“What changed from v5 / in v7?”","v6: Switch→Routes, component→element, useHistory→useNavigate, ranked matching, nested routes. v7: one react-router package, data + framework modes (Remix merged)"]]},
+{type:"lab",nav:"Code lab",title:"Code lab: routing for real",sub:"Write real code, run it, and let the tests grade you. The sandbox has no address bar, so BrowserRouter runs as a MemoryRouter and the tests navigate by clicking your links.",challenges:[
+ {id:"pages",libs:["router"],title:"Three pages with Routes",level:"Warm-up",brief:"<p>The nav already has three <code>&lt;Link&gt;</code>s. Add <code>&lt;Routes&gt;</code> so the page shows exactly one heading:</p><ul><li><code>/</code> → <code>&lt;h1&gt;Home&lt;/h1&gt;</code></li><li><code>/about</code> → <code>&lt;h1&gt;About&lt;/h1&gt;</code></li><li><code>/contact</code> → <code>&lt;h1&gt;Contact&lt;/h1&gt;</code></li></ul>",
+  starter:`import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
+
+function Home() {
+  return <h1>Home</h1>;
+}
+function About() {
+  return <h1>About</h1>;
+}
+function Contact() {
+  return <h1>Contact</h1>;
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <nav>
+        <Link to="/">Home</Link> | <Link to="/about">About</Link> | <Link to="/contact">Contact</Link>
+      </nav>
+      {/* TODO: replace this with <Routes> and one <Route> per page */}
+      <Home />
+    </BrowserRouter>
+  );
+}
+`,
+  solution:`import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
+
+function Home() {
+  return <h1>Home</h1>;
+}
+function About() {
+  return <h1>About</h1>;
+}
+function Contact() {
+  return <h1>Contact</h1>;
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <nav>
+        <Link to="/">Home</Link> | <Link to="/about">About</Link> | <Link to="/contact">Contact</Link>
+      </nav>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/contact" element={<Contact />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+`,
+  explain:"<code>element</code> takes a JSX element (<code>&lt;About /&gt;</code>), not a component reference; that was v5's <code>component={About}</code>. The nav sits outside <code>&lt;Routes&gt;</code>, so it shows on every page.",
+  hints:["Wrap the routes in <code>&lt;Routes&gt;…&lt;/Routes&gt;</code> where the <code>&lt;Home /&gt;</code> is now.","One per page: <code>&lt;Route path=\"/about\" element={&lt;About /&gt;} /&gt;</code>.","Don't forget <code>&lt;Route path=\"/\" element={&lt;Home /&gt;} /&gt;</code>, and remove the stray <code>&lt;Home /&gt;</code>."],
+  tests:[
+   {n:"Starts on Home: the only <h1> is “Home”",f:async t=>{t.eq(t.$$("h1").map(h=>h.textContent.trim()),["Home"],"Headings:");}},
+   {n:"Clicking About shows only <h1>About</h1>",f:async t=>{await t.click(t.button(/^about$/));await t.waitFor(()=>t.$$("h1").length===1&&t.$("h1").textContent.trim()==="About",2000).catch(()=>{throw new Error("Headings after clicking About: "+JSON.stringify(t.$$("h1").map(h=>h.textContent)));});}},
+   {n:"Clicking Contact shows only <h1>Contact</h1>",f:async t=>{await t.click(t.button(/^contact$/));await t.waitFor(()=>t.$$("h1").length===1&&t.$("h1").textContent.trim()==="Contact",2000).catch(()=>{throw new Error("Headings after clicking Contact: "+JSON.stringify(t.$$("h1").map(h=>h.textContent)));});}},
+   {n:"Home brings you back after visiting About",f:async t=>{await t.click(t.button(/^about$/));await t.waitFor(()=>t.$$("h1").some(h=>/About/.test(h.textContent)),2000).catch(()=>{throw new Error("About never showed.");});await t.click(t.button(/^home$/));await t.waitFor(()=>t.$$("h1").length===1&&t.$("h1").textContent.trim()==="Home",2000).catch(()=>{throw new Error("Headings after clicking Home: "+JSON.stringify(t.$$("h1").map(h=>h.textContent)));});}}]},
+ {id:"params",libs:["router"],title:"Users list → /users/:id",level:"Core",brief:"<p>The list links to <code>/users/1</code>, <code>/users/2</code>, <code>/users/3</code>, and there's a deliberately broken link to <code>/users/99</code>. Finish <code>UserDetail</code>:</p><ul><li>Read <code>id</code> with <code>useParams()</code> and find that user. Careful: params are <b>strings</b>, the ids are numbers.</li><li>Show the name in an <code>&lt;h2&gt;</code> and the email in a <code>&lt;p&gt;</code>.</li><li>Unknown id → a message containing <code>User not found</code>.</li></ul>",
+  starter:`import { BrowserRouter, Routes, Route, Link, useParams } from "react-router-dom";
+
+const users = [
+  { id: 1, name: "Leanne Graham", email: "Sincere@april.biz" },
+  { id: 2, name: "Ervin Howell", email: "Shanna@melissa.tv" },
+  { id: 3, name: "Clementine Bauch", email: "Nathan@yesenia.net" },
+];
+
+function UserList() {
+  return (
+    <div>
+      <h1>Users</h1>
+      <ul>
+        {users.map((u) => (
+          <li key={u.id}>
+            <Link to={\`/users/\${u.id}\`}>{u.name}</Link>
+          </li>
+        ))}
+      </ul>
+      <p><Link to="/users/99">Missing user</Link></p>
+    </div>
+  );
+}
+
+function UserDetail() {
+  // TODO: read the id from the URL and find the matching user
+  const user = users[0];
+
+  // TODO: if there's no such user, show "User not found"
+  return (
+    <div>
+      <h2>{user.name}</h2>
+      <p>{user.email}</p>
+      <Link to="/">Back</Link>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<UserList />} />
+        <Route path="/users/:id" element={<UserDetail />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+`,
+  solution:`import { BrowserRouter, Routes, Route, Link, useParams } from "react-router-dom";
+
+const users = [
+  { id: 1, name: "Leanne Graham", email: "Sincere@april.biz" },
+  { id: 2, name: "Ervin Howell", email: "Shanna@melissa.tv" },
+  { id: 3, name: "Clementine Bauch", email: "Nathan@yesenia.net" },
+];
+
+function UserList() {
+  return (
+    <div>
+      <h1>Users</h1>
+      <ul>
+        {users.map((u) => (
+          <li key={u.id}>
+            <Link to={\`/users/\${u.id}\`}>{u.name}</Link>
+          </li>
+        ))}
+      </ul>
+      <p><Link to="/users/99">Missing user</Link></p>
+    </div>
+  );
+}
+
+function UserDetail() {
+  const { id } = useParams(); // "2": always a string
+  const user = users.find((u) => u.id === Number(id));
+
+  if (!user) {
+    return (
+      <div>
+        <p>User not found.</p>
+        <Link to="/">Back</Link>
+      </div>
+    );
+  }
+  return (
+    <div>
+      <h2>{user.name}</h2>
+      <p>{user.email}</p>
+      <Link to="/">Back</Link>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<UserList />} />
+        <Route path="/users/:id" element={<UserDetail />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+`,
+  explain:"<code>u.id === id</code> would compare <code>2 === \"2\"</code> and find nothing. With a real API you'd fetch <code>/users/${id}</code> in an effect with <code>[id]</code> in the deps, because going from /users/2 to /users/3 keeps the same component mounted.",
+  hints:["<code>const { id } = useParams();</code>","<code>users.find(u =&gt; u.id === Number(id))</code>: the param is a string.","<code>if (!user) return &lt;p&gt;User not found.&lt;/p&gt;;</code> before the main return."],
+  tests:[
+   {n:"The list links to /users/1, /users/2 and /users/3",f:async t=>{t.eq(t.$$("li a").map(a=>a.getAttribute("href")),["/users/1","/users/2","/users/3"],"Link hrefs:");}},
+   {n:"Clicking “Ervin Howell” shows <h2>Ervin Howell</h2>",f:async t=>{await t.click(t.button(/^ervin howell$/));await t.waitFor(()=>t.$("h2"),2000).catch(()=>{throw new Error("No <h2> after clicking the link.");});t.eq(t.$("h2").textContent.trim(),"Ervin Howell","<h2>:");}},
+   {n:"The detail page shows that user's email",f:async t=>{await t.click(t.button(/^clementine bauch$/));await t.waitFor(()=>t.$("h2"),2000).catch(()=>{throw new Error("No <h2> after clicking the link.");});t.eq(t.$("h2").textContent.trim(),"Clementine Bauch","<h2>:");t.assert(/Nathan@yesenia\.net/.test(t.text()),"Show the email Nathan@yesenia.net.");}},
+   {n:"/users/99 shows “User not found” (no crash)",f:async t=>{await t.click(t.button(/^missing user$/));await t.waitFor(()=>/user not found/i.test(t.text()),2000).catch(()=>{throw new Error("Page shows: \""+t.text().slice(0,100)+"\"");});}},
+   {n:"Back returns to the list",f:async t=>{await t.click(t.button(/^ervin howell$/));await t.waitFor(()=>!t.$("li"),2000);await t.click(t.button(/^back$/));await t.waitFor(()=>t.$$("li a").length===3,2000).catch(()=>{throw new Error("The list didn't come back.");});}}]},
+ {id:"nested",libs:["router"],title:"Layout, Outlet, index route, NavLink",level:"Core",brief:"<p>Build a dashboard shell. The <code>Layout</code> (nav + <code>&lt;main&gt;</code> + footer) must stay on every page, and the page content must render <b>inside <code>&lt;main&gt;</code></b>.</p><ul><li>Nest <code>profile</code> and <code>settings</code> under the <code>/</code> layout route, and make <code>Dashboard</code> its <b>index</b> route.</li><li>Render the child with <code>&lt;Outlet /&gt;</code> inside <code>&lt;main&gt;</code>.</li><li>Use <code>&lt;NavLink&gt;</code> so the current page's link has class <code>active</code>, and <b>only</b> that link.</li></ul>",
+  starter:`import { BrowserRouter, Routes, Route, Link, NavLink, Outlet } from "react-router-dom";
+
+function Layout() {
+  return (
+    <div>
+      <nav>
+        {/* TODO: NavLinks, so the current page gets class "active" */}
+        <Link to="/">Dashboard</Link> | <Link to="/profile">Profile</Link> | <Link to="/settings">Settings</Link>
+      </nav>
+      <main>{/* TODO: the child route renders here */}</main>
+      <footer>© Acme Inc.</footer>
+    </div>
+  );
+}
+
+function Dashboard() {
+  return <h1>Dashboard</h1>;
+}
+function Profile() {
+  return <h1>Profile</h1>;
+}
+function Settings() {
+  return <h1>Settings</h1>;
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        {/* TODO: nest these under the layout route; Dashboard is the index route */}
+        <Route path="/" element={<Layout />} />
+        <Route path="/profile" element={<Profile />} />
+        <Route path="/settings" element={<Settings />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+`,
+  solution:`import { BrowserRouter, Routes, Route, NavLink, Outlet } from "react-router-dom";
+
+function Layout() {
+  return (
+    <div>
+      <nav>
+        <NavLink to="/" end>Dashboard</NavLink> | <NavLink to="/profile">Profile</NavLink> |{" "}
+        <NavLink to="/settings">Settings</NavLink>
+      </nav>
+      <main>
+        <Outlet />
+      </main>
+      <footer>© Acme Inc.</footer>
+    </div>
+  );
+}
+
+function Dashboard() {
+  return <h1>Dashboard</h1>;
+}
+function Profile() {
+  return <h1>Profile</h1>;
+}
+function Settings() {
+  return <h1>Settings</h1>;
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Layout />}>
+          <Route index element={<Dashboard />} />
+          <Route path="profile" element={<Profile />} />
+          <Route path="settings" element={<Settings />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  );
+}
+`,
+  explain:"The layout route matches every URL under <code>/</code>, so it never unmounts while you move between children: only the Outlet's content changes. <code>end</code> on the <code>/</code> link stops it from being “active” on /profile and /settings, because every path starts with /.",
+  hints:["Put the child routes <b>inside</b> the layout route: <code>&lt;Route path=\"/\" element={&lt;Layout /&gt;}&gt; … &lt;/Route&gt;</code>. Child paths are relative: <code>path=\"profile\"</code>.","<code>&lt;Route index element={&lt;Dashboard /&gt;} /&gt;</code> and <code>&lt;main&gt;&lt;Outlet /&gt;&lt;/main&gt;</code> in the layout.","Swap <code>Link</code> for <code>NavLink</code>. If Dashboard stays active everywhere, add <code>end</code> to it."],
+  tests:[
+   {n:"At /, the layout shows <h1>Dashboard</h1> inside <main>",f:async t=>{const h=t.$("main h1");t.assert(h,"No <h1> inside <main>. Does the layout render an <Outlet />, and is Dashboard the index route?");t.eq(h.textContent.trim(),"Dashboard","main h1:");}},
+   {n:"Profile renders inside <main>, and the nav + footer stay",f:async t=>{await t.click(t.button(/^profile$/));await t.waitFor(()=>t.$("main h1")&&t.$("main h1").textContent.trim()==="Profile",2000).catch(()=>{throw new Error("Expected <main><h1>Profile</h1></main>. Page: \""+t.text().slice(0,100)+"\"");});t.assert(t.$("nav")&&t.$("footer"),"The nav and footer should still be there.");}},
+   {n:"Settings renders inside <main>, and the nav + footer stay",f:async t=>{await t.click(t.button(/^settings$/));await t.waitFor(()=>t.$("main h1")&&t.$("main h1").textContent.trim()==="Settings",2000).catch(()=>{throw new Error("Expected <main><h1>Settings</h1></main>. Page: \""+t.text().slice(0,100)+"\"");});t.assert(t.$("nav")&&t.$("footer"),"The nav and footer should still be there.");}},
+   {n:"At /, only the Dashboard link has class “active”",f:async t=>{t.eq(t.$$("nav a.active").map(a=>a.textContent.trim()),["Dashboard"],"Active links:");}},
+   {n:"On /settings, only the Settings link is active",f:async t=>{await t.click(t.button(/^settings$/));await t.sleep(80);t.eq(t.$$("nav a.active").map(a=>a.textContent.trim()),["Settings"],"Active links:");}}]},
+ {id:"notfound",libs:["router"],title:"404 page and a redirect",level:"Core",brief:"<p>Two classic additions:</p><ul><li>A <b>catch-all</b> route: any unknown URL (try the “Pricing” link) shows the <code>NotFound</code> component (it says <code>Page not found</code> and has a <code>Go home</code> link).</li><li>The old URL <code>/old-about</code> must <b>redirect</b> to <code>/about</code> with <code>&lt;Navigate replace /&gt;</code>.</li></ul>",
+  starter:`import { BrowserRouter, Routes, Route, Link, Navigate } from "react-router-dom";
+
+function NotFound() {
+  return (
+    <div>
+      <h1>404</h1>
+      <p>Page not found</p>
+      <Link to="/">Go home</Link>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <nav>
+        <Link to="/">Home</Link> | <Link to="/about">About</Link> |{" "}
+        <Link to="/old-about">Old about page</Link> | <Link to="/pricing">Pricing</Link>
+      </nav>
+      <Routes>
+        <Route path="/" element={<h1>Home</h1>} />
+        <Route path="/about" element={<h1>About</h1>} />
+        {/* TODO: /old-about → redirect to /about */}
+        {/* TODO: anything else → <NotFound /> */}
+      </Routes>
+    </BrowserRouter>
+  );
+}
+`,
+  solution:`import { BrowserRouter, Routes, Route, Link, Navigate } from "react-router-dom";
+
+function NotFound() {
+  return (
+    <div>
+      <h1>404</h1>
+      <p>Page not found</p>
+      <Link to="/">Go home</Link>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <nav>
+        <Link to="/">Home</Link> | <Link to="/about">About</Link> |{" "}
+        <Link to="/old-about">Old about page</Link> | <Link to="/pricing">Pricing</Link>
+      </nav>
+      <Routes>
+        <Route path="/" element={<h1>Home</h1>} />
+        <Route path="/about" element={<h1>About</h1>} />
+        <Route path="/old-about" element={<Navigate to="/about" replace />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+`,
+  explain:"<code>path=\"*\"</code> has the lowest rank, so it only wins when nothing else matches; you could write it first and it would still work. <code>replace</code> on the redirect keeps <code>/old-about</code> out of the history, so Back doesn't bounce the user straight into the redirect again.",
+  hints:["Catch-all: <code>&lt;Route path=\"*\" element={&lt;NotFound /&gt;} /&gt;</code>.","Redirect: <code>&lt;Route path=\"/old-about\" element={&lt;Navigate to=\"/about\" replace /&gt;} /&gt;</code>.","Both go inside <code>&lt;Routes&gt;</code>."],
+  tests:[
+   {n:"Home and About still work",f:async t=>{await t.click(t.button(/^about$/));await t.waitFor(()=>t.$("h1")&&t.$("h1").textContent.trim()==="About",2000).catch(()=>{throw new Error("About didn't show.");});await t.click(t.button(/^home$/));await t.waitFor(()=>t.$("h1")&&t.$("h1").textContent.trim()==="Home",2000).catch(()=>{throw new Error("Home didn't show.");});}},
+   {n:"An unknown URL (/pricing) shows “Page not found”",f:async t=>{await t.click(t.button(/^pricing$/));await t.waitFor(()=>/page not found/i.test(t.text()),2000).catch(()=>{throw new Error("Nothing says “Page not found” on /pricing. Page: \""+t.text().slice(0,100)+"\"");});}},
+   {n:"The 404 page's “Go home” link works",f:async t=>{await t.click(t.button(/^pricing$/));await t.waitFor(()=>t.button(/^go home$/),2000).catch(()=>{throw new Error("No “Go home” link on the 404 page.");});await t.click(t.button(/^go home$/));await t.waitFor(()=>t.$("h1")&&t.$("h1").textContent.trim()==="Home"&&!/page not found/i.test(t.text()),2000).catch(()=>{throw new Error("“Go home” didn't lead to Home.");});}},
+   {n:"/old-about redirects to About",f:async t=>{await t.click(t.button(/^old about page$/));await t.waitFor(()=>t.$("h1")&&t.$("h1").textContent.trim()==="About",2000).catch(()=>{throw new Error("After clicking “Old about page”, the page shows: \""+t.text().slice(0,100)+"\"");});t.assert(!/page not found/i.test(t.text()),"The redirect shouldn't show the 404 page.");}}]},
+ {id:"protected",libs:["router"],title:"Protected route + login redirect",level:"Interview classic",brief:"<p><code>/dashboard</code> is for logged-in users only.</p><ul><li>Finish <code>RequireAuth</code>: when there's no user, redirect to <code>/login</code> with <code>&lt;Navigate replace /&gt;</code> (bonus: pass <code>state={{ from: location }}</code>).</li><li>In <code>Login</code>, the <b>Log in</b> button must set the user <b>and</b> navigate to the dashboard (or back to <code>from</code>) with <code>useNavigate</code>.</li><li><b>Log out</b> (already wired) must lock the dashboard again.</li></ul>",
+  starter:`import { useState } from "react";
+import { BrowserRouter, Routes, Route, Link, Navigate, useNavigate, useLocation } from "react-router-dom";
+
+function RequireAuth({ user, children }) {
+  // TODO: no user? redirect to /login (replace) instead of rendering children
+  return children;
+}
+
+function Login({ onLogin }) {
+  // TODO: after logging in, navigate to the dashboard
+  function handleLogin() {
+    onLogin({ name: "Ada" });
+  }
+  return (
+    <div>
+      <h1>Login</h1>
+      <button onClick={handleLogin}>Log in</button>
+    </div>
+  );
+}
+
+function Dashboard() {
+  return (
+    <div>
+      <h1>Dashboard</h1>
+      <p>Secret numbers: 42</p>
+    </div>
+  );
+}
+
+export default function App() {
+  const [user, setUser] = useState(null);
+  return (
+    <BrowserRouter>
+      <nav>
+        <Link to="/">Home</Link> | <Link to="/dashboard">Dashboard</Link> |{" "}
+        {user ? <button onClick={() => setUser(null)}>Log out</button> : <Link to="/login">Login</Link>}
+      </nav>
+      <Routes>
+        <Route path="/" element={<h1>Home</h1>} />
+        <Route path="/login" element={<Login onLogin={setUser} />} />
+        <Route
+          path="/dashboard"
+          element={
+            <RequireAuth user={user}>
+              <Dashboard />
+            </RequireAuth>
+          }
+        />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+`,
+  solution:`import { useState } from "react";
+import { BrowserRouter, Routes, Route, Link, Navigate, useNavigate, useLocation } from "react-router-dom";
+
+function RequireAuth({ user, children }) {
+  const location = useLocation();
+  if (!user) {
+    // replace: Back won't return to the page that bounced us
+    return <Navigate to="/login" replace state={{ from: location }} />;
+  }
+  return children;
+}
+
+function Login({ onLogin }) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const from = location.state?.from?.pathname || "/dashboard";
+
+  function handleLogin() {
+    onLogin({ name: "Ada" });
+    navigate(from, { replace: true });
+  }
+  return (
+    <div>
+      <h1>Login</h1>
+      <button onClick={handleLogin}>Log in</button>
+    </div>
+  );
+}
+
+function Dashboard() {
+  return (
+    <div>
+      <h1>Dashboard</h1>
+      <p>Secret numbers: 42</p>
+    </div>
+  );
+}
+
+export default function App() {
+  const [user, setUser] = useState(null);
+  return (
+    <BrowserRouter>
+      <nav>
+        <Link to="/">Home</Link> | <Link to="/dashboard">Dashboard</Link> |{" "}
+        {user ? <button onClick={() => setUser(null)}>Log out</button> : <Link to="/login">Login</Link>}
+      </nav>
+      <Routes>
+        <Route path="/" element={<h1>Home</h1>} />
+        <Route path="/login" element={<Login onLogin={setUser} />} />
+        <Route
+          path="/dashboard"
+          element={
+            <RequireAuth user={user}>
+              <Dashboard />
+            </RequireAuth>
+          }
+        />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+`,
+  explain:"<code>&lt;Navigate&gt;</code> redirects during render (the declarative way); <code>useNavigate</code> redirects after an event (the login click). In a real app the user lives in an auth context, and RequireAuth is often a layout route that returns <code>&lt;Outlet /&gt;</code> so one guard covers many pages. Remember: this only hides UI; the API must reject unauthenticated requests.",
+  hints:["In RequireAuth: <code>if (!user) return &lt;Navigate to=\"/login\" replace /&gt;;</code>","In Login: <code>const navigate = useNavigate();</code> then <code>navigate(\"/dashboard\", { replace: true })</code> after <code>onLogin(…)</code>.","Bonus: pass <code>state={{ from: location }}</code> in the redirect and read <code>location.state?.from?.pathname</code> in Login."],
+  tests:[
+   {n:"Logged out: the Dashboard link redirects to <h1>Login</h1>",f:async t=>{await t.click(t.button(/^dashboard$/));await t.waitFor(()=>t.$("h1")&&t.$("h1").textContent.trim()==="Login",2000).catch(()=>{throw new Error("Expected the login page, but the page shows: \""+t.text().slice(0,100)+"\"");});t.assert(!/Secret numbers/.test(t.text()),"The secret dashboard content must not render.");}},
+   {n:"Clicking “Log in” on that page takes you to the Dashboard",f:async t=>{await t.click(t.button(/^dashboard$/));await t.waitFor(()=>t.button(/^log in$/),2000).catch(()=>{throw new Error("No “Log in” button: the Dashboard link should have redirected to /login.");});await t.click(t.button(/^log in$/));await t.waitFor(()=>t.$("h1")&&t.$("h1").textContent.trim()==="Dashboard",2000).catch(()=>{throw new Error("After logging in, the page shows: \""+t.text().slice(0,100)+"\". Navigate to the dashboard after onLogin.");});}},
+   {n:"Logged in: the Dashboard link opens it directly",f:async t=>{await t.click(t.button(/^login$/));await t.click(t.button(/^log in$/));await t.waitFor(()=>t.button(/^log out$/),2000).catch(()=>{throw new Error("Logging in didn't work (no Log out button).");});await t.click(t.button(/^home$/));await t.waitFor(()=>t.$("h1")&&t.$("h1").textContent.trim()==="Home",2000);await t.click(t.button(/^dashboard$/));await t.waitFor(()=>t.$("h1")&&t.$("h1").textContent.trim()==="Dashboard",2000).catch(()=>{throw new Error("Logged in, but Dashboard shows: \""+t.text().slice(0,100)+"\"");});}},
+   {n:"“Log out” locks the dashboard again",f:async t=>{await t.click(t.button(/^login$/));await t.click(t.button(/^log in$/));await t.waitFor(()=>t.button(/^log out$/),2000).catch(()=>{throw new Error("Logging in didn't work (no Log out button).");});await t.click(t.button(/^log out$/));await t.click(t.button(/^dashboard$/));await t.waitFor(()=>t.$("h1")&&t.$("h1").textContent.trim()==="Login",2000).catch(()=>{throw new Error("After logging out, Dashboard should redirect to Login. Page: \""+t.text().slice(0,100)+"\"");});}}]},
+ {id:"search",libs:["router"],title:"Filters in the URL (useSearchParams)",level:"Real world",brief:"<p>The category filter works, but it lives in <code>useState</code>, so the shareable link “Only games” (<code>/?category=games</code>) does nothing. Move the filter into the URL:</p><ul><li>Read the category with <code>useSearchParams()</code> (missing → <code>\"all\"</code>).</li><li>Changing <code>&lt;select id=\"category\"&gt;</code> calls <code>setSearchParams</code> (<code>\"all\"</code> removes the param).</li><li>The select shows whatever the URL says.</li></ul>",
+  starter:`import { useState } from "react";
+import { BrowserRouter, Routes, Route, Link, useSearchParams } from "react-router-dom";
+
+const products = [
+  { id: 1, name: "Clean Code", category: "books" },
+  { id: 2, name: "Zelda", category: "games" },
+  { id: 3, name: "Abbey Road", category: "music" },
+  { id: 4, name: "Refactoring", category: "books" },
+  { id: 5, name: "Tetris", category: "games" },
+  { id: 6, name: "Kind of Blue", category: "music" },
+];
+
+function Products() {
+  // TODO: read and write the category through the URL instead of useState
+  const [category, setCategory] = useState("all");
+  const visible = category === "all" ? products : products.filter((p) => p.category === category);
+
+  return (
+    <div>
+      <select id="category" value={category} onChange={(e) => setCategory(e.target.value)}>
+        <option value="all">All</option>
+        <option value="books">Books</option>
+        <option value="games">Games</option>
+        <option value="music">Music</option>
+      </select>
+      <ul>
+        {visible.map((p) => (
+          <li key={p.id}>{p.name}</li>
+        ))}
+      </ul>
+      <p>
+        Shared link: <Link to="/?category=games">Only games</Link>
+      </p>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Products />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+`,
+  solution:`import { BrowserRouter, Routes, Route, Link, useSearchParams } from "react-router-dom";
+
+const products = [
+  { id: 1, name: "Clean Code", category: "books" },
+  { id: 2, name: "Zelda", category: "games" },
+  { id: 3, name: "Abbey Road", category: "music" },
+  { id: 4, name: "Refactoring", category: "books" },
+  { id: 5, name: "Tetris", category: "games" },
+  { id: 6, name: "Kind of Blue", category: "music" },
+];
+
+function Products() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const category = searchParams.get("category") || "all"; // string | null
+  const visible = category === "all" ? products : products.filter((p) => p.category === category);
+
+  function handleChange(e) {
+    const value = e.target.value;
+    setSearchParams(value === "all" ? {} : { category: value });
+  }
+
+  return (
+    <div>
+      <select id="category" value={category} onChange={handleChange}>
+        <option value="all">All</option>
+        <option value="books">Books</option>
+        <option value="games">Games</option>
+        <option value="music">Music</option>
+      </select>
+      <ul>
+        {visible.map((p) => (
+          <li key={p.id}>{p.name}</li>
+        ))}
+      </ul>
+      <p>
+        Shared link: <Link to="/?category=games">Only games</Link>
+      </p>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Products />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+`,
+  explain:"The URL is now the single source of truth: the select, the list and any link agree, and refresh / Back / sharing all work. Passing an object to <code>setSearchParams</code> replaces every param; with several filters, update one with <code>setSearchParams(prev =&gt; { prev.set(\"category\", v); return prev; })</code>.",
+  hints:["<code>const [searchParams, setSearchParams] = useSearchParams();</code>","<code>const category = searchParams.get(\"category\") || \"all\";</code> replaces the useState.","In onChange: <code>setSearchParams(value === \"all\" ? {} : { category: value })</code>."],
+  tests:[
+   {n:"Shows all 6 products at first",f:async t=>{t.eq(t.$$("li").length,6,"Products:");}},
+   {n:"Choosing “books” shows only Clean Code and Refactoring",f:async t=>{await t.type("#category","books");await t.waitFor(()=>t.$$("li").length===2,2000).catch(()=>{});t.eq(t.$$("li").map(l=>l.textContent.trim()),["Clean Code","Refactoring"]);}},
+   {n:"The “Only games” link (/?category=games) shows only games",f:async t=>{await t.click(t.button(/^only games$/));await t.waitFor(()=>t.$$("li").length===2,2000).catch(()=>{});t.eq(t.$$("li").map(l=>l.textContent.trim()),["Zelda","Tetris"],"After the link, products:");}},
+   {n:"The select shows the category from the URL",f:async t=>{await t.click(t.button(/^only games$/));await t.sleep(80);t.eq(t.$("#category").value,"games","Select value after following the link:");}},
+   {n:"Choosing “All” shows everything again",f:async t=>{await t.type("#category","music");await t.waitFor(()=>t.$$("li").length===2,2000).catch(()=>{});await t.type("#category","all");await t.waitFor(()=>t.$$("li").length===6,2000).catch(()=>{throw new Error("Expected 6 products after choosing All, found "+t.$$("li").length+".");});}}]}
+]}
+],
+quiz:[
+ {q:"What does useParams() return for /users/42 with the route users/:id?",o:["{ id: \"42\" }","{ id: 42 }","\"42\"","[\"42\"]"],a:0,e:"An object of strings. Convert with Number(id) before comparing to numeric ids."},
+ {q:"Why use <Link> instead of <a href> for in-app navigation?",o:["Link updates the URL with the History API without reloading the page, so React state survives","Link is faster to type","<a> tags don't work in React","Link adds SEO metadata"],a:0,e:"A plain <a> makes the browser request a new document: full reload, all state lost. Link still renders an <a href> for accessibility."},
+ {q:"A nested child route never shows up. Most likely cause?",code:"<Route path=\"/\" element={<Layout />}>\n  <Route path=\"about\" element={<About />} />\n</Route>",o:["Layout doesn't render <Outlet />","The child path needs a leading slash","Nested routes need exact","Children must be wrapped in <Switch>"],a:0,e:"The child renders wherever the parent puts <Outlet />. Without it, nothing appears and nothing errors.",steps:["The URL /about matches the parent \"/\" <b>and</b> the child \"about\".","React Router renders <code>&lt;Layout /&gt;</code> and hands it the child element.","The child shows up only where Layout renders <code>&lt;Outlet /&gt;</code>. No Outlet → no About."]},
+ {q:"What is an index route?",o:["The child that renders at the parent's exact path, with no path of its own","The first route in the list","The route for /index.html","A route that matches every URL"],a:0,e:"<Route index element={<Home />} /> fills the parent's Outlet when no other child matches."},
+ {q:"The “Home” NavLink (to=\"/\") is highlighted on every page. Fix?",o:["Add the end prop: <NavLink to=\"/\" end>","Use exact","Move it last in the nav","Use useNavigate instead"],a:0,e:"Every path starts with \"/\", so it matches as a prefix. end requires an exact match."},
+ {q:"After a successful login you want to go to /dashboard so that Back doesn't return to the login form. Which call?",o:["navigate(\"/dashboard\", { replace: true })","navigate(\"/dashboard\")","navigate(-1)","window.location.href = \"/dashboard\""],a:0,e:"replace swaps the current history entry instead of pushing a new one. window.location reloads the app."},
+ {q:"Which renders /users/new when both routes exist?",code:"<Routes>\n  <Route path=\"/users/:id\" element={<User />} />\n  <Route path=\"/users/new\" element={<NewUser />} />\n</Routes>",o:["<NewUser />: static segments outrank dynamic ones","<User /> with id \"new\": first match wins","Both","Neither: it's ambiguous"],a:0,e:"v6+ ranks routes by specificity regardless of order. v5's <Switch> used first match."},
+ {q:"How do you make a catch-all 404 route?",o:["<Route path=\"*\" element={<NotFound />} />","<Route path=\"404\" element={<NotFound />} />","<Route default element={<NotFound />} />","<Route exact={false} element={<NotFound />} />"],a:0,e:"* matches anything not matched by a more specific route. Data routers can also use errorElement."},
+ {q:"URL: /products?page=2. What does searchParams.get(\"page\") return?",o:["\"2\" (a string)","2","[\"2\"]","undefined"],a:0,e:"URLSearchParams values are strings; a missing key returns null, not undefined."},
+ {q:"URL: /list?category=books&page=3. You call setSearchParams({ page: \"4\" }). New URL?",o:["/list?page=4","/list?category=books&page=4","/list?category=books&page=3&page=4","Unchanged"],a:0,e:"The object form replaces all params. Use the function form to keep others: setSearchParams(prev => { prev.set(\"page\", \"4\"); return prev; })."},
+ {q:"Where should a redirect for logged-out users happen in a declarative (BrowserRouter) app?",o:["Return <Navigate to=\"/login\" replace /> from a guard component","Call navigate(\"/login\") directly in the component body","Set window.location in render","Throw an error"],a:0,e:"Calling navigate during render is a side effect (React Router warns). Navigate is the declarative redirect. Data routers can throw redirect() in a loader."},
+ {q:"Going from /users/1 to /users/2, the page still shows user 1's fetched data. Why?",code:"function User() {\n  const { id } = useParams();\n  const [user, setUser] = useState(null);\n  useEffect(() => {\n    fetch(`/api/users/${id}`).then((r) => r.json()).then(setUser);\n  }, []);\n}",o:["The component stays mounted and the effect has [] deps, so it never refetches","useParams is cached","Links don't change params","fetch caches the response"],a:0,e:"Same route, same component instance: only the param changes. Add id to the deps (and abort the old request).",steps:["Both URLs match the same route, so React keeps the same <code>User</code> instance.","<code>useParams()</code> does return the new id \"2\" on re-render.","But the effect has <code>[]</code> deps, so it ran once for id 1 and never again. Use <code>[id]</code>."]},
+ {q:"How do you code-split a route in a declarative router?",o:["const Admin = lazy(() => import(\"./Admin\")) and render it inside <Suspense>","import Admin from \"./Admin\" inside the Route","Wrap the route in useMemo","Use HashRouter"],a:0,e:"React.lazy + Suspense loads the route's code on first visit. Data routers have a lazy route property too."},
+ {q:"Users get a 404 when they refresh /users/2 on the deployed app, but clicking around works. Cause?",o:["The server doesn't fall back to index.html for client-side routes","A missing <Route path=\"*\">","useParams is broken in production","The Link is wrong"],a:0,e:"On refresh the browser asks the server for /users/2. Configure a rewrite to index.html (or use HashRouter)."},
+ {q:"In a data router, how does a route load its data before rendering?",o:["A loader function on the route, read with useLoaderData()","useEffect in the route element","A <Loader> component","getServerSideProps"],a:0,e:"Loaders run in parallel with the route's code at navigation time, avoiding effect waterfalls. getServerSideProps is Next.js Pages Router."},
+ {q:"What changed in React Router v7 (vs v6)?",o:["Remix merged in: one react-router package with declarative, data and framework modes","Hooks were removed in favor of classes","<Routes> was renamed back to <Switch>","It requires Next.js"],a:0,e:"react-router-dom still works as a re-export. Framework mode adds SSR, typegen and route modules (what Remix used to be)."},
+ {q:"A ProtectedRoute hides /admin from logged-out users. Is the admin data now secure?",o:["No: client-side guards are UX; the API must check authorization","Yes, the route can't be reached","Yes, if you also use HashRouter","Only in production builds"],a:0,e:"Anyone can call the API directly or edit client code. Enforce auth on the server."},
+ {q:"Which hook gives you location.state passed with navigate(to, { state })?",o:["useLocation()","useParams()","useSearchParams()","useNavigate()"],a:0,e:"useLocation() returns { pathname, search, hash, state, key }. Common use: redirect back to state.from after login."}],
+sources:[["React Router docs (reactrouter.com)","https://reactrouter.com/home"],["Picking a mode (reactrouter.com)","https://reactrouter.com/start/modes"],["Upgrading from v6 (reactrouter.com)","https://reactrouter.com/upgrading/v6"],["Routing (declarative mode)","https://reactrouter.com/start/declarative/routing"],["Navigating (declarative mode)","https://reactrouter.com/start/declarative/navigating"],["lazy (react.dev)","https://react.dev/reference/react/lazy"],["URLSearchParams (MDN)","https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams"],["History API (MDN)","https://developer.mozilla.org/en-US/docs/Web/API/History_API"]]
+};</script>
+<script src="engine.js"></script>
+</body>
+</html>

@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Performance Bible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="bible.css">
+<script src="tutor.js"></script><script src="practice.js"></script><script src="lab.js"></script>
+</head>
+<body>
+<div class="shell"><nav class="rail" id="rail" aria-label="Chapters"></nav><main id="main"></main></div>
+<script>window.D={
+code:"PERF",short:"Performance",title:"Rendering, Reconciliation & Performance",
+tagline:"re-renders, reconciliation, keys, memo, useMemo/useCallback, React Compiler, lazy, virtualization, transitions, Web Vitals",
+h1:"Render less, commit less, <code>ship</code> less.",
+intro:"Performance questions test whether you know <b>when</b> React renders and <b>what</b> it does with the result. This bible covers what triggers a re-render, how reconciliation decides what to keep, when memo, useMemo and useCallback actually help, what the React Compiler changes, and the app-level wins: code splitting, virtualization, transitions and Core Web Vitals.",
+hooks:["render ≠ DOM update","same type + key → keep","memo = shallow compare","state down, content up","measure first"],
+chapters:[
+{type:"story",nav:"Why it matters",title:"Why React performance is mostly about renders",sub:"Four panels.",panels:[
+ ["🔁","Renders are cheap, but not free","A render is React <b>calling your component function</b>. One render is fast. Thousands per keystroke, or one slow component inside a hot path, is what makes an app feel laggy."],
+ ["🌳","A render flows down the tree","When a component's state changes, React re-renders it <b>and every child below it</b> by default, whether their props changed or not."],
+ ["🧮","React diffs, then touches the DOM","React compares the new output with the previous one (<b>reconciliation</b>) and only changes the DOM nodes that actually differ."],
+ ["📏","Measure, then fix the real problem","Find the slow part with the React DevTools Profiler. Then pick the right tool: move state, memoize, split code, virtualize, or mark an update as a transition."]],
+ callout:"<b>Interview one-liner:</b> “A component re-renders when its state, its parent, or a context it reads changes. Rendering isn't a DOM update: React diffs and commits only the changes. I measure with the Profiler first, then fix structure (state down, children up) before reaching for memo.”"},
+{type:"stepper",nav:"Render → commit",title:"One update, from setState to the screen",sub:"Follow a click through the render phase, reconciliation and the commit phase.",
+ svg:{w:640,h:330,zones:[[10,6,620,96,"render phase · pure, can be interrupted"],[10,122,620,96,"commit phase · synchronous"]],
+  nodes:[{id:"trigger",x:20,y:34,w:135,h:46,t:"trigger",s:"setCount(1)"},{id:"render",x:175,y:34,w:135,h:46,t:"render",s:"call components"},{id:"diff",x:330,y:34,w:135,h:46,t:"reconcile",s:"old vs new tree"},{id:"bail",x:485,y:34,w:135,h:46,t:"skip subtree",s:"memo, same props"},
+   {id:"remount",x:485,y:150,w:135,h:46,t:"remount",s:"type/key changed"},{id:"commit",x:330,y:150,w:135,h:46,t:"commit",s:"apply DOM changes"},{id:"paint",x:175,y:150,w:135,h:46,t:"browser paint",s:"pixels on screen"},{id:"effects",x:20,y:150,w:135,h:46,t:"useEffect",s:"runs after paint"},
+   {id:"loop",x:20,y:262,w:135,h:46,t:"setState in effect",s:"→ another pass"}],
+  wires:[["trigger","render"],["render","diff"],["diff","bail"],["diff","remount"],["diff","commit"],["commit","paint"],["paint","effects"],["effects","loop"]]},
+ steps:[
+ {at:"trigger",t:"Something triggers a render",d:"A click handler calls <code>setCount(1)</code>. React <b>queues</b> the update; other setState calls in the same event are batched into one render. Only three things trigger a render: the component's <b>own state</b> changes, its <b>parent re-renders</b>, or a <b>context</b> it reads changes.",kv:[["count","0 → 1 (queued)",1],["batched","yes, since React 18 everywhere"]]},
+ {at:"render",t:"Render: React calls your components",d:"React calls <code>Counter()</code> and then each child it returns. That's all “render” means: running functions that return elements. Rendering must be pure: no DOM writes, no fetching, no mutation.",kv:[["DOM touched","no"],["children rendered","all of them, by default",1]]},
+ {at:"diff",t:"Reconcile: compare old and new",d:"React walks the new element tree next to the previous one. <b>Same type and same key at the same position → keep the component and its state, update props.</b> For lists, items are matched by <code>key</code>.",kv:[["&lt;p&gt; same type","keep, update text",1],["&lt;List&gt; same type","keep"]]},
+ {at:"bail",t:"Bail out: skip what didn't change",d:"A child wrapped in <code>React.memo</code> whose props are all equal by <code>Object.is</code> is <b>skipped</b>, along with its whole subtree. The React Compiler does this automatically. Setting state to the <b>same</b> value also bails out.",kv:[["&lt;Chart&gt; (memo)","props equal → skipped",1]]},
+ {at:"remount",bad:true,t:"Different type or key: remount",d:"If a position now holds a <b>different component type</b> (or the same type with a different <code>key</code>), React destroys the old subtree, <b>losing its state and DOM</b>, and mounts a fresh one. That's why you must never define a component inside another component.",kv:[["old subtree","unmounted, state lost",1]]},
+ {at:"commit",t:"Commit: touch only what changed",d:"React applies the minimal DOM changes: here one text node goes from “0” to “1”. Refs are attached and <code>useLayoutEffect</code> runs now, before the browser paints.",kv:[["DOM writes","1 text node",1],["useLayoutEffect","runs now"]]},
+ {at:"paint",t:"The browser paints",d:"Layout and paint happen. If the render + commit took longer than one frame (~16 ms at 60 Hz), the user feels it as lag. That's what INP measures."},
+ {at:"effects",t:"Effects run after paint",d:"<code>useEffect</code> callbacks run after the screen updates (usually). Cleanups from the previous render run first.",kv:[["useEffect","runs",1]]},
+ {at:"loop",bad:true,t:"setState inside an effect = a second pass",d:"An effect that sets state starts the whole cycle again. Chains of “effect sets state, next effect reacts” cause extra renders and flicker. Compute derived values during render instead, or do the work in the event handler."}]},
+{type:"numbers",nav:"Flash cards",title:"Flash cards",sub:"Tap to flip. The facts you get asked about.",cards:[
+ ["3","reasons to re-render","state · parent · context","Own state (including a custom hook's state), a parent re-render, or a change in a context the component reads. Props changing is just a consequence of the parent re-rendering.",""],
+ ["Object.is","how React compares","state, deps, memo props","setState bail-out, useEffect/useMemo/useCallback deps and React.memo all use Object.is. {} and () =&gt; {} are new values every render.",""],
+ ["16 ms","per frame","60 Hz budget","Everything (JS, render, commit, layout, paint) has to fit in about 16 ms to keep 60 fps. A task over 50 ms is a “long task”.",""],
+ ["≤ 200 ms","INP","good responsiveness","Interaction to Next Paint, a Core Web Vital since March 2024 (it replaced FID). Measured at the 75th percentile of page loads.",""],
+ ["≤ 2.5 s","LCP","good loading","Largest Contentful Paint: when the biggest image or text block appears.","CLS (layout shift) should be ≤ 0.1."],
+ ["2×","renders in dev","StrictMode","StrictMode calls components (and runs effect setup + cleanup) twice in development to catch impurity. Production renders once. Don't profile in dev mode.",""],
+ ["shallow","comparison","React.memo","Compares each prop with Object.is. Pass a custom arePropsEqual(prev, next) as the 2nd argument only if you must.",""],
+ ["v1.0","React Compiler","stable since Oct 2025","A build-time Babel plugin that auto-memoizes components and values. Works best on React 19; supports 17/18 via react-compiler-runtime.",""],
+ ["key","change it to","reset state","A new key means a new component instance: state is thrown away and the subtree remounts.","&lt;Profile key={userId} /&gt;"]]},
+{type:"compare",nav:"Memo tools",title:"memo vs useMemo vs useCallback vs the Compiler",sub:"★ marks what interviewers poke at.",cols:["React.memo","useMemo","useCallback","React Compiler"],rows:[
+ ["What it caches",1,"A component's render output","The result of a calculation","A function reference","Components, JSX, values and callbacks"],
+ ["Skips…",1,"Re-rendering when props are equal","Re-running the calculation when deps are equal","Nothing by itself: it keeps the same function so a memo child can skip","Re-rendering and re-computing whatever didn't change"],
+ ["Compares with",1,"Object.is on each prop (shallow)","Object.is on each dep","Object.is on each dep","Analyzes data flow at build time"],
+ ["Useful when",1,"A child is slow to render and often gets the same props","The calculation is expensive, or the value is passed to a memo child / used as a dep","The function goes to a memo child or into an effect's deps","Almost always: it's the new default in React 19 apps"],
+ ["Common mistake",1,"Passing inline objects/functions, so props are never equal","Wrapping cheap math; inline object in deps","Using it without memo on the child (does nothing)","Breaking the Rules of React (mutating props/state) so it skips the component"],
+ ["Cost",0,"A props comparison on every parent render","Memory + deps comparison","Memory + deps comparison","Build step; slightly larger output"]]},
+{type:"tree",nav:"Which fix?",title:"My React app is slow. Which fix?",sub:"Answer the questions. Measure with the Profiler before you start.",root:{q:"What's slow?",opts:[
+ ["The first load",{q:"What does the waterfall / Lighthouse show?",opts:[["A big JS bundle",{a:"Code splitting: React.lazy + Suspense, route-level chunks, dynamic import()",why:"Ship only the code the first screen needs. Analyze the bundle (e.g. rollup-plugin-visualizer) and drop or replace heavy libraries."}],["A big hero image (slow LCP)",{a:"Optimize the LCP image",why:"Right size + srcset, modern format (AVIF/WebP), fetchpriority=\"high\", and never loading=\"lazy\" on it. Give images width/height to avoid layout shift."}],["A blank screen until data arrives",{a:"Server rendering / streaming (e.g. a framework) or start fetching earlier",why:"Avoid fetch-on-render waterfalls: start requests in parallel, prefetch on route, or render on the server."}]]}],
+ ["Typing or clicking feels laggy",{q:"What does the Profiler show?",opts:[["Many components re-render that didn't need to",{q:"Can you restructure?",opts:[["Yes",{a:"Move state down, or lift content up (pass children)",why:"Keep fast-changing state in the small component that uses it. Pass expensive parts as children so they aren't re-created by the stateful parent."}],["No",{a:"React.memo + stable props (useCallback / useMemo), or turn on the React Compiler",why:"memo only works if every prop is stable. The Compiler does this for you."}]]}],["One component is slow to render",{q:"Why is it slow?",opts:[["An expensive calculation",{a:"useMemo the calculation",why:"Only recomputes when its inputs change."}],["It renders a huge list",{a:"Virtualize (react-window, TanStack Virtual)",why:"Only mount the rows on screen. 10,000 DOM rows → ~30."}],["It must update while typing",{a:"useDeferredValue (or useTransition)",why:"Keep the input urgent and let the slow part render in the background, interruptibly. Wrap the slow component in memo so the deferred value can skip it."}]]}],["A context update re-renders everything",{a:"Split the context, memoize the provider value, or use a store with selectors",why:"Every consumer re-renders when the value changes. useMemo the value object and keep rarely-changing and often-changing data in separate contexts."}]]}],
+ ["It's only slow in development",{a:"Profile a production build",why:"Dev mode adds checks and StrictMode double-renders. Numbers from dev are misleading."}]]}},
+{type:"predict",nav:"Predict output",title:"Predict the output",sub:"Say it out loud first, then reveal.",cards:[
+ {t:"child with no props",code:`function Child() {
+  console.log("Child");
+  return <p>static</p>;
+}
+function Parent() {
+  const [n, setN] = useState(0);
+  return <><button onClick={() => setN(n + 1)}>{n}</button><Child /></>;
+}
+// click the button once. What logs?`,out:"Child",why:"A parent re-render re-renders every child, even one with no props. Wrap it in <code>memo</code>, or pass it in as <code>children</code> from above."},
+ {t:"memo + inline object",code:`const Box = memo(function Box({ style }) {
+  console.log("Box");
+  return <div style={style} />;
+});
+function App() {
+  const [n, setN] = useState(0);
+  return <><button onClick={() => setN(n + 1)} /><Box style={{ color: "red" }} /></>;
+}
+// click once. What logs?`,out:"Box",why:"<code>{ color: \"red\" }</code> is a new object each render, so <code>Object.is</code> says the prop changed and memo can't skip. Hoist the constant out of the component, or <code>useMemo</code> it."},
+ {t:"same type, same spot",code:`function App() {
+  const [fancy, setFancy] = useState(false);
+  return (
+    <>
+      {fancy ? <Counter color="gold" /> : <Counter color="gray" />}
+      <button onClick={() => setFancy(f => !f)}>toggle</button>
+    </>
+  );
+}
+// Counter was at 3. Click toggle. What does Counter show?`,out:"3",why:"Both branches render <code>&lt;Counter&gt;</code> at the same position, so React keeps the same instance and its state. Add different <code>key</code>s to reset it."},
+ {t:"component defined inside",code:`function Form() {
+  const [name, setName] = useState("");
+  function Field() {
+    return <input value={name} onChange={e => setName(e.target.value)} />;
+  }
+  return <Field />;
+}
+// Type "abc". What happens?`,out:"The input loses focus after every keystroke",why:"<code>Field</code> is a new function each render, so React sees a new component <b>type</b> and remounts the input. Define components at the top level of the module."},
+ {t:"mutate then set",code:`const [user, setUser] = useState({ name: "Ada" });
+function rename() {
+  user.name = "Grace";
+  setUser(user);
+}
+// click rename. What's on screen?`,out:"Still “Ada” (no re-render)",why:"Same object reference → <code>Object.is</code> is true → React bails out. Create a new object: <code>setUser({ ...user, name: \"Grace\" })</code>."},
+ {t:"children as props",code:`function Layout({ children }) {
+  const [open, setOpen] = useState(false);
+  console.log("Layout");
+  return <div><button onClick={() => setOpen(!open)} />{children}</div>;
+}
+function Slow() { console.log("Slow"); return <p>slow</p>; }
+// <Layout><Slow /></Layout>, click the button. What logs?`,out:"Layout",why:"<code>&lt;Slow /&gt;</code> was created by Layout's <i>parent</i>, so the <code>children</code> element is the same object as last time. React skips it. This is “lifting content up”."},
+ {t:"memo vs context",code:`const Theme = createContext("light");
+const Label = memo(function Label() {
+  const theme = useContext(Theme);
+  console.log("Label", theme);
+  return <span>{theme}</span>;
+});
+// The provider value changes "light" → "dark". What logs?`,out:"Label dark",why:"memo only compares props. A component always re-renders when a context it reads changes."},
+ {t:"useMemo with an object dep",code:`function List({ items, page }) {
+  const opts = { page, size: 20 };
+  const rows = useMemo(() => paginate(items, opts), [items, opts]);
+  // ...
+}
+// The parent re-renders with the same items and page.
+// Does paginate run again?`,out:"Yes, every render",why:"<code>opts</code> is a new object each render, so the deps always differ. Depend on <code>page</code> directly, or build <code>opts</code> inside the useMemo callback."}]},
+{type:"deep",nav:"Nano facts",title:"Nano facts",sub:"Grouped details.",groups:[
+ {h:"What triggers a render",items:["Initial mount (<code>root.render</code>), then: own state change, parent re-render, or a context value change.","Setting state to a value that is <code>Object.is</code>-equal to the current one bails out: children don't re-render (React may still call the component once).","React 18+ batches all updates automatically: in events, timeouts, promises and native handlers. <code>flushSync</code> opts out.","Updating a ref (<code>ref.current = x</code>) never triggers a render.","Render must be pure. StrictMode double-calls components in dev to catch side effects in render."]},
+ {h:"Reconciliation & keys",items:["React compares trees by <b>position</b>, <b>type</b> and <b>key</b>. Same type + key → update in place; different → unmount and mount.","Different type at the same position (e.g. <code>&lt;div&gt;</code> → <code>&lt;section&gt;</code>) tears down the whole subtree and its state.","Keys only need to be unique among siblings. Index keys break when items are inserted, removed or reordered: state sticks to the position.","Changing a key on purpose resets a component: <code>&lt;Editor key={docId} /&gt;</code>.","Never create components inside components: a new function each render = a new type = remount every time.","The diff is O(n) because React uses these heuristics instead of a general tree diff."]},
+ {h:"memo, useMemo, useCallback",items:["<code>memo(Comp, arePropsEqual?)</code> skips re-rendering when props are equal. It doesn't block the component's own state or context updates.","<code>useCallback(fn, deps)</code> is the same as <code>useMemo(() =&gt; fn, deps)</code>.","useCallback without a memo'd consumer (or an effect dep) does nothing useful.","Passing <code>children</code> JSX to a memo component breaks it: JSX is a new object every render.","useMemo is a performance hint, not a guarantee: write code that still works if it recomputes.","Don't memoize everything by hand: it adds noise and memory. Memoize where the Profiler shows a problem, or let the Compiler do it."]},
+ {h:"React Compiler",items:["Build-time optimizer (<code>babel-plugin-react-compiler</code>), stable v1.0 since October 2025.","Auto-memoizes components, hooks, JSX and callbacks, often more granularly than manual memo.","Requires code that follows the Rules of React; it skips components it can't prove safe. The React Hooks ESLint plugin flags violations.","Opt a file or function out with the <code>\"use no memo\"</code> directive.","With the Compiler on, most manual useMemo/useCallback/memo becomes unnecessary in new code. Keep existing ones until you've tested."]},
+ {h:"Structure beats memo",items:["<b>Move state down:</b> put fast-changing state (input text, hover) in the smallest component that needs it.","<b>Lift content up:</b> pass expensive subtrees as <code>children</code> or other JSX props so a stateful wrapper doesn't re-create them.","Split a big context into smaller ones, and <code>useMemo</code> the provider value object.","State libraries with selectors (Redux, Zustand) re-render only components whose selected slice changed.","Derive values during render instead of syncing them into extra state with effects."]},
+ {h:"Responsiveness",items:["<code>useTransition</code>: <code>startTransition(() =&gt; setTab(t))</code> marks an update as non-urgent and interruptible; <code>isPending</code> shows a hint. In React 19 it accepts async functions (Actions).","Don't use a transition for a controlled input's value: the input must update urgently.","<code>useDeferredValue(value)</code> gives you a lagging copy; render the slow part from it. React 19 adds an <code>initialValue</code> argument.","Unlike debounce, deferred rendering has no fixed delay and is interrupted by newer input.","Virtualize long lists (react-window, react-virtuoso, TanStack Virtual). CSS <code>content-visibility: auto</code> helps for long static pages."]},
+ {h:"Loading: bundle, code splitting, images",items:["<code>const Chart = lazy(() =&gt; import(\"./Chart\"))</code>: declare it at module top level; the module must default-export the component.","Wrap lazy components in <code>&lt;Suspense fallback={…}&gt;</code>. Route-level splitting is the biggest easy win.","Named export? <code>lazy(() =&gt; import(\"./x\").then(m =&gt; ({ default: m.Chart })))</code>.","Find heavy deps with a bundle analyzer; prefer tree-shakable libraries and per-function imports.","Images: correct size + <code>srcset</code>/<code>sizes</code>, AVIF/WebP, <code>width</code>/<code>height</code> (prevents CLS), <code>loading=\"lazy\"</code> below the fold, <code>fetchpriority=\"high\"</code> on the LCP image.","React 19's react-dom exports <code>preload</code>, <code>preinit</code>, <code>preconnect</code> and <code>prefetchDNS</code> to hint resources early."]},
+ {h:"Measuring",items:["React DevTools Profiler: record an interaction, read the flamegraph and ranked chart; enable “Record why each component rendered”.","DevTools setting “Highlight updates when components render” flashes re-rendering components.","<code>&lt;Profiler id onRender={(id, phase, actualDuration, baseDuration, startTime, commitTime) =&gt; …}&gt;</code> measures in code; it's off in production builds unless you use the profiling build.","Chrome Performance panel shows long tasks; Lighthouse and the <code>web-vitals</code> library report LCP, INP and CLS.","Always profile a production build: dev mode is much slower."]}]},
+{type:"traps",nav:"Trap cards",title:"Trap cards",sub:"True or false?",cards:[
+ ["Renders","A component only re-renders when its props change.","<b>False.</b> It re-renders when its parent re-renders, even with identical props, unless it's memoized."],
+ ["Renders","Every re-render updates the DOM.","<b>False.</b> Render produces elements; React commits only the differences. A render with the same output touches nothing."],
+ ["memo","Wrapping a component in React.memo stops it from re-rendering when its own state changes.","<b>False.</b> memo only skips renders caused by a parent with equal props. Own state and context still re-render it."],
+ ["useCallback","useCallback makes the function run faster.","<b>False.</b> It returns the same function reference between renders. It only helps if something compares that reference (a memo child, a dep array)."],
+ ["Keys","Adding key={Math.random()} fixes list key warnings safely.","<b>False.</b> A new key every render remounts every item, losing state and DOM. Use a stable id."],
+ ["State","setCount(count) with the same value always causes a re-render of the children.","<b>False.</b> React compares with Object.is and bails out without rendering the children."],
+ ["Compiler","With the React Compiler you must still wrap every callback in useCallback.","<b>False.</b> The Compiler memoizes automatically at build time, as long as your code follows the Rules of React."],
+ ["Transitions","useTransition makes the slow component render faster.","<b>False.</b> It makes the update non-blocking and interruptible so input stays responsive. The work itself is the same."],
+ ["lazy","You can call React.lazy inside a component body.","<b>False.</b> Declare it at module top level. Inside a component it creates a new type each render, remounting and refetching."]]},
+{type:"triggers",nav:"Interview triggers",title:"Interview triggers",sub:"Interviewer says → you say.",items:[
+ ["“When does a component re-render?”","Its state changes, its parent re-renders, or a context it reads changes"],
+ ["“What is the virtual DOM / reconciliation?”","Render produces an element tree; React diffs it with the previous one by type, position and key, then commits only the changes"],
+ ["“This child re-renders on every keystroke”","Move the state down, pass the child as children, or memo it with stable props"],
+ ["“Why didn't React.memo help?”","A prop is a new object or function each render: inline {} or () =&gt; {}. Stabilize it with useMemo / useCallback or hoist it"],
+ ["“When would you use useMemo?”","Expensive calculations, or values passed to memo children / used as effect deps. Not for cheap math"],
+ ["“What does the React Compiler do?”","Auto-memoizes components and values at build time, so manual memo/useMemo/useCallback is mostly unnecessary"],
+ ["“Our bundle is 2 MB”","Analyze it, split by route with React.lazy + Suspense / dynamic import, drop heavy deps"],
+ ["“Rendering 10,000 rows is slow”","Virtualize: react-window or TanStack Virtual, so only visible rows mount"],
+ ["“Search input lags while filtering a big list”","useDeferredValue on the query (memo the list), or startTransition for the filter update"],
+ ["“How do you find performance problems?”","React DevTools Profiler on a production build, Chrome Performance panel, Web Vitals (LCP, INP, CLS)"]]},
+{type:"lab",nav:"Code lab",title:"Code lab: make it fast",sub:"Write real code, run it, and let the tests grade you. Each line of the checklist is one test.",challenges:[
+ {id:"memo",title:"memo + useCallback",level:"Core",brief:"<p><code>ItemList</code> shows how many times it rendered in <code>#renders</code> (a ref counter). Right now typing in the unrelated <code>#note</code> input re-renders it every keystroke.</p><p>Stop that: wrap <code>ItemList</code> in <code>memo</code> and make sure every prop it gets is <b>stable</b> between renders. Picking an item must not re-render the list either, but adding an item must.</p>",
+  starter:`import { useState, useRef } from "react";
+
+const initialItems = [
+  { id: 1, name: "Apples" },
+  { id: 2, name: "Bread" },
+  { id: 3, name: "Cheese" },
+];
+
+function ItemList({ items, onPick }) {
+  const renders = useRef(0);
+  renders.current += 1;
+  return (
+    <div>
+      <p>List renders: <span id="renders">{renders.current}</span></p>
+      <ul>
+        {items.map((item) => (
+          <li key={item.id}>
+            <button onClick={() => onPick(item.name)}>{item.name}</button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export default function App() {
+  const [note, setNote] = useState("");
+  const [items, setItems] = useState(initialItems);
+  const [picked, setPicked] = useState("nothing");
+
+  function addItem() {
+    setItems((prev) => [...prev, { id: prev.length + 1, name: "Item " + (prev.length + 1) }]);
+  }
+
+  return (
+    <div>
+      <input id="note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Unrelated note" />
+      <p id="picked">Picked: {picked}</p>
+      <button onClick={addItem}>Add item</button>
+      <ItemList items={items} onPick={(name) => setPicked(name)} />
+    </div>
+  );
+}
+`,
+  solution:`import { useState, useRef, useCallback, memo } from "react";
+
+const initialItems = [
+  { id: 1, name: "Apples" },
+  { id: 2, name: "Bread" },
+  { id: 3, name: "Cheese" },
+];
+
+const ItemList = memo(function ItemList({ items, onPick }) {
+  const renders = useRef(0);
+  renders.current += 1;
+  return (
+    <div>
+      <p>List renders: <span id="renders">{renders.current}</span></p>
+      <ul>
+        {items.map((item) => (
+          <li key={item.id}>
+            <button onClick={() => onPick(item.name)}>{item.name}</button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+});
+
+export default function App() {
+  const [note, setNote] = useState("");
+  const [items, setItems] = useState(initialItems);
+  const [picked, setPicked] = useState("nothing");
+
+  // Same function object on every render (setPicked itself is stable too)
+  const handlePick = useCallback((name) => setPicked(name), []);
+
+  function addItem() {
+    setItems((prev) => [...prev, { id: prev.length + 1, name: "Item " + (prev.length + 1) }]);
+  }
+
+  return (
+    <div>
+      <input id="note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Unrelated note" />
+      <p id="picked">Picked: {picked}</p>
+      <button onClick={addItem}>Add item</button>
+      <ItemList items={items} onPick={handlePick} />
+    </div>
+  );
+}
+`,
+  explain:"<code>memo</code> compares each prop with <code>Object.is</code>. <code>items</code> is the same array until you add one, but the inline <code>(name) =&gt; setPicked(name)</code> is a new function on every render, so memo alone never skips. <code>useCallback</code> (or passing <code>setPicked</code> directly) makes it stable. With the React Compiler you'd get this for free.",
+  hints:["Import <code>memo</code> and wrap the component: <code>const ItemList = memo(function ItemList(props) { … })</code>.","Run it: still re-rendering? Look at <code>onPick</code>: an inline arrow is a new function every render.","<code>const handlePick = useCallback((name) =&gt; setPicked(name), [])</code> and pass <code>onPick={handlePick}</code>."],
+  tests:[
+   {n:"Typing in #note does not re-render ItemList (#renders stays the same)",f:async t=>{const before=t.text("#renders");await t.type("#note","a");await t.type("#note","ab");await t.type("#note","abc");t.eq(t.text("#renders"),before,"#renders after 3 keystrokes:");}},
+   {n:"The #note input still works",f:async t=>{await t.type("#note","hello");t.eq(t.$("#note").value,"hello","#note value:");}},
+   {n:"Clicking “Bread” shows it in #picked without re-rendering the list",f:async t=>{const before=t.text("#renders");await t.click(t.button(/^bread$/));t.assert(/Bread/.test(t.text("#picked")),"#picked should say Bread.");t.eq(t.text("#renders"),before,"#renders after picking:");}},
+   {n:"Adding an item re-renders the list exactly once (4 items)",f:async t=>{const before=+t.text("#renders");await t.click(t.button(/add item/));t.eq(t.$$("li").length,4,"Items:");t.eq(+t.text("#renders"),before+1,"#renders:");}}]},
+ {id:"statedown",title:"Move state down",level:"Core",brief:"<p><code>SlowChart</code> is expensive (it burns ~20 ms per render). It doesn't care about the color input, yet it re-renders on every keystroke because the color state lives in <code>App</code>.</p><p>Fix it <b>by restructuring</b>: move the input, its state and the <code>#preview</code> into their own <code>ColorPicker</code> component. Keep the ids <code>#color</code>, <code>#preview</code> and <code>#chart</code>. The test reads the exported <code>stats.slowRenders</code> counter.</p>",
+  starter:`import { useState } from "react";
+
+export const stats = { slowRenders: 0 };
+
+function SlowChart() {
+  stats.slowRenders++;
+  const start = performance.now();
+  while (performance.now() - start < 20) {} // pretend this is heavy
+  return <div id="chart">📈 Big chart</div>;
+}
+
+export default function App() {
+  const [color, setColor] = useState("");
+  return (
+    <div>
+      <input id="color" value={color} onChange={(e) => setColor(e.target.value)} placeholder="Type a color" />
+      <p id="preview" style={{ color }}>Preview: {color}</p>
+      <SlowChart />
+    </div>
+  );
+}
+`,
+  solution:`import { useState } from "react";
+
+export const stats = { slowRenders: 0 };
+
+function SlowChart() {
+  stats.slowRenders++;
+  const start = performance.now();
+  while (performance.now() - start < 20) {} // pretend this is heavy
+  return <div id="chart">📈 Big chart</div>;
+}
+
+// The state now lives where it's used. Typing re-renders only ColorPicker.
+function ColorPicker() {
+  const [color, setColor] = useState("");
+  return (
+    <>
+      <input id="color" value={color} onChange={(e) => setColor(e.target.value)} placeholder="Type a color" />
+      <p id="preview" style={{ color }}>Preview: {color}</p>
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <div>
+      <ColorPicker />
+      <SlowChart />
+    </div>
+  );
+}
+`,
+  explain:"No memo needed: when state changes, React re-renders the component that owns it and its children. Put the state in a sibling of <code>SlowChart</code> and <code>SlowChart</code> is no longer below it. The twin trick is <b>lifting content up</b>: if the stateful component must wrap the slow one, pass it as <code>children</code>.",
+  hints:["Which components re-render when <code>color</code> changes? The owner (App) and everything inside it.","Create <code>function ColorPicker()</code> that owns <code>useState(\"\")</code> and returns the input and the preview.","App then just renders <code>&lt;ColorPicker /&gt;</code> and <code>&lt;SlowChart /&gt;</code> side by side."],
+  tests:[
+   {n:"Typing a color updates #preview",f:async t=>{await t.type("#color","red");t.assert(/red/.test(t.text("#preview")),"#preview should include “red”.");}},
+   {n:"The preview's text color follows the input",f:async t=>{await t.type("#color","blue");t.eq(t.$("#preview").style.color,"blue","#preview style.color:");}},
+   {n:"Typing does not re-render SlowChart",f:async t=>{const before=t.mod.stats.slowRenders;await t.type("#color","r");await t.type("#color","re");await t.type("#color","red");t.eq(t.mod.stats.slowRenders-before,0,"Extra SlowChart renders while typing:");}},
+   {n:"SlowChart is still on the page",f:async t=>{t.assert(t.$("#chart"),"No #chart element.");}}]},
+ {id:"usememo",title:"useMemo an expensive filter",level:"Core",brief:"<p><code>slowFilter</code> runs on every render, even when you only toggle the theme. Use <code>useMemo</code> so it runs only when <code>min</code> changes.</p><p>The tests read the exported <code>stats.filterCalls</code> counter. Keep the ids <code>#min</code>, <code>#count</code>, <code>#box</code> and the “Toggle theme” button.</p>",
+  starter:`import { useState } from "react";
+
+export const stats = { filterCalls: 0 };
+
+const numbers = Array.from({ length: 20000 }, (_, i) => i);
+
+export function slowFilter(list, min) {
+  stats.filterCalls++;
+  return list.filter((n) => n >= min);
+}
+
+export default function App() {
+  const [min, setMin] = useState("0");
+  const [dark, setDark] = useState(false);
+
+  const visible = slowFilter(numbers, Number(min) || 0);
+
+  return (
+    <div id="box" className={dark ? "dark" : "light"}>
+      <button onClick={() => setDark((d) => !d)}>Toggle theme</button>
+      <label> Min: <input id="min" value={min} onChange={(e) => setMin(e.target.value)} /></label>
+      <p>Matches: <span id="count">{visible.length}</span></p>
+    </div>
+  );
+}
+`,
+  solution:`import { useState, useMemo } from "react";
+
+export const stats = { filterCalls: 0 };
+
+const numbers = Array.from({ length: 20000 }, (_, i) => i);
+
+export function slowFilter(list, min) {
+  stats.filterCalls++;
+  return list.filter((n) => n >= min);
+}
+
+export default function App() {
+  const [min, setMin] = useState("0");
+  const [dark, setDark] = useState(false);
+
+  const minNumber = Number(min) || 0;
+  const visible = useMemo(() => slowFilter(numbers, minNumber), [minNumber]);
+
+  return (
+    <div id="box" className={dark ? "dark" : "light"}>
+      <button onClick={() => setDark((d) => !d)}>Toggle theme</button>
+      <label> Min: <input id="min" value={min} onChange={(e) => setMin(e.target.value)} /></label>
+      <p>Matches: <span id="count">{visible.length}</span></p>
+    </div>
+  );
+}
+`,
+  explain:"<code>useMemo(fn, deps)</code> keeps the last result and reruns <code>fn</code> only when a dep changes (compared with <code>Object.is</code>). <code>numbers</code> lives outside the component, so it never changes and doesn't need to be a dep. Moving the theme state into its own component would also work here.",
+  hints:["Import <code>useMemo</code> from \"react\".","<code>const visible = useMemo(() =&gt; slowFilter(numbers, …), [ … ])</code>","The only thing the result depends on is the min value: put it in the deps array."],
+  tests:[
+   {n:"Toggling the theme does not call slowFilter again",f:async t=>{const before=t.mod.stats.filterCalls;await t.click(t.button(/toggle theme/));await t.click(t.button(/toggle theme/));t.eq(t.mod.stats.filterCalls-before,0,"Extra slowFilter calls:");}},
+   {n:"The theme toggle still works (#box gets class “dark”)",f:async t=>{await t.click(t.button(/toggle theme/));t.assert(t.$("#box").classList.contains("dark"),"#box should have class dark after one click.");}},
+   {n:"Min 19990 → #count shows 10",f:async t=>{await t.type("#min","19990");t.eq(t.text("#count").trim(),"10","#count:");}},
+   {n:"Changing Min calls slowFilter exactly once",f:async t=>{const before=t.mod.stats.filterCalls;await t.type("#min","5");t.eq(t.mod.stats.filterCalls-before,1,"slowFilter calls for one change:");t.eq(t.text("#count").trim(),"19995","#count:");}}]},
+ {id:"keys",title:"Fix the key bug",level:"Interview classic",brief:"<p>Each <code>Row</code> keeps its own note in state. Type a note next to <b>Alice</b>, then click <b>Reverse</b> or <b>Add to top</b>: the note jumps to another person. Fix it so a note always stays with its person.</p><p>Tests find rows by the <code>.name</code> span and read the row's <code>&lt;input&gt;</code>.</p>",
+  starter:`import { useState, useRef } from "react";
+
+function Row({ person }) {
+  const [note, setNote] = useState("");
+  return (
+    <li>
+      <span className="name">{person.name}</span>{" "}
+      <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note" />
+    </li>
+  );
+}
+
+export default function App() {
+  const [people, setPeople] = useState([
+    { id: 1, name: "Alice" },
+    { id: 2, name: "Bob" },
+    { id: 3, name: "Carol" },
+  ]);
+  const nextId = useRef(4);
+
+  function addTop() {
+    const id = nextId.current++;
+    setPeople((p) => [{ id, name: "New " + id }, ...p]);
+  }
+
+  return (
+    <div>
+      <button onClick={() => setPeople((p) => [...p].reverse())}>Reverse</button>{" "}
+      <button onClick={addTop}>Add to top</button>
+      <ul>
+        {people.map((person, index) => (
+          <Row key={index} person={person} />
+        ))}
+      </ul>
+    </div>
+  );
+}
+`,
+  solution:`import { useState, useRef } from "react";
+
+function Row({ person }) {
+  const [note, setNote] = useState("");
+  return (
+    <li>
+      <span className="name">{person.name}</span>{" "}
+      <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note" />
+    </li>
+  );
+}
+
+export default function App() {
+  const [people, setPeople] = useState([
+    { id: 1, name: "Alice" },
+    { id: 2, name: "Bob" },
+    { id: 3, name: "Carol" },
+  ]);
+  const nextId = useRef(4);
+
+  function addTop() {
+    const id = nextId.current++;
+    setPeople((p) => [{ id, name: "New " + id }, ...p]);
+  }
+
+  return (
+    <div>
+      <button onClick={() => setPeople((p) => [...p].reverse())}>Reverse</button>{" "}
+      <button onClick={addTop}>Add to top</button>
+      <ul>
+        {people.map((person) => (
+          <Row key={person.id} person={person} />
+        ))}
+      </ul>
+    </div>
+  );
+}
+`,
+  explain:"React matches list children by key. With <code>key={index}</code>, the component at position 0 keeps its state no matter which person you put there, so the note stays at the <i>position</i>. With <code>key={person.id}</code> React moves Alice's Row (state, DOM and all) to her new spot.",
+  hints:["Where does the note live? In <code>Row</code>'s state. Which Row instance React reuses depends on the key.","What does <code>index</code> mean after a reverse? Position 0 is now Carol, but it's still key 0.","Use something that belongs to the person: <code>key={person.id}</code>."],
+  tests:[
+   {n:"Rows start as Alice, Bob, Carol",f:async t=>{t.eq(t.$$(".name").map(s=>s.textContent),["Alice","Bob","Carol"]);}},
+   {n:"After Reverse, Alice's note stays with Alice",f:async t=>{const row=n=>t.$$("li").find(li=>li.querySelector(".name").textContent===n);await t.type(row("Alice").querySelector("input"),"hello");await t.click(t.button(/^reverse$/));t.eq(t.$$(".name").map(s=>s.textContent),["Carol","Bob","Alice"],"Order:");t.eq(row("Alice").querySelector("input").value,"hello","Alice's note:");t.eq(row("Carol").querySelector("input").value,"","Carol's note:");}},
+   {n:"After Add to top, Alice's note stays with Alice and the new row is empty",f:async t=>{const row=n=>t.$$("li").find(li=>li.querySelector(".name").textContent===n);await t.type(row("Alice").querySelector("input"),"hello");await t.click(t.button(/add to top/));t.eq(t.$$(".name")[0].textContent,"New 4","First row:");t.eq(t.$$("li")[0].querySelector("input").value,"","New row's note:");t.eq(row("Alice").querySelector("input").value,"hello","Alice's note:");}}]},
+ {id:"lazy",title:"Code-split with lazy + Suspense",level:"Core",brief:"<p>The chart is heavy, so it shouldn't load until the user asks for it. Turn <code>HeavyChart</code> into a lazy component using the provided <code>loadChart</code> (it simulates <code>import(\"./HeavyChart\")</code> with a 300 ms delay) and show <code>&lt;p&gt;Loading chart…&lt;/p&gt;</code> while it loads.</p><p>Tests click the “Show chart” / “Hide chart” button and look for <code>#chart</code> and the text “Loading”.</p>",
+  starter:`import { useState } from "react";
+
+function HeavyChart() {
+  return <div id="chart">📊 Revenue chart (imagine 300 KB of chart library)</div>;
+}
+
+// Pretend this is: () => import("./HeavyChart")
+const loadChart = () =>
+  new Promise((resolve) => setTimeout(() => resolve({ default: HeavyChart }), 300));
+
+export default function App() {
+  const [show, setShow] = useState(false);
+  return (
+    <div>
+      <button onClick={() => setShow((s) => !s)}>{show ? "Hide chart" : "Show chart"}</button>
+      {show && <HeavyChart />}
+    </div>
+  );
+}
+`,
+  solution:`import { useState, lazy, Suspense } from "react";
+
+function HeavyChart() {
+  return <div id="chart">📊 Revenue chart (imagine 300 KB of chart library)</div>;
+}
+
+// Pretend this is: () => import("./HeavyChart")
+const loadChart = () =>
+  new Promise((resolve) => setTimeout(() => resolve({ default: HeavyChart }), 300));
+
+// Top level of the module: created once, cached after the first load
+const Chart = lazy(loadChart);
+
+export default function App() {
+  const [show, setShow] = useState(false);
+  return (
+    <div>
+      <button onClick={() => setShow((s) => !s)}>{show ? "Hide chart" : "Show chart"}</button>
+      {show && (
+        <Suspense fallback={<p>Loading chart…</p>}>
+          <Chart />
+        </Suspense>
+      )}
+    </div>
+  );
+}
+`,
+  explain:"<code>lazy(load)</code> returns a component that <i>suspends</i> the first time it renders, until <code>load()</code> resolves to <code>{ default: Component }</code>. The nearest <code>&lt;Suspense&gt;</code> shows its fallback meanwhile. The result is cached, so the second show is instant. In a real app: <code>lazy(() =&gt; import(\"./HeavyChart\"))</code> and the bundler puts it in its own chunk.",
+  hints:["Import <code>lazy</code> and <code>Suspense</code> from \"react\".","At the top level (not inside App): <code>const Chart = lazy(loadChart);</code>","Render <code>&lt;Suspense fallback={&lt;p&gt;Loading chart…&lt;/p&gt;}&gt;&lt;Chart /&gt;&lt;/Suspense&gt;</code> when <code>show</code> is true."],
+  tests:[
+   {n:"Nothing chart-related shows before clicking",f:async t=>{t.assert(!t.$("#chart"),"#chart shouldn't exist yet.");t.assert(!/loading/i.test(t.text()),"No loading text yet.");}},
+   {n:"Clicking “Show chart” shows a “Loading…” fallback first",f:async t=>{await t.click(t.button(/show chart/));t.assert(/loading/i.test(t.text()),"Expected a Loading fallback right after the click.");t.assert(!t.$("#chart"),"The chart appeared instantly: it isn't lazy-loaded.");}},
+   {n:"Then the chart appears and the fallback goes away",f:async t=>{await t.click(t.button(/show chart/));await t.waitFor(()=>t.$("#chart"),4000);t.assert(!/loading/i.test(t.text()),"The fallback is still showing.");}},
+   {n:"Hiding and showing again is instant (lazy is created once, at the top level)",f:async t=>{await t.click(t.button(/show chart/));await t.waitFor(()=>t.$("#chart"),4000);await t.click(t.button(/hide chart/));t.assert(!t.$("#chart"),"Hide should remove the chart.");await t.click(t.button(/show chart/));t.assert(t.$("#chart"),"Second show should render the cached chart immediately.");}}]}
+]}
+],
+quiz:[
+ {q:"Which of these does NOT by itself cause a component to re-render?",o:["A prop value changing while the parent doesn't re-render","Its own state changing","Its parent re-rendering","A context it reads changing"],a:0,e:"Props can only change when the parent re-renders. The three triggers are own state, parent render and context."},
+ {q:"A component re-rendered but produced the same output. What happens to the DOM?",o:["Nothing: React commits only differences","The whole subtree is replaced","React re-creates the DOM nodes but keeps their values","The browser reloads the styles"],a:0,e:"Render ≠ DOM update. React diffs the output and commits only what changed."},
+ {q:"How does React.memo decide whether to skip a render?",o:["It compares each prop with Object.is (shallow)","It deep-compares all props","It compares the JSON of the props","It compares the component's state"],a:0,e:"Shallow comparison per prop. You can pass a custom arePropsEqual as the second argument."},
+ {q:"Why does memo not help here?",code:`const Row = memo(RowImpl);
+// in the parent:
+<Row item={item} onSelect={() => select(item.id)} />`,o:["onSelect is a new function every render, so props are never equal","memo doesn't work with arrow functions in the child","item must be a primitive","memo only works on class components"],a:0,e:"Inline functions and objects are new references each render. Stabilize with useCallback (and pass the id), or use the React Compiler.",steps:["memo compares each prop with Object.is.","<code>item</code> is the same object if the list didn't change, so that prop passes.","<code>() =&gt; select(item.id)</code> creates a <b>new</b> function every time the parent renders, so it never equals the old one.","Make it stable: <code>const onSelect = useCallback(id =&gt; select(id), [])</code> and let Row call <code>onSelect(item.id)</code>."]},
+ {q:"useCallback(fn, deps) is equivalent to…",o:["useMemo(() => fn, deps)","useMemo(fn, deps)","useRef(fn).current","memo(fn)"],a:0,e:"useCallback caches the function itself; useMemo caches what its callback returns."},
+ {q:"Counter had count 3. The parent toggles between these. What does Counter show after the toggle?",code:`{isAdmin ? <Counter label="admin" /> : <Counter label="user" />}`,o:["3: same type at the same position keeps its state","0: the branch changed so it remounts","It crashes: two Counters","Undefined"],a:0,e:"React only looks at type, position and key. Give them different keys to reset state."},
+ {q:"Why does the input lose focus on every keystroke?",code:`function Form() {
+  const [v, setV] = useState("");
+  const Input = () => <input value={v} onChange={e => setV(e.target.value)} />;
+  return <Input />;
+}`,o:["Input is a new component type each render, so React remounts it","Controlled inputs always lose focus","setV is asynchronous","The input has no key"],a:0,e:"Define components at module top level. A function created during render is a different type every time.",steps:["Each render of Form runs <code>const Input = () =&gt; …</code> again.","That makes a <b>new function</b>, so React sees a different component type at that position.","Different type → React unmounts the old input (focus gone) and mounts a new one.","Move Input outside Form, or just inline the &lt;input&gt;."]},
+ {q:"What happens when you change a component's key?",o:["React unmounts it and mounts a fresh instance with fresh state","It re-renders with the same state","Only its props update","Nothing, key is only used in lists"],a:0,e:"A new key = a new identity. This is the idiomatic way to reset a component's state."},
+ {q:"Which is the correct way to code-split a component?",o:["const Chart = lazy(() => import(\"./Chart\")) at module top level, rendered inside <Suspense>","Calling lazy() inside the component body","import Chart from \"./Chart\" inside useEffect","Wrapping Chart in memo"],a:0,e:"lazy expects a function returning a promise of a module with a default export, and must be declared once at the top level."},
+ {q:"A table renders 10,000 rows and scrolling is slow. Best first fix?",o:["Virtualize the list so only visible rows are mounted","Wrap each row in useCallback","Use index keys","Move the rows into context"],a:0,e:"react-window / TanStack Virtual keep the DOM small no matter how long the list is."},
+ {q:"A search input feels laggy because a big results list re-renders on every keystroke. Which React tool fits best?",o:["useDeferredValue(query), rendering the memoized list from the deferred value","useLayoutEffect","useRef for the query","flushSync"],a:0,e:"The input updates urgently; the list renders from a lagging copy in an interruptible background render. Wrap the list in memo so it can skip."},
+ {q:"Why shouldn't you wrap a controlled input's setValue in startTransition?",o:["Transition updates are non-urgent, so the input would lag and drop the user's typing feel","startTransition only works with async functions","It throws an error","It disables batching"],a:0,e:"Text input updates must be synchronous/urgent. Use a transition for the expensive update that follows."},
+ {q:"What does the React Compiler do?",o:["Automatically memoizes components and values at build time","Compiles JSX to WebAssembly","Removes the virtual DOM","Server-renders every component"],a:0,e:"It's a build-time Babel plugin (v1.0 since Oct 2025). Code must follow the Rules of React."},
+ {q:"Clicking toggle re-renders SlowTree. Which restructure fixes it without memo?",code:`function Panel() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div>
+      <button onClick={() => setOpen(!open)}>toggle</button>
+      {open && <Details />}
+      <SlowTree />
+    </div>
+  );
+}`,o:["Let Panel render {children}, and write <Panel><SlowTree /></Panel> in its parent","Add a key to SlowTree","Store open in a ref instead of state","Wrap the onClick handler in useCallback"],a:0,e:"Lifting content up: the children element is created by Panel's parent, so when only Panel re-renders it gets the same element object back and React skips SlowTree."},
+ {q:"A memo'd component reads a context with useContext. The provider value changes. What happens?",o:["It re-renders anyway","memo blocks it","It re-renders only if its props changed too","It unmounts"],a:0,e:"memo only compares props. Context changes always reach consumers. Split contexts or memoize the provider value."},
+ {q:"What does INP measure?",o:["How quickly the page responds visually to user interactions","How fast the largest element paints","How much the layout shifts","Time to first byte"],a:0,e:"Interaction to Next Paint. Good is ≤ 200 ms. It replaced FID in March 2024."},
+ {q:"Which image setting hurts LCP when used on the hero image?",o:["loading=\"lazy\"","width and height attributes","fetchpriority=\"high\"","An AVIF/WebP source"],a:0,e:"Lazy-loading the LCP image delays it. Lazy-load below-the-fold images only."},
+ {q:"In <Profiler onRender>, what does actualDuration tell you?",o:["Time spent rendering the committed update for that subtree","Time until the browser painted","The total time since page load","Network time for lazy chunks"],a:0,e:"actualDuration is render time for this commit; baseDuration estimates a full re-render without memoization."}],
+sources:[["Render and commit (react.dev)","https://react.dev/learn/render-and-commit"],["Preserving and resetting state (react.dev)","https://react.dev/learn/preserving-and-resetting-state"],["memo (react.dev)","https://react.dev/reference/react/memo"],["useMemo (react.dev)","https://react.dev/reference/react/useMemo"],["useCallback (react.dev)","https://react.dev/reference/react/useCallback"],["React Compiler (react.dev)","https://react.dev/learn/react-compiler"],["lazy (react.dev)","https://react.dev/reference/react/lazy"],["useTransition (react.dev)","https://react.dev/reference/react/useTransition"],["useDeferredValue (react.dev)","https://react.dev/reference/react/useDeferredValue"],["Profiler (react.dev)","https://react.dev/reference/react/Profiler"],["Web Vitals (web.dev)","https://web.dev/articles/vitals"]]
+};</script>
+<script src="engine.js"></script>
+</body>
+</html>

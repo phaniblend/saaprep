@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>useEffect Bible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="bible.css">
+<script src="tutor.js"></script><script src="practice.js"></script><script src="lab.js"></script>
+</head>
+<body>
+<div class="shell"><nav class="rail" id="rail" aria-label="Chapters"></nav><main id="main"></main></div>
+<script>window.D={
+code:"EFF",short:"useEffect",title:"useEffect & the Component Lifecycle",
+tagline:"render vs commit, dependencies, cleanup, StrictMode, stale closures, races, useLayoutEffect",
+h1:"Effects sync your component with <code>the outside world</code>.",
+intro:"useEffect is the most asked-about hook and the most misused one. This bible covers when effects run, what the dependency array really means, why cleanup matters, why StrictMode runs things twice, how stale closures and fetch races bite, and when you don't need an effect at all.",
+hooks:["render is pure","effects run after paint","deps = what you read","cleanup undoes setup","maybe no effect at all"],
+chapters:[
+{type:"story",nav:"Why effects",title:"What an effect is for",sub:"Four panels.",panels:[
+ ["🧼","Rendering must be pure","React calls your component to get JSX. That call may happen many times, so it can't start timers, fetch, or touch the DOM. It only <b>calculates</b>."],
+ ["🌍","But apps talk to the outside world","A chat socket, <code>document.title</code>, a <code>setInterval</code>, a browser API, a non-React widget. Something has to connect to them."],
+ ["🔌","An effect = setup + cleanup","<code>useEffect(() =&gt; { connect(); return () =&gt; disconnect(); }, [roomId])</code>. React runs it <b>after</b> the screen updates, and cleans it up before running it again."],
+ ["🎯","Dependencies say when to resync","The array lists every reactive value the effect reads. When one changes, React cleans up the old effect and runs the new one. It's synchronization, not “lifecycle events”."]],
+ callout:"<b>Interview one-liner:</b> “useEffect lets a component synchronize with an external system. React runs it after commit, re-runs it when a dependency changes, and calls the cleanup before each re-run and on unmount.”"},
+{type:"stepper",nav:"Lifecycle",title:"Mount → update → unmount",sub:"Follow one component with <code>useEffect(..., [count])</code> through its life.",
+ svg:{w:640,h:330,zones:[[10,6,620,200,"every render: render → commit → effects"],[10,236,620,86,"re-sync and goodbye"]],
+  nodes:[{id:"render",x:24,y:28,w:170,h:46,t:"render",s:"call App(): pure"},{id:"commit",x:235,y:28,w:170,h:46,t:"commit",s:"React updates the DOM"},{id:"layout",x:446,y:28,w:170,h:46,t:"useLayoutEffect",s:"sync, before paint"},
+   {id:"paint",x:446,y:145,w:170,h:46,t:"browser paints",s:"user sees the UI"},{id:"effect",x:235,y:145,w:170,h:46,t:"useEffect runs",s:"after paint"},{id:"update",x:24,y:145,w:170,h:46,t:"setCount(1)",s:"state changes"},
+   {id:"cleanup",x:235,y:256,w:170,h:46,t:"cleanup()",s:"old values, before re-run"},{id:"unmount",x:446,y:256,w:170,h:46,t:"unmount",s:"last cleanup"}],
+  wires:[["render","commit"],["commit","layout"],["layout","paint"],["paint","effect"],["effect","update"],["update","render"],["effect","cleanup"],["cleanup","unmount"]]},
+ steps:[
+ {at:"render",t:"Render: React calls your function",d:"<code>App()</code> runs and returns JSX. Nothing is on screen yet. This phase must be pure: same props and state in, same JSX out. No fetch, no timers, no DOM writes.",kv:[["count","0"],["phase","render"]]},
+ {at:"commit",t:"Commit: React touches the DOM",d:"React applies the difference to the real DOM and attaches refs. Only now does <code>ref.current</code> point at the element.",kv:[["DOM","updated",1],["refs","attached"]]},
+ {at:"layout",t:"useLayoutEffect runs (rarely needed)",d:"Layout effects run synchronously after the DOM changes but <b>before</b> the browser paints. Use them to measure layout (e.g. a tooltip's height) and fix it up without a visible flicker. They block paint, so keep them tiny."},
+ {at:"paint",t:"The browser paints",d:"The user sees the new UI. useEffect is deliberately deferred until after this so it never delays the first pixels."},
+ {at:"effect",t:"useEffect runs (setup)",d:"Your effect runs with the values from <b>this</b> render: <code>document.title = \"Count: 0\"</code>, start an interval, open a socket, fetch. If it returns a function, React keeps it as the cleanup.",kv:[["effect","setup with count = 0",1]]},
+ {at:"update",t:"State changes → render again",d:"A click calls <code>setCount(1)</code>. React re-renders and commits. Then it compares deps: <code>[0]</code> vs <code>[1]</code>. They differ, so the effect must re-sync.",kv:[["count","1",1],["deps","[0] → [1]"]]},
+ {at:"cleanup",t:"Cleanup of the OLD effect, then the new effect",d:"React first calls the previous cleanup, which still sees <code>count = 0</code> (its own closure). Then it runs the new setup with <code>count = 1</code>. If the deps had not changed, neither would run.",kv:[["cleanup","sees count = 0"],["setup","sees count = 1",1]]},
+ {at:"unmount",bad:true,t:"Unmount: the last cleanup",d:"When the component leaves the screen, React runs the final cleanup. Forget it and you leak: intervals keep ticking, listeners keep firing, sockets stay open. In development, StrictMode runs an extra setup → cleanup → setup on mount to catch exactly this."}]},
+{type:"numbers",nav:"Flash cards",title:"Flash cards",sub:"Tap to flip. The facts you get asked about.",cards:[
+ ["after paint","when","useEffect","Runs after React commits and the browser paints. It never blocks the first pixels.",""],
+ ["before paint","when","useLayoutEffect","Runs after DOM changes but before paint. For measuring layout. Blocks paint, so use sparingly.",""],
+ ["no array","every render","useEffect(fn)","Runs after every render. Rarely what you want.",""],
+ ["[ ]","once per mount","useEffect(fn, [])","Runs after mount, cleanup on unmount. In dev StrictMode: setup, cleanup, setup.",""],
+ ["[a, b]","when a or b change","dependencies","Compared with Object.is. A new object or function each render counts as a change.",""],
+ ["old values","cleanup sees","cleanup closure","The cleanup belongs to the render that created it, so it sees that render's props and state.",""],
+ ["twice","dev only","StrictMode","Mount → unmount → mount, to prove your cleanup works. Production runs effects once.","If it breaks when run twice, the cleanup is missing."],
+ ["ignore flag","fix for","fetch races","let ignore = false; … return () => { ignore = true; }. Or abort with AbortController.",""]]},
+{type:"compare",nav:"Dependency arrays",title:"The three dependency forms",sub:"★ marks what interviewers poke at.",cols:["no array","[ ] empty","[a, b]"],rows:[
+ ["Setup runs",1,"After every render","After mount only","After mount, then whenever a or b changed"],
+ ["Cleanup runs",1,"Before every re-run and on unmount","On unmount only","Before each re-run and on unmount"],
+ ["StrictMode in dev",0,"Extra setup + cleanup on mount","Extra setup + cleanup on mount","Extra setup + cleanup on mount"],
+ ["Typical use",0,"Rare: logging, syncing something on every render","Subscribe once: window listeners, a global store, analytics init","Sync with values: fetch by id, connect to roomId, document.title = count"],
+ ["Class equivalent",1,"componentDidMount + componentDidUpdate","componentDidMount; cleanup = componentWillUnmount","componentDidUpdate with a prevProps.id !== this.props.id check"],
+ ["Common bug",1,"setState inside → infinite loop","Reads a value but omits it → stale closure","Object/function dep recreated each render → runs every time"]]},
+{type:"tree",nav:"Need an effect?",title:"Do I even need an effect?",sub:"Answer the questions. Most code people put in effects doesn't belong there.",root:{q:"Why does this code run?",opts:[
+ ["Because the user did something (click, submit, type)",{a:"Put it in the event handler",why:"Buying, posting, sending analytics for a click: the handler knows exactly what happened. Effects are for things caused by <i>being on screen</i>."}],
+ ["To compute a value from props or state",{q:"Is the computation expensive?",opts:[["No",{a:"Calculate it during render",why:"<code>const fullName = first + \" \" + last;</code> No state, no effect, no extra render."}],["Yes, measurably",{a:"useMemo (or let the React Compiler memoize)",why:"Cache it during render. Still no effect and no duplicated state."}]]}],
+ ["To reset state when a prop changes",{a:"Give the component a key: &lt;Profile key={userId} /&gt;",why:"A new key remounts it with fresh state. Adjusting state in an effect causes an extra render with stale values first."}],
+ ["Because the component is on screen and must stay in sync with something outside React",{q:"What kind of outside thing?",opts:[["Server data",{a:"An effect with a race guard, or better: a framework loader / TanStack Query",why:"Effects work but you must handle races, caching and loading yourself. Libraries do it for you."}],["A browser API or subscription",{a:"useEffect with cleanup (or useSyncExternalStore for stores)",why:"Subscribe in setup, unsubscribe in cleanup. For external stores, useSyncExternalStore is the purpose-built hook."}],["Layout measurement before paint",{a:"useLayoutEffect",why:"Measure and adjust before the user sees a flicker."}]]}]]}},
+{type:"predict",nav:"Predict output",title:"Predict the output",sub:"Say it out loud first, then reveal. No StrictMode unless stated.",cards:[
+ {t:"render, effect, cleanup order",code:"function App() {\n  const [n, setN] = useState(0);\n  console.log(\"render\", n);\n  useEffect(() => {\n    console.log(\"effect\", n);\n    return () => console.log(\"cleanup\", n);\n  }, [n]);\n  return <button onClick={() => setN(n + 1)}>+</button>;\n}\n// mount, then click once",out:"render 0\neffect 0\nrender 1\ncleanup 0\neffect 1",why:"Render first, effect after commit. On update the <b>old</b> cleanup runs (it still sees 0), then the new effect."},
+ {t:"StrictMode in development",code:"<StrictMode><App /></StrictMode>\n\n// App:\nuseEffect(() => {\n  console.log(\"connect\");\n  return () => console.log(\"disconnect\");\n}, []);",out:"connect\ndisconnect\nconnect",why:"In dev, StrictMode mounts, unmounts and remounts once to prove the cleanup undoes the setup. Production logs “connect” once."},
+ {t:"the frozen counter",code:"const [count, setCount] = useState(0);\nuseEffect(() => {\n  const id = setInterval(() => {\n    setCount(count + 1);\n  }, 1000);\n  return () => clearInterval(id);\n}, []);",out:"0 → 1, then stuck at 1",why:"The interval's closure captured <code>count = 0</code> forever, so it keeps setting 0 + 1. Fix: <code>setCount(c =&gt; c + 1)</code>."},
+ {t:"layout vs passive effect",code:"function App() {\n  useEffect(() => console.log(\"effect\"));\n  useLayoutEffect(() => console.log(\"layout\"));\n  console.log(\"render\");\n  return null;\n}",out:"render\nlayout\neffect",why:"Order on screen does not matter: layout effects run before paint, passive effects after."},
+ {t:"parent and child",code:"function Child() {\n  useEffect(() => console.log(\"child effect\"));\n  return null;\n}\nfunction Parent() {\n  useEffect(() => console.log(\"parent effect\"));\n  return <Child />;\n}",out:"child effect\nparent effect",why:"Effects run bottom-up: children commit first, so their effects fire before the parent's."},
+ {t:"object in the deps",code:"function Search({ q }) {\n  const options = { q, limit: 10 };\n  useEffect(() => {\n    console.log(\"fetch\", options.q);\n  }, [options]);\n  // parent re-renders 3 times with the same q\n}",out:"fetch … logs 4 times (mount + 3)",why:"<code>options</code> is a new object every render, and deps use Object.is. Depend on <code>q</code> instead, or create the object inside the effect."},
+ {t:"async effect",code:"useEffect(async () => {\n  const res = await fetch(\"/api/user\");\n  setUser(await res.json());\n}, []);",out:"Works, but React warns: an effect must not return anything besides a cleanup function",why:"An async function returns a Promise, which React would treat as the cleanup. Define an async function <i>inside</i> the effect and call it."},
+ {t:"setState with no deps",code:"const [n, setN] = useState(0);\nuseEffect(() => {\n  setN(n + 1);\n});",out:"Infinite loop: “Maximum update depth exceeded”",why:"Every render runs the effect, which sets state, which renders again. Add deps, or (usually) compute the value during render instead."}]},
+{type:"deep",nav:"Nano facts",title:"Nano facts",sub:"Grouped details.",groups:[
+ {h:"Dependencies",items:["List every reactive value the effect reads: props, state, and anything derived from them during render.","Deps are compared with <code>Object.is</code>. Objects, arrays and functions created during render are new every time.","Fix unstable deps by moving the object/function <i>inside</i> the effect, or outside the component, or depend on primitives (<code>user.id</code> not <code>user</code>).","Setter functions from useState and the dispatch from useReducer are stable; refs (<code>ref.current</code>) are not reactive and don't belong in deps.","Don't silence <code>react-hooks/exhaustive-deps</code>. If the linter wants a dep you don't want, change the code, not the array.","<code>useEffectEvent</code> (stable in React 19.2) lets an effect read the latest props/state without re-running when they change: e.g. read <code>theme</code> in an “on connected” callback."]},
+ {h:"Cleanup",items:["Return a function from the effect to clean up: clearInterval, removeEventListener, unsubscribe, abort, disconnect.","Cleanup runs before the effect re-runs (with the old values) and when the component unmounts.","A good rule: the user shouldn't be able to tell setup → cleanup → setup from a single setup.","Missing cleanup symptoms: double event handling, timers speeding up, memory leaks, setState on stale responses."]},
+ {h:"StrictMode (dev only)",items:["Renders each component twice to catch impure rendering.","Runs effects setup → cleanup → setup on mount to catch missing cleanup.","Production never double-invokes. Don't “fix” it with a <code>useRef(false)</code> guard; fix the cleanup.","React 19 dims the second render's console logs in DevTools so you can tell them apart."]},
+ {h:"You might not need an effect",items:["Derived values: compute during render (<code>const visible = todos.filter(…)</code>), not state + effect.","User events: do the work in the handler (POST on submit, not in an effect watching a “submitted” flag).","Reset all state on prop change: use a <code>key</code>.","Notify the parent of a change: call the parent's callback in the same event handler, not in an effect.","Chains of effects that set state to trigger other effects are a smell; compute in one place.","Subscribing to an external store: <code>useSyncExternalStore</code>."]},
+ {h:"Fetching in effects",items:["Guard against races: <code>let ignore = false; … if (!ignore) setData(d); return () =&gt; { ignore = true; };</code>","Or pass <code>{ signal }</code> from an <code>AbortController</code> and call <code>controller.abort()</code> in cleanup (also cancels the request). Ignore the AbortError.","Effects don't cache or dedupe; every mount refetches. Production apps use a framework loader, TanStack Query, SWR or RTK Query.","In React 19 you can also read a promise with <code>use()</code> inside Suspense, but the promise must come from a cache, not be created during render."]},
+ {h:"useLayoutEffect &amp; classes",items:["useLayoutEffect has the same signature as useEffect but runs synchronously before paint.","It's for measuring DOM (getBoundingClientRect) and repositioning before the user sees it. Overusing it hurts performance.","On the server it does nothing (React warns in older versions); prefer useEffect unless you see a flicker.","componentDidMount ≈ <code>useEffect(fn, [])</code>; componentDidUpdate ≈ deps that changed; componentWillUnmount ≈ the cleanup. The mental model differs: hooks think “sync with these values”, not “on these events”.","Hooks have no equivalent for getSnapshotBeforeUpdate or componentDidCatch; error boundaries are still classes (or a library like react-error-boundary)."]}]},
+{type:"traps",nav:"Trap cards",title:"Trap cards",sub:"True or false?",cards:[
+ ["Timing","useEffect runs before the browser paints.","<b>False.</b> It runs after paint. useLayoutEffect runs before paint."],
+ ["Deps","An empty array means the effect never re-runs, so it can safely read any prop.","<b>False.</b> It reads the values from the first render forever. That's a stale closure; list what you read."],
+ ["StrictMode","Effects running twice in development is a React bug you should guard against with a ref.","<b>False.</b> It's intentional and dev-only. Add a proper cleanup instead."],
+ ["Cleanup","The cleanup only runs when the component unmounts.","<b>False.</b> It also runs before every re-run of the effect, with the old values."],
+ ["Async","You can pass an async function directly to useEffect.","<b>False.</b> It returns a Promise, not a cleanup. Declare an async function inside and call it."],
+ ["Derived state","Storing fullName in state and updating it in an effect is the React way.","<b>False.</b> Compute it during render. The effect adds an extra render with stale data first."],
+ ["Deps","Functions defined in the component are stable between renders.","<b>False.</b> They're recreated every render. Move them inside the effect or wrap them in useCallback."],
+ ["Races","If id changes from 1 to 2, the response for 1 can never arrive after the response for 2.","<b>False.</b> Network order isn't guaranteed. Ignore or abort stale requests in the cleanup."]]},
+{type:"triggers",nav:"Interview triggers",title:"Interview triggers",sub:"Interviewer says → you say.",items:[
+ ["“When does useEffect run?”","After React commits the DOM and the browser paints; again when a dependency changes"],["“What does the cleanup do and when does it run?”","Undoes the setup; before each re-run (with old values) and on unmount"],
+ ["“Why does my effect run twice?”","StrictMode in development, to verify the cleanup; production runs it once"],["“My interval counter is stuck at 1”","Stale closure: use setCount(c =&gt; c + 1) or list count in deps"],
+ ["“Fetch user when the id changes”","Effect with [id] and an ignore flag / AbortController in cleanup"],["“useEffect vs useLayoutEffect?”","Layout runs before paint for measuring; default to useEffect"],
+ ["“Map class lifecycles to hooks”","didMount = [] effect, didUpdate = deps, willUnmount = cleanup"],["“Effect runs on every render even with deps”","An object or function dep is recreated each render; depend on primitives or move it inside"],
+ ["“When should you NOT use an effect?”","Derived data, event-driven logic, resetting state (use a key)"],["“How do you read the latest prop in an effect without re-running it?”","useEffectEvent (React 19.2), or a ref you update"]]},
+{type:"lab",nav:"Code lab",title:"Code lab: effects for real",sub:"Write real code, run it, and let the tests grade you. Each line of the checklist is one test.",challenges:[
+ {id:"title",title:"Sync document.title",level:"Warm-up",brief:"<p>Keep <code>document.title</code> in sync with the counter: it must read <code>Count: N</code> right after mount and after every change, including <b>Reset</b>.</p><p>The starter sets the title in the click handler. Run the tests to see why that is stale, then move the sync into an effect that depends on <code>count</code>.</p>",
+  starter:`import { useState, useEffect } from "react";
+
+export default function App() {
+  const [count, setCount] = useState(0);
+
+  function handleClick() {
+    setCount(count + 1);
+    document.title = "Count: " + count; // 🤔 which count is this?
+  }
+
+  // TODO: sync document.title with count in an effect instead
+
+  return (
+    <div>
+      <p>Clicked {count} times</p>
+      <button onClick={handleClick}>+1</button>
+      <button onClick={() => setCount(0)}>Reset</button>
+    </div>
+  );
+}
+`,
+  solution:`import { useState, useEffect } from "react";
+
+export default function App() {
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    document.title = "Count: " + count;
+  }, [count]);
+
+  return (
+    <div>
+      <p>Clicked {count} times</p>
+      <button onClick={() => setCount((c) => c + 1)}>+1</button>
+      <button onClick={() => setCount(0)}>Reset</button>
+    </div>
+  );
+}
+`,
+  explain:"<code>count</code> inside the handler is the value from the render that created it, so the title was always one behind. The effect runs after each commit with the <b>new</b> value, and it also covers mount and Reset without repeating yourself.",
+  hints:["State updates aren't visible in the current handler: <code>count</code> there is still the old value.","<code>useEffect(() =&gt; { document.title = \"Count: \" + count; }, [count]);</code>","Remove the title line from the click handler."],
+  tests:[
+   {n:"Right after mount the title is “Count: 0”",f:async t=>{document.title="?";await t.remount();await t.waitFor(()=>document.title==="Count: 0",1500).catch(()=>{throw new Error("document.title is \""+document.title+"\", expected \"Count: 0\".");});}},
+   {n:"After 3 clicks on +1 the title is “Count: 3”",f:async t=>{const b=t.button(/^\+1$/);await t.click(b);await t.click(b);await t.click(b);await t.waitFor(()=>document.title==="Count: 3",1500).catch(()=>{throw new Error("document.title is \""+document.title+"\", expected \"Count: 3\".");});}},
+   {n:"Reset brings the title back to “Count: 0”",f:async t=>{const b=t.button(/^\+1$/);await t.click(b);await t.click(b);await t.click(t.button(/reset/));await t.waitFor(()=>document.title==="Count: 0",1500).catch(()=>{throw new Error("document.title is \""+document.title+"\", expected \"Count: 0\".");});}},
+   {n:"The paragraph and the title always agree",f:async t=>{const b=t.button(/^\+1$/);await t.click(b);await t.sleep(30);const n=(t.text().match(/Clicked (\d+)/)||[])[1];t.eq(document.title,"Count: "+n,"document.title:");}}]},
+ {id:"stopwatch",title:"Stopwatch with cleanup",level:"Core",brief:"<p>Build a ticker: <b>Start</b> adds 1 to <code>#ticks</code> every <b>100 ms</b>, <b>Stop</b> freezes it, <b>Reset</b> sets it to 0. Keep a <code>running</code> flag in state and start the interval in an effect that depends on it. Return a cleanup that clears the interval.</p><p>The tests check that Stop really stops, that double-clicking Start doesn't double the speed, and that unmounting clears the interval.</p>",
+  starter:`import { useState, useEffect } from "react";
+
+export default function App() {
+  const [ticks, setTicks] = useState(0);
+  const [running, setRunning] = useState(false);
+
+  useEffect(() => {
+    if (!running) return;
+    // TODO: every 100ms add 1 to ticks, and return a cleanup that clears the interval
+  }, [running]);
+
+  return (
+    <div>
+      <h2 id="ticks">{ticks}</h2>
+      <button onClick={() => setRunning(true)}>Start</button>
+      <button onClick={() => setRunning(false)}>Stop</button>
+      <button onClick={() => setTicks(0)}>Reset</button>
+    </div>
+  );
+}
+`,
+  solution:`import { useState, useEffect } from "react";
+
+export default function App() {
+  const [ticks, setTicks] = useState(0);
+  const [running, setRunning] = useState(false);
+
+  useEffect(() => {
+    if (!running) return;
+    const id = setInterval(() => {
+      setTicks((t) => t + 1); // updater: never stale
+    }, 100);
+    return () => clearInterval(id);
+  }, [running]);
+
+  return (
+    <div>
+      <h2 id="ticks">{ticks}</h2>
+      <button onClick={() => setRunning(true)}>Start</button>
+      <button onClick={() => setRunning(false)}>Stop</button>
+      <button onClick={() => setTicks(0)}>Reset</button>
+    </div>
+  );
+}
+`,
+  explain:"Stop sets <code>running</code> to false, so the deps change and React runs the cleanup, which clears the interval. Clicking Start twice sets the same value, so React bails out and no second interval starts. On unmount the cleanup runs one last time.",
+  hints:["<code>const id = setInterval(() =&gt; …, 100);</code> inside the effect.","Use the updater form so the interval never reads a stale value: <code>setTicks(t =&gt; t + 1)</code>.","<code>return () =&gt; clearInterval(id);</code>"],
+  tests:[
+   {n:"#ticks shows 0 before starting",f:async t=>{t.eq(t.text("#ticks").trim(),"0","#ticks:");}},
+   {n:"Start makes #ticks climb (about 10 per second)",f:async t=>{await t.click(t.button(/^start$/));await t.sleep(650);const n=Number(t.text("#ticks"));t.assert(n>=3,"After ~0.65s #ticks is "+n+"; expected at least 3.");}},
+   {n:"Stop freezes the number",f:async t=>{await t.click(t.button(/^start$/));await t.sleep(350);await t.click(t.button(/^stop$/));await t.sleep(60);const a=t.text("#ticks");await t.sleep(450);const b=t.text("#ticks");t.assert(Number(a)>0,"It never started counting.");t.eq(b,a,"#ticks kept changing after Stop:");}},
+   {n:"Clicking Start twice doesn't double the speed",f:async t=>{const s=t.button(/^start$/);await t.click(s);await t.click(s);await t.sleep(1000);const n=Number(t.text("#ticks"));t.assert(n>=4,"Only "+n+" ticks in 1s.");t.assert(n<=14,n+" ticks in 1s: more than one interval is running.");}},
+   {n:"Reset sets #ticks back to 0",f:async t=>{await t.click(t.button(/^start$/));await t.sleep(300);await t.click(t.button(/^stop$/));await t.click(t.button(/^reset$/));t.eq(t.text("#ticks").trim(),"0","#ticks after Reset:");}},
+   {n:"Unmounting clears the interval",f:async t=>{const ids=[],cleared=[],SI=window.setInterval,CI=window.clearInterval;window.setInterval=function(){const id=SI.apply(window,arguments);ids.push(id);return id;};window.clearInterval=function(id){cleared.push(id);return CI.call(window,id);};try{await t.click(t.button(/^start$/));await t.sleep(50);t.assert(ids.length>0,"Start didn't call setInterval.");await t.remount();t.assert(ids.every(id=>cleared.includes(id)),"An interval was still running after unmount: return () => clearInterval(id).");}finally{window.setInterval=SI;window.clearInterval=CI;}}}]},
+ {id:"keys",title:"Window keydown listener",level:"Core",brief:"<p>Listen for <code>keydown</code> on <code>window</code>. Show the last key in <code>#key</code> (starts as <code>none</code>) and how many keys were pressed in <code>#count</code>.</p><p>Subscribe once in an effect, use the updater form for the count, and remove the listener in the cleanup. Tests dispatch real <code>KeyboardEvent</code>s on window.</p>",
+  starter:`import { useState, useEffect } from "react";
+
+export default function App() {
+  const [lastKey, setLastKey] = useState("none");
+  const [count, setCount] = useState(0);
+
+  // TODO: add a keydown listener on window that updates lastKey and count,
+  // and remove it in the cleanup
+
+  return (
+    <div>
+      <p>Last key: <b id="key">{lastKey}</b></p>
+      <p>Keys pressed: <b id="count">{count}</b></p>
+    </div>
+  );
+}
+`,
+  solution:`import { useState, useEffect } from "react";
+
+export default function App() {
+  const [lastKey, setLastKey] = useState("none");
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    function onKeyDown(e) {
+      setLastKey(e.key);
+      setCount((c) => c + 1);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  return (
+    <div>
+      <p>Last key: <b id="key">{lastKey}</b></p>
+      <p>Keys pressed: <b id="count">{count}</b></p>
+    </div>
+  );
+}
+`,
+  explain:"The handler is defined inside the effect, so the <b>same</b> function reference is passed to add and remove. With <code>[]</code> it subscribes once; the updater form keeps the count correct even though the handler's closure is from the first render.",
+  hints:["Define <code>function onKeyDown(e) { … }</code> inside the effect.","<code>window.addEventListener(\"keydown\", onKeyDown)</code> and <code>return () =&gt; window.removeEventListener(\"keydown\", onKeyDown)</code>: same function both times.","With <code>[]</code> deps, <code>count</code> is stale inside the handler: use <code>setCount(c =&gt; c + 1)</code>."],
+  tests:[
+   {n:"#key starts as “none” and #count as 0",f:async t=>{t.eq(t.text("#key").trim(),"none","#key:");t.eq(t.text("#count").trim(),"0","#count:");}},
+   {n:"Pressing “a” shows a in #key",f:async t=>{window.dispatchEvent(new KeyboardEvent("keydown",{key:"a"}));await t.waitFor(()=>t.text("#key").trim()==="a",1500).catch(()=>{throw new Error("#key is \""+t.text("#key")+"\" after pressing a.");});}},
+   {n:"Three presses → #count is 3 and #key is the last one",f:async t=>{for(const k of ["x","y","z"]){window.dispatchEvent(new KeyboardEvent("keydown",{key:k}));await t.sleep(40);}await t.sleep(60);t.eq(t.text("#count").trim(),"3","#count:");t.eq(t.text("#key").trim(),"z","#key:");}},
+   {n:"Only one keydown listener is attached at a time",f:async t=>{const added=[],removed=[],A=window.addEventListener,R=window.removeEventListener;window.addEventListener=function(type,fn,o){if(type==="keydown")added.push(fn);return A.call(this,type,fn,o);};window.removeEventListener=function(type,fn,o){if(type==="keydown")removed.push(fn);return R.call(this,type,fn,o);};try{await t.remount();for(const k of ["a","b","c"]){window.dispatchEvent(new KeyboardEvent("keydown",{key:k}));await t.sleep(40);}const live=added.filter(f=>!removed.includes(f)).length;t.assert(added.length>0,"No keydown listener was added on window.");t.assert(live<=1,live+" keydown listeners are attached: each render adds one and none are removed.");}finally{window.addEventListener=A;window.removeEventListener=R;}}},
+   {n:"The listener is removed on unmount",f:async t=>{const added=[],removed=[],A=window.addEventListener,R=window.removeEventListener;window.addEventListener=function(type,fn,o){if(type==="keydown")added.push(fn);return A.call(this,type,fn,o);};window.removeEventListener=function(type,fn,o){if(type==="keydown")removed.push(fn);return R.call(this,type,fn,o);};try{await t.remount();t.assert(added.length>0,"No keydown listener was added on window.");const mine=added.slice();await t.remount();t.assert(mine.every(f=>removed.includes(f)),"The old listener is still attached after unmount: remove it in the cleanup (same function reference).");}finally{window.addEventListener=A;window.removeEventListener=R;}}}]},
+ {id:"stale",title:"Fix the stale interval",level:"Interview classic",brief:"<p>This auto-counter should add <code>step</code> to <code>#count</code> every <b>100 ms</b>. It's stuck at 1, and the Step buttons do nothing. Fix the stale closures.</p><p>Bonus requirement (tested): create <b>one</b> interval per step value, not one per tick. So no <code>[count]</code> dependency: use the updater form.</p>",
+  starter:`import { useState, useEffect } from "react";
+
+export default function App() {
+  const [count, setCount] = useState(0);
+  const [step, setStep] = useState(1);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setCount(count + step); // 🐛 count and step are frozen at their first values
+    }, 100);
+    return () => clearInterval(id);
+  }, []);
+
+  return (
+    <div>
+      <h2 id="count">{count}</h2>
+      <button onClick={() => setStep(1)}>Step 1</button>
+      <button onClick={() => setStep(5)}>Step 5</button>
+      <p>Step: {step}</p>
+    </div>
+  );
+}
+`,
+  solution:`import { useState, useEffect } from "react";
+
+export default function App() {
+  const [count, setCount] = useState(0);
+  const [step, setStep] = useState(1);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setCount((c) => c + step); // latest count via the updater
+    }, 100);
+    return () => clearInterval(id);
+  }, [step]); // re-create only when step changes
+
+  return (
+    <div>
+      <h2 id="count">{count}</h2>
+      <button onClick={() => setStep(1)}>Step 1</button>
+      <button onClick={() => setStep(5)}>Step 5</button>
+      <p>Step: {step}</p>
+    </div>
+  );
+}
+`,
+  explain:"The interval callback was created in the first render, so it saw <code>count = 0</code> and <code>step = 1</code> forever. The updater <code>c =&gt; c + step</code> always gets the latest count, and listing <code>[step]</code> rebuilds the interval only when the step changes. <code>[count]</code> would also “work” but tear down and recreate the interval on every tick.",
+  hints:["Inside the interval, <code>count</code> is the value from the render that created it.","<code>setCount(c =&gt; c + step)</code> removes the need to read <code>count</code> at all.","<code>step</code> is still read, so it belongs in the deps: <code>[step]</code>."],
+  tests:[
+   {n:"#count keeps climbing (not stuck at 1)",f:async t=>{await t.sleep(700);const n=Number(t.text("#count"));t.assert(n>=4,"After ~0.7s #count is "+n+"; expected at least 4.");}},
+   {n:"After “Step 5”, #count goes up in steps of 5",f:async t=>{await t.click(t.button(/step 5/));await t.sleep(120);const a=Number(t.text("#count"));await t.sleep(550);const b=Number(t.text("#count"));t.assert(b-a>=15,"#count only went from "+a+" to "+b+" in ~0.55s with step 5.");t.eq((b-a)%5,0,"Increase should be a multiple of 5:");}},
+   {n:"Only one interval is created while the step stays the same",f:async t=>{let calls=0;const SI=window.setInterval;window.setInterval=function(){calls++;return SI.apply(window,arguments);};try{await t.remount();await t.sleep(450);t.assert(Number(t.text("#count"))>=2,"The counter isn't running.");t.assert(calls<=1,"setInterval was called "+calls+" times in 0.45s: don't put count in the deps, use the updater form.");}finally{window.setInterval=SI;}}}]},
+ {id:"race",title:"Fetch by id without races",level:"Interview classic",brief:"<p>Clicking <b>User 1/2/3</b> fetches <code>https://jsonplaceholder.typicode.com/users/ID</code> and shows the name in <code>&lt;h3 id=\"name\"&gt;</code>, with <code>Loading…</code> while the request is in flight.</p><p>The starter works until responses arrive out of order: click User 2 (slow) then User 3 (fast) and the slow response overwrites the right one. The tests mock fetch so user 2 takes 700 ms and user 3 takes 100 ms. Add an <code>ignore</code> flag (or an AbortController) in the cleanup.</p>",
+  starter:`import { useState, useEffect } from "react";
+
+export default function App() {
+  const [id, setId] = useState(1);
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setLoading(true);
+    fetch("https://jsonplaceholder.typicode.com/users/" + id)
+      .then((res) => res.json())
+      .then((data) => {
+        // 🐛 a slow, older response can land after a newer one
+        setUser(data);
+        setLoading(false);
+      });
+  }, [id]);
+
+  return (
+    <div>
+      {[1, 2, 3].map((n) => (
+        <button key={n} onClick={() => setId(n)}>User {n}</button>
+      ))}
+      {loading ? <p>Loading…</p> : <h3 id="name">{user && user.name}</h3>}
+    </div>
+  );
+}
+`,
+  solution:`import { useState, useEffect } from "react";
+
+export default function App() {
+  const [id, setId] = useState(1);
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let ignore = false;
+    setLoading(true);
+    fetch("https://jsonplaceholder.typicode.com/users/" + id)
+      .then((res) => res.json())
+      .then((data) => {
+        if (ignore) return; // this effect was cleaned up: a newer id won
+        setUser(data);
+        setLoading(false);
+      });
+    return () => {
+      ignore = true;
+    };
+  }, [id]);
+
+  return (
+    <div>
+      {[1, 2, 3].map((n) => (
+        <button key={n} onClick={() => setId(n)}>User {n}</button>
+      ))}
+      {loading ? <p>Loading…</p> : <h3 id="name">{user && user.name}</h3>}
+    </div>
+  );
+}
+`,
+  explain:"Each effect run has its own <code>ignore</code> variable. When <code>id</code> changes, React runs the old cleanup, which flips the old <code>ignore</code> to true, so the late response for user 2 is dropped. With AbortController you'd pass <code>{ signal }</code> to fetch, call <code>controller.abort()</code> in the cleanup, and ignore the AbortError: that also cancels the network request.",
+  hints:["Declare <code>let ignore = false;</code> at the top of the effect.","Only call setUser / setLoading when <code>!ignore</code>.","<code>return () =&gt; { ignore = true; };</code>"],
+  tests:[
+   {n:"Fetches /users/1 on mount and shows its name",f:async t=>{t.mockFetch(url=>{const id=+((url.match(/users\/(\d+)/)||[])[1]);return t.json({id,name:"Mock user "+id},{delay:{1:50,2:700,3:100}[id]||50});});await t.remount();await t.waitFor(()=>t.text("#name").trim()==="Mock user 1",3000);t.assert(t.fetchLog.some(f=>/\/users\/1$/.test(f.url)),"Expected a request to /users/1.");}},
+   {n:"Clicking User 2 requests /users/2 and shows it",f:async t=>{t.mockFetch(url=>{const id=+((url.match(/users\/(\d+)/)||[])[1]);return t.json({id,name:"Mock user "+id},{delay:{1:50,2:700,3:100}[id]||50});});await t.remount();await t.waitFor(()=>t.text("#name").trim()==="Mock user 1",3000);await t.click(t.button(/user 2/));t.assert(t.fetchLog.some(f=>/\/users\/2$/.test(f.url)),"No request to /users/2.");await t.waitFor(()=>t.text("#name").trim()==="Mock user 2",3000);}},
+   {n:"Shows Loading… while a request is in flight",f:async t=>{t.mockFetch(url=>{const id=+((url.match(/users\/(\d+)/)||[])[1]);return t.json({id,name:"Mock user "+id},{delay:{1:50,2:700,3:100}[id]||50});});await t.remount();await t.waitFor(()=>t.text("#name").trim()==="Mock user 1",3000);await t.click(t.button(/user 2/));t.assert(/Loading/.test(t.text()),"Expected “Loading…” right after clicking User 2.");}},
+   {n:"Slow User 2 then fast User 3 → shows User 3 (no race)",f:async t=>{t.mockFetch(url=>{const id=+((url.match(/users\/(\d+)/)||[])[1]);return t.json({id,name:"Mock user "+id},{delay:{1:50,2:700,3:100}[id]||50});});await t.remount();await t.waitFor(()=>t.text("#name").trim()==="Mock user 1",3000);await t.click(t.button(/user 2/));await t.click(t.button(/user 3/));await t.sleep(1100);t.eq(t.text("#name").trim(),"Mock user 3","After both responses arrived, #name:");}}]}
+]}
+],
+quiz:[
+ {q:"When does a useEffect callback run?",o:["After React commits the DOM and the browser paints","During rendering, before JSX is returned","Before the DOM is updated","Only when the component unmounts"],a:0,e:"Effects are deferred until after paint so they never block the UI. useLayoutEffect runs before paint."},
+ {q:"What does this log on mount, then one click? (no StrictMode)",code:"const [n, setN] = useState(0);\nuseEffect(() => {\n  console.log(\"effect\", n);\n  return () => console.log(\"cleanup\", n);\n}, [n]);\n// button: onClick={() => setN(n + 1)}",o:["effect 0, cleanup 0, effect 1","effect 0, effect 1, cleanup 1","effect 0, cleanup 1, effect 1","effect 0, effect 1"],a:0,e:"Before re-running, React calls the previous cleanup, which closed over n = 0.",steps:["On mount the effect runs with n = 0 and logs “effect 0”.","The click sets n to 1. React re-renders and sees the dep changed (0 → 1).","It first runs the <b>old</b> cleanup. That function was created in the n = 0 render, so it logs “cleanup 0”.","Then the new effect runs and logs “effect 1”."]},
+ {q:"Why does React run effects twice on mount in development?",o:["StrictMode mounts, unmounts and remounts to check that cleanup undoes setup","It's a bug in React 18 and 19","Because the dependency array is empty","Because of concurrent rendering in production"],a:0,e:"Dev-only stress test. Production runs the effect once. Fix the cleanup rather than guarding with a ref."},
+ {q:"This counter is stuck at 1. Best fix?",code:"useEffect(() => {\n  const id = setInterval(() => setCount(count + 1), 1000);\n  return () => clearInterval(id);\n}, []);",o:["setCount(c => c + 1)","Remove the cleanup","Add count to deps and remove clearInterval","Use setTimeout instead"],a:0,e:"The updater reads the latest state, so the effect no longer depends on count and the interval is created once.",steps:["The effect runs once (empty deps), so the interval callback is created in the first render.","That callback closed over <code>count = 0</code>; it keeps calling setCount(0 + 1).","The updater form <code>c =&gt; c + 1</code> asks React for the latest value instead of reading the closure."]},
+ {q:"When does the cleanup function run?",o:["Before the effect re-runs and when the component unmounts","Only on unmount","Before every render","Right after the effect runs"],a:0,e:"React cleans up the old effect (with old values) before running it again with new values."},
+ {q:"An effect with deps [options] runs after every render, even though the parent passes the same data. Why?",code:"const options = { serverUrl, roomId };\nuseEffect(() => {\n  const c = connect(options);\n  return () => c.disconnect();\n}, [options]);",o:["options is a new object each render, and deps are compared with Object.is","useEffect ignores object dependencies","The cleanup is wrong","StrictMode"],a:0,e:"Create the object inside the effect and depend on the primitives serverUrl and roomId."},
+ {q:"What's wrong with this?",code:"useEffect(async () => {\n  const res = await fetch(url);\n  setData(await res.json());\n}, [url]);",o:["An async function returns a Promise, but an effect may only return a cleanup function","Nothing, it's the recommended pattern","fetch can't be used in effects","url shouldn't be a dependency"],a:0,e:"Define an async function inside the effect and call it, and add a race guard."},
+ {q:"You fetch /users/:id in an effect. The user switches from 2 to 3 quickly and sees user 2. Fix?",o:["In the cleanup, set an ignore flag (or abort) so the stale response is dropped","Add a setTimeout before fetching","Remove id from the deps","Use useLayoutEffect"],a:0,e:"Responses can arrive out of order. Each effect run owns its ignore flag; cleanup flips it."},
+ {q:"Which is the best way to show a fullName built from firstName and lastName state?",o:["const fullName = firstName + \" \" + lastName during render","A fullName state updated in a useEffect","A ref updated in useLayoutEffect","useMemo is required"],a:0,e:"Derived values are calculated during render. The effect version renders once with a stale value and once more after."},
+ {q:"A profile form should reset all its fields when userId changes. Best approach?",o:["Render <Profile key={userId} /> so React remounts it","useEffect(() => { reset all state }, [userId])","Store the fields in a ref","Call window.location.reload()"],a:0,e:"A different key means a different component instance with fresh state. No effect, no flash of old data."},
+ {q:"When should you choose useLayoutEffect?",o:["When you must measure or change layout before the browser paints, to avoid a flicker","For all data fetching","Whenever an effect touches state","To make effects run only once"],a:0,e:"It blocks paint, so default to useEffect and switch only when you see a visual glitch."},
+ {q:"In what order do these effects run on mount?",code:"function Child() { useEffect(() => console.log(\"child\")); return null; }\nfunction Parent() { useEffect(() => console.log(\"parent\")); return <Child />; }",o:["child, then parent","parent, then child","Random","Only parent"],a:0,e:"Effects fire bottom-up: children first, then parents."},
+ {q:"Which hooks code is equivalent to componentWillUnmount?",o:["The function returned from useEffect(fn, [])","useEffect(fn) with no array","useLayoutEffect(fn, [])","useMemo(fn, [])"],a:0,e:"With [] the cleanup runs only on unmount (plus the dev-only StrictMode check)."},
+ {q:"A product page sends an analytics “buy” event when the Buy button is clicked. Where should that code go?",o:["In the Buy button's click handler","In a useEffect that watches a 'bought' state flag","In the render body","In useLayoutEffect"],a:0,e:"Code caused by a specific user interaction belongs in the event handler. Effects are for code caused by the component being displayed."},
+ {q:"You add a window resize listener in an effect but forget the cleanup. What happens as the component mounts and unmounts a few times?",o:["Old listeners pile up and keep calling setState on dead components","Nothing: React removes listeners automatically","React throws an error","The listener runs only once"],a:0,e:"React only cleans up what you tell it to. Return () => window.removeEventListener('resize', handler)."},
+ {q:"Your effect needs the latest theme to show a toast when a chat connects, but changing the theme must not reconnect. Modern answer?",o:["Read theme inside a useEffectEvent function called from the effect","Add theme to the deps","Leave theme out of the deps and silence the linter","Move the connection into the render body"],a:0,e:"useEffectEvent (stable in React 19.2) gives non-reactive access to the latest values. Silencing the linter causes stale reads."},
+ {q:"Which values can be safely left out of the dependency array?",o:["The setState function from useState and ref objects","Props the effect reads","State the effect reads","Functions declared in the component body"],a:0,e:"Setters and dispatch are stable, and refs are mutable containers. Props, state and in-component functions are reactive."},
+ {q:"What does this do?",code:"useEffect(() => {\n  setCount(count + 1);\n});",o:["Loops forever: “Maximum update depth exceeded”","Increments once on mount","Increments on every click","Nothing"],a:0,e:"No deps means it runs after every render, and it causes a render every time."}],
+sources:[["useEffect (react.dev)","https://react.dev/reference/react/useEffect"],["Synchronizing with Effects (react.dev)","https://react.dev/learn/synchronizing-with-effects"],["You Might Not Need an Effect (react.dev)","https://react.dev/learn/you-might-not-need-an-effect"],["Lifecycle of Reactive Effects (react.dev)","https://react.dev/learn/lifecycle-of-reactive-effects"],["Separating Events from Effects (react.dev)","https://react.dev/learn/separating-events-from-effects"],["useLayoutEffect (react.dev)","https://react.dev/reference/react/useLayoutEffect"],["KeyboardEvent (MDN)","https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent"]]
+};</script>
+<script src="engine.js"></script>
+</body>
+</html>

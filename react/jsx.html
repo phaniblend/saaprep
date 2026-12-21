@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JSX & Components Bible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="bible.css">
+<script src="tutor.js"></script><script src="practice.js"></script><script src="lab.js"></script>
+</head>
+<body>
+<div class="shell"><nav class="rail" id="rail" aria-label="Chapters"></nav><main id="main"></main></div>
+<script>window.D={
+code:"JSX",short:"JSX & Components",title:"JSX, Components & Props",
+tagline:"JSX compiles to function calls, components are functions, props flow down",
+h1:"Components are functions. JSX is just <code>jsx()</code> calls.",
+intro:"Every React interview starts here. This bible covers what JSX really is, how components and props work, children and composition, conditional rendering (and the famous <code>0</code> trap), and the small JSX rules that trip people up: <code>className</code>, style objects, fragments and capitalized names.",
+hooks:["JSX → jsx() calls","component = function","props are read-only","children = composition","beware {0 &&}"],
+chapters:[
+{type:"story",nav:"Why JSX",title:"What JSX and components really are",sub:"Four panels.",panels:[
+ ["✍️","JSX is syntax sugar","<code>&lt;h1 className=\"t\"&gt;Hi&lt;/h1&gt;</code> is not HTML. A compiler (Babel, SWC, esbuild) turns it into <code>jsx(\"h1\", { className: \"t\", children: \"Hi\" })</code>."],
+ ["📦","Calls return plain objects","That call returns a <b>React element</b>: a small object like <code>{ type: \"h1\", props: {…} }</code>. It describes UI; it is not a DOM node."],
+ ["🧩","Components are functions","<code>function Card(props) { return &lt;div&gt;…&lt;/div&gt;; }</code>. React calls it with a props object and gets elements back. Same props → same output."],
+ ["⬇️","Props flow down","A parent passes data down as props (attributes) and content as <code>children</code>. The child only reads them. To change data, the owner changes its state."]],
+ callout:"<b>Interview one-liner:</b> “JSX compiles to <code>jsx()</code> / <code>createElement()</code> calls that return plain element objects. A component is a pure function from props to elements; data flows one way, parent to child.”"},
+{type:"stepper",nav:"JSX → DOM",title:"From JSX to pixels",sub:"Follow one <code>&lt;Card title=\"Hi\"&gt;</code> from source code to the DOM.",
+ svg:{w:640,h:330,zones:[[10,6,620,80,"build time"],[10,120,620,190,"run time (React)"]],
+  nodes:[{id:"src",x:24,y:28,w:170,h:46,t:"<Card title=\"Hi\">",s:"your JSX"},{id:"babel",x:235,y:28,w:170,h:46,t:"compiler",s:"Babel / SWC"},{id:"call",x:446,y:28,w:170,h:46,t:"jsx(Card, {…})",s:"plain JS call"},
+   {id:"el",x:446,y:145,w:170,h:46,t:"element object",s:"{ type: Card, props }"},{id:"render",x:235,y:145,w:170,h:46,t:"React calls Card()",s:"→ more elements"},{id:"dom",x:24,y:145,w:170,h:46,t:"DOM",s:"<div class=\"card\">"},
+   {id:"next",x:235,y:250,w:170,h:46,t:"next render",s:"diff old vs new"}],
+  wires:[["src","babel"],["babel","call"],["call","el"],["el","render"],["render","dom"],["render","next"]]},
+ steps:[
+ {at:"src",t:"You write JSX",d:"<code>&lt;Card title=\"Hi\"&gt;&lt;p&gt;Body&lt;/p&gt;&lt;/Card&gt;</code>. Browsers can't run this: it's not valid JavaScript.",kv:[["file","App.jsx"]]},
+ {at:"babel",t:"A compiler rewrites it",d:"Babel, SWC or esbuild (inside Vite, Next.js, etc.) turns every tag into a function call. Since React 17 the <b>automatic runtime</b> imports <code>jsx</code> from <code>react/jsx-runtime</code> for you, so you no longer need <code>import React</code> in every file.",kv:[["runtime","automatic",1]]},
+ {at:"call",t:"Tags become calls",d:"<code>jsx(Card, { title: \"Hi\", children: jsx(\"p\", { children: \"Body\" }) })</code>. Lowercase tags become strings (<code>\"p\"</code>); capitalized tags become variables (<code>Card</code>).",kv:[["\"p\"","DOM tag"],["Card","your function",1]]},
+ {at:"el",t:"Calls return element objects",d:"An element is a plain, immutable object: <code>{ type: Card, props: { title: \"Hi\", children: … }, key: null }</code>. Creating one is cheap; nothing is on screen yet.",kv:[["type","Card"],["props.title","\"Hi\""]]},
+ {at:"render",t:"React calls your component",d:"When React renders, it sees <code>type</code> is a function and calls <code>Card(props)</code>. Card returns more elements (<code>div</code>, <code>h3</code>…). React keeps going until only DOM tags are left."},
+ {at:"dom",t:"Commit to the DOM",d:"On the first render React creates the DOM nodes. <code>className</code> becomes <code>class</code>, <code>style</code> objects become inline CSS, <code>onClick</code> becomes a listener."},
+ {at:"next",t:"Next render: compare, then patch",d:"When state changes, React calls the components again, gets a new element tree, compares it with the old one, and only touches the DOM where something differs. This comparison is called <b>reconciliation</b>."}]},
+{type:"numbers",nav:"Flash cards",title:"Flash cards",sub:"Tap to flip. The facts you get asked about.",cards:[
+ ["jsx()","since React 17","the JSX transform","JSX compiles to jsx() calls from react/jsx-runtime (older setups: React.createElement). No need to import React just for JSX.",""],
+ ["Capital","first letter","component names","&lt;card /&gt; is treated as an HTML tag string \"card\". &lt;Card /&gt; refers to your Card variable.",""],
+ ["{ }","expressions only","inside JSX","Anything that produces a value: variables, calls, ternaries, map. No if, for or const inside the braces.",""],
+ ["read-only","never mutate","props","A component must not change its props. In development React even freezes the props object.",""],
+ ["children","between the tags","special prop","&lt;Card&gt;…&lt;/Card&gt; passes the content as props.children: a string, an element, or an array.",""],
+ ["&lt;&gt;&lt;/&gt;","no extra DOM","Fragment","Groups siblings without a wrapper div. Need a key? Use &lt;Fragment key={id}&gt;.",""],
+ ["\"0\"","on screen","{count &amp;&amp; …}","0 is falsy but React renders numbers. Use count &gt; 0 &amp;&amp; … or a ternary.",""],
+ ["nothing","renders for","true · false · null · undefined","These render nothing. Strings and numbers (including 0 and NaN) render as text.","Objects throw: “Objects are not valid as a React child”."],
+ ["px","added for you","style={{ width: 100 }}","Numeric style values get “px” except unitless ones like lineHeight, opacity, zIndex, flex.",""]]},
+{type:"compare",nav:"HTML vs JSX",title:"HTML vs JSX: the differences that bite",sub:"★ marks what interviewers poke at.",cols:["HTML","JSX"],rows:[
+ ["CSS class",1,"class=\"btn\"","className=\"btn\""],
+ ["Label target",1,"for=\"email\"","htmlFor=\"email\""],
+ ["Inline style",1,"style=\"font-size: 14px\" (string)","style={{ fontSize: 14 }} (object, camelCase)"],
+ ["Events",1,"onclick=\"go()\" (string of code)","onClick={go} (a function, camelCase)"],
+ ["Self-closing tags",0,"&lt;img&gt;, &lt;br&gt; are fine","Must close: &lt;img /&gt;, &lt;br /&gt;"],
+ ["Comments",0,"&lt;!-- note --&gt;","{/* note */}"],
+ ["Attribute values",0,"Always strings","Strings in quotes, anything else in { }"],
+ ["Multiple root elements",1,"Allowed anywhere","A component returns one root: wrap in &lt;&gt;…&lt;/&gt;"],
+ ["Other renamed attributes",0,"tabindex, maxlength, readonly","tabIndex, maxLength, readOnly (aria-* and data-* stay dashed)"]]},
+{type:"tree",nav:"Which conditional?",title:"How should I render this conditionally?",sub:"Answer the questions.",root:{q:"What do you need?",opts:[
+ ["Show something or nothing",{q:"Is the condition a number (like length or count)?",opts:[["Yes",{a:"{items.length &gt; 0 &amp;&amp; &lt;List /&gt;}",why:"Turn it into a real boolean first. {items.length &amp;&amp; …} renders “0” when the list is empty."}],["No, it's a boolean",{a:"{isOpen &amp;&amp; &lt;Panel /&gt;}",why:"Short and clear. When isOpen is false nothing renders."}]]}],
+ ["Pick one of two things",{a:"{isLoggedIn ? &lt;Logout /&gt; : &lt;Login /&gt;}",why:"A ternary is an expression, so it works inside JSX."}],
+ ["Three or more states (loading / error / empty / data)",{a:"Early returns before the main JSX",why:"if (loading) return &lt;Spinner /&gt;; if (error) return &lt;Error /&gt;; … Readable and avoids nested ternaries."}],
+ ["Hide the whole component",{a:"return null;",why:"A component can return null to render nothing. Its hooks still ran, so keep hooks above the return."}],
+ ["Keep it mounted but invisible",{a:"hidden attribute or CSS (style={{ display: 'none' }})",why:"The component keeps its state and DOM. Useful for tabs where you don't want to lose input."}]]}},
+{type:"predict",nav:"Predict output",title:"Predict what renders",sub:"Say it out loud first, then reveal.",cards:[
+ {t:"the 0 trap",code:"const count = 0;\nreturn <div>{count && <p>You have messages</p>}</div>;",out:"<div>0</div>",why:"<code>0 &amp;&amp; x</code> is <code>0</code>, and React renders numbers. Write <code>count &gt; 0 &amp;&amp; …</code>."},
+ {t:"booleans and null",code:"return <p>{true}{false}{null}{undefined}</p>;",out:"<p></p> (empty)",why:"true, false, null and undefined render nothing. That's what makes <code>cond &amp;&amp; &lt;X /&gt;</code> work."},
+ {t:"arrays render in order",code:"return <p>{[1, 2, 3]}</p>;",out:"<p>123</p>",why:"React renders each array item. (Elements inside an array need keys; plain numbers don't warn.)"},
+ {t:"rendering an object",code:"const user = { name: \"Ada\" };\nreturn <p>{user}</p>;",out:"Error: Objects are not valid as a React child",why:"Render a field instead: <code>{user.name}</code>. Use <code>JSON.stringify(user)</code> to debug."},
+ {t:"spread order",code:"function Btn(props) {\n  return <button {...props} type=\"button\" />;\n}\n<Btn type=\"submit\">Save</Btn>",out:"<button type=\"button\">Save</button>",why:"Later attributes win. Put <code>{...props}</code> last if you want callers to override your defaults."},
+ {t:"lowercase component",code:"function card() {\n  return <div className=\"card\">Hi</div>;\n}\nreturn <card />;",out:"An empty, unknown <card> DOM element (plus a warning)",why:"Lowercase tags compile to strings: <code>jsx(\"card\")</code>. Name components with a capital letter."},
+ {t:"what is an element?",code:"const el = <Hello name=\"Ada\" />;\nconsole.log(typeof el, el.type === Hello, el.props.name);",out:"object true Ada",why:"JSX creates a plain object. Hello hasn't even been called yet; React calls it later when it renders."},
+ {t:"style numbers",code:"<div style={{ marginTop: 8, lineHeight: 2, opacity: 0.5 }} />",out:"margin-top: 8px; line-height: 2; opacity: 0.5",why:"React adds px to numbers except for unitless properties like lineHeight, opacity, zIndex and flex."}]},
+{type:"deep",nav:"Nano facts",title:"Nano facts",sub:"Grouped details.",groups:[
+ {h:"JSX rules",items:["JSX expressions must have <b>one root</b>. Return <code>&lt;&gt;…&lt;/&gt;</code> to group siblings without an extra div.","Inside <code>{ }</code> you can only put <b>expressions</b>. Compute things above the return, or use a ternary / <code>&amp;&amp;</code> / <code>map</code>.","Every tag must be closed: <code>&lt;input /&gt;</code>, <code>&lt;br /&gt;</code>.","Attributes are camelCase (<code>onClick</code>, <code>tabIndex</code>), except <code>aria-*</code> and <code>data-*</code>.","JSX escapes strings for you, so <code>{userInput}</code> can't inject HTML. <code>dangerouslySetInnerHTML</code> is the opt-out (sanitize first!).","Write a comment as <code>{/* … */}</code>.","<code>{\" \"}</code> forces a space between inline elements on different lines."]},
+ {h:"Components",items:["A component is a function that returns JSX (or null). Its name must start with a capital letter.","Declare components at the <b>top level</b>, never inside another component: a nested definition is a new type every render, so React remounts it and loses its state.","Keep components <b>pure</b>: same props → same JSX, and no side effects (fetching, mutating outside variables) during render.","In development, <code>&lt;StrictMode&gt;</code> renders components twice to surface impure code.","One component per file is a convention, not a rule. Export the main one as default or named, consistently.","Class components still work but new code uses functions and hooks."]},
+ {h:"Props",items:["Props are the function's single argument. Destructure them: <code>function Card({ title, children })</code>.","Default values: <code>function Avatar({ size = 40 })</code>. <code>defaultProps</code> on function components was <b>removed in React 19</b>.","Defaults apply only when the prop is <code>undefined</code>, not when it's <code>null</code>.","Pass anything: strings, numbers, objects, arrays, functions, even JSX (<code>icon={&lt;Star /&gt;}</code>).","<code>&lt;Button disabled /&gt;</code> passes <code>disabled={true}</code>.","Forward unknown props with rest/spread: <code>function Button({ variant, ...rest }) { return &lt;button {...rest} /&gt;; }</code>.","<code>key</code> (and in React 18, <code>ref</code>) aren't regular props. In React 19, function components receive <code>ref</code> as a normal prop, so <code>forwardRef</code> is no longer needed."]},
+ {h:"Children & composition",items:["<code>children</code> is whatever is between the opening and closing tags.","Composition = building bigger components by passing components/JSX in, instead of inheritance. React has no need for component inheritance.","Use <b>children</b> for the main content and <b>named props</b> (<code>header</code>, <code>footer</code>, <code>sidebar</code>) for extra “slots”.","Passing JSX through children avoids <b>prop drilling</b>: the middle layout doesn't need to know about the data.","Treat children as opaque. Avoid <code>React.Children</code> / <code>cloneElement</code> in new code; react.dev lists them as legacy."]},
+ {h:"Conditional rendering",items:["<code>cond ? &lt;A /&gt; : &lt;B /&gt;</code> for either/or.","<code>cond &amp;&amp; &lt;A /&gt;</code> for show/hide, but make sure <code>cond</code> is a boolean, not a number.","Early <code>return</code> for loading / error / empty states keeps the main JSX flat.","Returning <code>null</code> renders nothing.","Switching between <code>&lt;A /&gt;</code> and <code>&lt;B /&gt;</code> in the same spot unmounts one and mounts the other (state is lost)."]},
+ {h:"Styling",items:["<code>className</code> takes a string. Build it with template literals or a helper like <code>clsx</code>.","<code>style</code> takes an object with camelCase keys: <code>{{ backgroundColor: \"red\" }}</code>. The outer braces are JSX, the inner ones are the object.","Numbers get <code>px</code> automatically, except unitless properties.","Common options in real apps: CSS Modules, Tailwind, CSS-in-JS. Interviewers mostly want to hear you know the trade-offs."]}]},
+{type:"traps",nav:"Trap cards",title:"Trap cards",sub:"True or false?",cards:[
+ ["JSX","You must import React in every file that uses JSX.","<b>False.</b> Since the React 17 automatic runtime, the compiler imports jsx() for you. Old setups (classic runtime) needed it."],
+ ["JSX","You can write an if statement inside JSX curly braces.","<b>False.</b> Only expressions are allowed. Use a ternary, &amp;&amp;, or compute the value before return."],
+ ["Props","A child can change a prop to update the parent.","<b>False.</b> Props are read-only. The parent passes a callback (onChange) and updates its own state."],
+ ["Rendering","{items.length &amp;&amp; &lt;List /&gt;} renders nothing when the list is empty.","<b>False.</b> It renders “0”. Use items.length &gt; 0 &amp;&amp; …"],
+ ["Components","Defining a small component inside another component is fine.","<b>False.</b> It becomes a new component type each render, so React remounts it and its state resets. Define it at the top level."],
+ ["Fragments","The short syntax &lt;&gt;…&lt;/&gt; can take a key.","<b>False.</b> Use &lt;Fragment key={id}&gt; when you need a key, e.g. in a map."],
+ ["Props","function Avatar({ size = 40 }) uses 40 when the parent passes size={null}.","<b>False.</b> Defaults kick in only for undefined. null is a real value."],
+ ["Elements","Writing &lt;Card /&gt; immediately calls the Card function.","<b>False.</b> It creates an element object. React decides when to call Card during rendering."]]},
+{type:"triggers",nav:"Interview triggers",title:"Interview triggers",sub:"Interviewer says → you say.",items:[
+ ["“What is JSX?”","Syntax sugar that compiles to jsx() / createElement() calls returning element objects"],["“Why className and not class?”","JSX is JavaScript; class is a reserved word, and React uses DOM property names"],
+ ["“Props vs state?”","Props come from the parent and are read-only; state is owned and updated by the component"],["“How do you pass data from child to parent?”","Parent passes a callback prop; the child calls it"],
+ ["“What is children?”","The content between a component's tags, passed as props.children"],["“Why must component names be capitalized?”","Lowercase tags compile to strings and are treated as HTML elements"],
+ ["“How do you avoid prop drilling?”","Composition (pass JSX as children/slots) first; context if many levels need it"],["“Render nothing from a component”","return null"],
+ ["“Why a Fragment?”","To return siblings without adding an extra DOM wrapper"],["“What's a pure component?”","Same props → same output, no side effects during render"]]},
+{type:"lab",nav:"Code lab",title:"Code lab: components for real",sub:"Write real code, run it, and let the tests grade you. Each line of the checklist is one test.",challenges:[
+ {id:"fixjsx",title:"Fix the broken JSX",level:"Warm-up",brief:"<p>This was pasted from an HTML page and it crashes. Fix it so it's valid React:</p><ul><li>the wrapper uses <code>className=\"profile\"</code></li><li>the style is an <b>object</b>: purple text, font size 18px</li><li>the avatar is a real component that renders <code>&lt;img className=\"avatar\"&gt;</code> (hint: look at its name)</li><li>the label uses <code>htmlFor</code></li></ul>",
+  starter:`function avatar({ src }) {
+  return <img className="avatar" src={src} alt="" width="64" />;
+}
+
+export default function App() {
+  const user = { name: "Ada Lovelace", photo: "https://i.pravatar.cc/80?img=5" };
+  return (
+    <div class="profile" style="color: purple; font-size: 18px">
+      <avatar src={user.photo} />
+      <h2>{user.name}</h2>
+      <label for="bio">Bio</label>
+      <textarea id="bio" defaultValue="Wrote the first program." />
+    </div>
+  );
+}
+`,
+  solution:`function Avatar({ src }) {
+  return <img className="avatar" src={src} alt="" width="64" />;
+}
+
+export default function App() {
+  const user = { name: "Ada Lovelace", photo: "https://i.pravatar.cc/80?img=5" };
+  return (
+    <div className="profile" style={{ color: "purple", fontSize: 18 }}>
+      <Avatar src={user.photo} />
+      <h2>{user.name}</h2>
+      <label htmlFor="bio">Bio</label>
+      <textarea id="bio" defaultValue="Wrote the first program." />
+    </div>
+  );
+}
+`,
+  hints:["<code>style</code> needs an object: <code>style={{ color: \"purple\", fontSize: 18 }}</code>. Double braces: JSX braces around an object literal.","<code>class</code> → <code>className</code>, <code>for</code> → <code>htmlFor</code>.","Rename <code>avatar</code> to <code>Avatar</code> (both the function and the tag). Lowercase tags are treated as HTML."],
+  tests:[
+   {n:"The app renders without crashing",f:async t=>{t.assert(!/crashed/.test(t.text()),"The component crashed: "+t.text().slice(0,160));t.assert(t.$("h2"),"No <h2> rendered.");}},
+   {n:"The wrapper div has className “profile”",f:async t=>{t.assert(t.$("div.profile"),"No <div class=\"profile\">.");}},
+   {n:"Style object: purple text at 18px",f:async t=>{const el=t.$(".profile");t.assert(el,"No .profile element.");t.eq(el.style.color,"purple","color:");t.eq(el.style.fontSize,"18px","font-size:");}},
+   {n:"Avatar is a real component that renders <img class=\"avatar\">",f:async t=>{t.assert(t.$("img.avatar"),"No <img class=\"avatar\">. Is the component name capitalized?");t.assert(!t.$("avatar"),"There's still an unknown <avatar> DOM element.");}},
+   {n:"No “Invalid DOM property” warnings (class / for)",f:async t=>{const bad=t.logs.filter(l=>/Invalid DOM property/.test(l.text));t.assert(!bad.length,bad.length?bad[0].text.slice(0,120):"");t.eq(t.$("label")&&t.$("label").htmlFor,"bio","label htmlFor:");}}]},
+ {id:"card",title:"Reusable Card with children",level:"Core",brief:"<p>Finish the exported <code>Card</code> component. It takes a <code>title</code> prop and <code>children</code>, and renders:</p><pre>&lt;div className=\"card\"&gt;\n  &lt;h3&gt;{title}&lt;/h3&gt;\n  {children}\n&lt;/div&gt;</pre><p>The App already uses it twice. The test also renders your Card on its own with different children.</p>",
+  starter:`export function Card({ title }) {
+  // TODO: render the title in an <h3> and the children below it
+  return <div className="card">Card</div>;
+}
+
+export default function App() {
+  return (
+    <div>
+      <Card title="Profile">
+        <p>Ada Lovelace</p>
+        <p>London</p>
+      </Card>
+      <Card title="Stats">
+        <p>Posts: 12</p>
+      </Card>
+    </div>
+  );
+}
+`,
+  solution:`export function Card({ title, children }) {
+  return (
+    <div className="card">
+      <h3>{title}</h3>
+      {children}
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <div>
+      <Card title="Profile">
+        <p>Ada Lovelace</p>
+        <p>London</p>
+      </Card>
+      <Card title="Stats">
+        <p>Posts: 12</p>
+      </Card>
+    </div>
+  );
+}
+`,
+  explain:"This is <b>composition</b>: Card doesn't know or care what goes inside it. The parent decides. That's how layouts, modals and panels are built in real apps.",
+  hints:["Destructure children too: <code>function Card({ title, children })</code>.","Return <code>&lt;div className=\"card\"&gt;&lt;h3&gt;{title}&lt;/h3&gt;{children}&lt;/div&gt;</code>.","children can be one element, many elements or text. Just drop <code>{children}</code> where it should appear."],
+  tests:[
+   {n:"Renders two .card elements",f:async t=>{t.eq(t.$$(".card").length,2,"Number of .card elements:");}},
+   {n:"Each card shows its title in an <h3>",f:async t=>{t.eq(t.$$(".card h3").map(h=>h.textContent.trim()),["Profile","Stats"]);}},
+   {n:"Each card shows its children",f:async t=>{const c=t.$$(".card");t.eq(c.map(x=>x.querySelectorAll("p").length),[2,1],"<p> per card:");t.assert(/Ada Lovelace/.test(c[0].textContent)&&/Posts: 12/.test(c[1].textContent),"Children text is missing.");}},
+   {n:"Card works with any children (tested on its own)",f:async t=>{const box=document.createElement("div");document.body.appendChild(box);const root=ReactDOM.createRoot(box);
+     ReactDOM.flushSync(()=>root.render(React.createElement(t.mod.Card,{title:"Solo"},React.createElement("button",null,"Go"),"plain text")));
+     const ok=box.querySelector(".card h3")&&box.querySelector(".card h3").textContent==="Solo"&&box.querySelector(".card button")&&/plain text/.test(box.textContent);root.unmount();box.remove();
+     t.assert(ok,"<Card title=\"Solo\"><button>Go</button>plain text</Card> should render the h3, the button and the text.");}}]},
+ {id:"badge",title:"Badge: variant prop → className",level:"Core",brief:"<p>Finish the exported <code>Badge</code>. It renders a <code>&lt;span&gt;</code> with two classes: <code>badge</code> and <code>badge-{variant}</code>, and shows its children.</p><ul><li><code>variant</code> defaults to <code>\"neutral\"</code> (use a destructuring default)</li><li>e.g. <code>&lt;Badge variant=\"success\"&gt;Paid&lt;/Badge&gt;</code> → <code>&lt;span class=\"badge badge-success\"&gt;Paid&lt;/span&gt;</code></li></ul>",
+  starter:`export function Badge({ children }) {
+  // TODO: add a variant prop (default "neutral") and use it in className
+  return <span className="badge">{children}</span>;
+}
+
+export default function App() {
+  return (
+    <p>
+      Invoice #42 <Badge variant="success">Paid</Badge>{" "}
+      Invoice #43 <Badge variant="danger">Overdue</Badge>{" "}
+      Invoice #44 <Badge>Draft</Badge>
+    </p>
+  );
+}
+`,
+  solution:`export function Badge({ variant = "neutral", children }) {
+  return <span className={"badge badge-" + variant}>{children}</span>;
+}
+
+export default function App() {
+  return (
+    <p>
+      Invoice #42 <Badge variant="success">Paid</Badge>{" "}
+      Invoice #43 <Badge variant="danger">Overdue</Badge>{" "}
+      Invoice #44 <Badge>Draft</Badge>
+    </p>
+  );
+}
+`,
+  hints:["Add <code>variant = \"neutral\"</code> to the destructured props.","Build the class string: <code>className={\"badge badge-\" + variant}</code> (a template literal works too).","Libraries like <code>clsx</code> help when classes depend on several conditions."],
+  tests:[
+   {n:"Renders three span.badge elements with their text",f:async t=>{t.eq(t.$$("span.badge").map(s=>s.textContent),["Paid","Overdue","Draft"]);}},
+   {n:"variant=\"success\" adds badge-success; \"danger\" adds badge-danger",f:async t=>{const s=t.$$("span.badge");t.assert(s[0]&&s[0].classList.contains("badge-success"),"Paid should have badge-success. Got: "+(s[0]&&s[0].className));t.assert(s[1]&&s[1].classList.contains("badge-danger"),"Overdue should have badge-danger. Got: "+(s[1]&&s[1].className));}},
+   {n:"No variant → badge-neutral (default prop)",f:async t=>{const s=t.$$("span.badge")[2];t.assert(s&&s.classList.contains("badge-neutral"),"Draft should have badge-neutral. Got: "+(s&&s.className));}},
+   {n:"Never renders “badge-undefined”",f:async t=>{t.assert(!document.querySelector("[class*=undefined]"),"A class contains “undefined”.");t.assert(t.$$("span.badge").every(s=>/^badge badge-\w+$/.test(s.className.trim())),"Each badge should have exactly “badge badge-<variant>”.");}}]},
+ {id:"cond",title:"Loading / error / empty / list",level:"Interview classic",brief:"<p>Finish the exported <code>PostList({ status, posts })</code>. Render exactly one of these:</p><ul><li><code>status === \"loading\"</code> → <code>&lt;p&gt;Loading…&lt;/p&gt;</code></li><li><code>status === \"error\"</code> → <code>&lt;p className=\"error\"&gt;Something went wrong&lt;/p&gt;</code></li><li>no posts → <code>&lt;p&gt;No posts yet&lt;/p&gt;</code></li><li>otherwise a <code>&lt;ul&gt;</code> with one <code>&lt;li&gt;</code> per post title</li></ul><p>The tests render PostList with different props. Watch out for the <b>0 trap</b>.</p>",
+  starter:`export function PostList({ status, posts }) {
+  // TODO: handle "loading" and "error" first (early returns are great here)
+  return (
+    <div>
+      {posts.length && (
+        <ul>
+          {posts.map((p) => (
+            <li key={p.id}>{p.title}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+const demo = [
+  { id: 1, title: "Hello JSX" },
+  { id: 2, title: "Props are read-only" },
+];
+
+export default function App() {
+  return (
+    <div>
+      <PostList status="loading" posts={[]} />
+      <PostList status="done" posts={[]} />
+      <PostList status="done" posts={demo} />
+    </div>
+  );
+}
+`,
+  solution:`export function PostList({ status, posts }) {
+  if (status === "loading") return <p>Loading…</p>;
+  if (status === "error") return <p className="error">Something went wrong</p>;
+  if (posts.length === 0) return <p>No posts yet</p>;
+
+  return (
+    <ul>
+      {posts.map((p) => (
+        <li key={p.id}>{p.title}</li>
+      ))}
+    </ul>
+  );
+}
+
+const demo = [
+  { id: 1, title: "Hello JSX" },
+  { id: 2, title: "Props are read-only" },
+];
+
+export default function App() {
+  return (
+    <div>
+      <PostList status="loading" posts={[]} />
+      <PostList status="done" posts={[]} />
+      <PostList status="done" posts={demo} />
+    </div>
+  );
+}
+`,
+  explain:"Early returns keep each state on its own line. The starter's <code>{posts.length &amp;&amp; …}</code> printed a stray <b>0</b> for the empty list: <code>0 &amp;&amp; x</code> is 0, and React renders numbers.",
+  hints:["Start with <code>if (status === \"loading\") return &lt;p&gt;Loading…&lt;/p&gt;;</code>","Then the error state, then <code>if (posts.length === 0) return &lt;p&gt;No posts yet&lt;/p&gt;;</code>","For the list, either use early returns (so you don't need &amp;&amp; at all) or write <code>posts.length &gt; 0 &amp;&amp; …</code>."],
+  tests:[
+   {n:"status “loading” shows only “Loading…”",f:async t=>{const box=document.createElement("div");document.body.appendChild(box);const r=ReactDOM.createRoot(box);ReactDOM.flushSync(()=>r.render(React.createElement(t.mod.PostList,{status:"loading",posts:[{id:1,title:"A"}]})));const txt=box.textContent.trim(),li=box.querySelectorAll("li").length;r.unmount();box.remove();t.assert(/^Loading/.test(txt),"Expected “Loading…”, got “"+txt+"”.");t.eq(li,0,"No list items while loading:");}},
+   {n:"status “error” shows <p class=\"error\">Something went wrong</p>",f:async t=>{const box=document.createElement("div");document.body.appendChild(box);const r=ReactDOM.createRoot(box);ReactDOM.flushSync(()=>r.render(React.createElement(t.mod.PostList,{status:"error",posts:[]})));const p=box.querySelector("p.error"),txt=p&&p.textContent;r.unmount();box.remove();t.eq(txt,"Something went wrong","p.error text:");}},
+   {n:"Empty posts show “No posts yet” (and no stray 0)",f:async t=>{const box=document.createElement("div");document.body.appendChild(box);const r=ReactDOM.createRoot(box);ReactDOM.flushSync(()=>r.render(React.createElement(t.mod.PostList,{status:"done",posts:[]})));const txt=box.textContent.trim();r.unmount();box.remove();t.eq(txt,"No posts yet","Rendered text:");}},
+   {n:"Posts render as <li> items in order",f:async t=>{const box=document.createElement("div");document.body.appendChild(box);const r=ReactDOM.createRoot(box);ReactDOM.flushSync(()=>r.render(React.createElement(t.mod.PostList,{status:"done",posts:[{id:7,title:"One"},{id:9,title:"Two"},{id:3,title:"Three"}]})));const li=[...box.querySelectorAll("li")].map(l=>l.textContent);r.unmount();box.remove();t.eq(li,["One","Two","Three"]);}}]},
+ {id:"button",title:"Button that forwards ...rest",level:"Advanced",brief:"<p>Design-system buttons accept their own props <b>and</b> any normal <code>&lt;button&gt;</code> prop. Finish the exported <code>Button</code>:</p><ul><li><code>variant</code> (default <code>\"primary\"</code>) → class <code>btn-{variant}</code>, always plus <code>btn</code></li><li>an extra <code>className</code> from the caller is <b>added</b>, not lost</li><li><code>type</code> defaults to <code>\"button\"</code> but the caller can override it</li><li>every other prop (<code>onClick</code>, <code>disabled</code>, <code>id</code>, <code>aria-label</code>, <code>data-*</code>…) is passed to the <code>&lt;button&gt;</code> with <code>...rest</code></li></ul>",
+  starter:`export function Button({ children, onClick }) {
+  // TODO: variant, className, type and ...rest
+  return (
+    <button className="btn" onClick={onClick}>
+      {children}
+    </button>
+  );
+}
+
+export default function App() {
+  return (
+    <div>
+      <Button onClick={() => alert("Saved!")}>Save</Button>{" "}
+      <Button variant="danger" className="wide" aria-label="Delete item">
+        Delete
+      </Button>{" "}
+      <Button type="submit" disabled>
+        Submit
+      </Button>
+    </div>
+  );
+}
+`,
+  solution:`export function Button({ variant = "primary", className = "", type = "button", children, ...rest }) {
+  const classes = ["btn", "btn-" + variant, className].filter(Boolean).join(" ");
+  return (
+    <button type={type} className={classes} {...rest}>
+      {children}
+    </button>
+  );
+}
+
+export default function App() {
+  return (
+    <div>
+      <Button onClick={() => alert("Saved!")}>Save</Button>{" "}
+      <Button variant="danger" className="wide" aria-label="Delete item">
+        Delete
+      </Button>{" "}
+      <Button type="submit" disabled>
+        Submit
+      </Button>
+    </div>
+  );
+}
+`,
+  explain:"Pull out the props you handle yourself; everything left in <code>rest</code> goes straight to the DOM element. Because <code>type</code> and <code>className</code> are destructured, the spread can't accidentally overwrite them.",
+  hints:["Destructure with defaults and a rest: <code>function Button({ variant = \"primary\", className = \"\", type = \"button\", children, ...rest })</code>.","Merge classes: <code>[\"btn\", \"btn-\" + variant, className].filter(Boolean).join(\" \")</code>.","Spread the rest onto the element: <code>&lt;button type={type} className={classes} {...rest}&gt;</code>."],
+  tests:[
+   {n:"Default: class “btn btn-primary” and type=\"button\"",f:async t=>{const b=t.button(/^save$/);t.assert(b,"No Save button.");t.assert(b.classList.contains("btn")&&b.classList.contains("btn-primary"),"Save classes: "+b.className);t.eq(b.getAttribute("type"),"button","Save type:");}},
+   {n:"variant + caller className are merged (btn btn-danger wide)",f:async t=>{const b=t.button(/^delete$/);t.assert(b,"No Delete button.");["btn","btn-danger","wide"].forEach(c=>t.assert(b.classList.contains(c),"Delete is missing class “"+c+"”. Got: "+b.className));}},
+   {n:"Other props pass through (aria-label, disabled, type=\"submit\")",f:async t=>{const d=t.button(/^delete$/),s=t.button(/^submit$/);t.eq(d&&d.getAttribute("aria-label"),"Delete item","aria-label:");t.assert(s&&s.disabled,"Submit should be disabled.");t.eq(s&&s.getAttribute("type"),"submit","Submit type:");}},
+   {n:"onClick, id and data-* reach the <button> (tested on its own)",f:async t=>{let clicks=0;const box=document.createElement("div");document.body.appendChild(box);const r=ReactDOM.createRoot(box);
+     ReactDOM.flushSync(()=>r.render(React.createElement(t.mod.Button,{id:"x1","data-track":"buy",onClick:()=>clicks++},"Buy")));const b=box.querySelector("button");
+     const id=b&&b.id,dt=b&&b.getAttribute("data-track");if(b)b.click();await t.sleep(20);r.unmount();box.remove();
+     t.eq(id,"x1","id:");t.eq(dt,"buy","data-track:");t.eq(clicks,1,"onClick calls:");}}]}
+]}
+],
+quiz:[
+ {q:"With the React 17+ automatic runtime, what does this compile to?",code:"<h1 className=\"title\">Hi</h1>",o:["jsx(\"h1\", { className: \"title\", children: \"Hi\" })","document.createElement(\"h1\")","new HTMLElement(\"h1\", \"Hi\")","A string of HTML"],a:0,e:"The compiler imports jsx from react/jsx-runtime. The classic runtime produced React.createElement(\"h1\", { className: \"title\" }, \"Hi\").",steps:["JSX isn't JavaScript, so a compiler rewrites it before it runs.","Each tag becomes a function call; attributes become a props object.","The automatic runtime puts children inside props and calls <code>jsx()</code>; the old classic runtime called <code>React.createElement(type, props, ...children)</code>."]},
+ {q:"What renders when count is 0?",code:"<div>{count && <Badge count={count} />}</div>",o:["<div>0</div>","<div></div>","<div><Badge count={0} /></div>","It throws"],a:0,e:"0 && x evaluates to 0, and React renders numbers. Use count > 0 && …",steps:["<code>a &amp;&amp; b</code> returns <code>a</code> if a is falsy.","0 is falsy, so the expression's value is <b>0</b>, not false.","React renders numbers as text, so “0” appears. Booleans would render nothing."]},
+ {q:"Why must component names start with a capital letter?",o:["Lowercase tags compile to strings and are treated as built-in HTML elements","It's only a style convention","Capitals make components render faster","Lowercase names are reserved by the browser"],a:0,e:"<card /> → jsx(\"card\"); <Card /> → jsx(Card)."},
+ {q:"Which is valid inside JSX curly braces?",o:["{isAdmin ? <Admin /> : <User />}","{if (isAdmin) <Admin />}","{for (const u of users) <User />}","{const x = 1}"],a:0,e:"Braces take expressions. if/for/const are statements; use them above the return."},
+ {q:"How does a Card component display the content placed between its tags?",code:"<Card title=\"Hi\"><p>Body</p></Card>",o:["Render {children} (props.children)","Render {props.content}","Call Card.getChildren()","It shows automatically"],a:0,e:"Content between tags arrives as the children prop."},
+ {q:"In React 19, how do you give a function component a default prop value?",o:["A destructuring default: function Avatar({ size = 40 })","Avatar.defaultProps = { size: 40 }","useDefault(\"size\", 40)","props.size ||= 40"],a:0,e:"defaultProps for function components was removed in React 19 (classes still support it)."},
+ {q:"What's wrong with a child doing props.count++?",o:["Props are read-only; the owner (parent) must update its state, usually via a callback","Nothing, it re-renders the parent","It only works with numbers","You must call setProps"],a:0,e:"Data flows down. Children ask parents to change data by calling a function prop."},
+ {q:"You need a key on a group of sibling elements returned from map. What do you use?",o:["<Fragment key={item.id}>…</Fragment>","<key={item.id}>…</>","<> with a key attribute","A <div> is the only option"],a:0,e:"The short <></> syntax can't take attributes. Fragment (imported from react) can take a key."},
+ {q:"What does style={{ padding: 8, zIndex: 2 }} produce?",o:["padding: 8px; z-index: 2","padding: 8; z-index: 2px","padding: 8px; z-index: 2px","An error: style must be a string"],a:0,e:"React appends px to numeric values except for unitless properties like zIndex, lineHeight, opacity and flex."},
+ {q:"Which of these renders visible text?",o:["{0}","{false}","{null}","{undefined}"],a:0,e:"Numbers render (even 0 and NaN). true/false/null/undefined render nothing."},
+ {q:"What is a React element?",o:["A plain, immutable object describing what to render ({ type, props, key })","A DOM node","An instance of a component class","A compiled HTML string"],a:0,e:"Elements are cheap descriptions. React turns them into DOM nodes when it commits."},
+ {q:"What's the problem with this code?",code:"function List() {\n  function Item({ text }) {\n    return <li>{text}</li>;\n  }\n  return <ul><Item text=\"a\" /></ul>;\n}",o:["Item is a new component type on every render, so it remounts and loses state","Nothing","Item must be an arrow function","Nested functions can't return JSX"],a:0,e:"Define components at the top level of the module."},
+ {q:"What type attribute does the button get?",code:"function Btn(props) {\n  return <button type=\"button\" {...props} />;\n}\n<Btn type=\"submit\" />",o:["submit","button","Both","None"],a:0,e:"Attributes are applied left to right; the spread comes later, so the caller's type wins.",steps:["JSX attributes are merged in order, like object spread.","<code>type=\"button\"</code> is set first.","<code>{...props}</code> then sets <code>type: \"submit\"</code>, overwriting it. Swap the order to force type=\"button\"."]},
+ {q:"Which label markup is correct in JSX?",o:["<label htmlFor=\"email\">Email</label>","<label for=\"email\">Email</label>","<label forId=\"email\">Email</label>","<label labelFor=\"email\">Email</label>"],a:0,e:"JSX uses DOM property names: htmlFor and className."},
+ {q:"A component should render nothing in some case. What does it return?",o:["null","false is required","An empty <div>","undefined is the only option"],a:0,e:"Returning null renders nothing (React 18+ also accepts undefined, but null states the intent)."},
+ {q:"What does “pure component” mean in react.dev's sense?",o:["Same props/state → same JSX, and no side effects during render","A component with no props","A class extending PureComponent only","A component without hooks"],a:0,e:"Side effects belong in event handlers or effects. StrictMode double-renders in dev to catch impurity."},
+ {q:"A Page passes user down through Layout → Sidebar → Avatar, and only Avatar uses it. Cleanest first fix?",o:["Composition: pass <Avatar user={user} /> into Layout as children or a slot prop","Make user a global variable","Copy user into state in every level","Use a ref"],a:0,e:"Passing JSX down avoids prop drilling without context. Reach for context when many distant components need it."},
+ {q:"What does this render?",code:"const user = { name: \"Ada\" };\nreturn <p>{user}</p>;",o:["An error: Objects are not valid as a React child","[object Object]","Ada","{\"name\":\"Ada\"}"],a:0,e:"Render a field ({user.name}) or JSON.stringify for debugging."}],
+sources:[["Writing markup with JSX (react.dev)","https://react.dev/learn/writing-markup-with-jsx"],["Passing props to a component (react.dev)","https://react.dev/learn/passing-props-to-a-component"],["Conditional rendering (react.dev)","https://react.dev/learn/conditional-rendering"],["Keeping components pure (react.dev)","https://react.dev/learn/keeping-components-pure"],["React 19 upgrade guide (react.dev)","https://react.dev/blog/2024/04/25/react-19-upgrade-guide"]]
+};</script>
+<script src="engine.js"></script>
+</body>
+</html>

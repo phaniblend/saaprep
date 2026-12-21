@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Data Fetching Bible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="bible.css">
+<script src="tutor.js"></script><script src="practice.js"></script><script src="lab.js"></script>
+</head>
+<body>
+<div class="shell"><nav class="rail" id="rail" aria-label="Chapters"></nav><main id="main"></main></div>
+<script>window.D={
+code:"FETCH",short:"Data Fetching",title:"Fetching API Data in React",
+tagline:"fetch, res.ok, loading/error states, AbortController, races, Promise.all, pagination, POST, useFetch, TanStack Query",
+h1:"Request out, state in: <code>fetch</code> without the foot-guns.",
+intro:"“Fetch some users from an API and show them” is the most common live-coding task in React interviews. This bible covers the fetch API, effects and cleanup, the four UI states, race conditions, parallel and dependent requests, pagination, writes, and why real apps hand all of it to TanStack Query or a framework loader. Every lab hits <b>JSONPlaceholder</b>, the free fake REST API.",
+hooks:["fetch doesn't reject on 404","check res.ok","loading · error · empty · success","cleanup = abort / ignore","Promise.all = parallel","real apps: TanStack Query"],
+chapters:[
+{type:"story",nav:"Why it matters",title:"Why data fetching is the #1 live-coding task",sub:"Four panels.",panels:[
+ ["🌐","Every app talks to a server","Users, products, posts, orders: the data lives behind an HTTP API. The browser's built-in <code>fetch()</code> is how you ask for it."],
+ ["⏳","The answer arrives later","The request is async. Your component renders <b>first</b>, with nothing. Then the data comes, you call <code>setState</code>, and React renders again."],
+ ["💥","Lots can go wrong","Slow network, HTTP 500, empty list, user leaves the page, user clicks fast and an old answer arrives last. Interviewers check whether you handle these."],
+ ["🧰","Real apps use a data layer","In production you rarely hand-write <code>useEffect</code> + <code>fetch</code>. TanStack Query, SWR, RTK Query or a framework loader add caching, dedupe and retries. You still need to know what they do for you."]],
+ callout:"<b>Interview one-liner:</b> “I fetch in an effect (or a data library), track loading, error and data explicitly, check <code>res.ok</code> because fetch doesn't reject on HTTP errors, and clean up with an AbortController or an ignore flag so stale responses can't overwrite fresh ones.”"},
+{type:"stepper",nav:"Request lifecycle",title:"One request, start to finish",sub:"Follow <code>GET /users</code> from the first render to the second, plus the two ways it can end badly.",
+ svg:{w:640,h:330,zones:[[10,6,620,80,"render + effect"],[10,120,620,90,"promises"],[10,235,620,88,"when things go wrong"]],
+  nodes:[{id:"r1",x:24,y:28,w:170,h:46,t:"1st render",s:"loading = true"},{id:"eff",x:235,y:28,w:170,h:46,t:"useEffect runs",s:"after paint"},{id:"net",x:446,y:28,w:170,h:46,t:"fetch(url)",s:"→ Promise<Response>"},
+   {id:"ok",x:446,y:145,w:170,h:46,t:"res.ok ?",s:"status 200–299"},{id:"json",x:235,y:145,w:170,h:46,t:"await res.json()",s:"read + parse body"},{id:"set",x:24,y:145,w:170,h:46,t:"setUsers(data)",s:"→ 2nd render"},
+   {id:"abort",x:24,y:260,w:170,h:46,t:"cleanup: abort()",s:"unmount / deps change"},{id:"err",x:446,y:260,w:170,h:46,t:"throw → catch",s:"setError(msg)"}],
+  wires:[["r1","eff"],["eff","net"],["net","ok"],["ok","json"],["json","set"],["ok","err"],["set","abort"]]},
+ steps:[
+ {at:"r1",t:"First render: nothing to show yet",d:"The component renders with its initial state: <code>users = []</code>, <code>loading = true</code>. It returns <code>&lt;p&gt;Loading…&lt;/p&gt;</code>. React paints that to the screen.",kv:[["users","[]"],["loading","true"],["error","null"]]},
+ {at:"eff",t:"The effect runs after paint",d:"<code>useEffect(() =&gt; { … }, [])</code> runs once the screen is updated. The callback itself can't be <code>async</code>, so you define <code>async function load()</code> inside and call it. You also create an <code>AbortController</code> for cleanup.",kv:[["deps","[] → run once"],["controller","new AbortController()",1]]},
+ {at:"net",t:"fetch() sends the request",d:"<code>fetch(url, { signal })</code> returns a promise right away. It resolves with a <code>Response</code> as soon as the <b>headers</b> arrive. It only rejects on a network failure or an abort, <b>never</b> on a 404 or 500.",kv:[["GET","/users"],["result","Promise&lt;Response&gt;",1]]},
+ {at:"ok",t:"Check res.ok yourself",d:"<code>res.ok</code> is true for status 200–299. For anything else, <code>throw new Error(`HTTP ${res.status}`)</code> so it lands in your <code>catch</code>. Skip this and you'll try to render an error page as if it were data.",kv:[["res.status","200"],["res.ok","true",1]]},
+ {at:"json",t:"Read and parse the body",d:"<code>res.json()</code> returns a <b>second</b> promise: it reads the body stream and parses it. The body can only be read once. If the server sent invalid JSON, this rejects with a SyntaxError.",kv:[["data","[{id:1,name:\"Leanne Graham\"…} ×10]",1]]},
+ {at:"set",t:"setState → React renders again",d:"<code>setUsers(data)</code> and <code>setLoading(false)</code> are batched into one re-render. Now the component returns the table. The effect does <b>not</b> run again: its deps (<code>[]</code>) didn't change.",kv:[["users","10 items",1],["loading","false",1]]},
+ {at:"err",bad:true,t:"Bad ending #1: the server says 500",d:"<code>res.ok</code> is false, you throw, the <code>catch</code> calls <code>setError(err.message)</code>, <code>finally</code> clears loading. The UI shows an error message (and ideally a Retry button) instead of crashing on <code>undefined.map</code>.",kv:[["res.status","500"],["error","\"HTTP 500\"",1]]},
+ {at:"abort",bad:true,t:"Bad ending #2: the user leaves first",d:"If the component unmounts (or a dependency like <code>userId</code> changes) before the answer arrives, React runs the cleanup: <code>controller.abort()</code>. The pending fetch rejects with an <code>AbortError</code>, which you ignore. The stale response never reaches <code>setState</code>.",kv:[["fetch","rejected: AbortError",1],["setState","skipped"]]}]},
+{type:"numbers",nav:"Flash cards",title:"Flash cards",sub:"Tap to flip. The facts you get asked about.",cards:[
+ ["2 promises","per GET","fetch → res.json()","fetch resolves with the Response (headers). res.json() is a second promise that reads and parses the body.","const data = await (await fetch(url)).json()"],
+ ["404 ≠ reject","fetch resolves","HTTP errors","fetch only rejects on a network failure, CORS block or abort. A 404 or 500 resolves normally: check res.ok.","if (!res.ok) throw new Error(`HTTP ${res.status}`)"],
+ ["once","body is a stream","res.json()","You can read a body only once. A second res.json() / res.text() throws TypeError (body already used). Use res.clone() if you really need two reads.",""],
+ ["4 states","every fetch UI","loading · error · empty · success","Render each one on purpose. “Empty” is the one people forget: the request worked but returned [].",""],
+ ["AbortError","on abort()","AbortController","Pass { signal: controller.signal } to fetch. abort() makes the pending promise reject with a DOMException named AbortError. Ignore that one in catch.",""],
+ ["2×","effects in dev","StrictMode","In development, StrictMode mounts, unmounts and re-mounts every component, so you see two requests. That's on purpose: it proves your cleanup works. Production runs once.",""],
+ ["JSON.stringify","+ Content-Type","POST / PUT body","fetch won't serialize objects for you. Send body: JSON.stringify(data) with headers: { \"Content-Type\": \"application/json\" }.",""],
+ ["staleTime: 0","TanStack Query default","stale-while-revalidate","Cached data shows instantly but is considered stale right away, so it refetches in the background on mount, window focus and reconnect. Unused cache is garbage-collected after 5 min (gcTime).",""],
+ ["id 101","faked writes","JSONPlaceholder","POST /posts answers { …yourBody, id: 101 } but saves nothing. GET /posts still returns 100 posts.",""]]},
+{type:"compare",nav:"Where to fetch",title:"Four ways to fetch, side by side",sub:"★ marks what interviewers poke at.",cols:["useEffect + fetch","Custom useFetch hook","TanStack Query / SWR","Framework loader / Server Component"],rows:[
+ ["When the request starts",1,"After the first render and paint","After the first render and paint","On mount of the first component using that key (or earlier with prefetch)","Before render: at navigation or on the server"],
+ ["Caching between screens",1,"None: every mount refetches","None, unless you build it","Shared cache keyed by queryKey","Framework / HTTP cache"],
+ ["Race conditions",1,"You handle them (abort or ignore flag)","Handled once, inside the hook","Handled: only the current key's data is shown","Handled by the router (latest navigation wins)"],
+ ["Loading / error state",0,"You write 3 useStates","Returned by the hook","isPending, isError, error, data","pending UI via Suspense / navigation state"],
+ ["Dedupes identical requests",0,"No","No","Yes","Yes (per request)"],
+ ["Retries on failure",0,"Manual","Manual","Yes (TanStack: 3 retries with backoff on the client)","Framework-specific"],
+ ["Request waterfalls",1,"Common: parent fetches, then child mounts and fetches","Same","Possible; prefetch or useQueries to avoid","Avoided: route loaders run in parallel"],
+ ["Best for",0,"Interviews, demos, tiny apps","Reusing the pattern without a library","Most client-side apps","Next.js / React Router framework apps"]]},
+{type:"tree",nav:"Which approach?",title:"How should I fetch this data?",sub:"Answer the questions.",root:{q:"What triggers the request?",opts:[
+ ["A user action (click, submit)",{a:"Fetch in the event handler",why:"A POST on submit isn't “syncing with the screen”, it's a response to an event. Put it in onSubmit / onClick, not in a useEffect that watches a flag."}],
+ ["The component is on screen",{q:"What kind of app is it?",opts:[
+  ["Framework app (Next.js, React Router framework mode)",{q:"Does the data need to be there on first paint (SEO, no spinner)?",opts:[
+   ["Yes",{a:"Server Component fetch or a route loader",why:"The server fetches before HTML is sent; no client waterfall, no loading spinner for the main content."}],
+   ["No, it's interactive / changes often",{a:"TanStack Query / SWR on the client (or the router's fetcher)",why:"Client cache, background refetch and mutations with invalidation."}]]}],
+  ["Client-side SPA (Vite, CRA-style)",{q:"Is this a real app or a quick task?",opts:[
+   ["Interview task or tiny demo",{a:"useEffect + fetch with loading, error and cleanup",why:"Show you know the fundamentals: res.ok, try/catch/finally, AbortController or an ignore flag, correct deps."}],
+   ["Same pattern in many components, no library allowed",{a:"A custom useFetch(url) hook",why:"Write the loading/error/abort logic once. Return { data, error, loading }."}],
+   ["Real app with shared, cached server data",{a:"TanStack Query (or RTK Query if you already use Redux, or SWR)",why:"Caching, dedupe, retries, stale-while-revalidate, pagination and optimistic updates for free."}]]}]]}]]}},
+{type:"html",nav:"Patterns",title:"Patterns to know by heart",sub:"Type these from memory in a live-coding round.",body:`
+<h3>1. The canonical effect (async inside, cleanup, all states)</h3>
+<pre>useEffect(() => {
+  const controller = new AbortController();
+
+  async function load() {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch(\`\${BASE}/posts?userId=\${userId}\`, { signal: controller.signal });
+      if (!res.ok) throw new Error(\`HTTP \${res.status}\`);
+      setPosts(await res.json());
+    } catch (err) {
+      if (err.name !== "AbortError") setError(err.message);
+    } finally {
+      if (!controller.signal.aborted) setLoading(false);
+    }
+  }
+
+  load();
+  return () => controller.abort();   // unmount or userId changed
+}, [userId]);</pre>
+<h3>2. Ignore flag (works for any promise, not just fetch)</h3>
+<pre>useEffect(() => {
+  let ignore = false;
+  getUser(id).then((u) => { if (!ignore) setUser(u); });
+  return () => { ignore = true; };
+}, [id]);</pre>
+<h3>3. A tiny useFetch hook</h3>
+<pre>function useFetch(url) {
+  const [state, setState] = useState({ data: null, error: null, loading: true });
+  useEffect(() => {
+    if (!url) return;
+    const controller = new AbortController();
+    setState((s) => ({ ...s, loading: true, error: null }));
+    fetch(url, { signal: controller.signal })
+      .then((res) => { if (!res.ok) throw new Error(\`HTTP \${res.status}\`); return res.json(); })
+      .then((data) => setState({ data, error: null, loading: false }))
+      .catch((err) => { if (err.name !== "AbortError") setState({ data: null, error: err, loading: false }); });
+    return () => controller.abort();
+  }, [url]);   // a string: stable between renders
+  return state;
+}
+
+const { data: users, error, loading } = useFetch(\`\${BASE}/users\`);</pre>
+<h3>4. Parallel and dependent requests</h3>
+<pre>// parallel: both start now, wait for both
+const [user, todos] = await Promise.all([
+  fetch(\`\${BASE}/users/1\`).then((r) => r.json()),
+  fetch(\`\${BASE}/todos?userId=1\`).then((r) => r.json()),
+]);
+
+// dependent: the 2nd needs data from the 1st
+const post = await fetch(\`\${BASE}/posts/1\`).then((r) => r.json());
+const author = await fetch(\`\${BASE}/users/\${post.userId}\`).then((r) => r.json());</pre>
+<h3>5. Writes (POST / PUT / PATCH / DELETE)</h3>
+<pre>const res = await fetch(\`\${BASE}/posts\`, {
+  method: "POST",                                   // PUT replaces, PATCH merges
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ title, body, userId: 1 }),
+});
+if (!res.ok) throw new Error(\`HTTP \${res.status}\`);
+const created = await res.json();                   // JSONPlaceholder: { ..., id: 101 }
+setPosts((prev) => [created, ...prev]);
+
+await fetch(\`\${BASE}/posts/1\`, { method: "DELETE" });  // answers {}</pre>
+<h3>6. The same list with TanStack Query (what real apps do)</h3>
+<pre>const { data: posts, isPending, isError, error } = useQuery({
+  queryKey: ["posts", userId],                       // cache key: changes → new request
+  queryFn: ({ signal }) =>
+    fetch(\`\${BASE}/posts?userId=\${userId}\`, { signal }).then((r) => {
+      if (!r.ok) throw new Error(\`HTTP \${r.status}\`);
+      return r.json();
+    }),
+});
+
+const qc = useQueryClient();
+const addPost = useMutation({
+  mutationFn: (newPost) => fetch(\`\${BASE}/posts\`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(newPost) }).then((r) => r.json()),
+  onSuccess: () => qc.invalidateQueries({ queryKey: ["posts"] }),
+});</pre>
+<h3>7. React 19: <code>use</code> + Suspense (prose, not in the labs)</h3>
+<pre>// The promise must come from somewhere stable: a Server Component,
+// a route loader, or a cache. NOT created fresh during render.
+function Posts({ postsPromise }) {
+  const posts = use(postsPromise);   // suspends until resolved
+  return &lt;ul&gt;{posts.map((p) => &lt;li key={p.id}&gt;{p.title}&lt;/li&gt;)}&lt;/ul&gt;;
+}
+
+&lt;ErrorBoundary fallback={&lt;p&gt;Couldn't load posts.&lt;/p&gt;}&gt;
+  &lt;Suspense fallback={&lt;p&gt;Loading…&lt;/p&gt;}&gt;
+    &lt;Posts postsPromise={postsPromise} /&gt;
+  &lt;/Suspense&gt;
+&lt;/ErrorBoundary&gt;</pre>`},
+{type:"predict",nav:"Predict output",title:"Predict the output",sub:"Say it out loud first, then reveal.",cards:[
+ {t:"fetch and a 404",code:"fetch(\"https://jsonplaceholder.typicode.com/posts/9999\")\n  .then((res) => console.log(\"then\", res.status, res.ok))\n  .catch(() => console.log(\"catch\"));",out:"then 404 false",why:"HTTP errors don't reject. Only network failures and aborts reach <code>.catch</code>. Check <code>res.ok</code> and throw yourself."},
+ {t:"render / effect order",code:"const [id, setId] = useState(null);\nconsole.log(\"render\", id);\nuseEffect(() => {\n  console.log(\"effect\");\n  fetch(\"https://jsonplaceholder.typicode.com/posts/1\")\n    .then((r) => r.json())\n    .then((post) => setId(post.id));\n}, []);",out:"render null\neffect\nrender 1",why:"Render first, effect after commit, then the response triggers a second render. The effect doesn't run again: deps are <code>[]</code>. (In dev with StrictMode you'd see extra logs.)"},
+ {t:"no dependency array",code:"const [users, setUsers] = useState([]);\nuseEffect(() => {\n  fetch(url).then((r) => r.json()).then(setUsers);\n});",out:"An endless stream of requests",why:"No deps = run after <b>every</b> render. Each response is a new array, so setUsers re-renders, which runs the effect again, forever. Add <code>[]</code> (or <code>[url]</code>)."},
+ {t:"async effect",code:"useEffect(async () => {\n  const res = await fetch(url);\n  setData(await res.json());\n}, [url]);",out:"Warning: useEffect must not return anything besides a function, which is used for clean-up.",why:"An async function returns a Promise; React expects <code>undefined</code> or a cleanup function. You also lose the place to put cleanup. Define <code>async function load()</code> inside and call it."},
+ {t:"reading the body twice",code:"const res = await fetch(url);\nconsole.log(await res.json());\nconsole.log(await res.text());",out:"[…data…]\nTypeError: body stream already read",why:"A Response body is a stream: one read only. Keep the parsed value in a variable, or <code>res.clone()</code> before the first read."},
+ {t:"forgot await",code:"const res = await fetch(`${BASE}/users`);\nconst users = res.json();\nconsole.log(users.length);",out:"undefined",why:"<code>res.json()</code> returns a Promise, and a Promise has no <code>length</code>. If you <code>setUsers(users)</code> you'll crash later on <code>users.map is not a function</code>."},
+ {t:"Promise.all with one failure",code:"try {\n  const [u, p] = await Promise.all([\n    fetch(`${BASE}/users/1`).then((r) => r.json()),\n    Promise.reject(new Error(\"posts down\")),\n  ]);\n  console.log(u.name);\n} catch (e) {\n  console.log(e.message);\n}",out:"posts down",why:"Promise.all rejects as soon as <b>one</b> promise rejects; you get nothing from the others. Use <code>Promise.allSettled</code> when partial results are fine."},
+ {t:"POST an object",code:"fetch(`${BASE}/posts`, {\n  method: \"POST\",\n  headers: { \"Content-Type\": \"application/json\" },\n  body: { title: \"Hi\" },\n}).then((r) => console.log(r.status));",out:"500",why:"fetch turns the object into the string <code>\"[object Object]\"</code>, which isn't JSON, so JSONPlaceholder answers 500. Always <code>JSON.stringify(body)</code>."}]},
+{type:"deep",nav:"Nano facts",title:"Nano facts",sub:"Grouped details.",groups:[
+ {h:"fetch API essentials",items:["<code>fetch(url, options)</code> returns <code>Promise&lt;Response&gt;</code>. Default method is GET.","<code>res.ok</code> = status 200–299. Also useful: <code>res.status</code>, <code>res.statusText</code>, <code>res.headers.get(\"x-total-count\")</code>.","Body readers: <code>res.json()</code>, <code>res.text()</code>, <code>res.blob()</code>, <code>res.formData()</code>. Each returns a promise; you get one read.","fetch rejects with a <code>TypeError</code> (“Failed to fetch”) on network errors and CORS blocks, and with an <code>AbortError</code> DOMException when aborted.","No built-in timeout: use <code>AbortSignal.timeout(5000)</code> (rejects with a TimeoutError) or your own controller + setTimeout.","Cookies for cross-origin requests need <code>credentials: \"include\"</code> and server CORS support.","axios differs: it rejects on non-2xx, parses JSON for you, and puts the body in <code>response.data</code>."]},
+ {h:"Effects, cleanup and races",items:["The effect callback must return nothing or a cleanup function, so it can't be <code>async</code>. Declare an async function inside and call it.","Put everything the effect reads in the deps: <code>[userId]</code>. The ESLint rule <code>react-hooks/exhaustive-deps</code> catches misses.","Cleanup runs before the next effect (deps changed) and on unmount.","Race condition: user picks A then B quickly; A's slow response lands after B's. Fix: abort or ignore the old request in cleanup.","Ignore flag: <code>let ignore = false; … if (!ignore) setX(…); return () =&gt; { ignore = true; }</code>. It works for any promise but doesn't cancel the network request.","AbortController actually cancels the request (saves bandwidth). One controller per effect run.","Since React 18 there's no warning for setState on an unmounted component; the real bug is stale or out-of-order data.","StrictMode in dev runs mount → cleanup → mount. Two requests in the Network tab is expected; with abort, the first one shows as cancelled."]},
+ {h:"The four UI states",items:["Order your early returns: loading → error → empty → success.","Initialize <code>loading</code> to <code>true</code> if you fetch on mount, so the first paint isn't an empty list.","Empty state: <code>if (posts.length === 0) return &lt;p&gt;No posts yet.&lt;/p&gt;</code>.","Error state: show a readable message and a Retry button (bump a <code>reload</code> counter in the deps, or call the load function again).","Reset error before a new attempt, or an old error sticks around.","Skeletons beat spinners for perceived speed: <code>Array.from({ length: 5 }, …)</code>.","Use a discriminated status instead of three booleans if you like: <code>\"idle\" | \"loading\" | \"error\" | \"success\"</code>."]},
+ {h:"Parallel, dependent, paginated",items:["Requests start the moment you call <code>fetch()</code>. <code>Promise.all</code> only waits for them together.","<code>Promise.all</code> fails fast; <code>Promise.allSettled</code> gives every result with <code>status: \"fulfilled\" | \"rejected\"</code>.","Dependent (waterfall) requests are fine when you truly need data from the first; otherwise run them in parallel.","Parent-then-child effect chains create hidden waterfalls: the child can't start until the parent's data renders it.","JSONPlaceholder pagination: <code>?_page=2&amp;_limit=5</code> (or <code>_start=5&amp;_limit=5</code>). The header <code>X-Total-Count: 100</code> gives the total.","Put the page in the deps: <code>useEffect(…, [page])</code>. Disable Prev on page 1 and Next on the last page.","Search-as-you-type: debounce the input (~300 ms) and abort the previous request."]},
+ {h:"Writes: POST, PUT, PATCH, DELETE",items:["Writes usually happen in event handlers, not effects.","Send JSON: <code>method</code>, <code>headers: { \"Content-Type\": \"application/json\" }</code>, <code>body: JSON.stringify(data)</code>.","PUT replaces the whole resource; PATCH sends only changed fields; DELETE usually has no body.","Update the UI from the server's response (it has the real id), or optimistically before it and roll back on error.","Disable the submit button while saving to avoid double posts.","JSONPlaceholder fakes writes: POST returns id 101 every time and nothing is saved. Two adds → duplicate key 101; real APIs give unique ids."]},
+ {h:"Libraries and React 19",items:["TanStack Query: <code>useQuery({ queryKey, queryFn })</code> + <code>useMutation</code> + <code>invalidateQueries</code>. Caching, dedupe, retries, background refetch, pagination, infinite queries.","SWR (Vercel): <code>useSWR(key, fetcher)</code>, named after stale-while-revalidate: show cached data now, refresh in the background.","RTK Query: Redux Toolkit's data layer; generates hooks like <code>useGetPostsQuery</code> from an API slice.","React 19 <code>use(promise)</code> reads a promise inside Suspense. The promise must be cached/stable (from a Server Component, loader or library), not created during render.","Server Components can be <code>async</code> and <code>await fetch()</code> directly: no effect, no client bundle cost.","React Router (framework / data mode) <code>loader</code> functions fetch before the route renders; <code>useLoaderData()</code> reads the result.","The React docs themselves say: fetching in effects works, but prefer a framework or a data library for real apps."]},
+ {h:"JSONPlaceholder cheat sheet",items:["Base: <code>https://jsonplaceholder.typicode.com</code>. CORS enabled, no key needed.","<code>/users</code> 10 · <code>/posts</code> 100 · <code>/comments</code> 500 · <code>/albums</code> 100 · <code>/photos</code> 5000 · <code>/todos</code> 200.","Filter: <code>/posts?userId=1</code> (10 posts), <code>/comments?postId=1</code> (5), <code>/todos?userId=1</code> (20).","Nested: <code>/posts/1/comments</code>, <code>/users/1/todos</code>.","User 1 is Leanne Graham (Sincere@april.biz, company Romaguera-Crona). Post 1's title starts “sunt aut facere”.","A missing id (<code>/posts/9999</code>) → 404 with body <code>{}</code>."]}]},
+{type:"traps",nav:"Trap cards",title:"Trap cards",sub:"True or false?",cards:[
+ ["fetch","fetch rejects when the server responds with 500.","<b>False.</b> It resolves with res.ok === false. Only network errors and aborts reject."],
+ ["json","res.json() returns the parsed data right away.","<b>False.</b> It returns a promise: await it (or chain .then)."],
+ ["Effects","useEffect(async () => { … }) is fine as long as the data shows up.","<b>False.</b> The effect returns a promise instead of a cleanup, React warns, and you lose your place to abort. Use an inner async function."],
+ ["Cleanup","An ignore flag cancels the network request.","<b>False.</b> It only drops the stale result. AbortController actually cancels the request."],
+ ["StrictMode","Two identical requests in dev mean your effect has a bug.","<b>False.</b> StrictMode re-runs effects once in development on purpose. Production fetches once. Clean up so it's harmless."],
+ ["Promise.all","Promise.all is what makes the requests run in parallel.","<b>False.</b> Requests start when fetch() is called. Promise.all just waits for all of them (and rejects on the first failure)."],
+ ["Writes","JSONPlaceholder saves your POST, so a later GET returns it.","<b>False.</b> Writes are faked. Add the returned item to local state yourself."],
+ ["Libraries","With TanStack Query you still write a useEffect to trigger the fetch.","<b>False.</b> useQuery runs the fetch, tracks state and caches it. No effect needed."]]},
+{type:"triggers",nav:"Interview triggers",title:"Interview triggers",sub:"Interviewer says → you say.",items:[
+ ["“Fetch users and show them in a table”","useEffect with [] deps, inner async function, loading/error state, users.map to &lt;tr key={u.id}&gt;"],
+ ["“Why can't the effect be async?”","It would return a Promise; React expects nothing or a cleanup function"],
+ ["“What if the API returns 500?”","fetch still resolves; I check res.ok, throw, catch, and render an error with Retry"],
+ ["“The user switches users fast and sees the wrong posts”","Race condition: abort the old request (AbortController) or ignore it with a flag in cleanup"],
+ ["“Why do I see two requests in dev?”","StrictMode double-invokes effects to surface missing cleanup; prod runs once"],
+ ["“Load the user and their todos”","Promise.all for parallel requests; sequential only when one needs the other's data"],
+ ["“Add pagination”","page in state and in the deps, ?_page=&_limit=, disable Prev/Next at the ends"],
+ ["“Create a post”","POST in the submit handler, JSON.stringify + Content-Type header, prepend the response, handle errors"],
+ ["“How would you do this in production?”","TanStack Query (or SWR / RTK Query, or a framework loader): caching, dedupe, retries, background refetch"],
+ ["“Reuse this logic in 5 components”","Extract a useFetch(url) hook returning { data, error, loading } with abort cleanup"]]},
+{type:"lab",nav:"Code lab",title:"Code lab: real requests to JSONPlaceholder",sub:"Write real code, run it, and let the tests grade you. Some tests hit the live API; others swap in a fake fetch so loading, errors and timing are predictable.",challenges:[
+ {id:"users",title:"Users table",level:"Warm-up",brief:"<p>Fetch <code>https://jsonplaceholder.typicode.com/users</code> <b>once</b> when the component mounts, and render one <code>&lt;tr&gt;</code> per user inside the <code>&lt;tbody&gt;</code> with three cells: <b>name</b>, <b>email</b>, <b>company.name</b>.</p><p>Remember: the effect callback can't be <code>async</code>. Define an async function inside it and call it.</p>",
+  starter:`import { useEffect, useState } from "react";
+
+const USERS_URL = "https://jsonplaceholder.typicode.com/users";
+
+export default function App() {
+  const [users, setUsers] = useState([]);
+
+  // TODO: fetch USERS_URL once on mount, parse the JSON, store it in users
+
+  return (
+    <table>
+      <thead>
+        <tr><th>Name</th><th>Email</th><th>Company</th></tr>
+      </thead>
+      <tbody>
+        {/* TODO: one <tr> per user: name, email, company.name */}
+      </tbody>
+    </table>
+  );
+}
+`,
+  solution:`import { useEffect, useState } from "react";
+
+const USERS_URL = "https://jsonplaceholder.typicode.com/users";
+
+export default function App() {
+  const [users, setUsers] = useState([]);
+
+  useEffect(() => {
+    let ignore = false;
+    async function load() {
+      const res = await fetch(USERS_URL);
+      const data = await res.json();
+      if (!ignore) setUsers(data);
+    }
+    load();
+    return () => { ignore = true; };
+  }, []); // [] → run once after the first render
+
+  return (
+    <table>
+      <thead>
+        <tr><th>Name</th><th>Email</th><th>Company</th></tr>
+      </thead>
+      <tbody>
+        {users.map((u) => (
+          <tr key={u.id}>
+            <td>{u.name}</td>
+            <td>{u.email}</td>
+            <td>{u.company.name}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+`,
+  explain:"The empty dependency array means “run once after mount”. Forget it and every <code>setUsers</code> re-renders, re-runs the effect and fetches again, forever. The <code>ignore</code> flag stops a late response from setting state after unmount (or after a StrictMode re-mount).",
+  hints:["Add <code>useEffect(() =&gt; { … }, [])</code>. Inside, write <code>async function load() { … }</code> and call <code>load()</code>.","<code>const res = await fetch(USERS_URL); const data = await res.json(); setUsers(data);</code>","Render: <code>users.map(u =&gt; &lt;tr key={u.id}&gt;&lt;td&gt;{u.name}&lt;/td&gt;&lt;td&gt;{u.email}&lt;/td&gt;&lt;td&gt;{u.company.name}&lt;/td&gt;&lt;/tr&gt;)</code>."],
+  tests:[
+   {n:"Renders 10 rows from the real /users endpoint",f:async t=>{await t.waitFor(()=>t.$$("tbody tr").length===10,6000).catch(()=>{throw new Error("Expected 10 rows in <tbody>, found "+t.$$("tbody tr").length+".");});}},
+   {n:"First row: Leanne Graham · Sincere@april.biz · Romaguera-Crona",f:async t=>{await t.waitFor(()=>t.$$("tbody tr").length>0,6000).catch(()=>{throw new Error("No rows in <tbody>.");});const c=[...t.$$("tbody tr")[0].cells].map(x=>x.textContent.trim());t.eq(c,["Leanne Graham","Sincere@april.biz","Romaguera-Crona"],"First row cells:");}},
+   {n:"Renders whatever the API returns (not hard-coded)",f:async t=>{t.mockFetch(()=>t.json([{id:7,name:"Ada Lovelace",email:"ada@engines.io",company:{name:"Analytical Engines"}}],{delay:50}));await t.remount();await t.waitFor(()=>/Ada Lovelace/.test(t.text("tbody")),3000).catch(()=>{throw new Error("With a fake API returning one user (Ada Lovelace), the table didn't show her.");});t.eq(t.$$("tbody tr").length,1,"Rows:");t.assert(/Analytical Engines/.test(t.text("tbody")),"Show company.name in the third cell.");}},
+   {n:"Fetches /users exactly once (effect has a [] dependency array)",f:async t=>{t.mockFetch(()=>t.json([{id:1,name:"A",email:"a@a",company:{name:"C"}}],{delay:20}));await t.remount();await t.sleep(500);const n=t.fetchLog.filter(e=>/\/users/.test(e.url)).length;t.assert(n===1,"fetch was called "+n+" times for /users. Expected exactly 1."+(n>1?" Missing the [] dependency array?":""));}}]},
+ {id:"states",title:"Loading and error states",level:"Core",brief:"<p>Fetch <code>https://jsonplaceholder.typicode.com/posts?_limit=5</code> and render the titles as <code>&lt;li&gt;</code> items. The starter only handles the happy path. Add:</p><ul><li>While the request is in flight: <code>&lt;p&gt;Loading…&lt;/p&gt;</code> (and no list).</li><li>If the response isn't ok (e.g. 500) <b>or</b> fetch itself fails: an element with <code>className=\"error\"</code> whose text includes the status, e.g. <code>Error: HTTP 500</code>. No crash, no list.</li></ul><p>The tests swap in a fake <code>fetch</code> to simulate a slow server, a 500 and a network failure.</p>",
+  starter:`import { useEffect, useState } from "react";
+
+const POSTS_URL = "https://jsonplaceholder.typicode.com/posts?_limit=5";
+
+export default function App() {
+  const [posts, setPosts] = useState([]);
+  // TODO: add loading and error state
+
+  useEffect(() => {
+    // Happy path only: a 500 response gets parsed and stored as if it were posts!
+    fetch(POSTS_URL)
+      .then((res) => res.json())
+      .then((data) => setPosts(data));
+  }, []);
+
+  return (
+    <ul>
+      {posts.map((p) => (
+        <li key={p.id}>{p.title}</li>
+      ))}
+    </ul>
+  );
+}
+`,
+  solution:`import { useEffect, useState } from "react";
+
+const POSTS_URL = "https://jsonplaceholder.typicode.com/posts?_limit=5";
+
+export default function App() {
+  const [posts, setPosts] = useState([]);
+  const [loading, setLoading] = useState(true); // true: we fetch on mount
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    let ignore = false;
+    async function load() {
+      try {
+        const res = await fetch(POSTS_URL);
+        if (!res.ok) throw new Error(\`HTTP \${res.status}\`); // fetch doesn't throw on 500
+        const data = await res.json();
+        if (!ignore) setPosts(data);
+      } catch (err) {
+        if (!ignore) setError(err.message);
+      } finally {
+        if (!ignore) setLoading(false);
+      }
+    }
+    load();
+    return () => { ignore = true; };
+  }, []);
+
+  if (loading) return <p>Loading…</p>;
+  if (error) return <p className="error">Error: {error}</p>;
+  if (posts.length === 0) return <p>No posts yet.</p>;
+  return (
+    <ul>
+      {posts.map((p) => (
+        <li key={p.id}>{p.title}</li>
+      ))}
+    </ul>
+  );
+}
+`,
+  explain:"Two different failures, one <code>catch</code>: a rejected fetch (network down) and a resolved fetch with <code>res.ok === false</code> that you turn into a throw. <code>finally</code> clears loading either way. The empty-state line is a bonus the tests don't check, but interviewers love it.",
+  hints:["Add <code>const [loading, setLoading] = useState(true)</code> and <code>const [error, setError] = useState(null)</code>.","Switch to <code>async function load()</code> with <code>try { … } catch (err) { setError(err.message) } finally { setLoading(false) }</code>. Inside try: <code>if (!res.ok) throw new Error(`HTTP ${res.status}`)</code>.","Early returns before the list: <code>if (loading) return &lt;p&gt;Loading…&lt;/p&gt;; if (error) return &lt;p className=\"error\"&gt;Error: {error}&lt;/p&gt;;</code>"],
+  tests:[
+   {n:"Shows “Loading…” while the request is in flight",f:async t=>{t.mockFetch(()=>t.json([1,2,3,4,5].map(i=>({id:i,title:"Post "+i})),{delay:400}));await t.remount();await t.sleep(60);t.assert(/Loading/.test(t.text()),"Nothing says “Loading…” while waiting. Page shows: \""+t.text().slice(0,80)+"\"");}},
+   {n:"Then renders the 5 titles and hides “Loading…”",f:async t=>{t.mockFetch(()=>t.json([1,2,3,4,5].map(i=>({id:i,title:"Post "+i})),{delay:150}));await t.remount();await t.waitFor(()=>t.$$("li").length===5,3000).catch(()=>{throw new Error("Expected 5 <li>, found "+t.$$("li").length+".");});t.assert(!/Loading/.test(t.text()),"“Loading…” is still on screen after the data arrived.");t.eq(t.$$("li").map(l=>l.textContent.trim())[0],"Post 1","First title:");}},
+   {n:"HTTP 500 → a .error element mentioning 500, and no list",f:async t=>{t.mockFetch(()=>t.json({message:"Internal Server Error"},{status:500,delay:80}));await t.remount();await t.waitFor(()=>t.$(".error"),3000).catch(()=>{throw new Error("No element with class “error” after a 500 response."+(/crashed/.test(t.text())?" The component crashed: did you store the error body as posts?":""));});t.assert(/500/.test(t.$(".error").textContent),"The error text should include the status (500). It says: \""+t.$(".error").textContent+"\"");t.eq(t.$$("li").length,0,"List items:");t.assert(!/Loading/.test(t.text()),"“Loading…” should be gone.");}},
+   {n:"Network failure (fetch rejects) → the error shows too",f:async t=>{t.mockFetch(()=>new Promise((_,no)=>setTimeout(()=>no(new TypeError("Failed to fetch")),80)));await t.remount();await t.waitFor(()=>t.$(".error"),3000).catch(()=>{throw new Error("No .error element when fetch itself rejects (network down).");});t.assert(!/Loading/.test(t.text()),"“Loading…” should be gone after the failure.");}},
+   {n:"Works against the real API (5 posts)",f:async t=>{await t.waitFor(()=>t.$$("li").length===5,6000).catch(()=>{throw new Error("Expected 5 <li> from the real API, found "+t.$$("li").length+".");});t.assert(/^sunt aut facere/.test(t.$$("li")[0].textContent.trim()),"Post 1's title should start with “sunt aut facere”.");}}]},
+ {id:"select",title:"Posts by user (and the race)",level:"Interview classic",brief:"<p>Pick a user in the <code>&lt;select&gt;</code>; show that user's posts from <code>https://jsonplaceholder.typicode.com/posts?userId=X</code> as <code>&lt;li&gt;</code> titles. The starter only ever loads user 1.</p><ul><li>Refetch whenever the selected user changes.</li><li>Fix the <b>race condition</b>: if user 1's response is slow and arrives <i>after</i> user 2's, it must not overwrite the list. Abort the old request (AbortController) or ignore it (a flag) in the effect's cleanup.</li></ul>",
+  starter:`import { useEffect, useState } from "react";
+
+const BASE = "https://jsonplaceholder.typicode.com";
+const users = [
+  { id: 1, name: "Leanne Graham" },
+  { id: 2, name: "Ervin Howell" },
+  { id: 3, name: "Clementine Bauch" },
+];
+
+export default function App() {
+  const [userId, setUserId] = useState(1);
+  const [posts, setPosts] = useState([]);
+
+  // BUG: this only ever loads user 1's posts.
+  // Make it follow userId, and don't let a slow old response win.
+  useEffect(() => {
+    fetch(\`\${BASE}/posts?userId=1\`)
+      .then((res) => res.json())
+      .then((data) => setPosts(data));
+  }, []);
+
+  return (
+    <div>
+      <select value={userId} onChange={(e) => setUserId(Number(e.target.value))}>
+        {users.map((u) => (
+          <option key={u.id} value={u.id}>{u.name}</option>
+        ))}
+      </select>
+      <ul>
+        {posts.map((p) => (
+          <li key={p.id}>{p.title}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+`,
+  solution:`import { useEffect, useState } from "react";
+
+const BASE = "https://jsonplaceholder.typicode.com";
+const users = [
+  { id: 1, name: "Leanne Graham" },
+  { id: 2, name: "Ervin Howell" },
+  { id: 3, name: "Clementine Bauch" },
+];
+
+export default function App() {
+  const [userId, setUserId] = useState(1);
+  const [posts, setPosts] = useState([]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(\`\${BASE}/posts?userId=\${userId}\`, { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error(\`HTTP \${res.status}\`);
+        return res.json();
+      })
+      .then((data) => setPosts(data))
+      .catch((err) => {
+        if (err.name !== "AbortError") console.error(err);
+      });
+    return () => controller.abort(); // runs when userId changes (and on unmount)
+  }, [userId]);
+
+  return (
+    <div>
+      <select value={userId} onChange={(e) => setUserId(Number(e.target.value))}>
+        {users.map((u) => (
+          <option key={u.id} value={u.id}>{u.name}</option>
+        ))}
+      </select>
+      <ul>
+        {posts.map((p) => (
+          <li key={p.id}>{p.title}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+`,
+  explain:"When <code>userId</code> changes, React runs the <b>previous</b> effect's cleanup first, so the old request is aborted before the new one starts. The ignore-flag version works too: <code>let ignore = false; … .then(d =&gt; { if (!ignore) setPosts(d); }); return () =&gt; { ignore = true; };</code>. Abort also saves bandwidth; the flag works for any promise.",
+  hints:["Use <code>userId</code> in the URL and put it in the deps: <code>[userId]</code>.","Create <code>const controller = new AbortController()</code> in the effect, pass <code>{ signal: controller.signal }</code> to fetch, and <code>return () =&gt; controller.abort()</code>.","An aborted fetch rejects with an <code>AbortError</code>. Add <code>.catch(err =&gt; { if (err.name !== \"AbortError\") … })</code> so it isn't reported as a failure."],
+  tests:[
+   {n:"On mount, fetches /posts?userId=1 and lists those titles",f:async t=>{const reply=(data,ms,init)=>new Promise((ok,no)=>{const s=init&&init.signal;const id=setTimeout(()=>ok(new Response(JSON.stringify(data),{status:200,headers:{"Content-Type":"application/json"}})),ms);if(s){const ab=()=>{clearTimeout(id);no(new DOMException("The operation was aborted.","AbortError"));};if(s.aborted)ab();else s.addEventListener("abort",ab);}});
+     t.mockFetch((url,init)=>{const id=+((url.match(/userId=(\d+)/)||[])[1]||0);return reply([1,2,3].map(i=>({id:id*10+i,userId:id,title:"User "+id+" · post "+i})),60,init);});await t.remount();
+     await t.waitFor(()=>t.$$("li").length===3&&/User 1/.test(t.text("ul")),3000).catch(()=>{throw new Error("Expected user 1's 3 posts. List shows: "+JSON.stringify(t.$$("li").map(l=>l.textContent)));});t.assert(t.fetchLog.some(e=>/\/posts\?userId=1\b/.test(e.url)),"No request to /posts?userId=1.");}},
+   {n:"Choosing user 2 fetches /posts?userId=2 and shows only their posts",f:async t=>{const reply=(data,ms,init)=>new Promise((ok,no)=>{const s=init&&init.signal;const id=setTimeout(()=>ok(new Response(JSON.stringify(data),{status:200,headers:{"Content-Type":"application/json"}})),ms);if(s){const ab=()=>{clearTimeout(id);no(new DOMException("The operation was aborted.","AbortError"));};if(s.aborted)ab();else s.addEventListener("abort",ab);}});
+     t.mockFetch((url,init)=>{const id=+((url.match(/userId=(\d+)/)||[])[1]||0);return reply([1,2,3].map(i=>({id:id*10+i,userId:id,title:"User "+id+" · post "+i})),60,init);});await t.remount();
+     await t.waitFor(()=>/User 1/.test(t.text("ul")),3000).catch(()=>{throw new Error("User 1's posts never showed.");});await t.type("select","2");
+     await t.waitFor(()=>t.$$("li").length===3&&t.$$("li").every(l=>/User 2/.test(l.textContent)),3000).catch(()=>{throw new Error("After choosing user 2 the list shows: "+JSON.stringify(t.$$("li").map(l=>l.textContent))+". Is userId in the URL and in the deps?");});
+     t.assert(t.fetchLog.some(e=>/\/posts\?userId=2\b/.test(e.url)),"No request to /posts?userId=2.");}},
+   {n:"Race: a slow response for user 1 can't overwrite user 2's posts",f:async t=>{const reply=(data,ms,init)=>new Promise((ok,no)=>{const s=init&&init.signal;const id=setTimeout(()=>ok(new Response(JSON.stringify(data),{status:200,headers:{"Content-Type":"application/json"}})),ms);if(s){const ab=()=>{clearTimeout(id);no(new DOMException("The operation was aborted.","AbortError"));};if(s.aborted)ab();else s.addEventListener("abort",ab);}});
+     t.mockFetch((url,init)=>{const id=+((url.match(/userId=(\d+)/)||[])[1]||0);return reply([1,2,3].map(i=>({id:id*10+i,userId:id,title:"User "+id+" · post "+i})),id===1?700:60,init);});await t.remount();
+     await t.type("select","2");await t.sleep(1000);const li=t.$$("li").map(l=>l.textContent);
+     t.assert(li.length===3&&li.every(x=>/User 2/.test(x)),"User 1's request took 700 ms, user 2's took 60 ms. One second later the list shows "+JSON.stringify(li)+". Abort or ignore the stale request in the effect cleanup.");}},
+   {n:"Real API: user 1 has 10 posts, the first starts “sunt aut facere”",f:async t=>{await t.waitFor(()=>t.$$("li").length===10,6000).catch(()=>{throw new Error("Expected 10 posts for user 1, found "+t.$$("li").length+".");});t.assert(/^sunt aut facere/.test(t.$$("li")[0].textContent.trim()),"First title: "+t.$$("li")[0].textContent);}}]},
+ {id:"pages",title:"Pagination with Prev / Next",level:"Core",brief:"<p>Show 5 posts per page from <code>https://jsonplaceholder.typicode.com/posts?_page=N&amp;_limit=5</code> (100 posts → 20 pages).</p><ul><li>Clicking <b>Next</b> / <b>Prev</b> loads that page.</li><li><code>&lt;span id=\"page\"&gt;</code> shows <code>Page N of 20</code>.</li><li><b>Prev</b> is <code>disabled</code> on page 1; <b>Next</b> is disabled on page 20.</li></ul>",
+  starter:`import { useEffect, useState } from "react";
+
+const BASE = "https://jsonplaceholder.typicode.com";
+const LIMIT = 5;
+const TOTAL_PAGES = 20; // 100 posts / 5 per page
+
+export default function App() {
+  const [page, setPage] = useState(1);
+  const [posts, setPosts] = useState([]);
+
+  // TODO: load the current page (not always page 1) whenever page changes
+  useEffect(() => {
+    fetch(\`\${BASE}/posts?_page=1&_limit=\${LIMIT}\`)
+      .then((res) => res.json())
+      .then(setPosts);
+  }, []);
+
+  return (
+    <div>
+      <ul>
+        {posts.map((p) => (
+          <li key={p.id}>{p.title}</li>
+        ))}
+      </ul>
+      {/* TODO: disable Prev on page 1 and Next on the last page */}
+      <button onClick={() => setPage(page - 1)}>Prev</button>
+      <span id="page"> Page {page} of {TOTAL_PAGES} </span>
+      <button onClick={() => setPage(page + 1)}>Next</button>
+    </div>
+  );
+}
+`,
+  solution:`import { useEffect, useState } from "react";
+
+const BASE = "https://jsonplaceholder.typicode.com";
+const LIMIT = 5;
+const TOTAL_PAGES = 20; // or read res.headers.get("X-Total-Count")
+
+export default function App() {
+  const [page, setPage] = useState(1);
+  const [posts, setPosts] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+    fetch(\`\${BASE}/posts?_page=\${page}&_limit=\${LIMIT}\`, { signal: controller.signal })
+      .then((res) => res.json())
+      .then((data) => {
+        setPosts(data);
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (err.name !== "AbortError") setLoading(false);
+      });
+    return () => controller.abort(); // fast clicking: drop the old page
+  }, [page]);
+
+  return (
+    <div>
+      <ul style={{ opacity: loading ? 0.5 : 1 }}>
+        {posts.map((p) => (
+          <li key={p.id}>{p.title}</li>
+        ))}
+      </ul>
+      <button onClick={() => setPage((p) => p - 1)} disabled={page === 1}>Prev</button>
+      <span id="page"> Page {page} of {TOTAL_PAGES} </span>
+      <button onClick={() => setPage((p) => p + 1)} disabled={page === TOTAL_PAGES}>Next</button>
+    </div>
+  );
+}
+`,
+  explain:"The page number is the only state; the URL is derived from it, and putting <code>page</code> in the deps makes the effect refetch. Keeping the old list visible (dimmed) while the next page loads avoids layout jumps; TanStack Query calls this <code>placeholderData: keepPreviousData</code>.",
+  hints:["Use <code>page</code> in the URL: <code>`${BASE}/posts?_page=${page}&amp;_limit=${LIMIT}`</code>, and add it to the deps: <code>[page]</code>.","<code>&lt;button disabled={page === 1}&gt;Prev&lt;/button&gt;</code> and <code>disabled={page === TOTAL_PAGES}</code> on Next.","Bonus: abort the previous page's request in cleanup so fast clicks can't show an old page."],
+  tests:[
+   {n:"Page 1 requests ?_page=1&_limit=5 and shows 5 posts",f:async t=>{t.mockFetch(url=>{const p=+((url.match(/_page=(\d+)/)||[])[1]||0);return t.json([1,2,3,4,5].map(i=>({id:(p-1)*5+i,title:"P"+p+"-"+i})),{delay:40});});await t.remount();await t.waitFor(()=>t.$$("li").length===5,3000).catch(()=>{throw new Error("Expected 5 <li>, found "+t.$$("li").length+".");});t.assert(t.fetchLog.some(e=>/_page=1\b/.test(e.url)&&/_limit=5\b/.test(e.url)),"No request with _page=1 and _limit=5. Requests: "+JSON.stringify(t.fetchLog.map(e=>e.url)));}},
+   {n:"Next loads page 2 and #page says “Page 2”",f:async t=>{t.mockFetch(url=>{const p=+((url.match(/_page=(\d+)/)||[])[1]||0);return t.json([1,2,3,4,5].map(i=>({id:(p-1)*5+i,title:"P"+p+"-"+i})),{delay:40});});await t.remount();await t.waitFor(()=>/P1-1/.test(t.text("ul")),3000);await t.click(t.button(/^next$/));
+     await t.waitFor(()=>t.$$("li")[0]&&t.$$("li")[0].textContent.trim()==="P2-1",3000).catch(()=>{throw new Error("After Next, the first post should be from page 2. List: "+JSON.stringify(t.$$("li").map(l=>l.textContent))+". Is page in the URL and the deps?");});t.assert(t.$("#page")&&/Page 2\b/.test(t.$("#page").textContent),"#page should say “Page 2 of 20”.");}},
+   {n:"Prev is disabled on page 1",f:async t=>{const b=t.button(/^prev$/);t.assert(b,"No Prev button.");t.assert(b.disabled,"Prev should be disabled on page 1.");}},
+   {n:"Next then Prev goes back to page 1",f:async t=>{t.mockFetch(url=>{const p=+((url.match(/_page=(\d+)/)||[])[1]||0);return t.json([1,2,3,4,5].map(i=>({id:(p-1)*5+i,title:"P"+p+"-"+i})),{delay:40});});await t.remount();await t.waitFor(()=>/P1-1/.test(t.text("ul")),3000);await t.click(t.button(/^next$/));await t.waitFor(()=>/P2-1/.test(t.text("ul")),3000).catch(()=>{throw new Error("Next didn't load page 2.");});await t.click(t.button(/^prev$/));
+     await t.waitFor(()=>t.$$("li")[0]&&t.$$("li")[0].textContent.trim()==="P1-1",3000).catch(()=>{throw new Error("Prev didn't bring page 1 back.");});t.assert(t.button(/^prev$/).disabled,"Back on page 1, Prev should be disabled again.");}},
+   {n:"Real API: Next shows 5 different posts",f:async t=>{await t.waitFor(()=>t.$$("li").length===5,6000).catch(()=>{throw new Error("Page 1 didn't load 5 posts from the real API.");});const first=t.$$("li")[0].textContent;await t.click(t.button(/^next$/));await t.waitFor(()=>t.$$("li").length===5&&t.$$("li")[0].textContent!==first,6000).catch(()=>{throw new Error("After Next the list still starts with “"+first+"”.");});}}]},
+ {id:"parallel",title:"User + todos with Promise.all",level:"Core",brief:"<p>Load user 1 and their todos <b>in parallel</b>:</p><ul><li><code>https://jsonplaceholder.typicode.com/users/1</code></li><li><code>https://jsonplaceholder.typicode.com/todos?userId=1</code></li></ul><p>Render the user's name in an <code>&lt;h2&gt;</code> and a summary in <code>&lt;p id=\"summary\"&gt;</code> like <code>11 of 20 done</code> (count todos with <code>completed: true</code>). The starter awaits the requests one after the other: the second doesn't start until the first finishes.</p>",
+  starter:`import { useEffect, useState } from "react";
+
+const BASE = "https://jsonplaceholder.typicode.com";
+const USER_ID = 1;
+
+export default function App() {
+  const [user, setUser] = useState(null);
+  const [todos, setTodos] = useState([]);
+
+  useEffect(() => {
+    async function load() {
+      // TODO: these two requests don't depend on each other. Run them in parallel.
+      const userRes = await fetch(\`\${BASE}/users/\${USER_ID}\`);
+      setUser(await userRes.json());
+      const todosRes = await fetch(\`\${BASE}/todos?userId=\${USER_ID}\`);
+      setTodos(await todosRes.json());
+    }
+    load();
+  }, []);
+
+  if (!user) return <p>Loading…</p>;
+  return (
+    <div>
+      <h2>{user.name}</h2>
+      <p id="summary">{/* TODO: "X of Y done" */}</p>
+    </div>
+  );
+}
+`,
+  solution:`import { useEffect, useState } from "react";
+
+const BASE = "https://jsonplaceholder.typicode.com";
+const USER_ID = 1;
+
+export default function App() {
+  const [user, setUser] = useState(null);
+  const [todos, setTodos] = useState([]);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    let ignore = false;
+    async function load() {
+      try {
+        // both requests start right here, at the same time
+        const [userRes, todosRes] = await Promise.all([
+          fetch(\`\${BASE}/users/\${USER_ID}\`),
+          fetch(\`\${BASE}/todos?userId=\${USER_ID}\`),
+        ]);
+        if (!userRes.ok || !todosRes.ok) throw new Error("Request failed");
+        const [userData, todosData] = await Promise.all([userRes.json(), todosRes.json()]);
+        if (!ignore) {
+          setUser(userData);
+          setTodos(todosData);
+        }
+      } catch (err) {
+        if (!ignore) setError(err.message);
+      }
+    }
+    load();
+    return () => { ignore = true; };
+  }, []);
+
+  if (error) return <p className="error">{error}</p>;
+  if (!user) return <p>Loading…</p>;
+  const done = todos.filter((todo) => todo.completed).length; // derived, not state
+  return (
+    <div>
+      <h2>{user.name}</h2>
+      <p id="summary">{done} of {todos.length} done</p>
+    </div>
+  );
+}
+`,
+  explain:"Sequential awaits take <i>time(A) + time(B)</i>; parallel takes <i>max(A, B)</i>. The requests start when <code>fetch()</code> is called, inside the array literal; <code>Promise.all</code> just waits for both. The done count is derived during render, not stored in state.",
+  hints:["<code>const [userRes, todosRes] = await Promise.all([fetch(…), fetch(…)])</code>.","Then parse both: <code>await Promise.all([userRes.json(), todosRes.json()])</code>, and set both states.","Summary: <code>todos.filter(t =&gt; t.completed).length</code> + <code>\" of \"</code> + <code>todos.length</code> + <code>\" done\"</code>."],
+  tests:[
+   {n:"Both requests start before either one finishes (parallel)",f:async t=>{await t.waitFor(()=>t.$("h2"),5000).catch(()=>{});await t.sleep(50);/* let the first (real) mount finish its requests so they can't leak into this test's log */t.mockFetch(url=>/\/todos/.test(url)?t.json([{id:1,completed:true}],{delay:500}):t.json({id:1,name:"Ada Lovelace"},{delay:500}));await t.remount();await t.sleep(200);const u=t.fetchLog.map(e=>e.url);t.assert(u.some(x=>/\/users\/1\b/.test(x)),"No request to /users/1.");t.assert(u.some(x=>/\/todos\?userId=1\b/.test(x)),"200 ms in, only these requests have started: "+JSON.stringify(u)+". The todos request waits for the user one: use Promise.all.");}},
+   {n:"Shows the user's name in an <h2>",f:async t=>{t.mockFetch(url=>/\/todos/.test(url)?t.json([{id:1,completed:true}],{delay:50}):t.json({id:1,name:"Ada Lovelace"},{delay:50}));await t.remount();await t.waitFor(()=>t.$("h2")&&t.$("h2").textContent.trim()==="Ada Lovelace",3000).catch(()=>{throw new Error("No <h2> with the user's name.");});}},
+   {n:"#summary says “2 of 3 done” for 3 todos with 2 completed",f:async t=>{t.mockFetch(url=>/\/todos/.test(url)?t.json([{id:1,completed:true},{id:2,completed:false},{id:3,completed:true}],{delay:50}):t.json({id:1,name:"Ada Lovelace"},{delay:50}));await t.remount();await t.waitFor(()=>t.$("#summary")&&/2 of 3 done/.test(t.$("#summary").textContent),3000).catch(()=>{const s=t.$("#summary");throw new Error(s?"#summary says “"+s.textContent+"”, expected “2 of 3 done”.":"No element with id=\"summary\".");});}},
+   {n:"Real API: Leanne Graham, “N of 20 done”",f:async t=>{await t.waitFor(()=>t.$("h2")&&/Leanne Graham/.test(t.$("h2").textContent)&&t.$("#summary")&&/\d+ of 20 done/.test(t.$("#summary").textContent),6000).catch(()=>{throw new Error("Expected <h2>Leanne Graham</h2> and #summary like “11 of 20 done”.");});}}]},
+ {id:"post",title:"Create a post (POST)",level:"Real world",brief:"<p>The list of 3 posts already loads. Make the form work: on submit, <b>POST</b> <code>{ title, body: \"\", userId: 1 }</code> as JSON to <code>https://jsonplaceholder.typicode.com/posts</code>.</p><ul><li>Send <code>Content-Type: application/json</code> and a <code>JSON.stringify</code>-ed body.</li><li>On success, <b>prepend</b> the post the server returns (it has <code>id: 101</code>) and clear the input.</li><li>If the response isn't ok, show an element with <code>className=\"error\"</code> and leave the list alone.</li></ul>",
+  starter:`import { useEffect, useState } from "react";
+
+const BASE = "https://jsonplaceholder.typicode.com";
+
+export default function App() {
+  const [posts, setPosts] = useState([]);
+  const [title, setTitle] = useState("");
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    let ignore = false;
+    fetch(\`\${BASE}/posts?_limit=3\`)
+      .then((res) => res.json())
+      .then((data) => { if (!ignore) setPosts(data); });
+    return () => { ignore = true; };
+  }, []);
+
+  async function handleSubmit(e) {
+    e.preventDefault(); // keep this: no full page reload
+    // TODO: POST { title, body: "", userId: 1 } as JSON to \`\${BASE}/posts\`
+    // TODO: not ok? set an error and keep the list as it is
+    // TODO: ok? prepend the post from the response and clear the input
+  }
+
+  return (
+    <div>
+      <form onSubmit={handleSubmit}>
+        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Post title" />
+        <button type="submit">Add post</button>
+      </form>
+      {error && <p className="error">{error}</p>}
+      <ul>
+        {posts.map((p) => (
+          <li key={p.id}>{p.title}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+`,
+  solution:`import { useEffect, useState } from "react";
+
+const BASE = "https://jsonplaceholder.typicode.com";
+
+export default function App() {
+  const [posts, setPosts] = useState([]);
+  const [title, setTitle] = useState("");
+  const [error, setError] = useState(null);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    let ignore = false;
+    fetch(\`\${BASE}/posts?_limit=3\`)
+      .then((res) => res.json())
+      .then((data) => { if (!ignore) setPosts(data); });
+    return () => { ignore = true; };
+  }, []);
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    const text = title.trim();
+    if (!text) return;
+    setSaving(true);
+    setError(null);
+    try {
+      const res = await fetch(\`\${BASE}/posts\`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: text, body: "", userId: 1 }),
+      });
+      if (!res.ok) throw new Error(\`Couldn't save (HTTP \${res.status})\`);
+      const created = await res.json(); // { title, body, userId, id: 101 }
+      setPosts((prev) => [created, ...prev]);
+      setTitle("");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div>
+      <form onSubmit={handleSubmit}>
+        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Post title" />
+        <button type="submit" disabled={saving}>{saving ? "Saving…" : "Add post"}</button>
+      </form>
+      {error && <p className="error">{error}</p>}
+      <ul>
+        {posts.map((p) => (
+          <li key={p.id}>{p.title}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+`,
+  explain:"Writes belong in the event handler, not in an effect. Use the server's response (it has the real id) rather than the text you typed. JSONPlaceholder always answers <code>id: 101</code> and saves nothing, so adding twice gives a duplicate key: a real API wouldn't. In production you'd use a TanStack Query <code>useMutation</code> and invalidate the posts query, or update optimistically and roll back on error.",
+  hints:["<code>const res = await fetch(`${BASE}/posts`, { method: \"POST\", headers: { \"Content-Type\": \"application/json\" }, body: JSON.stringify({ title, body: \"\", userId: 1 }) })</code>.","<code>if (!res.ok) throw new Error(…)</code> inside a try; the catch calls <code>setError(err.message)</code>.","On success: <code>const created = await res.json(); setPosts(prev =&gt; [created, ...prev]); setTitle(\"\");</code>"],
+  tests:[
+   {n:"Submitting sends a POST to /posts with a JSON body and header",f:async t=>{const old=[1,2,3].map(i=>({id:i,title:"Old post "+i}));t.mockFetch((url,init)=>init&&String(init.method).toUpperCase()==="POST"?t.json(Object.assign({},JSON.parse(init.body),{id:101}),{delay:80}):t.json(old,{delay:20}));await t.remount();await t.waitFor(()=>t.$$("li").length===3,3000);
+     await t.type("input","Hello React");await t.click(t.button(/add post/));const e=await t.waitFor(()=>t.fetchLog.find(x=>x.init&&String(x.init.method).toUpperCase()==="POST"),3000).catch(()=>{throw new Error("No POST request was sent.");});
+     t.assert(/\/posts$/.test(e.url.split("?")[0]),"POST should go to …/posts, not "+e.url);const ct=new Headers((e.init&&e.init.headers)||{}).get("content-type")||"";t.assert(/application\/json/i.test(ct),"Set the header Content-Type: application/json.");
+     let body=null;try{body=JSON.parse(e.init.body);}catch(_){}t.assert(body,"The body must be JSON.stringify(...)-ed, got: "+String(e.init.body));t.eq(body.title,"Hello React","body.title:");}},
+   {n:"The returned post is prepended (first <li> is “Hello React”, 4 items)",f:async t=>{const old=[1,2,3].map(i=>({id:i,title:"Old post "+i}));t.mockFetch((url,init)=>init&&String(init.method).toUpperCase()==="POST"?t.json(Object.assign({},JSON.parse(init.body),{id:101}),{delay:80}):t.json(old,{delay:20}));await t.remount();await t.waitFor(()=>t.$$("li").length===3,3000);
+     await t.type("input","Hello React");await t.click(t.button(/add post/));await t.waitFor(()=>t.$$("li").length===4,3000).catch(()=>{throw new Error("Expected 4 items after adding, found "+t.$$("li").length+".");});t.eq(t.$$("li")[0].textContent.trim(),"Hello React","First item:");}},
+   {n:"The input is cleared after a successful save",f:async t=>{const old=[1,2,3].map(i=>({id:i,title:"Old post "+i}));t.mockFetch((url,init)=>init&&String(init.method).toUpperCase()==="POST"?t.json(Object.assign({},JSON.parse(init.body),{id:101}),{delay:80}):t.json(old,{delay:20}));await t.remount();await t.waitFor(()=>t.$$("li").length===3,3000);
+     await t.type("input","Hello React");await t.click(t.button(/add post/));await t.waitFor(()=>t.$$("li").length===4,3000).catch(()=>{throw new Error("The post was never added.");});t.eq(t.$("input").value,"","Input value:");}},
+   {n:"A failed POST (500) shows a .error and keeps the 3 posts",f:async t=>{const old=[1,2,3].map(i=>({id:i,title:"Old post "+i}));t.mockFetch((url,init)=>init&&String(init.method).toUpperCase()==="POST"?t.json({message:"boom"},{status:500,delay:80}):t.json(old,{delay:20}));await t.remount();await t.waitFor(()=>t.$$("li").length===3,3000);
+     await t.type("input","Hello React");await t.click(t.button(/add post/));await t.waitFor(()=>t.$(".error"),3000).catch(()=>{throw new Error("No .error element after the server answered 500.");});t.eq(t.$$("li").length,3,"Posts after a failed save:");}},
+   {n:"Real API: the created post shows up at the top",f:async t=>{await t.waitFor(()=>t.$$("li").length===3,6000).catch(()=>{throw new Error("The 3 starting posts didn't load from the real API.");});await t.type("input","Hello React");await t.click(t.button(/add post/));await t.waitFor(()=>t.$$("li").length===4&&/Hello React/.test(t.$$("li")[0].textContent),6000).catch(()=>{throw new Error("The new post didn't appear at the top.");});}}]}
+]}
+],
+quiz:[
+ {q:"fetch(url) gets a 404 response. What happens?",o:["The promise resolves; res.ok is false","The promise rejects with a TypeError","The promise rejects with an HTTPError","fetch returns null"],a:0,e:"fetch only rejects on network failures and aborts. Check res.ok (or res.status) and throw yourself.",steps:["fetch's promise is about getting <b>a</b> response from the server.","A 404 <i>is</i> a response: the server answered. So the promise resolves.","<code>res.ok</code> is false (status outside 200–299). If you want it in <code>catch</code>, <code>throw new Error(`HTTP ${res.status}`)</code>."]},
+ {q:"Why can't you write useEffect(async () => { … })?",o:["An async function returns a Promise, but the effect must return nothing or a cleanup function","async functions can't call setState","Effects run during render, where await isn't allowed","It's fine; React awaits the promise"],a:0,e:"React would treat the Promise as the cleanup. Define an async function inside the effect and call it."},
+ {q:"What does this component do?",code:"function Users() {\n  const [users, setUsers] = useState([]);\n  useEffect(() => {\n    fetch(\"/api/users\").then((r) => r.json()).then(setUsers);\n  });\n  return <List items={users} />;\n}",o:["Fetches again after every render: an endless request loop","Fetches once on mount","Fetches only when users changes","Throws because the deps array is missing"],a:0,e:"No deps array means “after every render”. Each response is a new array, which re-renders, which runs the effect again. Add [].",steps:["No second argument → the effect runs after <b>every</b> render.","The response calls <code>setUsers(newArray)</code>. A new array is never === the old one, so React re-renders.","The re-render runs the effect again → another fetch → another setUsers… Add <code>[]</code>."]},
+ {q:"A user switches from user 1 to user 2 quickly and sees user 1's posts. What's the fix?",o:["Abort or ignore the previous request in the effect's cleanup","Wrap setPosts in setTimeout","Use useMemo for the posts","Remove userId from the dependency array"],a:0,e:"That's a race condition. The cleanup of the old effect runs before the new one; abort (AbortController) or set an ignore flag there."},
+ {q:"What happens to a pending fetch when you call controller.abort()?",o:["Its promise rejects with a DOMException named AbortError","It resolves with status 0","It resolves with res.ok === false","Nothing; abort only works before fetch is called"],a:0,e:"Catch it and ignore it: if (err.name !== \"AbortError\") setError(…)."},
+ {q:"You need user 1 and their todos; neither depends on the other. Best approach?",o:["await Promise.all([fetch(userUrl), fetch(todosUrl)])","await fetch(userUrl), then await fetch(todosUrl)","Fetch the user in the parent and the todos in a child component's effect","Use two useEffects that each wait 100 ms"],a:0,e:"Parallel requests take max(A, B) instead of A + B. Option 3 creates a waterfall."},
+ {q:"One promise in Promise.all rejects. What do you get?",o:["Promise.all rejects with that error; the other results are lost","An array with undefined where it failed","An array of { status, value } objects","It waits forever"],a:0,e:"Promise.all fails fast. Promise.allSettled returns every result with status \"fulfilled\" or \"rejected\"."},
+ {q:"Which request creates a post with a JSON body correctly?",o:["fetch(url, { method: \"POST\", headers: { \"Content-Type\": \"application/json\" }, body: JSON.stringify(post) })","fetch(url, { method: \"POST\", body: post })","fetch(url, { method: \"POST\", json: post })","fetch.post(url, post)"],a:0,e:"fetch doesn't serialize objects (a plain object becomes \"[object Object]\") and has no json option or .post method."},
+ {q:"Which URL gets page 3 of JSONPlaceholder posts, 10 per page?",o:["/posts?_page=3&_limit=10","/posts?page=3&size=10","/posts/3?limit=10","/posts?offset=3&limit=10"],a:0,e:"json-server style params: _page and _limit (or _start and _limit). The X-Total-Count header gives the total."},
+ {q:"What's the bug?",code:"async function load() {\n  const res = await fetch(url);\n  const data = res.json();\n  setPosts(data);\n}",o:["res.json() isn't awaited, so posts becomes a Promise","fetch must not be awaited","setPosts can't be called in an async function","Nothing"],a:0,e:"res.json() returns a promise. Later posts.map throws “posts.map is not a function”.",steps:["<code>fetch</code> is awaited, so <code>res</code> is a Response. Good.","<code>res.json()</code> returns <b>another</b> promise. Without await, <code>data</code> is a Promise.","React stores the Promise; rendering <code>posts.map</code> crashes. Write <code>await res.json()</code>."]},
+ {q:"In development you see every request twice in the Network tab. Most likely cause?",o:["StrictMode mounts, unmounts and re-mounts components to test effect cleanup","A bug in fetch","The deps array is wrong","The browser retries every request"],a:0,e:"Dev-only behavior. With abort cleanup, the first request shows as cancelled. Production runs the effect once."},
+ {q:"The user clicks “Save” and you must POST a form. Where should the fetch go?",o:["In the submit event handler","In a useEffect that watches a “submitted” flag","In the render body","In useMemo"],a:0,e:"Effects are for syncing with external systems because the component is on screen. A user action belongs in its handler."},
+ {q:"Why do real apps use TanStack Query / SWR instead of useEffect + fetch?",o:["Caching, request dedupe, retries and background refetching (stale-while-revalidate) out of the box","fetch doesn't work in production builds","useEffect is deprecated in React 19","They make requests synchronous"],a:0,e:"They also handle races, pagination, mutations and cache invalidation. useEffect is still valid; it's just a lot to get right by hand."},
+ {q:"With React 19's use(promise), where should the promise come from?",o:["A stable/cached source: a Server Component, a route loader or a data library","A fetch() call written directly in the component body","A useEffect","useState(fetch(url))"],a:0,e:"A promise created during render is a new promise every render, so the component suspends again and again. Pass it in from somewhere that caches it, and wrap the reader in Suspense + an error boundary."},
+ {q:"useFetch(url, { headers: { Accept: \"application/json\" } }) refetches on every render. Why?",code:"function useFetch(url, options) {\n  useEffect(() => {\n    fetch(url, options).then(/* … */);\n  }, [url, options]);\n}",o:["The options object literal is new on every render, so the dep always changes","headers can't be passed to fetch","url changes every render","useEffect ignores arrays in deps"],a:0,e:"Deps are compared with Object.is. Hoist the object outside the component, useMemo it, or depend on primitive values.",steps:["React compares each dep with <code>Object.is</code> (same reference?).","<code>{ headers: … }</code> written inline creates a <b>new object</b> on every render.","New reference → deps “changed” → the effect re-runs → fetch → setState → render → new object… Hoist it or useMemo it."]},
+ {q:"The API answered 200 with []. What should the UI show?",o:["An empty state, e.g. “No posts yet”","The loading spinner, forever","An error message","Nothing; an empty list is never shown"],a:0,e:"Four states: loading, error, empty and success. Empty is a success with no items: say so."},
+ {q:"How do you implement search-as-you-type against an API without flooding it?",o:["Debounce the input (~300 ms) and abort the previous request on each change","Fetch on every keystroke and sort the responses by time","Use useLayoutEffect","Store every response in an array and show the last one"],a:0,e:"Debounce reduces the number of requests; abort/ignore in cleanup makes sure only the latest query's results show."},
+ {q:"What does an ignore flag (let ignore = false … return () => { ignore = true }) do?",o:["Stops a stale response from updating state, but doesn't cancel the network request","Cancels the HTTP request","Prevents the effect from running twice in StrictMode","Makes fetch reject on 404"],a:0,e:"It works for any promise (e.g. an SDK call). AbortController is the one that actually cancels the request."}],
+sources:[["Synchronizing with Effects: fetching data (react.dev)","https://react.dev/learn/synchronizing-with-effects#fetching-data"],["You Might Not Need an Effect (react.dev)","https://react.dev/learn/you-might-not-need-an-effect#fetching-data"],["use (react.dev)","https://react.dev/reference/react/use"],["Using the Fetch API (MDN)","https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"],["AbortController (MDN)","https://developer.mozilla.org/en-US/docs/Web/API/AbortController"],["Promise.all (MDN)","https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all"],["JSONPlaceholder guide","https://jsonplaceholder.typicode.com/guide/"],["TanStack Query: Important defaults","https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults"]]
+};</script>
+<script src="engine.js"></script>
+</body>
+</html>
