@@ -1,0 +1,932 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>S3 Security Bible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky chapter rail (left on desktop, top strip on phones) + one long field guide of interactive chapters. */
+:root{
+  --bg:#f4f1ec; --paper:#fffdf9; --ink:#1b1d22; --muted:#61656e; --line:#ddd6cb; --accent:#e0531f; --accent-soft:#fbe6dc;
+  --teal:#11706a; --teal-soft:#dcf0ee; --bad:#c0392b; --bad-soft:#f8e0dc; --ok:#23784a; --ok-soft:#dff2e6; --code:#f0ece5; --hl:#ffe58f;
+  --display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body)}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1260px;margin:0 auto;gap:28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+nav.rail{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;padding-block:28px;display:flex;flex-direction:column;gap:2px;max-height:100vh;overflow:auto}
+nav.rail .brand{font:800 1.5rem/1 var(--display);margin-bottom:14px}
+nav.rail .brand span{color:var(--accent)}
+nav.rail a{font:500 .9rem var(--body);color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px;display:flex;gap:8px}
+nav.rail a b{font:600 .74rem var(--mono);color:var(--accent);min-width:20px;padding-top:2px}
+nav.rail a:hover,nav.rail a.cur{background:var(--paper);color:var(--ink)}
+main{padding-block:28px 80px;min-width:0}
+.hero{padding:6px 0 18px}
+.hero .eyebrow{font:600 .78rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.hero h1{font:800 clamp(2.4rem,6vw,4.2rem)/.95 var(--display);margin:8px 0 12px;letter-spacing:-.02em;text-wrap:balance}
+.hero p{max-width:62ch;color:var(--muted);font-size:1.08rem;margin:0}
+.hero .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tag{font:600 .76rem var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:5px 10px}
+section.ch{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px 28px;margin-top:22px;scroll-margin-top:16px}
+.ch .num{font:600 .78rem var(--mono);color:var(--accent);letter-spacing:.08em}
+.ch h2{font:800 1.9rem/1.1 var(--display);margin:4px 0 6px;letter-spacing:-.01em;text-wrap:balance}
+.ch .sub{color:var(--muted);margin:0 0 18px;max-width:66ch}
+h3{font:600 1.05rem var(--body);margin:20px 0 6px}
+p{max-width:70ch}
+code{font:.86em var(--mono);background:var(--code);padding:1px 5px;border-radius:4px}
+pre{font:13px/1.55 var(--mono);background:var(--code);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:8px 0}
+.btn{font:600 .88rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0}
+.new{display:inline-block;font:600 .7rem var(--mono);background:var(--teal);color:var(--paper);border-radius:6px;padding:2px 7px;vertical-align:2px}
+/* story */
+.story{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.panel .em{font-size:1.8rem;line-height:1}
+.panel b{display:block;margin:6px 0 2px}
+/* journey */
+.jgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.jsvg{border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
+.jsvg svg{display:block;width:100%;height:auto}
+.node rect{fill:var(--paper);stroke:var(--line);stroke-width:1.6;transition:stroke .3s,fill .3s}
+.node text{fill:var(--ink);font:600 12px var(--mono)}
+.node .s{font:400 10.5px var(--mono);fill:var(--muted)}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.zone{fill:none;stroke:var(--line);stroke-dasharray:5 4}
+.zl{font:600 11px var(--mono);fill:var(--muted)}
+.wire{stroke:var(--line);stroke-width:2;fill:none}
+#pkt{transition:transform .8s cubic-bezier(.5,0,.3,1)}
+#pkt circle{fill:var(--accent)}
+#pkt.bad circle{fill:var(--bad)}
+.hdr{font:13px/1.5 var(--mono);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.hdr .r{display:grid;grid-template-columns:88px 1fr;border-bottom:1px solid var(--line)}
+.hdr .r:last-child{border-bottom:0}
+.hdr .k{background:var(--code);padding:6px 10px;color:var(--muted)}
+.hdr .v{padding:6px 10px;transition:background .4s}
+.hdr .v.chg{background:var(--hl)}
+.ttab{width:100%;border-collapse:collapse;font:12.5px var(--mono);margin-top:10px}
+.ttab th,.ttab td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.ttab th{background:var(--code);color:var(--muted);font-weight:600}
+.jtext{margin-top:12px;min-height:110px}
+.jtext .stepn{font:600 .74rem var(--mono);color:var(--accent)}
+.jtext h4{margin:2px 0 4px;font:700 1.15rem var(--display)}
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;cursor:pointer;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flip.f .in{transform:rotateY(180deg)}
+.flip .fa,.flip .ba{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column}
+.flip .fa{background:var(--bg)}
+.flip .fa .big{font:800 2.1rem/1 var(--display);color:var(--accent);margin-top:auto}
+.flip .fa .lab{font:600 .82rem var(--body)}
+.flip .fa .hint{font:.7rem var(--mono);color:var(--muted)}
+.flip .ba{background:var(--ink);color:var(--paper);transform:rotateY(180deg);font-size:.86rem;line-height:1.45;overflow:auto}
+.flip .ba i{display:block;font-style:normal;color:var(--hl);font-weight:600;margin-top:6px}
+:root[data-theme="dark"] .flip .ba i{color:#ffd76a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .flip .ba i{color:#8a5a00}}
+/* sim */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim input[type=range]{width:100%;accent-color:var(--accent)}
+.gauge{height:26px;border-radius:99px;background:var(--code);overflow:hidden;border:1px solid var(--line);margin-top:8px}
+.gauge i{display:block;height:100%;background:var(--ok);transition:width .3s,background .3s}
+.gauge.over i{background:var(--bad)}
+.big2{font:800 2rem/1.1 var(--display)}
+.status{border-radius:12px;padding:12px 14px;margin-top:12px;font-weight:600}
+.status.ok{background:var(--ok-soft);color:var(--ok)}
+.status.bad{background:var(--bad-soft);color:var(--bad)}
+/* ha */
+.ha svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.az rect.box{fill:var(--paper);stroke:var(--line);stroke-width:1.6}
+.az.down rect.box{fill:var(--bad-soft);stroke:var(--bad)}
+.az text{font:600 12px var(--mono);fill:var(--ink)}
+.natb rect{fill:var(--accent);stroke:none}
+.natb text{fill:#fff;font:600 11px var(--mono)}
+.natb.dead rect{fill:var(--muted)}
+.ec{fill:var(--paper);stroke:var(--ink);stroke-width:1.2}
+.lk{stroke-width:2.4;fill:none;stroke-dasharray:6 5}
+.lk.good{stroke:var(--teal)}
+.lk.cross{stroke:var(--bad)}
+.lk.dead{stroke:var(--muted);opacity:.35}
+.lk.anim{animation:d 1s linear infinite}
+@keyframes d{to{stroke-dashoffset:-22}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.kpi .l{font:600 .72rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.kpi .v{font:800 1.35rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.inline-in{font:inherit;width:110px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+/* compare */
+.cmp{width:100%;border-collapse:collapse;font-size:.92rem}
+.cmp th,.cmp td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+.cmp th{font:600 .74rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.cmp td:first-child{font-weight:600;width:22%}
+.cmp tr.ex td:first-child::after{content:" ★";color:var(--accent)}
+.cmp.only tr:not(.ex){display:none}
+.tw{overflow-x:auto}
+/* lab */
+.lab ol{list-style:none;padding:0;margin:0;counter-reset:s}
+.lab li{counter-increment:s;border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 52px;margin-bottom:10px;position:relative;background:var(--bg)}
+.lab li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:600 .82rem/26px var(--mono);text-align:center}
+.lab li.done{opacity:.6}
+.lab li.done::before{content:"✓";background:var(--ok-soft);color:var(--ok)}
+.lab .cb{position:absolute;right:12px;top:10px}
+.copy{font:600 .72rem var(--mono);border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:6px;padding:3px 8px;cursor:pointer;float:right}
+/* traps */
+.traps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.trap{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg);text-align:left;font:inherit;color:inherit;cursor:pointer}
+.trap .t1{font:600 .72rem var(--mono);color:var(--bad);text-transform:uppercase;letter-spacing:.06em}
+.trap .q{font-weight:600;margin:4px 0}
+.trap .a{display:none;border-top:1px dashed var(--line);margin-top:8px;padding-top:8px;font-size:.92rem}
+.trap .a b{color:var(--ok)}
+.trap.open .a{display:block}
+.trap .tap{font:.72rem var(--mono);color:var(--muted)}
+.trap.open .tap{display:none}
+/* metrics */
+.mx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
+.sym{display:flex;flex-direction:column;gap:6px}
+.sym button{text-align:left}
+.mcard{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);min-height:180px}
+.mcard .mn{font:600 1.15rem var(--mono);color:var(--teal)}
+/* triggers */
+.trg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.trg details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.trg summary{cursor:pointer;font-weight:600}
+.trg details p{margin:6px 0 0;color:var(--teal);font-weight:600}
+/* quiz */
+.bar{height:8px;background:var(--code);border-radius:99px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+/* bank-style quiz */
+.qstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.qs{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.qs b{display:block;font:800 1.5rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.qs span{font:600 .7rem var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.qctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.qctl select,.qjump input{font:500 .9rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.qctl select{flex:1 1 220px;min-width:0}
+.qjump{display:flex;gap:6px}
+.qjump input{width:110px}
+.qcard{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--bg)}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.qtag{font:600 .76rem var(--body);background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:4px 10px}
+.qpos{font:600 .78rem var(--mono);color:var(--muted)}
+.qz .q{font:600 1.1rem var(--body);margin:12px 0 14px}
+.qz .opts{display:grid;gap:8px}
+.qz .opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--paper);font-weight:500}
+.qz .opt .L{flex:none;width:26px;height:26px;border-radius:7px;background:var(--code);font:600 .8rem/26px var(--mono);text-align:center}
+.qz .opt:disabled{opacity:1;cursor:default}
+.qz .opt.ok{background:var(--ok-soft);border-color:var(--ok)}
+.qz .opt.no{background:var(--bad-soft);border-color:var(--bad)}
+.qz .why{margin-top:12px;font-size:.95rem;border-radius:10px;padding:10px 12px}
+.qz .why.ok{background:var(--ok-soft)}.qz .why.no{background:var(--bad-soft)}
+.qnav{display:flex;justify-content:space-between;margin-top:16px}
+@media (max-width:600px){.qstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.src{font-size:.82rem;color:var(--muted)}
+.src a{color:var(--teal)}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:0}nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);flex-direction:row;overflow-x:auto;padding-block:10px;max-height:none;border-bottom:1px solid var(--line)}nav.rail .brand{display:none}nav.rail a{white-space:nowrap}.jgrid,.sim,.mx{grid-template-columns:minmax(0,1fr)}section.ch{padding:20px 16px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#pkt,.flip .in{transition:none}.lk.anim{animation:none}}
+
+nav.rail .home{font:600 .8rem var(--mono);color:var(--teal);margin-bottom:10px;padding:0 10px}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.pkt{transition:transform .8s cubic-bezier(.5,0,.3,1),opacity .3s}
+.pkt circle{fill:var(--accent)}.pkt.bad circle{fill:var(--bad)}
+.kv{margin-bottom:10px}
+.jd{line-height:1.55}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim label select,.sim label input.wide{display:block;margin-top:4px;width:100%;max-width:320px}
+.inline-sel{font:inherit;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.kpis.co{margin-top:0}
+.tree{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.tq{font:700 1.15rem var(--display);margin-bottom:10px}
+.crumbs{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;font-size:.88rem;color:var(--muted)}
+.leaf .big2{color:var(--teal);font-size:1.6rem}
+.deep details{border:1px solid var(--line);border-radius:12px;background:var(--bg);margin-bottom:8px}
+.deep summary{cursor:pointer;padding:12px 14px;font-weight:600;display:flex;justify-content:space-between;gap:10px}
+.deep .cnt{font:600 .72rem var(--mono);color:var(--muted);white-space:nowrap}
+.deep ul{margin:0;padding:0 18px 12px 34px}
+.deep li{margin:5px 0}
+.qz .sub{margin-bottom:14px}
+table.mini{border-collapse:collapse;font-size:.9rem;margin:8px 0}table.mini td,table.mini th{border:1px solid var(--line);padding:5px 9px;text-align:left}
+.kpis.co .v{font:700 1.05rem/1.35 var(--mono);overflow-wrap:anywhere}
+.kpi.w{grid-column:1/-1}.kpi.w .v{font-size:.92rem}
+/*MEM-CSS*/
+.memf{border:1px dashed var(--accent);border-radius:12px;background:var(--paper);padding:9px 13px;margin:8px 0;font-size:.93rem;line-height:1.5}
+.memf p{margin:0;max-width:none}.memf p+p{margin-top:4px}
+.memf .mk{font:600 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--teal);margin-right:4px}
+.memf .mk.mm{color:var(--accent)}
+li .memf{margin:6px 0 2px}
+.memgrp{margin-top:12px;display:grid;gap:2px}
+.t-mem h3{margin:22px 0 6px;font:700 1.1rem var(--display)}
+.t-mem.cov .memf p+p{filter:blur(6px);cursor:pointer;user-select:none}
+.t-mem.cov .memf.rev p+p{filter:none}
+</style>
+<style>
+/* Additions for the new bibles: lesson chapters, scope + mnemonic callouts, arrow diagrams, reworded retries. */
+.callout.scope{border-left-color:var(--teal);background:var(--teal-soft)}
+.callout.scope .sl{display:block;font:600 .72rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--teal);margin-bottom:2px}
+.mnem{border:1px dashed var(--accent);border-radius:12px;padding:10px 14px;margin:12px 0;background:var(--bg)}
+.mnem .ml{display:block;font:600 .72rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.lsvg{max-width:760px;margin:12px 0 14px}
+.lsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.lsteps li{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg);max-width:78ch}
+.lsteps .lt{display:block;font:600 .7rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.lsteps pre{margin:8px 0 2px;font-size:12px}
+.wire.a{stroke:var(--muted);stroke-width:1.5}
+.wire.a.bad{stroke:var(--bad);stroke-dasharray:5 4}
+.wire.a.ok{stroke:var(--teal)}
+.ahd{fill:var(--muted)}
+.wl{font:500 10px var(--mono);fill:var(--muted)}
+.node.k-acc rect{fill:var(--accent-soft);stroke:var(--accent)}
+.node.k-ok rect{fill:var(--ok-soft);stroke:var(--ok)}
+.node.k-bad rect{fill:var(--bad-soft);stroke:var(--bad)}
+.node.k-teal rect{fill:var(--teal-soft);stroke:var(--teal)}
+.node.on rect{stroke:var(--accent);stroke-width:3}
+.retry{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fixed{font:600 .8rem var(--mono);color:var(--ok)}
+.qtag.alt{background:var(--teal-soft);color:var(--teal)}
+</style>
+<script src="explain/tutor.js"></script><script src="explain/practice.js"></script><script src="explain/s3s.js"></script>
+</head>
+<body>
+<div class="shell"><nav class="rail" id="rail" aria-label="Chapters"></nav><main id="main"></main></div>
+<script id="bible-data">window.D={
+code:"S3S",short:"S3 Security",title:"S3 Security & Access",
+tagline:"SSE-S3, SSE-KMS, KMS quotas, Bucket Keys, DSSE-KMS, SSE-C, client-side, aws:SecureTransport, bucket policies vs ACLs, Object Ownership, cross-account, Block Public Access, presigned URLs, Object Lock, MFA Delete, Vault Lock, access points, Multi-Region Access Points, VPC endpoint policies, CORS, Object Lambda, Access Analyzer, logging",
+h1:"Who may read your files, can a thief read the bytes, and can anyone delete them?",
+intro:"An S3 bucket can hold a whole company's data. This bible builds its protection one tiny step at a time: encryption (who holds the key), access control (who may call S3), public-access guardrails, sharing links, delete locks, and the network rules around a bucket. Every chapter says where each setting lives. Storage classes, lifecycle, versioning basics and replication are in the S3 bible.",
+hooks:["SSE-S3 is on by default","SSE-KMS = audit + key policy","explicit Deny + BPA beat any Allow","compliance mode: not even root"],
+chapters:[
+{type:"story",nav:"Why S3 security",title:"Why S3 security matters, in four panels",sub:"The problem first.",panels:[
+ ["🪣","Buckets hold everything","Amazon S3 buckets hold backups, logs, user uploads and whole websites. One wrong setting can expose millions of files to the internet."],
+ ["🔒","Private by default","A new bucket is <i>private</i>: only the account that owns it can use it. Every opening is something someone adds on purpose."],
+ ["🧩","Three questions","<i>Who may read it?</i> (access control). <i>Can a thief read the bytes?</i> (encryption). <i>Can anyone delete it?</i> (locks)."],
+ ["🛡️","Layers, like a web app","This bible stacks the answers the way a web app stacks HTTPS, auth middleware and backups: each layer catches what the others miss."]],
+ svg:{w:640,h:150,nodes:[{id:"req",x:10,y:50,w:130,h:50,t:"request",s:"GET photo.jpg"},{id:"acc",x:170,y:50,w:140,h:50,t:"access checks",s:"policies · BPA",k:"teal"},{id:"enc",x:340,y:50,w:130,h:50,t:"encryption",s:"key decrypts bytes",k:"acc"},{id:"obj",x:500,y:50,w:130,h:50,t:"object",s:"locks stop deletes",k:"ok"}],
+  wires:[["req","acc"],["acc","enc","allowed"],["enc","obj","decrypted"]]},
+ scope:"Most S3 security settings live on <b>one bucket</b> (a bucket lives in <b>one Region</b>). A few live on the <b>account</b> (for example Block Public Access account settings, which apply to <b>all Regions</b>). Encryption and locks are recorded on each <b>object version</b>.",
+ mn:"<b>“Secure, Sealed, Stuck”</b>: a bucket with a bouncer at the door (Secure access), a wax seal on every box (Sealed by encryption) and glued to the floor (Stuck: can't be deleted).",
+ callout:"<b>Web dev picture:</b> access control = auth middleware and route guards; encryption = HTTPS plus an encrypted database disk; locks = backups nobody can drop."},
+
+{type:"lesson",nav:"Encryption 101",title:"Encryption basics for S3",sub:"In transit, at rest, and who holds the key.",
+ steps:[
+ ["Context","A file in S3 travels over a network, then sits on AWS disks. Each place needs its own protection."],
+ ["In transit","Data moving between your app and S3 is protected by <b>HTTPS</b> (TLS), exactly like HTTPS on your website. S3 accepts both HTTP and HTTPS, so you force HTTPS with a bucket policy (chapter 8)."],
+ ["At rest","Data on disk is protected by <b>encryption at rest</b>. Two families: <b>server-side</b> (S3 encrypts after it receives the file and decrypts when you read it) and <b>client-side</b> (your app encrypts before uploading)."],
+ ["KMS","Several options use <b>AWS KMS</b> (Key Management Service: AWS's managed service that creates and guards encryption keys; full detail in the SEC bible). Its keys are called <b>KMS keys</b>. They never leave KMS unencrypted."],
+ ["Envelope encryption","How server-side encryption works: each object is encrypted with its own <b>data key</b>. The data key is itself encrypted by a bigger key and stored next to the object. Like keeping a secret in a safe whose combination is in a second safe."],
+ ["Four server-side options","<b>SSE-S3</b> (S3 holds the keys), <b>SSE-KMS</b> (a KMS key), <b>DSSE-KMS</b> (two layers, KMS), <b>SSE-C</b> (you send your own key). The request header <code>x-amz-server-side-encryption</code> names the choice."],
+ ["Rules","Encryption is chosen <b>per object</b>. A bucket's <b>default encryption</b> decides what a new object gets when the upload doesn't ask for anything."]],
+ svg:{w:640,h:230,nodes:[{id:"app",x:10,y:30,w:150,h:50,t:"your app",s:"client-side option"},{id:"s3",x:245,y:30,w:150,h:50,t:"Amazon S3",s:"server-side option",k:"teal"},{id:"disk",x:480,y:30,w:150,h:50,t:"disk",s:"encrypted at rest",k:"ok"},
+  {id:"kms",x:10,y:150,w:150,h:50,t:"KMS key",s:"never leaves KMS",k:"acc"},{id:"dk",x:245,y:150,w:150,h:50,t:"data key",s:"one per object"},{id:"env",x:480,y:150,w:150,h:50,t:"encrypted data key",s:"stored with object"}],
+  wires:[["app","s3","HTTPS"],["s3","disk","writes"],["kms","dk","protects"],["dk","s3","used by"],["dk","env","wrapped"]]},
+ scope:"Encryption is recorded on each <b>object</b> (each version can differ). <b>Default encryption</b> is a <b>bucket</b> setting. KMS keys are <b>Regional</b>, so a bucket's KMS key must be in the <b>same Region</b> as the bucket.",
+ mn:"<b>“Envelope in an envelope”</b>: the letter (object) is sealed with a small key (data key), and that small key is sealed in a bigger envelope that only the KMS vault can open."},
+
+{type:"lesson",nav:"SSE-S3",title:"SSE-S3: S3 holds the keys",sub:"The default for every new object.",
+ steps:[
+ ["Context","Before 2023, a new object was stored unencrypted unless the uploader or the bucket asked for encryption."],
+ ["What","<b>SSE-S3</b> (server-side encryption with Amazon S3 managed keys): S3 creates, uses and protects every key. The cipher is <b>AES-256</b>. Each object gets a unique key, and S3 encrypts those keys with a root key that it rotates regularly."],
+ ["🆕 On by default","Since <b>5 January 2023</b>, every new object upload is encrypted with SSE-S3 automatically, at no extra cost and with no performance impact. Older guides say encryption is off by default. Objects stored before that date were not changed."],
+ ["How","Do nothing, or send the header <code>x-amz-server-side-encryption: AES256</code>."],
+ ["Limits","You never see or manage the keys. There's no key policy and no per-key audit log. If an auditor says “we must control who can use the key and log every use”, you need SSE-KMS (next)."],
+ ["Web dev picture","Like a managed database that encrypts its disk automatically: free and invisible, but you never touch the key."]],
+ svg:{w:640,h:170,nodes:[{id:"up",x:10,y:60,w:150,h:50,t:"upload",s:"no header needed"},{id:"s3",x:245,y:60,w:150,h:50,t:"S3 encrypts",s:"AES-256, own key",k:"teal"},{id:"uk",x:480,y:10,w:150,h:50,t:"unique key",s:"one per object"},{id:"rk",x:480,y:110,w:150,h:50,t:"root key",s:"rotated by S3",k:"acc"}],
+  wires:[["up","s3"],["s3","uk","creates"],["rk","uk","encrypts"]]},
+ scope:"SSE-S3 is recorded per <b>object</b>. It's the <b>bucket default</b> unless you change the bucket's default encryption. The keys stay inside S3, in the bucket's Region.",
+ mn:"<b>“SUSIE THREE”</b>: S3's own robot Susie (SSE-S3) padlocks every box with an AES-256 padlock and keeps all the keys in her own pocket."},
+
+{type:"lesson",nav:"SSE-KMS",title:"SSE-KMS: a KMS key you control",sub:"Key policy, audit trail, and the extra permission.",
+ steps:[
+ ["Context","Banks and hospitals must prove who can use an encryption key, turn it off if needed, and log every use."],
+ ["What","<b>SSE-KMS</b>: S3 encrypts each object with a data key from a <b>KMS key</b> you pick. Header: <code>x-amz-server-side-encryption: aws:kms</code>, plus the key ID."],
+ ["Two key kinds","The <b>AWS managed key</b> <code>aws/s3</code>: KMS creates it for you, you can't edit its key policy. A <b>customer managed key</b>: you create it, write its key policy, can disable or delete it, and choose its rotation. It has a monthly charge."],
+ ["Key policy","Every KMS key has a <b>key policy</b>: a resource-based policy on the key. Callers need permission on S3 <b>and</b> on the key. Upload needs <code>kms:GenerateDataKey</code>; download needs <code>kms:Decrypt</code>. Without the key permission you get 403 Access Denied, even if the bucket policy allows the read."],
+ ["Audit","Every use of the key is logged in <b>AWS CloudTrail</b> (AWS's log of API calls; full detail in the SEC bible). Audit plus key control is why you pick SSE-KMS."],
+ ["Rules","The KMS key must be in the <b>same Region</b> as the bucket. To share SSE-KMS objects with <b>another account</b>, use a <b>customer managed key</b>: you can't change the aws/s3 key policy to let another account in."],
+ ["Web dev picture","Like files whose secret lives in an external secrets manager with its own access list and audit log: the app needs access to the file <i>and</i> to the secret."]],
+ svg:{w:640,h:240,nodes:[{id:"user",x:10,y:30,w:160,h:50,t:"user or app",s:"calls GetObject"},{id:"s3",x:240,y:30,w:160,h:50,t:"Amazon S3",s:"bucket in Region X",k:"teal"},{id:"key",x:470,y:30,w:160,h:50,t:"KMS key",s:"same Region X",k:"acc"},
+  {id:"kp",x:470,y:160,w:160,h:50,t:"key policy",s:"who may use the key"},{id:"ct",x:240,y:160,w:160,h:50,t:"CloudTrail",s:"logs every key use",k:"ok"}],
+  wires:[["user","s3","GetObject"],["s3","key","kms:Decrypt"],["kp","key","attached"],["key","ct","logged"]]},
+ scope:"A KMS key is <b>Regional</b> and belongs to <b>one account</b>. The bucket and its SSE-KMS key must be in the <b>same Region</b>. The key policy lives <b>on the key</b>.",
+ mn:"<b>“SUSIE KISS-ME”</b>: Susie can only open the box after the KISS-ME guard (KMS) nods, and the guard writes every nod in his diary (CloudTrail)."},
+
+{type:"lesson",nav:"Bucket Keys",title:"KMS request quotas and S3 Bucket Keys",sub:"Why busy SSE-KMS buckets get throttled, and the fix.",
+ steps:[
+ ["Context","With SSE-KMS, every upload makes S3 call KMS <code>GenerateDataKey</code>, and every download calls KMS <code>Decrypt</code>. A busy bucket means a lot of KMS calls."],
+ ["Quota","KMS limits cryptographic requests per second. The limit is <b>shared by every caller in the account and Region</b>: your apps, S3 and other services together."],
+ ["🆕 The numbers","Default for symmetric keys: <b>10,000</b> per second, <b>20,000</b> in some Regions, <b>100,000</b> in us-east-1, us-west-2 and eu-west-1. AWS doubled these in July 2024; older guides say 5,500 / 10,000 / 50,000. You can ask for more through Service Quotas."],
+ ["Throttling","Over the limit, KMS returns a <b>ThrottlingException</b> and S3 requests fail or slow down. Fixes: turn on S3 Bucket Keys, or request a quota increase."],
+ ["Bucket Keys","An <b>S3 Bucket Key</b> is a short-lived bucket-level key that S3 gets from KMS and uses to make data keys for many objects itself. It cuts KMS requests, and their cost, by <b>up to 99%</b>."],
+ ["Bucket Key rules","It works for <b>new</b> objects (copy existing ones to use it). The encryption context becomes the <b>bucket ARN</b> instead of the object ARN, so you see fewer KMS events in CloudTrail. It's <b>not supported for DSSE-KMS</b>."],
+ ["🆕 Changing encryption","Since January 2026, the <code>UpdateObjectEncryption</code> API changes an existing object from SSE-S3 to SSE-KMS (or to another KMS key) without moving the data; S3 Batch Operations can run it on billions of objects. Older answers say “copy every object onto itself”."]],
+ svg:{w:640,h:240,nodes:[{id:"o1",x:10,y:20,w:150,h:44,t:"10,000 uploads",k:"bad"},{id:"k1",x:245,y:20,w:150,h:44,t:"KMS",s:"10,000 calls",k:"bad"},
+  {id:"o2",x:10,y:150,w:150,h:50,t:"10,000 uploads",s:"same bucket"},{id:"bk",x:245,y:150,w:150,h:50,t:"Bucket Key",s:"lives a short time",k:"ok"},{id:"k2",x:480,y:150,w:150,h:50,t:"KMS",s:"a few calls",k:"acc"}],
+  wires:[["o1","k1","1 call each","bad"],["o2","bk","data keys"],["k2","bk","issues","ok"]]},
+ scope:"The KMS request quota is per <b>account per Region</b>, shared by all callers. A Bucket Key is turned on per <b>bucket</b> (or per object with a request header).",
+ mn:"<b>“BUCKET KEY-RING”</b>: instead of phoning the KISS-ME guard for every box, Susie borrows one key ring for the whole bucket for a while, and 99 calls out of 100 vanish."},
+
+{type:"lesson",nav:"DSSE & client-side",title:"DSSE-KMS and client-side encryption",sub:"Two layers, or encryption before upload.",
+ steps:[
+ ["Context","Some government standards demand two layers of encryption. Some companies demand that AWS never sees their plaintext at all."],
+ ["DSSE-KMS what","<b>DSSE-KMS</b> (dual-layer server-side encryption with KMS keys, launched June 2023) applies <b>two independent AES-256 layers</b>: one with a KMS data key, one with a separate S3-managed key. Header: <code>aws:kms:dsse</code>."],
+ ["DSSE-KMS rules","Same permissions as SSE-KMS (key policy, kms:Decrypt). The KMS key must be in the same Region. It costs more and adds a little latency. <b>No Bucket Keys.</b>"],
+ ["Client-side what","With <b>client-side encryption</b>, your app encrypts the file <i>before</i> upload (for example with the Amazon S3 Encryption Client or the AWS Encryption SDK). S3 only ever stores ciphertext; your app decrypts after download."],
+ ["Client-side why","AWS never sees the plaintext. The key can be a KMS key or a key that never touches AWS at all."],
+ ["Trade-off","You run everything: key storage, rotation, backups of the key. Lose the key and the data is gone. S3 can't do anything that needs to read the content."]],
+ svg:{w:640,h:220,nodes:[{id:"obj",x:10,y:20,w:140,h:50,t:"object",s:"DSSE-KMS upload"},{id:"l1",x:180,y:20,w:140,h:50,t:"layer 1",s:"KMS data key",k:"acc"},{id:"l2",x:350,y:20,w:140,h:50,t:"layer 2",s:"S3-managed key",k:"teal"},{id:"d1",x:520,y:20,w:110,h:50,t:"disk",s:"two layers",k:"ok"},
+  {id:"app",x:10,y:150,w:140,h:50,t:"your app",s:"encrypts first",k:"acc"},{id:"s3",x:250,y:150,w:170,h:50,t:"Amazon S3",s:"stores ciphertext only"},{id:"d2",x:520,y:150,w:110,h:50,t:"disk",s:"S3 can't read",k:"ok"}],
+  wires:[["obj","l1"],["l1","l2"],["l2","d1"],["app","s3","ciphertext"],["s3","d2"]]},
+ scope:"DSSE-KMS is chosen per <b>object</b>, with a KMS key in the <b>same Region</b> as the bucket. Client-side encryption happens in <b>your app</b> (your server, laptop or phone), before the data reaches the Region.",
+ mn:"<b>“DOUBLE SUSIE”</b>: two Susies padlock each box twice (DSSE-KMS), while <b>CLINT</b> (client-side) locks the box at home before mailing it, so the post office only ever sees a locked box."},
+
+{type:"lesson",nav:"SSE-C",title:"SSE-C: you bring the key",sub:"S3 encrypts with your key, then forgets it.",
+ steps:[
+ ["Context","Some companies already manage their own keys outside AWS, but still want S3 to do the encrypting."],
+ ["What","<b>SSE-C</b> (server-side encryption with customer-provided keys): you send your own <b>256-bit key</b> in request headers. S3 encrypts the object, then throws the key away. It keeps only a salted HMAC of the key, to check that later requests use the same key."],
+ ["HTTPS required","The key travels inside the request, so S3 <b>rejects SSE-C requests over plain HTTP</b>."],
+ ["Reading","You must send the <b>same key on every GET</b>. Lose the key and the object can't be read by anyone. A presigned URL for an SSE-C object still needs the key headers."],
+ ["🆕 Off by default","Since <b>April 2026</b>, new general purpose buckets <b>block SSE-C</b> (the bucket encryption setting <code>BlockedEncryptionTypes</code>). Existing buckets in accounts that had no SSE-C objects were switched too. To use SSE-C, allow it with <code>PutBucketEncryption</code>; blocked uploads get 403. Older guides don't mention this."],
+ ["Exam angle","“We must manage the keys ourselves, but want S3 to encrypt” → SSE-C. “AWS must never see the plaintext” → client-side encryption."]],
+ svg:{w:640,h:220,nodes:[{id:"app",x:10,y:30,w:160,h:50,t:"your app",s:"holds a 256-bit key",k:"acc"},{id:"s3",x:240,y:30,w:160,h:50,t:"Amazon S3",s:"encrypts with it",k:"teal"},{id:"disk",x:470,y:30,w:160,h:50,t:"disk",s:"object encrypted",k:"ok"},
+  {id:"http",x:10,y:150,w:160,h:50,t:"plain HTTP",s:"request rejected",k:"bad"},{id:"gone",x:240,y:150,w:160,h:50,t:"key discarded",s:"only an HMAC kept",k:"bad"}],
+  wires:[["app","s3","HTTPS + key"],["s3","disk"],["s3","gone","then"],["http","s3","✗","bad"]]},
+ scope:"SSE-C is recorded per <b>object</b>. The key lives in <b>your systems</b>, never in AWS. Since April 2026, whether SSE-C is allowed at all is a <b>bucket</b> setting.",
+ mn:"<b>“SUSIE SEA-KEY”</b>: you hand Susie your own key at the seashore (SSE-C); she locks the box and throws the key into the sea. Next time you must bring it again, and only on the SECURE ferry (HTTPS)."},
+
+{type:"lesson",nav:"Enforce HTTPS",title:"Forcing encryption and HTTPS with a bucket policy",sub:"Deny statements nobody can bypass.",
+ steps:[
+ ["Context","Defaults help, but auditors want proof that no request over HTTP and no upload with the wrong encryption can slip in."],
+ ["HTTPS only","Deny every S3 action when <code>aws:SecureTransport</code> is false:<pre>{\n  \"Effect\": \"Deny\",\n  \"Principal\": \"*\",\n  \"Action\": \"s3:*\",\n  \"Resource\": [\"arn:aws:s3:::photos\",\n               \"arn:aws:s3:::photos/*\"],\n  \"Condition\": {\"Bool\": {\"aws:SecureTransport\": \"false\"}}\n}</pre>"],
+ ["Old TLS","To block old TLS versions, deny when <code>s3:TlsVersion</code> is less than 1.2."],
+ ["Require KMS","Deny <code>s3:PutObject</code> when <code>s3:x-amz-server-side-encryption</code> isn't <code>aws:kms</code>. To force one exact key, check <code>s3:x-amz-server-side-encryption-aws-kms-key-id</code>."],
+ ["Default encryption","Simpler: set the bucket's <b>default encryption</b> to SSE-KMS (with a Bucket Key). Uploads that don't ask get it automatically. Keep the Deny only if you must reject clients that ask for something else."],
+ ["Why Deny","An <b>explicit Deny beats every Allow</b> (IAM bible), so even an admin can't skip these rules."]],
+ svg:{w:640,h:200,nodes:[{id:"h1",x:10,y:20,w:170,h:50,t:"request over HTTP",s:"SecureTransport false",k:"bad"},{id:"h2",x:10,y:130,w:170,h:50,t:"request over HTTPS",s:"SecureTransport true",k:"ok"},
+  {id:"bp",x:250,y:75,w:170,h:50,t:"bucket policy",s:"Deny if not HTTPS",k:"acc"},{id:"no",x:490,y:20,w:140,h:44,t:"403 Denied",k:"bad"},{id:"b",x:490,y:130,w:140,h:50,t:"bucket",s:"request goes on",k:"ok"}],
+  wires:[["h1","bp"],["h2","bp"],["bp","no","Deny","bad"],["bp","b","no Deny","ok"]]},
+ scope:"These are <b>bucket policy</b> statements: they protect <b>one bucket</b>. To enforce a rule across many accounts, use an SCP or RCP (IAM bible).",
+ mn:"<b>“SECURE TRAIN”</b>: the bucket bouncer throws out anyone who didn't arrive on the SECURE TRAIN (aws:SecureTransport = true)."},
+
+{type:"lesson",nav:"Policies & ACLs",title:"Who decides access: policies, ACLs and Object Ownership",sub:"Three ways to grant S3 access, and the one to switch off.",
+ steps:[
+ ["Context","Encryption protects the bytes. Now: who may call <code>GetObject</code> or <code>PutObject</code> at all?"],
+ ["Identity policies","IAM policies on users and roles say what <i>that identity</i> may do in S3. Best for your own staff and apps in the same account."],
+ ["Bucket policies","A <b>bucket policy</b> is a resource-based policy on the bucket, with a Principal. Best for other accounts, public access and rules for everyone (HTTPS only, VPC endpoint only). Up to <b>20 KB</b>."],
+ ["ACLs","<b>ACLs</b> (access control lists) are the old grant lists on a bucket or a single object: READ, WRITE or FULL_CONTROL to an account or a predefined group such as AllUsers. AWS calls them legacy."],
+ ["🆕 Object Ownership","A bucket setting with three values: <b>Bucket owner enforced</b> (ACLs disabled; the bucket owner owns every object), <b>Bucket owner preferred</b> and <b>Object writer</b> (ACLs on). Since <b>April 2023</b>, new buckets default to Bucket owner enforced. AWS recommends keeping ACLs disabled."],
+ ["Why ownership matters","With ACLs on and Object writer, an object uploaded by another account is <b>owned by that account</b>; the bucket owner may not even be able to read it. Bucket owner enforced fixes this."],
+ ["How they combine","The IAM bible rules: an explicit Deny wins; in the <b>same account</b>, an Allow in the identity policy <b>or</b> the bucket policy is enough; <b>cross-account</b> needs an Allow on <b>both</b> sides."]],
+ svg:{w:640,h:240,nodes:[{id:"ip",x:10,y:20,w:180,h:50,t:"identity policy",s:"on the user or role"},{id:"bp",x:10,y:95,w:180,h:50,t:"bucket policy",s:"on the bucket",k:"teal"},{id:"acl",x:10,y:170,w:180,h:50,t:"ACLs",s:"legacy, off by default",k:"bad"},
+  {id:"eval",x:250,y:95,w:160,h:50,t:"evaluation",s:"Deny wins",k:"acc"},{id:"obj",x:470,y:95,w:160,h:50,t:"object",s:"bucket owner owns",k:"ok"}],
+  wires:[["ip","eval"],["bp","eval"],["acl","eval","ignored","bad"],["eval","obj","allowed"]]},
+ scope:"Identity policies live in the <b>caller's account</b> (IAM is Global). Bucket policies and Object Ownership live on <b>one bucket</b>. An ACL lives on a bucket or on <b>one object</b>.",
+ mn:"<b>“BOSS OWNER ENFORCER”</b>: the bucket's boss staples his own name on every box that arrives (bucket owner enforced) and throws the old ANKLE tags (ACLs) in the bin."},
+
+{type:"stepper",nav:"Cross-account S3",title:"Cross-account S3 access, step by step",sub:"A role in Account B reads an SSE-KMS object in Account A.",
+ svg:{w:640,h:320,zones:[[10,10,290,300,"Account B (caller)"],[330,10,300,300,"Account A (bucket owner)"]],
+  nodes:[{id:"idp",x:30,y:50,w:250,h:50,t:"identity policy",s:"Allow s3 + kms in A"},{id:"user",x:30,y:150,w:250,h:50,t:"B's role",s:"calls GetObject",k:"acc"},
+   {id:"bpol",x:350,y:50,w:260,h:50,t:"bucket policy",s:"Principal: Account B",k:"teal"},{id:"bkt",x:350,y:150,w:260,h:50,t:"bucket + object",s:"owner enforced: A owns"},{id:"key",x:350,y:245,w:260,h:50,t:"KMS key policy",s:"allows B kms:Decrypt",k:"teal"}],
+  wires:[["idp","user","allows"],["user","bkt","GetObject"],["bpol","bkt","allows B"],["key","bkt","decrypt"]]},
+ steps:[
+ {at:"user",t:"Start: denied by default",d:"A role in Account B wants to read <code>reports/q1.csv</code> from a bucket in Account A. Nothing allows it yet, so it's denied.",kv:[["B → A","implicit deny",1]]},
+ {at:"idp",on:["idp","user"],t:"Side 1: the caller's account allows",d:"Account B gives its role an identity policy that allows <code>s3:GetObject</code> on the bucket ARN in Account A.",kv:[["B's policy","Allow s3:GetObject",1],["Resource","arn:aws:s3:::reports-a/*"]]},
+ {at:"bpol",on:["bpol","bkt"],t:"Side 2: the bucket owner allows",d:"Account A's bucket policy names Account B (or B's role) as the Principal. Cross-account needs <b>both</b> Allows.",kv:[["A's bucket policy","Principal: Account B",1],["Needed","both sides"]]},
+ {at:"key",on:["key","bkt"],t:"Side 3: the KMS key, if SSE-KMS",d:"The object is encrypted with a <b>customer managed</b> KMS key in A. Its key policy must allow B's role <code>kms:Decrypt</code>, and B's identity policy must allow <code>kms:Decrypt</code> on that key ARN. The aws/s3 managed key can't be shared across accounts.",kv:[["Key policy (A)","allow B kms:Decrypt",1],["Identity policy (B)","allow kms:Decrypt"]]},
+ {at:"bkt",on:["user","bkt"],t:"Request allowed",d:"With all three Allows and no Deny, the read works. Missing any one gives 403 Access Denied.",kv:[["Result","ALLOW",1]]},
+ {at:"bkt",t:"Uploads from B: who owns them?",d:"With <b>Bucket owner enforced</b> (the default), objects B uploads belong to A automatically. With ACLs on and <b>Object writer</b>, B owns them and A may be locked out; the old fix was requiring the <code>bucket-owner-full-control</code> ACL.",kv:[["Owner enforced","A owns everything",1],["Object writer","uploader owns"]]},
+ {at:"bpol",t:"Shortcuts",d:"To allow every account in your organization, use the condition <code>aws:PrincipalOrgID</code> in the bucket policy. Or create a role in A that B assumes (IAM bible): then the request is same-account.",kv:[["Whole org","aws:PrincipalOrgID",1],["Alternative","role in A + AssumeRole"]]}],
+ scope:"Cross-account S3 always involves <b>two accounts</b>: an Allow in the <b>bucket owner's</b> bucket policy (and key policy for SSE-KMS) <b>and</b> an Allow in the <b>caller's</b> identity policy.",
+ mn:"<b>“Two castles and a vault guard”</b>: both castles must nod (bucket policy and identity policy), and for KISS-ME boxes the KMS vault guard must nod too."},
+
+{type:"lesson",nav:"Block Public Access",title:"Block Public Access: the master switch",sub:"Four settings that override any public policy or ACL.",
+ steps:[
+ ["Context","Most S3 data leaks came from one bucket policy or ACL that granted access to everyone. You want a master switch that beats those mistakes."],
+ ["What","<b>S3 Block Public Access</b> (BPA) is four independent settings. They <b>override</b> bucket policies, access point policies and ACLs that would make data public."],
+ ["The ACL pair","<b>BlockPublicAcls</b>: reject any new request that sets a public ACL. <b>IgnorePublicAcls</b>: ignore every public ACL that already exists."],
+ ["The policy pair","<b>BlockPublicPolicy</b>: reject a new bucket or access point policy that grants public access. <b>RestrictPublicBuckets</b>: if a bucket already has a public policy, only AWS services and the bucket owner's account get in; all cross-account access through it is blocked."],
+ ["Levels","BPA exists at <b>access point</b>, <b>bucket</b>, <b>account</b> and 🆕 <b>organization</b> level (since November 2025, an AWS Organizations S3 policy turns all four on or off together for member accounts). S3 applies the <b>most restrictive</b> combination. Account settings apply to <b>all Regions</b>. There's no per-object setting."],
+ ["🆕 On by default","Since <b>April 2023</b>, all four settings are on for every <b>new bucket</b>. To host a public static website, you must turn them off for that bucket (and at account level if set) and add a public bucket policy."],
+ ["What counts as public","A policy is public if it allows <code>\"Principal\": \"*\"</code> without a fixed limiting condition, or an ACL grants AllUsers or AuthenticatedUsers. A fixed <code>aws:SourceVpce</code>, <code>aws:SourceIp</code> range or <code>aws:PrincipalOrgID</code> condition makes it non-public."],
+ ["Tip","Set BlockPublicPolicy at <b>account</b> level: then someone who can edit a bucket policy still can't make a bucket public."]],
+ svg:{w:640,h:250,nodes:[{id:"org",x:10,y:20,w:170,h:50,t:"organization",s:"🆕 all four on/off"},{id:"acct",x:10,y:105,w:170,h:50,t:"account",s:"all Regions",k:"teal"},{id:"bkt",x:10,y:190,w:170,h:50,t:"bucket",s:"on for new buckets",k:"teal"},
+  {id:"ap",x:240,y:190,w:170,h:50,t:"access point",s:"set at creation"},{id:"win",x:460,y:105,w:170,h:50,t:"strictest wins",s:"overrides Allows",k:"acc"}],
+  wires:[["org","acct","enforces"],["acct","bkt"],["bkt","ap"],["acct","win"],["bkt","win"],["ap","win"]]},
+ scope:"BPA exists at four levels: <b>organization</b>, <b>account</b> (applies to <b>all Regions</b>), <b>bucket</b> and <b>access point</b>. The strictest level wins. It can't be set on one object.",
+ mn:"<b>“BLOCK PUBLIC AXES”</b>: FOUR axes (4 settings) hang by the door; two chop ANKLE tags (ACLs: block new, ignore old) and two chop public POSTERS (policies: block new, restrict existing)."},
+
+{type:"lesson",nav:"Presigned URLs",title:"Presigned URLs: a signed, expiring link",sub:"Share one object without making anything public.",
+ steps:[
+ ["Context","Your web app lets a customer download their invoice from a private bucket. You don't want to make the bucket public or give the customer AWS credentials."],
+ ["What","A <b>presigned URL</b> is a normal S3 URL plus a signature and an expiry time in its query string. Anyone holding it can do <b>one action</b> (for example GET or PUT) on <b>one object</b> until it expires."],
+ ["Web dev picture","Like a signed, expiring download link, or a JWT in the URL: the server signed it, so the bearer is trusted until it expires."],
+ ["Who can create one","Anyone with valid AWS credentials can sign one; signing happens locally, with no call to S3. The URL acts with the <b>signer's permissions</b>: if the signer can't read the object, or loses that permission later, the URL fails."],
+ ["Expiry limits","<b>Console</b>: 1 minute to <b>12 hours</b>. <b>CLI or SDK</b> with IAM user access keys (Signature Version 4): up to <b>7 days</b> (604,800 seconds). With <b>temporary credentials</b> (a role or other STS credentials), the URL stops working when the <b>session expires</b>, even if you asked for longer."],
+ ["Uploads","A presigned <b>PUT</b> lets a browser or phone upload straight into a private bucket, skipping your server, like a direct-to-cloud upload."]],
+ svg:{w:640,h:220,nodes:[{id:"srv",x:10,y:30,w:170,h:50,t:"your app server",s:"signs with its creds",k:"acc"},{id:"url",x:240,y:30,w:170,h:50,t:"presigned URL",s:"1 object · 1 action"},{id:"br",x:470,y:30,w:160,h:50,t:"customer browser",s:"no AWS account"},
+  {id:"bkt",x:470,y:150,w:160,h:50,t:"private bucket",s:"stays private",k:"ok"},{id:"exp",x:240,y:150,w:170,h:50,t:"expiry",s:"12 h · 7 days · session",k:"bad"}],
+  wires:[["srv","url","creates"],["url","br","sent to"],["br","bkt","GET / PUT"],["url","exp","ends at"]]},
+ scope:"A presigned URL targets <b>one object</b> and <b>one action</b> in <b>one bucket</b>, and carries the permissions of the <b>identity that signed it</b>.",
+ mn:"<b>“PRE-SIGNED POSTCARD”</b>: a postcard signed by a YOU-ZER is good for SEVEN days, one signed in the console for TWELVE hours, and one signed under a ROLL-ON HAT fades when the hat rolls off."},
+
+{type:"lesson",nav:"Object Lock",title:"S3 Object Lock: write once, read many",sub:"Retention modes and legal holds.",
+ steps:[
+ ["Context","Finance and health rules, and ransomware defence, need files that nobody can change or delete for a set time."],
+ ["What","<b>S3 Object Lock</b> stores objects as <b>WORM</b> (write once, read many): a locked object version can't be overwritten or deleted."],
+ ["Needs versioning","Object Lock works only on buckets with <b>versioning</b> on (S3 bible). 🆕 Since <b>November 2023</b> you can turn it on for <b>existing</b> buckets; older guides say only at bucket creation. Once on, you <b>can't turn Object Lock off</b> or suspend versioning."],
+ ["Per version","A lock protects <b>one object version</b>. A simple DELETE still succeeds by adding a delete marker; the locked version stays safe underneath."],
+ ["Governance mode","A <b>retention period</b> has a retain-until date and a mode. In <b>governance</b> mode, most users can't delete the version or change its lock, but users with <code>s3:BypassGovernanceRetention</code> (sending the bypass header) can."],
+ ["Compliance mode","In <b>compliance</b> mode, <b>nobody</b> can delete the version or shorten its retention, <b>not even the root user</b>. You can only extend it. The only escape is closing the AWS account."],
+ ["Legal hold","A <b>legal hold</b> is a separate on/off flag with <b>no expiry</b>. It protects the version until someone with <code>s3:PutObjectLegalHold</code> removes it. It's independent of the retention period."],
+ ["Defaults and 🆕 event holds","A bucket <b>default retention</b> (mode plus days or years) locks every new version automatically. 🆕 Since September 2026, <b>variable retention</b> adds an event hold: the version stays locked until a business event, then for a set duration (1 day to 100 years)."]],
+ svg:{w:640,h:240,nodes:[{id:"ver",x:10,y:95,w:170,h:50,t:"object version",s:"versioning required",k:"acc"},
+  {id:"gov",x:280,y:15,w:350,h:50,t:"governance mode",s:"bypass with s3:BypassGovernanceRetention",k:"teal"},{id:"com",x:280,y:95,w:350,h:50,t:"compliance mode",s:"nobody, not even root, can delete",k:"bad"},{id:"lh",x:280,y:175,w:350,h:50,t:"legal hold",s:"no expiry, until removed",k:"ok"}],
+  wires:[["ver","gov","retention"],["ver","com","retention"],["ver","lh","flag"]]},
+ scope:"Object Lock is turned on per <b>bucket</b> (versioning required), but each lock applies to <b>one object version</b>.",
+ mn:"<b>“GOVERNOR vs CONCRETE”</b>: a GOVERNOR (governance) can pardon you if you carry a special pass (BypassGovernanceRetention); CONCRETE (compliance) can't be broken by anyone, not even the ROOSTER (root). The LEGAL HOLDING CELL (legal hold) has no release date until a judge opens it."},
+
+{type:"lesson",nav:"MFA Delete & Vault Lock",title:"MFA Delete and Glacier Vault Lock",sub:"Two older delete guards the exam still asks about.",
+ steps:[
+ ["Context","Before Object Lock existed, S3 had two other ways to stop deletes. Both still appear in exam questions."],
+ ["MFA Delete what","<b>MFA Delete</b> is part of a bucket's versioning settings. It requires an MFA code to <b>permanently delete an object version</b> or to <b>change the bucket's versioning state</b>."],
+ ["MFA Delete rules","It needs <b>versioning</b>. Only the bucket owner's <b>root user</b> can turn it on, and only with the <b>CLI or API</b>, not the console. It can't be used together with lifecycle configurations."],
+ ["Vault Lock what","<b>Amazon S3 Glacier vaults</b> are the original standalone archive service (separate from the S3 Glacier storage classes). A <b>Vault Lock policy</b> is a WORM policy on one vault, for example “deny deletes of archives younger than 365 days”."],
+ ["Vault Lock how","<b>Initiate</b> the lock: it's in progress for <b>24 hours</b> so you can test it. <b>Complete</b> it within that time and the policy can <b>never be changed or removed</b>. If it's wrong, abort and start again."],
+ ["🆕 Vault status","Since <b>15 December 2025</b>, the standalone vault service accepts <b>no new customers</b>; existing ones carry on. New designs use the S3 Glacier storage classes with S3 Object Lock. The exam may still name Vault Lock for WORM archives."]],
+ svg:{w:640,h:230,nodes:[{id:"root",x:10,y:20,w:170,h:50,t:"root user + MFA",s:"CLI or API only",k:"acc"},{id:"bkt",x:240,y:20,w:170,h:50,t:"versioned bucket",s:"MFA Delete on"},{id:"del",x:470,y:20,w:160,h:50,t:"permanent delete",s:"needs an MFA code",k:"bad"},
+  {id:"vault",x:10,y:150,w:170,h:50,t:"Glacier vault",s:"standalone service"},{id:"prog",x:240,y:150,w:170,h:50,t:"in progress",s:"24 h to test",k:"teal"},{id:"lock",x:470,y:150,w:160,h:50,t:"locked forever",s:"can't change",k:"ok"}],
+  wires:[["root","bkt","enables"],["bkt","del","guards"],["vault","prog","initiate"],["prog","lock","complete"]]},
+ scope:"MFA Delete is a <b>bucket</b> setting (stored with versioning). Vault Lock is one policy per <b>Glacier vault</b>; vaults are <b>Regional</b>.",
+ mn:"<b>“ROOSTER with a MAGIC FINGERPRINT”</b>: only the ROOSTER (root) can fit the MAGIC FINGERPRINT ALARM (MFA Delete), and only from the command line. The VAULT LOCKET gives you a ONE-DAY trial (24 h) before it welds shut forever."},
+
+{type:"lesson",nav:"Access points",title:"S3 access points",sub:"One door per application, in front of one bucket.",
+ steps:[
+ ["Context","Fifty apps share one data-lake bucket. One bucket policy for all of them becomes a huge, risky file, and it has a 20 KB size limit."],
+ ["What","An <b>access point</b> is a named endpoint attached to <b>one bucket</b>, with its own <b>access point policy</b>, its own Block Public Access settings and its own hostname and alias."],
+ ["Web dev picture","Like giving each microservice its own API route with its own auth rules, all in front of the same database."],
+ ["Per-app policies","Each app uses its own access point, and that policy can limit the app to one prefix, such as <code>finance/*</code>, and to the actions it needs."],
+ ["VPC-only","An access point's <b>network origin</b> is <b>Internet</b> or <b>VPC</b>. A VPC access point accepts requests only from <b>one VPC</b> (through its S3 endpoints). You can't change the origin later."],
+ ["Delegation","A request through an access point needs an Allow from the access point policy <b>and</b> the bucket policy. Common pattern: the bucket policy allows everything when <code>s3:DataAccessPointAccount</code> is your account, so only the access point policies decide."],
+ ["Limits","Up to <b>10,000</b> access points per account per Region (adjustable). An access point's BPA settings are set at creation and can't be changed."]],
+ svg:{w:640,h:240,nodes:[{id:"a1",x:10,y:15,w:150,h:44,t:"finance app"},{id:"a2",x:10,y:98,w:150,h:44,t:"analytics app"},{id:"a3",x:10,y:181,w:150,h:44,t:"EC2 in VPC"},
+  {id:"p1",x:235,y:10,w:180,h:50,t:"AP: finance",s:"policy: finance/*",k:"teal"},{id:"p2",x:235,y:95,w:180,h:50,t:"AP: analytics",s:"policy: read only",k:"teal"},{id:"p3",x:235,y:178,w:180,h:50,t:"AP: vpc-only",s:"origin: one VPC",k:"acc"},
+  {id:"bkt",x:490,y:95,w:140,h:50,t:"bucket",s:"delegates to APs"}],
+  wires:[["a1","p1"],["a2","p2"],["a3","p3"],["p1","bkt"],["p2","bkt"],["p3","bkt"]]},
+ scope:"An access point is <b>Regional</b>: it lives in the bucket's Region and is attached to <b>exactly one bucket</b>. A VPC access point is tied to <b>one VPC</b>.",
+ mn:"<b>“SIDE DOORS”</b>: one big warehouse (bucket) with many SIDE DOORS (access points), each with its own guard list; a VPC door opens only onto one private corridor."},
+
+{type:"lesson",nav:"Multi-Region APs",title:"Multi-Region Access Points",sub:"One global name in front of buckets in many Regions.",
+ steps:[
+ ["Context","A global app keeps copies of its data in buckets in several Regions, kept in sync by replication (S3 bible). Users should reach the nearest copy through one name."],
+ ["What","A <b>Multi-Region Access Point</b> (MRAP) is one global endpoint in front of buckets in up to <b>17 Regions</b>. S3 sends each request over the AWS network to the <b>closest</b> bucket."],
+ ["Failover","Routing can be <b>active-active</b> or <b>active-passive</b>. With failover controls you shift traffic away from a Region in minutes."],
+ ["It routes, it doesn't copy","An MRAP doesn't move data. Pair it with <b>two-way replication</b> between the buckets so every Region has the same objects."],
+ ["Rules","Up to <b>100</b> MRAPs per account. You <b>can't add or remove buckets</b> after creation; you recreate the MRAP. Requests are signed with <b>SigV4A</b> (a signature valid in several Regions). Anonymous requests aren't supported. It works through <b>interface</b> endpoints, not gateway endpoints."]],
+ svg:{w:640,h:230,nodes:[{id:"eu",x:10,y:20,w:150,h:44,t:"user in Europe"},{id:"us",x:10,y:160,w:150,h:44,t:"user in US"},{id:"mrap",x:230,y:85,w:170,h:56,t:"MRAP",s:"one global endpoint",k:"acc"},
+  {id:"b1",x:480,y:20,w:150,h:50,t:"bucket",s:"eu-west-1",k:"teal"},{id:"b2",x:480,y:155,w:150,h:50,t:"bucket",s:"us-east-1",k:"teal"}],
+  wires:[["eu","mrap"],["us","mrap"],["mrap","b1","nearest"],["mrap","b2","nearest"],["b1","b2","replication","ok"]]},
+ scope:"An MRAP is <b>Global</b> (one endpoint name) and belongs to <b>one account</b>, fronting buckets in <b>several Regions</b> (up to 17).",
+ mn:"<b>“MISTER A.P.”</b> (MRAP) is a global receptionist with ONE phone number who sends each caller to the nearest of SEVENTEEN branch offices (17 Regions); he connects calls but never photocopies files (no replication)."},
+
+{type:"lesson",nav:"VPC endpoint rules",title:"Locking a bucket to your VPC",sub:"Endpoint policies and aws:SourceVpce.",
+ steps:[
+ ["Context","The VPC bibles taught gateway and interface endpoints for S3. Now: allow only traffic that comes through your endpoint."],
+ ["Endpoint policy","A <b>VPC endpoint policy</b> sits on the endpoint and says which buckets and actions can be reached through it. It stops data being copied out to an attacker's bucket. The default policy allows everything."],
+ ["aws:SourceVpce","In the <b>bucket policy</b>, deny every request unless <code>aws:SourceVpce</code> equals your endpoint ID (for example <code>vpce-1a2b3c</code>). Use <code>aws:SourceVpc</code> to allow any endpoint in one VPC."],
+ ["Trap","Through a VPC endpoint, requests come from <b>private</b> IPs, so <code>aws:SourceIp</code> conditions don't match them. Use <code>aws:SourceVpce</code>, <code>aws:SourceVpc</code> or <code>aws:VpcSourceIp</code>."],
+ ["Lock-out risk","A Deny on SourceVpce also blocks the console and admins outside the VPC. Exclude an admin role in the Deny, or you may lock yourself out."],
+ ["Both layers","Endpoint policy (caller side: which buckets) <b>and</b> bucket policy (resource side: which endpoints) must both allow the request."]],
+ svg:{w:640,h:230,zones:[[10,10,300,210,"VPC"]],nodes:[{id:"ec2",x:30,y:40,w:150,h:50,t:"EC2 instance",s:"private subnet"},{id:"vpce",x:30,y:150,w:260,h:50,t:"gateway endpoint",s:"endpoint policy: which buckets",k:"teal"},
+  {id:"bkt",x:400,y:150,w:230,h:50,t:"bucket",s:"Deny unless SourceVpce",k:"acc"},{id:"net",x:400,y:30,w:230,h:50,t:"internet user",s:"no endpoint",k:"bad"}],
+  wires:[["ec2","vpce"],["vpce","bkt","allowed","ok"],["net","bkt","denied","bad"]]},
+ scope:"An endpoint policy lives on <b>one VPC endpoint</b> (in one VPC, one Region). <code>aws:SourceVpce</code> is a condition in a <b>bucket policy</b> on one bucket.",
+ mn:"<b>“SOURCE VEEP-SEE”</b>: the bucket lets in only visitors carrying the VEEP's pass from tunnel vpce-123 (aws:SourceVpce), and the tunnel guard (endpoint policy) lets walkers reach only approved buckets."},
+
+{type:"lesson",nav:"CORS & Object Lambda",title:"CORS and S3 Object Lambda",sub:"Browsers calling buckets, and changing data on the way out.",
+ steps:[
+ ["Context","Your front end at https://app.example.com uses <code>fetch()</code> to load files from a bucket's URL. That's a different origin, so the browser blocks the response."],
+ ["CORS what","<b>CORS</b> (cross-origin resource sharing) is the browser rule you know from web dev. S3 has a <b>CORS configuration</b> on the bucket: rules with AllowedOrigins, AllowedMethods, AllowedHeaders, ExposeHeaders and MaxAgeSeconds."],
+ ["CORS rule","Set CORS on the bucket that is <b>being called</b>. CORS grants no permission: the request still needs a policy Allow or a presigned URL. Exam: “a site in bucket A loads fonts from bucket B and fails” → add a CORS rule on <b>bucket B</b>."],
+ ["Object Lambda what","<b>S3 Object Lambda</b> ran an AWS Lambda function (AWS's serverless functions; full detail in the SLS bible) on GET requests made through an <b>Object Lambda Access Point</b>, to change data on the fly: redact personal data, resize images. Like response middleware."],
+ ["🆕 Object Lambda status","Since <b>7 November 2025</b>, S3 Object Lambda is available <b>only to existing customers</b>. New designs process data in the app, or put a Lambda function behind an API. Older guides present Object Lambda as the answer for “give each app a redacted view”."]],
+ svg:{w:640,h:220,nodes:[{id:"br",x:10,y:20,w:170,h:50,t:"browser",s:"app.example.com"},{id:"cors",x:240,y:20,w:170,h:50,t:"CORS rule",s:"AllowedOrigins",k:"teal"},{id:"bkt",x:470,y:20,w:160,h:50,t:"bucket B",s:"being called"},
+  {id:"olap",x:10,y:150,w:170,h:50,t:"Object Lambda AP",s:"🆕 existing customers",k:"bad"},{id:"fn",x:240,y:150,w:170,h:50,t:"Lambda function",s:"redacts, resizes"},{id:"ap",x:470,y:150,w:160,h:50,t:"access point",s:"normal one"}],
+  wires:[["br","cors","fetch()"],["cors","bkt","on"],["olap","fn","invokes"],["fn","ap","reads"]]},
+ scope:"A CORS configuration lives on <b>one bucket</b> (the one being called). An Object Lambda Access Point sits on top of a <b>normal access point</b> in one Region.",
+ mn:"<b>“CORSAIR”</b>: a pirate (CORS) at the called bucket's port checks the ship's flag (Origin) before cargo goes to a browser. The OBJECT LAMB (Object Lambda) that used to repaint cargo has stopped taking new customers."},
+
+{type:"lesson",nav:"Audit & logs",title:"Finding exposure and logging access",sub:"Access Analyzer, CloudTrail data events, server access logs.",
+ steps:[
+ ["Context","Security asks two questions: what is shared outside our account right now, and who touched which object?"],
+ ["Access Analyzer for S3","<b>IAM Access Analyzer for S3</b> (IAM bible) lists buckets reachable by the public or by other accounts, and says why (bucket policy, ACL or access point). You can block public access in one click, or archive findings that are intended."],
+ ["CloudTrail data events","<b>CloudTrail data events</b> log object-level calls such as GetObject, PutObject and DeleteObject. They're <b>off by default</b> and cost extra. Bucket-level calls (management events, such as PutBucketPolicy) are logged by default."],
+ ["Server access logs","<b>Server access logging</b> writes a detailed record of each request to a target bucket in the <b>same Region and account</b>. No charge except storage. Delivery is <b>best effort</b> and can take hours. Never log a bucket into itself."],
+ ["Amazon Macie","<b>Amazon Macie</b> (a managed service that uses machine learning to find sensitive data such as personal data in S3; full detail in the SEC bible) answers “which buckets contain PII?”."]],
+ svg:{w:640,h:220,nodes:[{id:"bkt",x:10,y:85,w:150,h:50,t:"bucket",s:"production data",k:"acc"},{id:"aa",x:250,y:10,w:180,h:50,t:"Access Analyzer",s:"public or shared?",k:"teal"},{id:"ct",x:250,y:85,w:180,h:50,t:"CloudTrail",s:"data events: extra cost"},{id:"sal",x:250,y:160,w:180,h:50,t:"server access logs",s:"best effort, free"},
+  {id:"lb",x:490,y:160,w:140,h:50,t:"log bucket",s:"same Region"},{id:"mac",x:490,y:10,w:140,h:50,t:"Macie",s:"finds PII"}],
+  wires:[["bkt","aa"],["bkt","ct"],["bkt","sal"],["sal","lb","writes"],["aa","mac"]]},
+ scope:"Server access logs go to a target bucket in the <b>same Region and account</b>. Access Analyzer analyzers are <b>Regional</b>, with an account or organization as the zone of trust.",
+ mn:"<b>“CLOUD TRAIL hikers vs the LOG CABIN”</b>: CloudTrail hikers write every object step in an official diary (data events, extra cost), while the SERVER LOG CABIN scribbles visitor notes when it has time (best effort, free)."},
+
+{type:"compare",nav:"Encryption compared",title:"Every encryption option, side by side",sub:"★ marks rows the exam loves.",cols:["Who holds the key","Audit and control","Remember"],rows:[
+ ["SSE-S3",1,"S3, fully managed","None for you","🆕 Default since Jan 2023; AES-256; free"],
+ ["SSE-KMS (aws/s3 key)",0,"KMS, AWS managed key","CloudTrail logs; can't edit key policy","Not shareable cross-account"],
+ ["SSE-KMS (customer managed)",1,"KMS, your key","Key policy, rotation, disable, CloudTrail","Cross-account sharing; quota + Bucket Keys"],
+ ["DSSE-KMS",0,"KMS + S3 (two layers)","Same as SSE-KMS","Two layers for compliance; no Bucket Keys"],
+ ["SSE-C",1,"You (sent per request)","You manage everything","HTTPS only; 🆕 blocked by default since Apr 2026"],
+ ["Client-side",1,"You (before upload)","You manage everything","AWS never sees plaintext"]]},
+
+{type:"compare",nav:"Delete guards",title:"Every delete guard, side by side",sub:"★ marks rows the exam loves.",cols:["Stops","Who can override","Needs"],rows:[
+ ["Object Lock: governance",1,"Delete or overwrite of a version","Users with s3:BypassGovernanceRetention","Versioning; Object Lock on the bucket"],
+ ["Object Lock: compliance",1,"Delete, overwrite, shortening","Nobody, not even root","Versioning; Object Lock on the bucket"],
+ ["Legal hold",1,"Delete or overwrite, no end date","Anyone with s3:PutObjectLegalHold (removes it)","Object Lock on the bucket"],
+ ["MFA Delete",1,"Permanent version deletes, versioning changes","Root user with an MFA code","Versioning; root enables via CLI or API"],
+ ["Glacier Vault Lock",0,"Whatever its WORM policy denies","Nobody once completed","A Glacier vault; 24 h test window"],
+ ["Versioning alone",0,"Nothing: a delete adds a marker","Anyone with delete permission","Recovery of old versions (S3 bible)"]]},
+
+{type:"tree",nav:"Which control?",title:"Pick the right S3 security control",sub:"Answer the questions; get the tool with the reason.",root:{q:"What do you need?",opts:[
+ ["Encrypt data at rest",{q:"Who must control the key?",opts:[["Nobody in particular; just encrypted",{a:"SSE-S3 (already the default)",why:"Free, automatic since Jan 2023, no key to manage."}],["We must audit every key use and control the key",{a:"SSE-KMS with a customer managed key",why:"Key policy plus CloudTrail logs; add a Bucket Key for busy buckets."}],["A standard demands two encryption layers",{a:"DSSE-KMS",why:"Two independent AES-256 layers, KMS-backed."}],["We hold our own keys; AWS must not store them",{a:"SSE-C",why:"You send the key with each HTTPS request; S3 discards it. Allow SSE-C on the bucket first."}],["AWS must never see the plaintext",{a:"Client-side encryption",why:"Data is encrypted before it leaves your app."}]]}],
+ ["Control who can read",{q:"Which situation?",opts:[["Share with another AWS account",{a:"Bucket policy + the caller's identity policy (+ KMS key policy)",why:"Cross-account needs an Allow on both sides."}],["Give a customer a temporary link to one file",{a:"Presigned URL",why:"Signed, expiring, one object, signer's permissions."}],["Many apps or teams share one bucket",{a:"Access points",why:"One policy per app; VPC-only origins if needed."}],["Only traffic from our VPC",{a:"Bucket policy with aws:SourceVpce + endpoint policy",why:"Deny anything not through your endpoint."}],["Make sure nothing is ever public",{a:"Block Public Access at account or organization level",why:"Overrides any public policy or ACL."}]]}],
+ ["Prevent deletion",{q:"How strict?",opts:[["Nobody, not even root, for N years",{a:"Object Lock in compliance mode",why:"Retention can only be extended."}],["Most users, but admins can override",{a:"Object Lock in governance mode",why:"s3:BypassGovernanceRetention lets chosen users override."}],["Until a lawsuit ends (no date yet)",{a:"Object Lock legal hold",why:"No expiry; removed explicitly."}],["Require an MFA code for permanent deletes",{a:"MFA Delete",why:"Root enables it with the CLI; needs versioning."}]]}]]}},
+
+{type:"numbers",nav:"The numbers",title:"The numbers wall",sub:"Guess, then tap to flip.",cards:[
+ ["Jan 2023","default","SSE-S3 on for new objects","🆕 Every new upload is encrypted with SSE-S3, free.","Objects stored earlier weren't changed."],
+ ["AES-256","cipher","SSE-S3 algorithm","Header value AES256.","SSE-KMS: aws:kms · DSSE-KMS: aws:kms:dsse."],
+ ["10,000","per second","KMS crypto quota (default)","🆕 Per account per Region, shared by all callers. 20,000 in some Regions; 100,000 in us-east-1, us-west-2, eu-west-1.","Older guides: 5,500 / 10,000 / 50,000."],
+ ["99%","fewer calls","Bucket Key savings","Up to 99% fewer KMS requests (and lower KMS cost).","Not for DSSE-KMS."],
+ ["256","bits","SSE-C key size","Your key, sent with every request, over HTTPS only.","🆕 SSE-C blocked by default on new buckets since Apr 2026."],
+ ["20 KB","max","Bucket policy size","One bucket policy per bucket.","Access points help when it gets too big."],
+ ["3","settings","Object Ownership","Bucket owner enforced (default since Apr 2023, ACLs off), bucket owner preferred, object writer.",""],
+ ["4","settings","Block Public Access settings","BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets.","All on for new buckets since Apr 2023."],
+ ["4","levels","BPA levels","Organization, account (all Regions), bucket, access point.","The strictest wins."],
+ ["12 h","max","Presigned URL from the console","1 minute to 12 hours.",""],
+ ["7 days","max","Presigned URL from CLI or SDK","604,800 seconds, with IAM user access keys (SigV4).","Temporary credentials: until the session ends."],
+ ["2","modes","Object Lock retention modes","Governance (bypass permission) and compliance (nobody, not root).","Legal hold: separate flag, no expiry."],
+ ["24 h","window","Vault Lock test window","Initiate, test for up to 24 hours, then Complete makes it permanent.",""],
+ ["10,000","per Region","Access points per account","Per account per Region; adjustable.",""],
+ ["17","Regions","Regions per MRAP","Buckets can't be changed after creation.","Up to 100 MRAPs per account."]]},
+
+{type:"deep",nav:"Nano facts",title:"Nano facts",sub:"Every small rule, grouped. Open what you need.",groups:[
+ {h:"Encryption",items:["Encryption is per object (each version can differ); default encryption is a bucket setting.","🆕 Since 5 Jan 2023 all new uploads get SSE-S3 if nothing else is chosen; existing objects weren't touched.","Default encryption can be SSE-S3, SSE-KMS or DSSE-KMS.","SSE-KMS and DSSE-KMS keys must be in the same Region as the bucket.","Uploads to SSE-KMS need kms:GenerateDataKey; downloads need kms:Decrypt.","The AWS managed key aws/s3 can't be used to share objects with another account; use a customer managed key.","Every SSE-KMS key use is logged in CloudTrail; Bucket Keys log the bucket ARN instead of the object ARN.","🆕 Jan 2026: UpdateObjectEncryption changes SSE-S3 objects to SSE-KMS without copying; it fails on objects under Object Lock retention or legal hold.","SSE-C: HTTPS only, same key on every request, S3 keeps only a salted HMAC of the key."]},
+ {h:"Access control",items:["Bucket policy: resource-based, has a Principal, up to 20 KB, one per bucket.","Same account: identity OR bucket policy Allow; cross-account: both, plus the KMS key policy for SSE-KMS.","🆕 Since April 2023 new buckets use Bucket owner enforced (ACLs disabled).","With ACLs disabled, uploads that set any ACL other than bucket-owner-full-control fail with AccessControlListNotSupported.","aws:PrincipalOrgID in a bucket policy allows every account in your organization."]},
+ {h:"Public access",items:["BlockPublicAcls rejects new public ACLs; IgnorePublicAcls ignores existing ones.","BlockPublicPolicy rejects new public policies; RestrictPublicBuckets limits buckets with public policies to AWS services and the owner account.","🆕 Nov 2025: an AWS Organizations S3 policy can enforce all four settings across member accounts.","Account-level BPA applies to all Regions; there's no per-object BPA.","Static website hosting with public reads needs BPA turned off for that bucket plus a public bucket policy (or use CloudFront, EDGE bible)."]},
+ {h:"Sharing",items:["Presigned URLs: anyone with credentials can sign; the URL carries the signer's permissions.","Console: up to 12 h. CLI/SDK with IAM user keys: up to 7 days. Temporary credentials: until the session expires.","Presigned PUT URLs let browsers upload directly into a private bucket.","Access points: up to 10,000 per account per Region; network origin Internet or VPC, fixed at creation.","MRAP: up to 100 per account, 17 Regions each, SigV4A signing, buckets fixed at creation, works with interface (not gateway) endpoints."]},
+ {h:"Locks",items:["Object Lock needs versioning; 🆕 can be enabled on existing buckets since Nov 2023; can never be disabled.","Compliance mode: no one can delete or shorten, not even root; governance: s3:BypassGovernanceRetention overrides.","Legal hold: no expiry; s3:PutObjectLegalHold to place or remove.","🆕 Sep 2026: variable retention with event holds (1 day to 100 years after the event).","MFA Delete: root only, CLI or API only, needs versioning, not compatible with lifecycle rules.","🆕 Glacier standalone vaults closed to new customers on 15 Dec 2025; Vault Lock still exists for existing vaults."]},
+ {h:"Network and logging",items:["Endpoint policy (on the endpoint) + bucket policy with aws:SourceVpce (on the bucket).","aws:SourceIp doesn't see private IPs through a VPC endpoint.","CloudTrail data events: object-level, off by default, extra cost; management events: on by default.","Server access logs: best effort, same Region and account target bucket, free except storage.","CORS: set on the bucket being called; it never grants permission.","🆕 S3 Object Lambda: only for existing customers since 7 Nov 2025."]}]},
+
+{type:"traps",nav:"Trap cards",title:"Trap cards",sub:"Decide true or false, then tap.",cards:[
+ ["Encryption","New S3 objects are stored unencrypted unless you configure default encryption.","<b>False.</b> Since January 2023, every new object gets SSE-S3 automatically."],
+ ["SSE-KMS","If the bucket policy allows s3:GetObject, a user can always read an SSE-KMS object.","<b>False.</b> The user also needs kms:Decrypt on the KMS key."],
+ ["SSE-KMS","You can share SSE-KMS objects encrypted with the aws/s3 key with another account.","<b>False.</b> Use a customer managed key; you can't edit the aws/s3 key policy."],
+ ["Bucket Keys","S3 Bucket Keys work with DSSE-KMS too.","<b>False.</b> Bucket Keys aren't supported for DSSE-KMS."],
+ ["SSE-C","SSE-C requests may use plain HTTP.","<b>False.</b> S3 rejects SSE-C over HTTP: the key is in the request."],
+ ["SSE-C","With SSE-C, S3 stores your key so it can decrypt later.","<b>False.</b> S3 keeps only a salted HMAC; you send the key on every request."],
+ ["ACLs","New buckets have ACLs enabled, so uploaders own their objects.","<b>False.</b> Since April 2023, new buckets use Bucket owner enforced: ACLs off, the bucket owner owns everything."],
+ ["Cross-account","A bucket policy that names another account is enough for that account's users.","<b>False.</b> Their own identity policy must also allow it (and the KMS key policy, for SSE-KMS)."],
+ ["BPA","Block Public Access can be set on a single object.","<b>False.</b> Organization, account, bucket and access point only."],
+ ["BPA","If the bucket's BPA is off but the account's BPA is on, the bucket can be public.","<b>False.</b> The most restrictive setting wins."],
+ ["Presigned","A presigned URL made with role credentials lasts 7 days if you ask for 7 days.","<b>False.</b> It stops when the role session expires."],
+ ["Object Lock","In compliance mode, the root user can delete a locked object version.","<b>False.</b> Nobody can, not even root, until retention ends."],
+ ["Object Lock","Object Lock works without versioning.","<b>False.</b> Object Lock needs versioning, and once on it can't be turned off."],
+ ["MFA Delete","Any IAM admin can enable MFA Delete from the console.","<b>False.</b> Only the root user, and only with the CLI or API."],
+ ["VPC","aws:SourceIp in a bucket policy matches traffic from your EC2 instances through a gateway endpoint.","<b>False.</b> Endpoint traffic uses private IPs; use aws:SourceVpce or aws:SourceVpc."]]},
+
+{type:"triggers",nav:"Exam triggers",title:"Exam triggers",sub:"When the question says this, think that.",items:[
+ ["“Encrypt at rest with no key management”","SSE-S3 (already the default)"],
+ ["“Audit who used the encryption key / control key rotation”","SSE-KMS with a customer managed key"],
+ ["“KMS ThrottlingException on a busy SSE-KMS bucket”","Enable S3 Bucket Keys (or request a KMS quota increase)"],
+ ["“Two layers of encryption required”","DSSE-KMS"],
+ ["“Company manages its own keys; AWS must not store them”","SSE-C (over HTTPS)"],
+ ["“Data must be encrypted before it leaves our servers”","Client-side encryption"],
+ ["“Deny any request not using HTTPS”","Bucket policy Deny with aws:SecureTransport = false"],
+ ["“Uploaded objects from another account can't be read by the bucket owner”","Object Ownership: Bucket owner enforced"],
+ ["“Make sure no bucket in any account is ever public”","Block Public Access at account or organization level"],
+ ["“Temporary download or upload link for a user without AWS credentials”","Presigned URL"],
+ ["“WORM storage; nobody, including root, can delete for 7 years”","Object Lock compliance mode with a retention period"],
+ ["“Keep objects until an investigation ends”","Object Lock legal hold"],
+ ["“Require MFA to permanently delete object versions”","MFA Delete (root, CLI)"],
+ ["“Hundreds of apps share one bucket with different permissions”","S3 access points"],
+ ["“One global endpoint, lowest latency, multi-Region failover for S3”","Multi-Region Access Point + replication"],
+ ["“Bucket must only be reachable from our VPC”","Bucket policy with aws:SourceVpce + VPC endpoint"],
+ ["“Find buckets shared publicly or with other accounts”","IAM Access Analyzer for S3"],
+ ["“Find PII stored in S3”","Amazon Macie"]]}
+],
+mem:[
+ {ch:"Why S3 security",f:"S3 Security Scopes (most settings per bucket; bucket in one Region; BPA account settings apply to all Regions; encryption and locks per object version)",m:"Each BUCKET (bucket) is a house on ONE street (one Region) with its own bouncer, but the ACCOUNT mayor's PUBLIC-AXE rule (account BPA) covers EVERY street (all Regions), and every BOX inside carries its own seal and lock (per object version)."},
+ {ch:"Encryption 101",at:"Data moving between your app",f:"In Transit vs At Rest (in transit = HTTPS/TLS; at rest = server-side or client-side encryption)",m:"A TRUCK (in transit) drives through the SECURE TUNNEL (HTTPS), and the WAREHOUSE shelves (at rest) are locked either by the warehouse SERVER staff (server-side) or by the CLIENT before shipping (client-side)."},
+ {ch:"Encryption 101",at:"Several options use AWS KMS",f:"AWS KMS (managed key service; KMS keys never leave KMS unencrypted; Regional)",m:"The KISS-ME vault (KMS) keeps its master keys INSIDE forever (never leave unencrypted) and there's one vault per CITY (Regional)."},
+ {ch:"Encryption 101",at:"each object is encrypted with its own",f:"Envelope Encryption (one data key per object; data key stored encrypted with the object; KMS key protects the data key)",m:"Each LETTER (object) gets its own little KEY (data key), and that key rides along inside a sealed ENVELOPE (encrypted data key) that only the KISS-ME vault can open."},
+ {ch:"Encryption 101",at:"Encryption is chosen per object",f:"Encryption Scope (per object; bucket default encryption applies when the upload doesn't choose)",m:"Every BOX (object) picks its own padlock, and the BUCKET's DEFAULT padlock (default encryption) is snapped on when the box doesn't ask."},
+ {ch:"SSE-S3",at:"every new object upload is encrypted",f:"🆕 SSE-S3 Default (all new uploads since 5 Jan 2023; free; AES-256; older objects unchanged)",m:"Since JANUARY FIFTH, TWENTY-TWENTY-THREE (5 Jan 2023), SUSIE THREE (SSE-S3) padlocks every NEW box for FREE with an A-E-S TWO-FIVE-SIX padlock (AES-256), but leaves the OLD boxes alone."},
+ {ch:"SSE-S3",at:"You never see or manage the keys",f:"SSE-S3 Limits (no key policy, no per-key audit, keys invisible; need audit or control → SSE-KMS)",m:"SUSIE THREE keeps the keys in HER pocket: no RULE BOOK (key policy), no DIARY (audit). Want a diary? Call SUSIE KISS-ME (SSE-KMS)."},
+ {ch:"SSE-KMS",at:"The AWS managed key",f:"KMS Key Kinds for S3 (aws/s3 AWS managed: can't edit key policy; customer managed: your key policy, rotation, disable, monthly cost)",m:"The AWS-MANAGED uncle key (aws/s3) follows rules you can't edit, while your CUSTOM-MADE key (customer managed) obeys YOUR rule book, can be ROTATED, SWITCHED OFF and costs a monthly fee."},
+ {ch:"SSE-KMS",at:"Callers need permission on S3",f:"SSE-KMS Permissions (upload needs kms:GenerateDataKey; download needs kms:Decrypt; missing key permission = 403 even if bucket policy allows)",m:"To PUT a box you need a fresh key MADE (kms:GenerateDataKey); to GET it you need the KISS-ME guard to UNLOCK (kms:Decrypt). No kiss = FOUR-OH-THREE (403), whatever the bucket bouncer says."},
+ {ch:"SSE-KMS",at:"Every use of the key is logged",f:"SSE-KMS Audit (every key use logged in CloudTrail)",m:"The KISS-ME guard writes every kiss in the CLOUD TRAIL diary (CloudTrail)."},
+ {ch:"SSE-KMS",at:"The KMS key must be in the same Region",f:"SSE-KMS Rules (key in the same Region as the bucket; cross-account sharing needs a customer managed key, not aws/s3)",m:"The KISS-ME guard never leaves his CITY (same Region as the bucket), and only a CUSTOM-MADE key (customer managed) can be lent to a FOREIGN castle (cross-account)."},
+ {ch:"Bucket Keys",at:"KMS limits cryptographic requests",f:"KMS Request Quota Scope (per account per Region; shared by all callers including S3; adjustable)",m:"The KISS-ME guard has ONE phone line per ACCOUNT per CITY (per account per Region), and every app and robot SHARES it (shared), though you can buy more lines (adjustable)."},
+ {ch:"Bucket Keys",at:"Default for symmetric keys",f:"🆕 KMS Symmetric Quota (10,000/s default; 20,000/s some Regions; 100,000/s in us-east-1, us-west-2, eu-west-1; doubled Jul 2024; older: 5,500/10,000/50,000)",m:"The guard now answers TEN THOUSAND calls a second (10,000), TWENTY THOUSAND in busier towns (20,000), and a HUNDRED THOUSAND in VIRGINIA, OREGON and IRELAND (100,000), double what the old phone book said (5,500 / 10,000 / 50,000)."},
+ {ch:"Bucket Keys",at:"cuts KMS requests, and their cost, by",f:"S3 Bucket Keys (short-lived bucket-level key; up to 99% fewer KMS requests and cost)",m:"Susie borrows one BUCKET KEY-RING (Bucket Key) for a while, and NINETY-NINE of every hundred phone calls (99% fewer) to the KISS-ME guard vanish."},
+ {ch:"Bucket Keys",at:"It works for new objects",f:"Bucket Key Rules (new objects only; encryption context = bucket ARN; fewer CloudTrail KMS events; not supported for DSSE-KMS)",m:"The KEY-RING only opens NEW boxes (new objects), wears the BUCKET's name tag (bucket ARN context), leaves FEWER diary lines (fewer CloudTrail events), and DOUBLE SUSIE refuses it (no DSSE-KMS)."},
+ {ch:"Bucket Keys",at:"Changing encryption",f:"🆕 UpdateObjectEncryption (Jan 2026; change existing objects SSE-S3 → SSE-KMS without copying; Batch Operations for billions)",m:"Since JANUARY (Jan 2026) a RE-LOCKER robot (UpdateObjectEncryption) swaps SUSIE THREE's padlock for a KISS-ME padlock without moving the box (no copy), and an army of robots (Batch Operations) can do billions."},
+ {ch:"DSSE & client-side",at:"applies two independent AES-256 layers",f:"DSSE-KMS (two independent AES-256 layers: KMS data key + S3-managed key; header aws:kms:dsse; higher cost; no Bucket Keys)",m:"DOUBLE SUSIE (DSSE-KMS) wraps each box in TWO padlocks (two AES-256 layers): one from the KISS-ME guard, one of her own; it costs MORE and she refuses the KEY-RING (no Bucket Keys)."},
+ {ch:"DSSE & client-side",at:"your app encrypts the file",f:"Client-side Encryption (app encrypts before upload; AWS never sees plaintext; you manage keys; lose key = lose data)",m:"CLINT (client-side) locks the box AT HOME before mailing it, so the post office (AWS) never sees inside; if Clint LOSES his key, the box is gone forever."},
+ {ch:"SSE-C",at:"you send your own",f:"SSE-C (you send a 256-bit key per request; S3 encrypts then discards it; keeps only a salted HMAC; same key needed on every GET)",m:"You hand SUSIE SEA-KEY a TWO-FIVE-SIX-tooth key (256-bit); she locks the box and throws the key into the SEA (discarded), keeping only a SALTY fingerprint (salted HMAC); bring the SAME key every time (every GET)."},
+ {ch:"SSE-C",at:"rejects SSE-C requests over plain HTTP",f:"SSE-C Transport (HTTPS required; HTTP requests rejected)",m:"SUSIE SEA-KEY only meets you on the SECURE ferry (HTTPS); anyone rowing in an open boat (HTTP) is sent back."},
+ {ch:"SSE-C",at:"new general purpose buckets block SSE-C",f:"🆕 SSE-C Blocked by Default (new buckets since Apr 2026; BlockedEncryptionTypes; enable with PutBucketEncryption; blocked uploads get 403)",m:"Since APRIL TWENTY-TWENTY-SIX (Apr 2026) the beach is CLOSED to SUSIE SEA-KEY on new buckets (BlockedEncryptionTypes); reopen it with a PUT-BUCKET-ENCRYPTION permit, or swimmers get a FOUR-OH-THREE (403) whistle."},
+ {ch:"SSE-C",at:"We must manage the keys ourselves",f:"SSE-C vs Client-side (own keys + S3 encrypts = SSE-C; AWS must never see plaintext = client-side)",m:"Bring your own KEY to the seashore (SSE-C) when Susie may lock it for you; let CLINT lock it at HOME (client-side) when nobody at AWS may peek."},
+ {ch:"Enforce HTTPS",at:"Deny every S3 action when",f:"Force HTTPS (bucket policy Deny when aws:SecureTransport is false)",m:"The bucket bouncer DENIES everyone who didn't ride the SECURE TRAIN (aws:SecureTransport = false → Deny)."},
+ {ch:"Enforce HTTPS",at:"Deny s3:PutObject when",f:"Force SSE-KMS (Deny s3:PutObject unless s3:x-amz-server-side-encryption = aws:kms; force one key with s3:x-amz-server-side-encryption-aws-kms-key-id)",m:"The bouncer DENIES any box (Deny PutObject) not wearing a KISS-ME sticker (aws:kms), and can demand ONE exact lipstick colour (the KMS key ID)."},
+ {ch:"Enforce HTTPS",at:"To block old TLS versions",f:"Minimum TLS (Deny when s3:TlsVersion < 1.2)",m:"Trains older than model ONE-POINT-TWO (TLS 1.2) are turned away at the platform (s3:TlsVersion Deny)."},
+ {ch:"Policies & ACLs",at:"is a resource-based policy on the bucket",f:"Bucket Policy (resource-based; has a Principal; one per bucket; up to 20 KB; for other accounts, public access, conditions for all)",m:"The BUCKET LIST (bucket policy) is one sheet per bucket, TWENTY KILOBYTES long (20 KB), naming PRINCES (Principal) from FOREIGN kingdoms and rules for EVERYONE."},
+ {ch:"Policies & ACLs",at:"new buckets default to Bucket owner enforced",f:"🆕 Object Ownership (3 settings: Bucket owner enforced = ACLs disabled, default since Apr 2023; Bucket owner preferred; Object writer)",m:"Since APRIL TWENTY-TWENTY-THREE (Apr 2023) the BOSS OWNER ENFORCER (Bucket owner enforced) staples his name on every box and bins the ANKLE tags (ACLs off); his two old cousins, BOSS PREFERRED and the WRITER, still read ankle tags (3 settings)."},
+ {ch:"Policies & ACLs",at:"an object uploaded by another account",f:"Object Writer Problem (ACLs on + Object writer: uploader's account owns the object; bucket owner may be locked out; fix = Bucket owner enforced)",m:"With ANKLE tags on (ACLs), the WRITER who drops a box in your bucket OWNS it and can lock you out; the BOSS OWNER ENFORCER fixes it."},
+ {ch:"Policies & ACLs",at:"an explicit Deny wins; in the same account",f:"S3 Access Combination (explicit Deny wins; same account: identity OR bucket policy Allow; cross-account: both)",m:"DENY DYNAMITE blows first; at HOME one YES (OR) opens the bucket, ABROAD you need TWO yeses, one from each castle (AND)."},
+ {ch:"Cross-account S3",f:"Cross-account S3 Read (identity policy in caller account + bucket policy in owner account + KMS key policy for SSE-KMS with a customer managed key; aws:PrincipalOrgID for the whole org)",m:"Two CASTLES nod (identity policy + bucket policy), the KISS-ME VAULT GUARD nods for sealed boxes (key policy, customer managed key), and the PRINCIPAL-ORG-ID family wristband lets the whole organization in."},
+ {ch:"Block Public Access",at:"is four independent settings",f:"Block Public Access Settings (4: BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets; override policies and ACLs)",m:"FOUR BLOCK PUBLIC AXES (4 settings): BLOCK new ankle tags, IGNORE old ankle tags, BLOCK new public posters, RESTRICT buckets that already have posters; the axes beat any Allow."},
+ {ch:"Block Public Access",at:"if a bucket already has a public policy",f:"RestrictPublicBuckets (bucket with a public policy: only AWS services and the owner account get in; cross-account blocked)",m:"RESTRICT-PUBLIC-BUCKETS ropes off a poster-covered bucket so only the OWNER's family and AWS ROBOTS (service principals) get in; FOREIGN visitors are stopped."},
+ {ch:"Block Public Access",at:"BPA exists at access point",f:"🆕 BPA Levels (organization since Nov 2025, account = all Regions, bucket, access point; most restrictive wins; no per-object setting)",m:"Four FLOORS of axes: the ORGAN house roof (organization, since NOVEMBER 2025), the ACCOUNT floor (all Regions), the BUCKET floor and the SIDE DOOR (access point); the SHARPEST axe wins, and no axe hangs on a single box (no per-object)."},
+ {ch:"Block Public Access",at:"all four settings are on for every",f:"🆕 BPA Default (all 4 on for new buckets since Apr 2023; static website needs them off plus a public policy)",m:"Since APRIL TWENTY-TWENTY-THREE (Apr 2023) every NEW bucket comes with all FOUR axes up (all on); a public WEBSITE must lower them and hang a public POSTER (public policy)."},
+ {ch:"Presigned URLs",at:"Anyone with valid AWS credentials can sign",f:"Presigned URL Permissions (anyone with credentials can sign; acts with the signer's permissions; one object, one action)",m:"Any badge holder can sign a PRE-SIGNED POSTCARD, but the card only opens doors the SIGNER could open (signer's permissions), for ONE box and ONE action."},
+ {ch:"Presigned URLs",at:"1 minute to",f:"Presigned URL Expiry (console 1 min–12 h; CLI/SDK with IAM user keys up to 7 days = 604,800 s; temporary credentials end with the session)",m:"A console postcard lasts TWELVE hours (12 h), a YOU-ZER's postcard SEVEN days (7 days, six-oh-four-eight-hundred seconds), and a ROLL-ON HAT postcard fades when the hat rolls off (session end)."},
+ {ch:"Object Lock",at:"works only on buckets with versioning",f:"🆕 Object Lock Basics (WORM; needs versioning; enable on existing buckets since Nov 2023; can never be disabled; locks per object version)",m:"The OBJECT LOCKSMITH (Object Lock) only works in a VERSION-ed house (versioning), may move in since NOVEMBER TWENTY-TWENTY-THREE even to old houses (existing buckets), and never moves out (can't disable); he locks each VERSION, one at a time."},
+ {ch:"Object Lock",at:"In governance mode",f:"Governance Mode (most users blocked; s3:BypassGovernanceRetention + bypass header overrides)",m:"The GOVERNOR (governance) blocks most people, but pardons anyone with a BYPASS pass (s3:BypassGovernanceRetention)."},
+ {ch:"Object Lock",at:"nobody can delete the version",f:"Compliance Mode (nobody, not even root, can delete or shorten; only extend; only escape = close the account)",m:"CONCRETE (compliance) can't be broken by anyone, not even the ROOSTER (root); you may only pour MORE concrete (extend), and the only way out is to demolish the whole FARM (close the account)."},
+ {ch:"Object Lock",at:"A legal hold is a separate on/off flag",f:"Legal Hold (no expiry; independent of retention; s3:PutObjectLegalHold places/removes)",m:"The LEGAL HOLDING CELL (legal hold) has NO release date; only a JUDGE with the PUT-LEGAL-HOLD key (s3:PutObjectLegalHold) opens it, whatever the GOVERNOR or CONCRETE say."},
+ {ch:"Object Lock",at:"variable retention",f:"🆕 Variable Retention (Sep 2026; event hold; locked until a business event, then 1 day–100 years)",m:"Since SEPTEMBER TWENTY-TWENTY-SIX the locksmith can wait for an EVENT bell (event hold), then keep the lock for ONE day up to ONE HUNDRED years."},
+ {ch:"MFA Delete & Vault Lock",at:"It needs versioning. Only the bucket owner",f:"MFA Delete (needs versioning; only root enables; CLI/API only, not console; guards permanent version deletes and versioning changes; not with lifecycle)",m:"Only the ROOSTER (root) can fit the MAGIC FINGERPRINT ALARM (MFA Delete) on a VERSION-ed house, from the COMMAND LINE only (CLI/API), and it guards PERMANENT deletes and VERSIONING switches; the LIFE-CYCLE robot isn't allowed in."},
+ {ch:"MFA Delete & Vault Lock",at:"it's in progress for 24 hours",f:"Glacier Vault Lock (WORM policy per vault; 24 h in-progress test window; then permanent, can't change or remove)",m:"The VAULT LOCKET (Vault Lock) gives you ONE DAY (24 h) to test it, then welds shut FOREVER (permanent)."},
+ {ch:"MFA Delete & Vault Lock",at:"the standalone vault service accepts",f:"🆕 Glacier Vaults Closed to New Customers (15 Dec 2025; use S3 Glacier storage classes + Object Lock)",m:"Since DECEMBER FIFTEENTH TWENTY-TWENTY-FIVE the old ICE VAULT shop takes no NEW customers; newcomers use the S3 ICE shelves with an OBJECT LOCKSMITH."},
+ {ch:"Access points",at:"is a named endpoint attached to",f:"Access Points (named endpoint per app; own policy, BPA and alias; attached to exactly 1 bucket; Regional)",m:"Each SIDE DOOR (access point) has its own NAME, its own GUARD list (policy) and AXES (BPA), and opens into exactly ONE warehouse (1 bucket) in ONE city (Regional)."},
+ {ch:"Access points",at:"network origin",f:"VPC Access Point (network origin Internet or VPC; VPC origin = one VPC only; can't change later)",m:"A SIDE DOOR opens either onto the STREET (Internet) or onto ONE private CORRIDOR (one VPC), and you can't move the door later."},
+ {ch:"Access points",at:"A request through an access point needs",f:"Access Point Delegation (needs Allow from access point policy AND bucket policy; bucket policy can delegate with s3:DataAccessPointAccount)",m:"The SIDE DOOR guard AND the warehouse boss must both nod (AP policy + bucket policy); the boss can say “whatever my side doors decide” (s3:DataAccessPointAccount)."},
+ {ch:"Access points",at:"access points per account per Region",f:"Access Point Quota (10,000 per account per Region; adjustable)",m:"A city allows TEN THOUSAND side doors (10,000) per account, and the city hall can approve more (adjustable)."},
+ {ch:"Multi-Region APs",at:"is one global endpoint in front of",f:"Multi-Region Access Point (one global endpoint; routes to the closest bucket; up to 17 Regions; active-active or active-passive failover)",m:"MISTER A.P. (MRAP) has ONE global phone number and sends each caller to the NEAREST of up to SEVENTEEN branch offices (17 Regions), and can switch to the BACKUP office (failover)."},
+ {ch:"Multi-Region APs",at:"Up to 100 MRAPs per account",f:"MRAP Rules (100 per account; buckets fixed at creation; needs replication to sync data; SigV4A; interface endpoints, not gateway)",m:"Up to ONE HUNDRED Mister A.P.s per account (100); his branch list is CARVED in stone (fixed buckets); he never PHOTOCOPIES files (needs replication), signs with a FOUR-A pen (SigV4A), and won't use the GATE tunnel (no gateway endpoints)."},
+ {ch:"VPC endpoint rules",at:"deny every request unless",f:"aws:SourceVpce (bucket policy condition: only requests through one VPC endpoint; aws:SourceVpc = any endpoint in one VPC)",m:"The bucket lets in only visitors with the VEEP's pass from tunnel vpce-123 (aws:SourceVpce); a SOURCE-VPC pass (aws:SourceVpc) accepts any tunnel from that one VPC."},
+ {ch:"VPC endpoint rules",at:"sits on the endpoint and says",f:"VPC Endpoint Policy (on the endpoint; which buckets/actions reachable; stops exfiltration; default allows all)",m:"The TUNNEL GUARD (endpoint policy) lets walkers reach only APPROVED buckets, so nobody smuggles data to a THIEF's bucket; a new guard lets everyone through (default full access)."},
+ {ch:"VPC endpoint rules",at:"conditions don't match them",f:"SourceIp Trap (VPC endpoint traffic uses private IPs; aws:SourceIp doesn't match; use aws:SourceVpce, aws:SourceVpc or aws:VpcSourceIp)",m:"Inside the tunnel everyone wears a PRIVATE mask, so the SOURCE-IP camera (aws:SourceIp) sees nobody; check the VEEP's pass instead (aws:SourceVpce)."},
+ {ch:"CORS & Object Lambda",at:"Set CORS on the bucket that is",f:"S3 CORS (configuration on the bucket being called; AllowedOrigins/Methods/Headers; grants no permission)",m:"The CORSAIR (CORS) stands at the port of the bucket BEING CALLED, checking the ship's flag (Origin); he opens no warehouse doors himself (grants no permission)."},
+ {ch:"CORS & Object Lambda",at:"S3 Object Lambda is available",f:"🆕 S3 Object Lambda (transform GETs with Lambda via an Object Lambda Access Point; existing customers only since 7 Nov 2025)",m:"The OBJECT LAMB (Object Lambda) used to repaint cargo on its way out (transform GETs), but since NOVEMBER SEVENTH TWENTY-TWENTY-FIVE it only works for its OLD customers."},
+ {ch:"Audit & logs",at:"lists buckets reachable by the public",f:"IAM Access Analyzer for S3 (finds public or cross-account buckets and why; one-click block; archive intended findings)",m:"ACCESS ANNA-LIZARD (Access Analyzer) spots buckets open to STRANGERS (public or other accounts), points at the culprit (policy, ACL, access point), and can slam all FOUR axes down in one click."},
+ {ch:"Audit & logs",at:"log object-level calls such as",f:"CloudTrail Data Events vs Management Events (data = object-level GetObject/PutObject, off by default, extra cost; management = bucket-level, on by default)",m:"CLOUD TRAIL hikers log every BOX touched (data events) only if you PAY extra (off by default), but always log BUCKET paperwork (management events, on by default)."},
+ {ch:"Audit & logs",at:"writes a detailed record of each request",f:"Server Access Logs (target bucket same Region and account; free except storage; best effort, can be delayed)",m:"The SERVER LOG CABIN (server access logs) sits on the SAME street (same Region and account), charges only for SHELF space (storage), and scribbles notes WHEN IT HAS TIME (best effort)."},
+ {ch:"Audit & logs",at:"a managed service that uses machine learning",f:"Amazon Macie (ML service that finds sensitive data such as PII in S3)",m:"MACY the detective (Macie) sniffs through S3 boxes for PRIVATE papers (PII)."}
+],
+quiz:[
+ {q:"Since January 2023, what happens to a new object uploaded to S3 with no encryption settings anywhere?",o:["It is encrypted with SSE-S3 automatically","It is stored unencrypted","It is encrypted with SSE-KMS using aws/s3","The upload is rejected"],a:0,e:"S3 applies SSE-S3 to every new upload by default, at no extra cost.",
+  r:{q:"An auditor asks whether objects uploaded last month without any encryption header are encrypted at rest. What's the answer?",o:["Yes, with SSE-S3, the default since January 2023","No, default encryption must be turned on first","Only if the bucket has a Bucket Key","Only objects larger than 5 GB"],a:0,e:"SSE-S3 has been the default for all new objects since 5 January 2023."}},
+ {q:"With SSE-S3, who creates and manages the encryption keys?",o:["Amazon S3, fully","You, through a KMS key policy","You, by sending a key with each request","Your app, before upload"],a:0,e:"SSE-S3 keys are invisible to you; S3 handles everything with AES-256.",
+  r:{q:"Which encryption option gives you no key policy and no per-key audit trail, because S3 manages every key?",o:["SSE-S3","SSE-KMS","DSSE-KMS","SSE-C"],a:0,e:"That's SSE-S3; choose SSE-KMS for key control and audit."}},
+ {q:"A company must log every use of the key that protects its S3 objects and control who may use it. Which option fits?",o:["SSE-KMS with a customer managed key","SSE-S3","SSE-C","S3 Bucket Keys alone"],a:0,e:"SSE-KMS logs key use in CloudTrail and lets you write the key policy.",
+  r:{q:"Why would you choose SSE-KMS over SSE-S3?",o:["To control the key with a key policy and audit its use in CloudTrail","Because it's free while SSE-S3 costs money","Because it doesn't need HTTPS","Because it has no request quota"],a:0,e:"Control and audit are the reasons; SSE-KMS adds KMS costs and quotas."}},
+ {q:"A user's bucket policy allows s3:GetObject, but downloading an SSE-KMS object fails with 403. What is most likely missing?",o:["kms:Decrypt permission on the KMS key","s3:PutObject permission","An ACL on the object","A Bucket Key"],a:0,e:"SSE-KMS downloads also need kms:Decrypt on the key.",
+  r:{q:"Which KMS permission does S3 need on your behalf when you download an SSE-KMS object?",o:["kms:Decrypt","kms:GenerateDataKey","kms:CreateKey","kms:ScheduleKeyDeletion"],a:0,e:"Downloads call Decrypt; uploads call GenerateDataKey."}},
+ {q:"A bucket is in eu-west-1. Where must its SSE-KMS key be?",o:["In eu-west-1, the same Region as the bucket","In us-east-1, where KMS is global","In any Region of the account","In the caller's Region"],a:0,e:"KMS keys are Regional and must match the bucket's Region.",
+  r:{q:"You try to set a bucket in ap-southeast-2 to use a KMS key from us-west-2. What's true?",o:["It won't work: the key must be in the bucket's Region","It works with extra latency","It works only with a Bucket Key","It works only with DSSE-KMS"],a:0,e:"SSE-KMS keys must be in the same Region as the bucket."}},
+ {q:"Objects encrypted with the AWS managed key aws/s3 must be shared with another account. What's the problem?",o:["You can't edit the aws/s3 key policy, so use a customer managed key","Nothing: aws/s3 keys are shared automatically","The other account must use SSE-C","Cross-account access never works with encryption"],a:0,e:"Only a customer managed key's policy can grant another account kms:Decrypt.",
+  r:{q:"Which kind of KMS key lets you grant another AWS account permission to decrypt your S3 objects?",o:["A customer managed key","The AWS managed aws/s3 key","An SSE-S3 root key","Any key, with an ACL"],a:0,e:"You write the key policy of a customer managed key; aws/s3's policy is fixed."}},
+ {q:"A busy SSE-KMS bucket gets KMS ThrottlingException errors. Which S3 feature most reduces KMS calls?",o:["S3 Bucket Keys","S3 Object Lock","S3 access points","SSE-C"],a:0,e:"Bucket Keys cut KMS requests by up to 99%.",
+  r:{q:"What does an S3 Bucket Key do?",o:["Uses a short-lived bucket-level key to make data keys, cutting KMS requests","Encrypts the bucket name","Replaces the bucket policy","Stores your SSE-C key for you"],a:0,e:"Fewer calls to KMS means less throttling and lower cost."}},
+ {q:"By how much can S3 Bucket Keys reduce KMS request costs?",o:["Up to 99%","Up to 10%","Up to 50%","They don't change costs"],a:0,e:"AWS documents savings of up to 99 percent.",
+  r:{q:"A team enables S3 Bucket Keys on an SSE-KMS bucket. What happens to KMS request volume for new objects?",o:["It drops sharply, by up to 99%","It doubles","It stays the same","It moves to SSE-S3"],a:0,e:"The bucket-level key creates data keys without calling KMS each time."}},
+ {q:"What is the scope of the KMS cryptographic request quota that SSE-KMS uploads count against?",o:["Per account per Region, shared by all callers","Per bucket","Per object","Global for all AWS customers"],a:0,e:"All callers in the account and Region share it, including S3 on your behalf.",
+  r:{q:"Two apps and an S3 bucket in the same account and Region all use KMS keys. Whose quota do their KMS calls use?",o:["One shared quota for that account in that Region","Each app has its own quota","S3 calls don't count","Each KMS key has its own quota"],a:0,e:"The symmetric cryptographic quota is shared per account per Region."}},
+ {q:"What does DSSE-KMS add compared with SSE-KMS?",o:["A second, independent layer of AES-256 encryption","A customer-provided key","Free KMS requests","Client-side encryption"],a:0,e:"DSSE-KMS = dual-layer server-side encryption with KMS keys.",
+  r:{q:"A compliance standard requires two layers of encryption at rest for S3 data. Which option fits with the least effort?",o:["DSSE-KMS","SSE-S3","SSE-KMS with a Bucket Key","CORS"],a:0,e:"DSSE-KMS applies two layers in one setting (and doesn't support Bucket Keys)."}},
+ {q:"Why does S3 reject SSE-C requests sent over HTTP?",o:["The encryption key travels in the request, so HTTPS is required","SSE-C only works in us-east-1","HTTP requests can't carry headers","SSE-C requires a VPC endpoint"],a:0,e:"S3 refuses to receive your key over an unencrypted connection.",
+  r:{q:"Which encryption option requires HTTPS for every request because you send the key with it?",o:["SSE-C","SSE-S3","SSE-KMS","DSSE-KMS"],a:0,e:"SSE-C keys arrive in request headers."}},
+ {q:"With SSE-C, what must you send when you download the object?",o:["The same encryption key you used to upload it","Nothing; S3 stored the key","The KMS key ARN","An MFA code"],a:0,e:"S3 keeps only a salted HMAC, not the key.",
+  r:{q:"A team using SSE-C loses its key. What happens to the objects?",o:["They can't be decrypted by anyone","AWS Support can restore the key","S3 decrypts them with its root key","They switch to SSE-S3"],a:0,e:"S3 discarded the key after encrypting; only you had it."}},
+ {q:"🆕 Since April 2026, what is the default SSE-C setting on a new general purpose bucket?",o:["SSE-C is blocked until you allow it with PutBucketEncryption","SSE-C is the default encryption","SSE-C is allowed only over HTTP","SSE-C was removed from S3 completely"],a:0,e:"New buckets block SSE-C (BlockedEncryptionTypes); you can allow it.",
+  r:{q:"An app's SSE-C uploads to a bucket created this year fail with 403 AccessDenied. What should you check first?",o:["Whether the bucket blocks SSE-C (the 2026 default)","Whether the KMS key is in the same Region","Whether CORS is configured","Whether MFA Delete is on"],a:0,e:"Since April 2026, new buckets block SSE-C until enabled."}},
+ {q:"Which option guarantees AWS never sees your plaintext data?",o:["Client-side encryption","SSE-S3","SSE-KMS","DSSE-KMS"],a:0,e:"The app encrypts before upload, so only ciphertext reaches S3.",
+  r:{q:"A rule says data must be encrypted before it leaves the company's own servers. What do you use?",o:["Client-side encryption","SSE-C","SSE-KMS with a customer managed key","S3 Bucket Keys"],a:0,e:"Server-side options all encrypt after the data reaches S3."}},
+ {q:"Which bucket policy condition forces all requests to use HTTPS?",o:["Deny when aws:SecureTransport is false","Allow when aws:SourceIp is 0.0.0.0/0","Deny when s3:x-amz-acl is private","Allow when aws:MultiFactorAuthPresent is true"],a:0,e:"aws:SecureTransport is false for plain HTTP requests.",
+  r:{q:"An auditor wants proof that the bucket refuses unencrypted connections. What do you add?",o:["A Deny statement with aws:SecureTransport = false","A CORS rule","An S3 Bucket Key","An access point"],a:0,e:"An explicit Deny on non-HTTPS requests beats every Allow."}},
+ {q:"How can a bucket policy reject uploads that don't request SSE-KMS?",o:["Deny s3:PutObject when s3:x-amz-server-side-encryption isn't aws:kms","Allow s3:PutObject only from the console","Deny s3:GetObject without HTTPS","Turn on IgnorePublicAcls"],a:0,e:"The condition checks the encryption header on each upload.",
+  r:{q:"Which condition key checks the encryption type requested in an upload?",o:["s3:x-amz-server-side-encryption","aws:SecureTransport","aws:SourceVpce","s3:DataAccessPointAccount"],a:0,e:"Use it in a Deny to require aws:kms (or another type)."}},
+ {q:"What is the default Object Ownership setting for new buckets since April 2023?",o:["Bucket owner enforced (ACLs disabled)","Object writer (ACLs enabled)","Bucket owner preferred","Public read"],a:0,e:"The bucket owner owns every object, and access uses policies only.",
+  r:{q:"You create a new bucket today and try to set an object ACL granting another account READ. What happens?",o:["It fails, because ACLs are disabled by default","It works as before","It works only with SSE-KMS","It makes the bucket public"],a:0,e:"Bucket owner enforced disables ACLs; use a bucket policy instead."}},
+ {q:"Another account uploads objects into your bucket, which has ACLs enabled with Object writer. Why can't you read them?",o:["The uploading account owns them; switch to Bucket owner enforced","Your KMS key is in another Region","Block Public Access hides them","Presigned URLs expired"],a:0,e:"With Object writer, the uploader owns the object.",
+  r:{q:"Which setting makes the bucket owner own every object, whoever uploads it?",o:["Object Ownership: Bucket owner enforced","Object Ownership: Object writer","IgnorePublicAcls","MFA Delete"],a:0,e:"It also disables ACLs."}},
+ {q:"In the same account, a bucket policy allows a user to read, but the user's identity policy says nothing. Can they read (no Deny, no KMS)?",o:["Yes, one Allow is enough in the same account","No, both must allow","Only through an access point","Only with a presigned URL"],a:0,e:"Same account: identity OR resource Allow.",
+  r:{q:"A user in Account B is named in Account A's bucket policy, but B's identity policy grants nothing. Can the user read?",o:["No, cross-account needs an Allow on both sides","Yes, the bucket policy is enough","Yes, if Block Public Access is off","Only for SSE-S3 objects"],a:0,e:"Cross-account: identity AND bucket policy Allow."}},
+ {q:"Which Block Public Access setting makes S3 ignore public ACLs that already exist?",o:["IgnorePublicAcls","BlockPublicAcls","BlockPublicPolicy","RestrictPublicBuckets"],a:0,e:"BlockPublicAcls only rejects new public ACLs.",
+  r:{q:"Which Block Public Access setting rejects a new bucket policy that grants public access?",o:["BlockPublicPolicy","IgnorePublicAcls","RestrictPublicBuckets","BlockPublicAcls"],a:0,e:"BlockPublicPolicy rejects public policies when they're set."}},
+ {q:"Account-level Block Public Access is on; a bucket's own BPA settings are off. Can the bucket be made public?",o:["No, the most restrictive setting wins","Yes, the bucket setting wins","Yes, in Regions other than the account's home Region","Only for objects with public ACLs"],a:0,e:"S3 applies the strictest combination of levels.",
+  r:{q:"At which levels can Block Public Access be set?",o:["Organization, account, bucket and access point","Object only","Bucket and object","Region and Availability Zone"],a:0,e:"There's no per-object BPA."}},
+ {q:"What are the Block Public Access settings on a newly created bucket since April 2023?",o:["All four are on","All four are off","Only BlockPublicAcls is on","They copy the previous bucket"],a:0,e:"New buckets block all public access by default.",
+  r:{q:"You create a bucket for a public static website and add a public-read bucket policy, but it's rejected. Why?",o:["Block Public Access is on by default for new buckets","Static websites need SSE-C","CORS isn't configured","Object Lock is required"],a:0,e:"Turn off BPA for that bucket (and account) before adding a public policy."}},
+ {q:"What is the longest expiry for a presigned URL created with the AWS CLI using an IAM user's access keys?",o:["7 days","12 hours","1 hour","36 hours"],a:0,e:"SigV4 presigned URLs with IAM user credentials last up to 7 days (604,800 seconds).",
+  r:{q:"What is the longest expiry for a presigned URL created in the S3 console?",o:["12 hours","7 days","15 minutes","30 days"],a:0,e:"The console allows 1 minute to 12 hours."}},
+ {q:"An app on EC2 signs presigned URLs with its instance role and asks for 7-day expiry. What actually happens?",o:["The URLs stop working when the role session expires","They last 7 days","They never expire","They are rejected at creation"],a:0,e:"A URL signed with temporary credentials dies with the session.",
+  r:{q:"Why might presigned URLs created by a Lambda function stop working after a few hours?",o:["They were signed with temporary credentials that expired","S3 caps all URLs at 1 hour","CORS blocked them","Bucket Keys rotated"],a:0,e:"Temporary credentials limit the URL's real lifetime."}},
+ {q:"Whose permissions does a presigned URL use?",o:["The identity that signed it","The person who clicks it","The bucket owner's root user","Anonymous public access"],a:0,e:"If the signer can't do the action, the URL fails.",
+  r:{q:"A developer with no S3 permissions creates a presigned GET URL. What happens when someone uses it?",o:["Access denied: the signer lacks permission","It works, because the URL is signed","It works only over HTTP","It works for 12 hours"],a:0,e:"The URL acts with the signer's permissions."}},
+ {q:"What must be on before you can use S3 Object Lock on a bucket?",o:["Versioning","SSE-C","Transfer Acceleration","Requester Pays"],a:0,e:"Object Lock protects object versions, so versioning is required.",
+  r:{q:"After enabling Object Lock on a bucket, can you suspend versioning?",o:["No, and you can't turn Object Lock off either","Yes, any time","Yes, with the root user","Only after 24 hours"],a:0,e:"Object Lock and versioning stay on for good."}},
+ {q:"In Object Lock compliance mode, who can delete a locked object version before its retention ends?",o:["Nobody, not even the root user","The root user","Users with s3:BypassGovernanceRetention","Any admin with MFA"],a:0,e:"Compliance mode can't be overridden; retention can only be extended.",
+  r:{q:"Records must be kept 7 years and nobody, including administrators and root, may delete them early. Which setting fits?",o:["Object Lock compliance mode","Object Lock governance mode","MFA Delete","A legal hold only"],a:0,e:"Governance allows bypass; compliance doesn't."}},
+ {q:"Which permission lets a user delete an object version protected in governance mode?",o:["s3:BypassGovernanceRetention","s3:PutObjectLegalHold","kms:Decrypt","s3:PutBucketPolicy"],a:0,e:"They must also send the bypass header (the console sends it).",
+  r:{q:"You want most users blocked from deleting locked objects, but a small admin team able to override. What do you use?",o:["Governance mode, granting s3:BypassGovernanceRetention to admins","Compliance mode","Glacier Vault Lock","Block Public Access"],a:0,e:"Governance mode allows chosen users to bypass."}},
+ {q:"How long does an Object Lock legal hold last?",o:["Until someone removes it; it has no expiry","30 days","Until the retention date","24 hours"],a:0,e:"Legal holds are independent of retention periods.",
+  r:{q:"Objects must stay undeletable until a lawsuit ends, date unknown. What fits?",o:["Object Lock legal hold","Compliance mode with a 1-day retention","MFA Delete","A lifecycle rule"],a:0,e:"Legal holds have no end date."}},
+ {q:"Who can enable MFA Delete on a bucket, and how?",o:["The root user, using the CLI or API","Any IAM admin, in the console","Any user with s3:PutBucketPolicy","AWS Support only"],a:0,e:"Root only; the console can't enable it.",
+  r:{q:"An IAM administrator can't find the MFA Delete option in the S3 console. Why?",o:["Only the root user can enable it, via CLI or API","MFA Delete was removed","It needs SSE-KMS first","It's under Block Public Access"],a:0,e:"MFA Delete is a root-only, CLI/API-only setting."}},
+ {q:"What happens after you complete a Glacier Vault Lock?",o:["The policy can never be changed or removed","You can edit it within 30 days","Only root can change it","It expires after 1 year"],a:0,e:"You test during the 24-hour in-progress window, then it's permanent.",
+  r:{q:"How long can a Glacier Vault Lock stay in progress for testing before you must complete it?",o:["24 hours","7 days","1 hour","12 hours"],a:0,e:"Initiate, test for up to 24 hours, then complete or abort."}},
+ {q:"What is the main benefit of S3 access points?",o:["Each application gets its own endpoint and policy on a shared bucket","They encrypt objects twice","They replicate data across Regions","They make buckets public"],a:0,e:"They replace one giant bucket policy with one policy per app.",
+  r:{q:"Fifty teams share one bucket, and the bucket policy is near its size limit. What helps most?",o:["S3 access points, one per team","More Bucket Keys","SSE-C","A legal hold"],a:0,e:"Each access point has its own policy."}},
+ {q:"How do you make an S3 access point accept requests only from one VPC?",o:["Create it with a VPC network origin","Attach a security group to it","Turn on IgnorePublicAcls","Enable MFA Delete"],a:0,e:"The network origin is set at creation and can't be changed.",
+  r:{q:"What are the two network origin choices for an S3 access point?",o:["Internet or VPC","Public or private subnet","Region or AZ","HTTP or HTTPS"],a:0,e:"A VPC origin limits it to one VPC."}},
+ {q:"What does a Multi-Region Access Point give you?",o:["One global endpoint that routes to the closest bucket across Regions","Automatic copies of data to every Region","A second encryption layer","Free cross-Region transfer"],a:0,e:"It routes; replication keeps the buckets in sync.",
+  r:{q:"A Multi-Region Access Point fronts buckets in three Regions. What keeps their data the same?",o:["Replication that you configure","The MRAP copies data automatically","Bucket Keys","Object Lock"],a:0,e:"An MRAP doesn't copy data."}},
+ {q:"How many Regions can one Multi-Region Access Point span?",o:["Up to 17","Up to 2","Up to 5","Every Region automatically"],a:0,e:"And up to 100 MRAPs per account.",
+  r:{q:"You need to add a bucket in a new Region to an existing Multi-Region Access Point. What's true?",o:["You can't change its buckets; create a new MRAP","Add it in the console","Add it with a bucket policy","It's added automatically"],a:0,e:"MRAP bucket lists are fixed at creation."}},
+ {q:"Which bucket policy condition allows only requests that come through a specific VPC endpoint?",o:["aws:SourceVpce","aws:SourceIp","aws:SecureTransport","s3:TlsVersion"],a:0,e:"Deny requests whose aws:SourceVpce isn't your endpoint ID.",
+  r:{q:"A bucket policy allows only aws:SourceIp 10.0.0.0/16, yet EC2 instances in that VPC using a gateway endpoint are denied. Why?",o:["Endpoint traffic isn't matched by aws:SourceIp; use aws:SourceVpce","Gateway endpoints don't support S3","The instances need public IPs","CORS is missing"],a:0,e:"Private-IP traffic through endpoints needs aws:SourceVpce or aws:SourceVpc."}},
+ {q:"A website in bucket A uses fetch() to load JSON from bucket B and the browser blocks it. Where do you add a CORS rule?",o:["On bucket B, the one being called","On bucket A","On both buckets' KMS keys","In the browser"],a:0,e:"The server being called returns the CORS headers.",
+  r:{q:"Does an S3 CORS rule grant permission to read objects?",o:["No; the request still needs a policy Allow or a presigned URL","Yes, AllowedOrigins makes objects public","Yes, but only for GET","Only with Block Public Access off"],a:0,e:"CORS only tells browsers which origins may read responses."}},
+ {q:"Which log records object-level S3 API calls such as GetObject, and is off by default?",o:["CloudTrail data events","CloudTrail management events","VPC Flow Logs","AWS Config"],a:0,e:"Data events cost extra and must be turned on; server access logs are the free, best-effort alternative.",
+  r:{q:"Which S3 logging option is free (except storage) but delivered on a best-effort basis?",o:["Server access logging","CloudTrail data events","CloudTrail Lake","Macie"],a:0,e:"Server access logs go to a bucket in the same Region and account."}},
+ {q:"Which tool shows which buckets are shared publicly or with other accounts?",o:["IAM Access Analyzer for S3","Amazon Macie","S3 Bucket Keys","MFA Delete"],a:0,e:"Macie finds sensitive data; Access Analyzer finds exposure.",
+  r:{q:"Security needs a list of buckets reachable from outside the organization, with the reason. What do you use?",o:["IAM Access Analyzer for S3","CloudTrail management events","S3 Object Lock","CORS"],a:0,e:"It reports the policy, ACL or access point granting access."}},
+ {q:"🆕 What changed for S3 Object Lambda on 7 November 2025?",o:["It became available only to existing customers","It became free","It replaced access points","It started supporting PUT requests"],a:0,e:"New designs transform data in the app or with Lambda behind an API.",
+  r:{q:"A new AWS customer wants to redact data on S3 GETs. Why shouldn't they plan on S3 Object Lambda?",o:["It's closed to new customers since November 2025","It only works with SSE-C","It needs MFA Delete","It requires a Glacier vault"],a:0,e:"Object Lambda is limited to existing customers."}},
+ {q:"A mobile app must let users upload photos straight into a private bucket without giving them AWS credentials. What's best?",o:["Presigned PUT URLs created by the backend","Make the bucket public-write","Share an IAM user's access keys in the app","Turn off Block Public Access"],a:0,e:"Each URL allows one upload to one key until it expires.",
+  r:{q:"How can a browser upload directly to a private S3 bucket without passing through your servers or holding AWS keys?",o:["Use a presigned PUT URL from your backend","Use SSE-C","Use a legal hold","Use a Multi-Region Access Point"],a:0,e:"The backend signs; the browser uploads."}},
+ {q:"Data in a bucket must be reachable only from the company's VPC, and EC2 instances must not copy data to other buckets. What combination fits?",o:["Bucket policy with aws:SourceVpce + a restrictive VPC endpoint policy","Block Public Access alone","SSE-C + CORS","Object Lock + MFA Delete"],a:0,e:"The bucket accepts only your endpoint; the endpoint reaches only approved buckets.",
+  r:{q:"Which two policies together stop both outside access to a bucket and data exfiltration from a VPC to other buckets?",o:["A bucket policy using aws:SourceVpce and a VPC endpoint policy","An SCP and an ACL","A CORS rule and a key policy","A legal hold and a lifecycle rule"],a:0,e:"Resource side plus caller side."}},
+ {q:"A regulator requires all S3 objects of a bank to be undeletable by anyone for 7 years after upload, automatically. What do you configure?",o:["Object Lock with a default retention of 7 years in compliance mode","MFA Delete","Governance mode with no retention","A lifecycle rule to Glacier"],a:0,e:"Default retention locks every new version automatically.",
+  r:{q:"How do you make every new object version in a bucket locked for a fixed period without setting it per upload?",o:["Set a default retention on the Object Lock bucket","Add a CORS rule","Enable Bucket Keys","Use a presigned URL"],a:0,e:"Default retention applies a mode and period to each new version."}},
+ {q:"A company in many Regions needs S3 reads with the lowest latency through one name, plus fast failover if a Region fails. What fits?",o:["A Multi-Region Access Point with replication between the buckets","One bucket with Transfer Acceleration only","An access point per Region with no replication","Object Lambda"],a:0,e:"MRAP routes to the closest healthy bucket; replication keeps data in sync.",
+  r:{q:"Which S3 feature provides a single global endpoint with active-passive failover between buckets in different Regions?",o:["Multi-Region Access Points","S3 access points","Server access logging","Bucket Keys"],a:0,e:"Failover controls shift traffic between Regions."}}
+],
+checked:"Dec 2026",
+sources:[["Default encryption FAQ (SSE-S3, Jan 2023)","https://docs.aws.amazon.com/AmazonS3/latest/userguide/default-encryption-faq.html"],["Default SSE-C setting FAQ (Apr 2026)","https://docs.aws.amazon.com/AmazonS3/latest/userguide/default-s3-c-encryption-setting-faq.html"],["S3 Bucket Keys","https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-key.html"],["DSSE-KMS","https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingDSSEncryption.html"],["KMS request quotas","https://docs.aws.amazon.com/kms/latest/developerguide/requests-per-second.html"],["KMS quotas doubled (Jul 2024)","https://aws.amazon.com/about-aws/whats-new/2024/07/aws-kms-increases-default-service-quotas-cryptographic-operations"],["UpdateObjectEncryption (Jan 2026)","https://aws.amazon.com/about-aws/whats-new/2026/01/change-the-server-side-encryption-type-of-s3-objects"],["Object Ownership","https://docs.aws.amazon.com/AmazonS3/latest/userguide/about-object-ownership.html"],["Block Public Access","https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html"],["BPA organization-level (Nov 2025)","https://aws.amazon.com/about-aws/whats-new/2025/11/amazon-s3-block-public-access-organization-level-enforcement"],["Presigned URLs","https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html"],["Object Lock","https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html"],["Object Lock on existing buckets (Nov 2023)","https://aws.amazon.com/about-aws/whats-new/2023/11/amazon-s3-enabling-object-lock-buckets"],["MFA Delete","https://docs.aws.amazon.com/AmazonS3/latest/userguide/MultiFactorAuthenticationDelete.html"],["Glacier Vault Lock","https://docs.aws.amazon.com/amazonglacier/latest/dev/vault-lock.html"],["Access point limits","https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-points-restrictions-limitations.html"],["Multi-Region Access Point limits","https://docs.aws.amazon.com/AmazonS3/latest/userguide/MultiRegionAccessPointRestrictions.html"],["Object Lambda availability change","https://docs.aws.amazon.com/AmazonS3/latest/userguide/amazons3-ol-change.html"]]
+};
+window.BANK=[];</script>
+<script>
+/* Bible engine: renders window.D (topic data) and window.BANK (bank questions for this topic). */
+(function(){
+const D=window.D,BANK=window.BANK||[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const main=$("main"),rail=$("rail");
+document.title=D.short+" Bible";
+rail.innerHTML=`<a class="home" href="index.html">← All bibles</a><div class="brand">${esc(D.short)} <span>Bible</span></div>`;
+let html=`<header class="hero"><div class="eyebrow">SAA-C03 field guide · ${esc(D.title)}</div><h1>${D.h1}</h1><p>${D.intro}</p>${D.hooks?`<div class="tags">${D.hooks.map(h=>`<span class="tag">${h}</span>`).join("")}</div>`:""}</header>`;
+let n=0;
+const chs=D.chapters.concat(D.mem&&D.mem.length?[{type:"mem",nav:"Memory sheet",title:"Memory sheet: every fact + mnemonic",sub:"Every exam fact in this bible with its mnemonic, in the order taught. Cover the mnemonics to test yourself; tap one to peek."}]:[]).concat([{type:"quiz",title:"Boss quiz",sub:""}]);
+chs.forEach((c,i)=>{n++;const id="c"+n,num=String(n).padStart(2,"0");
+  rail.insertAdjacentHTML("beforeend",`<a href="#${id}"><b>${num}</b>${esc(c.nav||c.title)}</a>`);
+  html+=`<section class="ch t-${c.type}" id="${id}"><div class="num">CHAPTER ${num}</div><h2>${c.title}</h2>${c.sub?`<p class="sub">${c.sub}</p>`:""}<div class="cb" data-i="${i}"></div>${c.scope?`<div class="callout scope"><span class="sl">📍 Where it lives</span>${c.scope}</div>`:""}${c.mn?`<div class="mnem"><span class="ml">🎈 Memory picture</span>${c.mn}</div>`:""}${c.callout?`<div class="callout">${c.callout}</div>`:""}${c.after||""}</section>`;});
+main.innerHTML=html;
+const links=[...rail.querySelectorAll("a[href^='#']")];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle("cur",a.getAttribute("href")==="#"+e.target.id));}),{rootMargin:"-40% 0px -55% 0px"});
+document.querySelectorAll("section.ch").forEach(s=>io.observe(s));
+
+/* Line diagram from {w,h,zones,nodes,wires}. Wires: [fromId,toId,label?,kind?] drawn as arrows clipped to the boxes. Returns the open <svg> (caller closes it). */
+let SV=0;
+function drawSvg(S,label){const uid="ah"+(++SV)+Math.random().toString(36).slice(2,5),R={},ctr={},dot={};
+  S.nodes.forEach(nd=>{R[nd.id]=nd;ctr[nd.id]=[nd.x+nd.w/2,nd.y+nd.h/2];dot[nd.id]=[nd.x+nd.w-14,nd.y+nd.h/2];});
+  const edge=(nd,dx,dy)=>{const hw=nd.w/2+3,hh=nd.h/2+3,t=Math.min(dx?hw/Math.abs(dx):1e9,dy?hh/Math.abs(dy):1e9),c=ctr[nd.id];return [c[0]+dx*t,c[1]+dy*t];};
+  let svg=`<svg viewBox="0 0 ${S.w} ${S.h}" role="img" aria-label="${esc(label||"diagram")}"><defs><marker id="${uid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahd" d="M0,0 L10,5 L0,10 z"/></marker></defs>`;
+  (S.zones||[]).forEach(z=>svg+=`<rect class="zone" x="${z[0]}" y="${z[1]}" width="${z[2]}" height="${z[3]}" rx="12"/><text class="zl" x="${z[0]+10}" y="${z[1]+18}">${esc(z[4])}</text>`);
+  (S.wires||[]).forEach(w=>{if(typeof w==="string"){svg+=`<path class="wire" d="${w}"/>`;return;}
+    const a=R[w[0]],b=R[w[1]];if(!a||!b)return;const dx=ctr[b.id][0]-ctr[a.id][0],dy=ctr[b.id][1]-ctr[a.id][1],p=edge(a,dx,dy),q=edge(b,-dx,-dy);
+    svg+=`<path class="wire a ${w[3]||""}" d="M${p[0].toFixed(1)},${p[1].toFixed(1)} L${q[0].toFixed(1)},${q[1].toFixed(1)}" marker-end="url(#${uid})"/>`;
+    if(w[2]){const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,hz=Math.abs(dx)>=Math.abs(dy);svg+=`<text class="wl" x="${(hz?mx:mx+6).toFixed(0)}" y="${(hz?my-5:my+3).toFixed(0)}"${hz?' text-anchor="middle"':""}>${esc(w[2])}</text>`;}});
+  S.nodes.forEach(nd=>svg+=`<g class="node${nd.k?" k-"+nd.k:""}" data-id="${nd.id}"><rect x="${nd.x}" y="${nd.y}" width="${nd.w}" height="${nd.h}" rx="9"/><text x="${nd.x+10}" y="${nd.y+(nd.s?20:nd.h/2+4)}">${esc(nd.t)}</text>${nd.s?`<text class="s" x="${nd.x+10}" y="${nd.y+37}">${esc(nd.s)}</text>`:""}</g>`);
+  return {svg,ctr,dot};}
+
+const T={
+story(c,el){el.innerHTML=`<div class="story">${c.panels.map(p=>`<div class="panel"><div class="em">${p[0]}</div><b>${p[1]}</b>${p[2]}</div>`).join("")}</div>${c.svg?`<div class="jsvg lsvg">${drawSvg(c.svg,c.title).svg}</svg></div>`:""}${c.body||""}`;},
+html(c,el){el.innerHTML=c.body;},
+lesson(c,el){const sv=c.svgRaw||(c.svg?drawSvg(c.svg,c.title).svg+"</svg>":"");const li=s=>`<li><span class="lt">${s[0]}</span>${s[1]}</li>`;
+  el.innerHTML=`<ol class="lsteps">${li(c.steps[0])}</ol>${sv?`<div class="jsvg lsvg">${sv}</div>`:""}<ol class="lsteps">${c.steps.slice(1).map(li).join("")}</ol>${c.body||""}`;},
+stepper(c,el){const G=drawSvg(c.svg,c.title),ctr=G.ctr,dot=G.dot;
+  const svg=G.svg+`<g class="pkt"><circle r="8" cx="0" cy="0"/></g></svg>`;
+  el.innerHTML=`<div class="jgrid"><div><div class="jsvg">${svg}</div><div class="row" style="margin-top:10px"><button class="btn sp" type="button">← Back</button><button class="btn pri sn" type="button">Next step →</button><button class="btn sr" type="button">Restart</button></div></div><div><div class="kv"></div><div class="jtext"><div class="stepn"></div><h4></h4><div class="jd"></div></div></div></div>`;
+  let k=0;const pk=el.querySelector(".pkt");
+  function go(i){k=Math.max(0,Math.min(c.steps.length-1,i));const s=c.steps[k];
+    if(s.at&&ctr[s.at]){pk.style.opacity=1;pk.style.transform=`translate(${dot[s.at][0]}px,${dot[s.at][1]}px)`;}else pk.style.opacity=0;
+    pk.classList.toggle("bad",!!s.bad);
+    el.querySelectorAll(".node").forEach(g=>g.classList.toggle("on",(s.on||[s.at]).includes(g.dataset.id)));
+    el.querySelector(".kv").innerHTML=s.kv?`<div class="hdr">${s.kv.map(r=>`<div class="r"><div class="k">${esc(r[0])}</div><div class="v${r[2]?" chg":""}">${r[1]}</div></div>`).join("")}</div>`:"";
+    el.querySelector(".stepn").textContent=`STEP ${k+1} OF ${c.steps.length}`;el.querySelector("h4").innerHTML=s.t;el.querySelector(".jd").innerHTML=s.d;
+    el.querySelector(".sp").disabled=k===0;el.querySelector(".sn").disabled=k===c.steps.length-1;}
+  el.querySelector(".sp").onclick=()=>go(k-1);el.querySelector(".sn").onclick=()=>go(k+1);el.querySelector(".sr").onclick=()=>go(0);go(0);},
+numbers(c,el){el.innerHTML=`<div class="nums">${c.cards.map(n=>`<button type="button" class="flip" aria-label="${esc(n[2])}: tap to flip"><div class="in"><div class="fa"><span class="lab">${n[2]}</span><span class="hint">tap to flip</span><span class="big">${n[0]}</span><span class="hint">${n[1]}</span></div><div class="ba">${n[3]}${n[4]?`<i>${n[4]}</i>`:""}</div></div></button>`).join("")}</div>`;
+  el.querySelectorAll(".flip").forEach(f=>f.onclick=()=>f.classList.toggle("f"));},
+tree(c,el){let path=[];function node(){let nd=c.root;path.forEach(i=>nd=nd.opts[i][1]);return nd;}
+  function draw(){const nd=node();let crumbs="";let cur=c.root;path.forEach(i=>{crumbs+=`<span class="crumb">${cur.q} → <b>${cur.opts[i][0]}</b></span>`;cur=cur.opts[i][1];});
+    el.innerHTML=`<div class="tree">${crumbs?`<div class="crumbs">${crumbs}</div>`:""}${nd.a?`<div class="leaf"><div class="src">Answer</div><div class="big2">${nd.a}</div><p>${nd.why||""}</p></div>`:`<div class="tq">${nd.q}</div><div class="row">${nd.opts.map((o,i)=>`<button class="btn" type="button" data-i="${i}">${o[0]}</button>`).join("")}</div>`}<div class="row" style="margin-top:12px">${path.length?`<button class="btn" type="button" data-b="1">← Back</button><button class="btn" type="button" data-r="1">Start over</button>`:""}</div></div>`;
+    el.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{path.push(+b.dataset.i);draw();});
+    const bb=el.querySelector("[data-b]");if(bb)bb.onclick=()=>{path.pop();draw();};const rr=el.querySelector("[data-r]");if(rr)rr.onclick=()=>{path=[];draw();};}
+  draw();},
+compare(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn ox" type="button" aria-pressed="false">Show ★ rows only</button></div><div class="tw"><table class="cmp"><thead><tr><th>Feature</th>${c.cols.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${c.rows.map(r=>`<tr class="${r[1]?"ex":""}"><td>${r[0]}</td>${r.slice(2).map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const b=el.querySelector(".ox");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);el.querySelector(".cmp").classList.toggle("only",on);};},
+deep(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn oa" type="button">Open all</button><button class="btn ca" type="button">Close all</button></div><div class="deep">${c.groups.map(g=>`<details><summary>${g.h}<span class="cnt">${g.items.length} facts</span></summary><ul>${g.items.map(x=>`<li>${x}</li>`).join("")}</ul></details>`).join("")}</div>`;
+  el.querySelector(".oa").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=true);el.querySelector(".ca").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=false);},
+traps(c,el){el.innerHTML=`<div class="traps">${c.cards.map(t=>`<button type="button" class="trap"><span class="t1">${t[0]} · true or false?</span><div class="q">${t[1]}</div><span class="tap">tap to reveal</span><div class="a">${t[2]}</div></button>`).join("")}</div>`;
+  el.querySelectorAll(".trap").forEach(b=>b.onclick=()=>b.classList.toggle("open"));},
+triggers(c,el){el.innerHTML=`<div class="trg">${c.items.map(g=>`<details><summary>${g[0]}</summary><p>→ ${g[1]}</p></details>`).join("")}</div>`;},
+mem(c,el){const g={};D.mem.forEach(x=>(g[x.ch]=g[x.ch]||[]).push(x));
+  el.innerHTML=`<div class="row" style="margin-bottom:6px"><button class="btn mcov" type="button" aria-pressed="false">Cover the mnemonics (self-test)</button></div>`+Object.keys(g).map(k=>`<h3>${k}</h3>${g[k].map(memHTML).join("")}`).join("");
+  const sec=el.closest("section"),b=el.querySelector(".mcov");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);sec.classList.toggle("cov",on);};
+  el.querySelectorAll(".memf").forEach(m=>m.onclick=()=>{if(sec.classList.contains("cov"))m.classList.toggle("rev");});},
+quiz(c,el){quiz(el);}
+};
+/*MEM-ENGINE*/
+const memHTML=x=>`<div class="memf"><p><span class="mk">Knowledge fact to remember:</span> ${x.f}</p><p><span class="mk mm">Mnemonic:</span> ${x.m}</p></div>`;
+function placeMem(){if(!D.mem)return;const secs=[...document.querySelectorAll("section.ch")];
+  const norm=s=>String(s).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().toLowerCase();
+  const findSec=ch=>secs.find(s=>{const cb=s.querySelector(".cb");const c=cb&&chs[+cb.dataset.i];return c&&c.type!=="mem"&&(norm(c.nav||"")===norm(ch)||norm(c.title)===norm(ch));});
+  D.mem.forEach(x=>{const sec=findSec(x.ch);if(!sec)return;const cb=sec.querySelector(".cb");let el=null;
+    if(x.at){const t=norm(x.at);el=[...cb.querySelectorAll("li,.flip,.panel,.trap,tbody tr,.trg details")].find(e=>norm(e.textContent).includes(t));}
+    const h=memHTML(x);
+    if(el&&el.tagName==="LI"){el.insertAdjacentHTML("beforeend",h);return;}
+    const anchor=el?(el.closest(".nums,.story,.traps,.trg,.tw")||el):cb;
+    let box=anchor.nextElementSibling;
+    if(!box||!box.classList.contains("memgrp")){anchor.insertAdjacentHTML("afterend",'<div class="memgrp"></div>');box=anchor.nextElementSibling;}
+    box.insertAdjacentHTML("beforeend",h);});}
+document.querySelectorAll(".cb").forEach(el=>{const c=chs[+el.dataset.i];T[c.type](c,el);});
+placeMem();
+
+/* ---- quiz (question-bank pattern) + reworded retries ----
+   st[id] = {p, ok} for the first try; st[id].r = {p, ok} for the reworded retry (question field r).
+   Accuracy counts first tries; "Missed" counts misses not yet fixed by a correct reworded retry. */
+function quiz(el){
+  const sec=el.closest("section");sec.classList.add("qz");
+  const QB=[];(D.quiz||[]).forEach(q=>QB.push(Object.assign({c:"X"},q)));BANK.forEach(q=>QB.push({c:"B",q:q.q,o:q.o,a:q.a,e:q.e,n:q.n,r:q.r}));
+  QB.forEach((q,i)=>q.id=i);
+  const QC={X:"Bible questions",B:"From your question bank"};
+  const hasBank=BANK.length>0;
+  sec.querySelector(".sub")?.remove();
+  el.innerHTML=`<p class="sub">${hasBank?`${QB.length} questions: ${(D.quiz||[]).length} new ones from this bible, plus all ${BANK.length} from your question bank's "${esc(D.title)}" topic (each shows its bank Q#).`:`${QB.length} questions written for this bible, facts first, then scenarios.`} Miss one and you can retry it in new wording. Progress saves in this browser.</p>
+  <div class="qstats"><div class="qs"><b class="qTotal">0</b><span>Questions</span></div><div class="qs"><b class="qDone">0</b><span>Answered</span></div><div class="qs"><b class="qPct">–</b><span>First-try accuracy</span></div><div class="qs"><b class="qMiss">0</b><span>Missed, not fixed</span></div></div>
+  <div class="bar"><i class="qBar"></i></div>
+  <div class="qctl"><select class="qCat" aria-label="Source"${hasBank?"":" hidden"}><option value="all">All questions (${QB.length})</option><option value="X">Bible questions (${(D.quiz||[]).length})</option><option value="B">From your bank (${BANK.length})</option></select>
+  <select class="qMode" aria-label="Mode"><option value="all">All questions</option><option value="new">Unanswered only</option><option value="miss">Missed only (reworded)</option></select>
+  <button class="btn qShuf" type="button">Shuffle: off</button><button class="btn qReset" type="button">Reset ${D.code} progress</button>
+  <form class="qjump"><input type="number" min="1" inputmode="numeric" placeholder="Go to Q#" aria-label="Go to question number"><button class="btn" type="submit">Go</button></form></div>
+  <div class="qcard"></div><p class="src">Keys (while the quiz is on screen): 1–4 or A–D to answer · ← → to move · Enter for next</p>
+  ${D.sources?`<p class="src" style="margin-top:22px">Sources: ${D.sources.map(s=>`<a href="${s[1]}">${esc(s[0])}</a>`).join(" · ")}. Checked ${D.checked||"Nov 2026"}.</p>`:""}`;
+  const q$=s=>el.querySelector(s);
+  const KEY="bible-"+D.code+"-v1";let st={};try{st=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+  const perm={},alt={};const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const fixed=id=>!!(st[id]&&st[id].r&&st[id].r.ok);
+  const missed=id=>!!(st[id]&&!st[id].ok);
+  /* The card a question shows right now: the original, or its reworded twin. */
+  function view(q){const useAlt=q.r&&missed(q.id)&&(alt[q.id]||q$(".qMode").value==="miss");
+    if(!useAlt)return {alt:false,q,s:st[q.id],pk:q.id};
+    return {alt:true,q:{id:q.id,c:q.c,n:q.n,q:q.r.q,o:q.r.o,a:q.r.a,e:q.r.e||q.e},s:st[q.id].r,pk:"r"+q.id};}
+  const ord=V=>perm[V.pk]||(perm[V.pk]=sh(V.q.o.map((_,i)=>i)));
+  let deck=[],pos=0,shuf=false;
+  function build(){const c=q$(".qCat").value,m=q$(".qMode").value;deck=QB.filter(q=>(c==="all"||q.c===c)&&(m==="all"||(m==="new"&&!st[q.id])||(m==="miss"&&missed(q.id)&&!fixed(q.id))));if(shuf)deck=sh(deck);pos=0;}
+  function stats(){const ans=QB.filter(q=>st[q.id]),ok=ans.filter(q=>st[q.id].ok).length,unfixed=ans.filter(q=>!st[q.id].ok&&!fixed(q.id)).length;q$(".qTotal").textContent=QB.length;q$(".qDone").textContent=ans.length;q$(".qPct").textContent=ans.length?Math.round(ok/ans.length*100)+"%":"–";q$(".qMiss").textContent=unfixed;q$(".qBar").style.width=(ans.length/QB.length*100)+"%";}
+  function render(){stats();const box=q$(".qcard");if(!deck.length){box.innerHTML=`<p>${q$(".qMode").value==="miss"?"No unfixed misses. Nice work.":"No questions match this filter."}</p>`;return;}
+    const base=deck[pos],V=view(base),q=V.q,s=V.s,L="ABCD";
+    let retry="";
+    if(!V.alt&&s&&!s.ok&&base.r)retry=fixed(base.id)?`<span class="fixed">✓ Fixed on a reworded retry</span>`:`<button type="button" class="btn rtry">🔁 Retry in new wording</button>`;
+    if(V.alt&&s&&!s.ok)retry=`<button type="button" class="btn rtry2">🔁 Try the reworded one again</button><button type="button" class="btn rorig">See the original</button>`;
+    if(V.alt&&s&&s.ok)retry=`<span class="fixed">✓ Fixed: you got it in new wording</span><button type="button" class="btn rorig">See the original</button>`;
+    if(V.alt&&!s)retry=`<button type="button" class="btn rorig">See the original</button>`;
+    box.innerHTML=`<div class="qhead"><span class="qtag${V.alt?" alt":""}">${V.alt?"🔁 Reworded retry":QC[q.c]}${q.n?` · bank Q${q.n}`:""}</span><span class="qpos">Q${q.id+1} · ${pos+1} / ${deck.length}</span></div><div class="q">${esc(q.q)}</div>
+    <div class="opts">${ord(V).map((oi,k)=>{let cl="";if(s){if(oi===q.a)cl=" ok";else if(oi===s.p)cl=" no";}return `<button type="button" class="btn opt${cl}" data-o="${oi}"${s?" disabled":""}><span class="L">${L[k]}</span><span>${esc(q.o[oi])}</span></button>`;}).join("")}</div>
+    ${s?`<div class="why ${s.ok?"ok":"no"}"><b>${s.ok?"✓ Correct.":"✗ Not quite."}</b> ${esc(q.e)}</div>`:""}
+    ${retry?`<div class="retry">${retry}</div>`:""}
+    <div class="qnav"><button class="btn qp" type="button"${pos===0?" disabled":""}>← Prev</button><button class="btn pri qn" type="button"${pos===deck.length-1?" disabled":""}>Next →</button></div>`;
+    box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(+b.dataset.o));window.Tutor&&Tutor.attach(box,q,s);box.querySelector(".qp").onclick=()=>go(-1);box.querySelector(".qn").onclick=()=>go(1);
+    const r1=box.querySelector(".rtry");if(r1)r1.onclick=()=>{alt[base.id]=true;render();};
+    const r2=box.querySelector(".rtry2");if(r2)r2.onclick=()=>{delete st[base.id].r;delete perm["r"+base.id];save();render();};
+    const ro=box.querySelector(".rorig");if(ro)ro.onclick=()=>{alt[base.id]=false;if(q$(".qMode").value==="miss"){q$(".qMode").value="all";const id=base.id;build();pos=Math.max(0,deck.findIndex(x=>x.id===id));}render();};}
+  function pick(oi){const base=deck[pos];if(!base)return;const V=view(base);if(V.s)return;const rec={p:oi,ok:oi===V.q.a};
+    if(V.alt)st[base.id].r=rec;else st[base.id]=rec;save();render();}
+  function go(d){const k=pos+d;if(k<0||k>=deck.length)return;pos=k;render();try{history.replaceState(null,"","#q="+(deck[pos].id+1));}catch(e){}}
+  function jump(v){v=parseInt(v,10);if(!(v>=1&&v<=QB.length))return false;let i=deck.findIndex(q=>q.id===v-1);if(i<0){q$(".qCat").value="all";q$(".qMode").value="all";build();i=deck.findIndex(q=>q.id===v-1);}pos=i;render();try{history.replaceState(null,"","#q="+v);}catch(e){}return true;}
+  q$(".qCat").onchange=q$(".qMode").onchange=()=>{build();render();};
+  q$(".qShuf").onclick=()=>{shuf=!shuf;q$(".qShuf").textContent="Shuffle: "+(shuf?"on":"off");build();render();};
+  q$(".qReset").onclick=()=>{if(!confirm("Reset all "+D.code+" quiz answers? Your other bibles keep their progress."))return;st={};save();for(const k in perm)delete perm[k];for(const k in alt)delete alt[k];build();render();};
+  q$(".qjump").onsubmit=e=>{e.preventDefault();const inp=q$(".qjump input");if(jump(inp.value)){inp.value="";q$(".qcard").scrollIntoView({block:"nearest"});}};
+  let vis=false;new IntersectionObserver(es=>es.forEach(e=>vis=e.isIntersecting),{threshold:.2}).observe(sec);
+  document.addEventListener("keydown",e=>{if(!vis||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;const base=deck[pos];if(!base)return;const V=view(base);const k=e.key.toUpperCase();
+    let idx="1234".indexOf(k);if(idx<0)idx="ABCD".indexOf(k);
+    if(k.length===1&&idx>=0){const oi=ord(V)[idx];if(oi!==undefined){pick(oi);e.preventDefault();}}
+    else if(e.key==="ArrowRight"||(e.key==="Enter"&&V.s)){go(1);e.preventDefault();}else if(e.key==="ArrowLeft"){go(-1);e.preventDefault();}});
+  build();const m=(location.hash+"&"+location.search).match(/(?:^|[#?&])(?:q|page)=(\d+)/i);if(m&&jump(m[1]))setTimeout(()=>sec.scrollIntoView(),60);else render();
+}
+})();
+</script>
+</body>
+</html>
