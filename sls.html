@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SLS Bible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky chapter rail (left on desktop, top strip on phones) + one long field guide of interactive chapters. */
+:root{
+  --bg:#f4f1ec; --paper:#fffdf9; --ink:#1b1d22; --muted:#61656e; --line:#ddd6cb; --accent:#e0531f; --accent-soft:#fbe6dc;
+  --teal:#11706a; --teal-soft:#dcf0ee; --bad:#c0392b; --bad-soft:#f8e0dc; --ok:#23784a; --ok-soft:#dff2e6; --code:#f0ece5; --hl:#ffe58f;
+  --display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15161a;--paper:#1d1f24;--ink:#ece8e1;--muted:#a3a7af;--line:#30333a;--accent:#ff7a45;--accent-soft:#3a2219;--teal:#5fd0c6;--teal-soft:#16302e;--bad:#ff7b6b;--bad-soft:#3a1d19;--ok:#7ed6a0;--ok-soft:#173022;--code:#26282e;--hl:#5c4d12;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body)}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1260px;margin:0 auto;gap:28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+nav.rail{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;padding-block:28px;display:flex;flex-direction:column;gap:2px;max-height:100vh;overflow:auto}
+nav.rail .brand{font:800 1.5rem/1 var(--display);margin-bottom:14px}
+nav.rail .brand span{color:var(--accent)}
+nav.rail a{font:500 .9rem var(--body);color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px;display:flex;gap:8px}
+nav.rail a b{font:600 .74rem var(--mono);color:var(--accent);min-width:20px;padding-top:2px}
+nav.rail a:hover,nav.rail a.cur{background:var(--paper);color:var(--ink)}
+main{padding-block:28px 80px;min-width:0}
+.hero{padding:6px 0 18px}
+.hero .eyebrow{font:600 .78rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.hero h1{font:800 clamp(2.4rem,6vw,4.2rem)/.95 var(--display);margin:8px 0 12px;letter-spacing:-.02em;text-wrap:balance}
+.hero p{max-width:62ch;color:var(--muted);font-size:1.08rem;margin:0}
+.hero .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tag{font:600 .76rem var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:5px 10px}
+section.ch{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px 28px;margin-top:22px;scroll-margin-top:16px}
+.ch .num{font:600 .78rem var(--mono);color:var(--accent);letter-spacing:.08em}
+.ch h2{font:800 1.9rem/1.1 var(--display);margin:4px 0 6px;letter-spacing:-.01em;text-wrap:balance}
+.ch .sub{color:var(--muted);margin:0 0 18px;max-width:66ch}
+h3{font:600 1.05rem var(--body);margin:20px 0 6px}
+p{max-width:70ch}
+code{font:.86em var(--mono);background:var(--code);padding:1px 5px;border-radius:4px}
+pre{font:13px/1.55 var(--mono);background:var(--code);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:8px 0}
+.btn{font:600 .88rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0}
+.new{display:inline-block;font:600 .7rem var(--mono);background:var(--teal);color:var(--paper);border-radius:6px;padding:2px 7px;vertical-align:2px}
+/* story */
+.story{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.panel .em{font-size:1.8rem;line-height:1}
+.panel b{display:block;margin:6px 0 2px}
+/* journey */
+.jgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.jsvg{border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
+.jsvg svg{display:block;width:100%;height:auto}
+.node rect{fill:var(--paper);stroke:var(--line);stroke-width:1.6;transition:stroke .3s,fill .3s}
+.node text{fill:var(--ink);font:600 12px var(--mono)}
+.node .s{font:400 10.5px var(--mono);fill:var(--muted)}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.zone{fill:none;stroke:var(--line);stroke-dasharray:5 4}
+.zl{font:600 11px var(--mono);fill:var(--muted)}
+.wire{stroke:var(--line);stroke-width:2;fill:none}
+#pkt{transition:transform .8s cubic-bezier(.5,0,.3,1)}
+#pkt circle{fill:var(--accent)}
+#pkt.bad circle{fill:var(--bad)}
+.hdr{font:13px/1.5 var(--mono);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.hdr .r{display:grid;grid-template-columns:88px 1fr;border-bottom:1px solid var(--line)}
+.hdr .r:last-child{border-bottom:0}
+.hdr .k{background:var(--code);padding:6px 10px;color:var(--muted)}
+.hdr .v{padding:6px 10px;transition:background .4s}
+.hdr .v.chg{background:var(--hl)}
+.ttab{width:100%;border-collapse:collapse;font:12.5px var(--mono);margin-top:10px}
+.ttab th,.ttab td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.ttab th{background:var(--code);color:var(--muted);font-weight:600}
+.jtext{margin-top:12px;min-height:110px}
+.jtext .stepn{font:600 .74rem var(--mono);color:var(--accent)}
+.jtext h4{margin:2px 0 4px;font:700 1.15rem var(--display)}
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;cursor:pointer;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flip.f .in{transform:rotateY(180deg)}
+.flip .fa,.flip .ba{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:14px;border:1px solid var(--line);display:flex;flex-direction:column}
+.flip .fa{background:var(--bg)}
+.flip .fa .big{font:800 2.1rem/1 var(--display);color:var(--accent);margin-top:auto}
+.flip .fa .lab{font:600 .82rem var(--body)}
+.flip .fa .hint{font:.7rem var(--mono);color:var(--muted)}
+.flip .ba{background:var(--ink);color:var(--paper);transform:rotateY(180deg);font-size:.86rem;line-height:1.45;overflow:auto}
+.flip .ba i{display:block;font-style:normal;color:var(--hl);font-weight:600;margin-top:6px}
+:root[data-theme="dark"] .flip .ba i{color:#ffd76a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .flip .ba i{color:#8a5a00}}
+/* sim */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim input[type=range]{width:100%;accent-color:var(--accent)}
+.gauge{height:26px;border-radius:99px;background:var(--code);overflow:hidden;border:1px solid var(--line);margin-top:8px}
+.gauge i{display:block;height:100%;background:var(--ok);transition:width .3s,background .3s}
+.gauge.over i{background:var(--bad)}
+.big2{font:800 2rem/1.1 var(--display)}
+.status{border-radius:12px;padding:12px 14px;margin-top:12px;font-weight:600}
+.status.ok{background:var(--ok-soft);color:var(--ok)}
+.status.bad{background:var(--bad-soft);color:var(--bad)}
+/* ha */
+.ha svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.az rect.box{fill:var(--paper);stroke:var(--line);stroke-width:1.6}
+.az.down rect.box{fill:var(--bad-soft);stroke:var(--bad)}
+.az text{font:600 12px var(--mono);fill:var(--ink)}
+.natb rect{fill:var(--accent);stroke:none}
+.natb text{fill:#fff;font:600 11px var(--mono)}
+.natb.dead rect{fill:var(--muted)}
+.ec{fill:var(--paper);stroke:var(--ink);stroke-width:1.2}
+.lk{stroke-width:2.4;fill:none;stroke-dasharray:6 5}
+.lk.good{stroke:var(--teal)}
+.lk.cross{stroke:var(--bad)}
+.lk.dead{stroke:var(--muted);opacity:.35}
+.lk.anim{animation:d 1s linear infinite}
+@keyframes d{to{stroke-dashoffset:-22}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.kpi .l{font:600 .72rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.kpi .v{font:800 1.35rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.inline-in{font:inherit;width:110px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+/* compare */
+.cmp{width:100%;border-collapse:collapse;font-size:.92rem}
+.cmp th,.cmp td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+.cmp th{font:600 .74rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.cmp td:first-child{font-weight:600;width:22%}
+.cmp tr.ex td:first-child::after{content:" ★";color:var(--accent)}
+.cmp.only tr:not(.ex){display:none}
+.tw{overflow-x:auto}
+/* lab */
+.lab ol{list-style:none;padding:0;margin:0;counter-reset:s}
+.lab li{counter-increment:s;border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 52px;margin-bottom:10px;position:relative;background:var(--bg)}
+.lab li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:600 .82rem/26px var(--mono);text-align:center}
+.lab li.done{opacity:.6}
+.lab li.done::before{content:"✓";background:var(--ok-soft);color:var(--ok)}
+.lab .cb{position:absolute;right:12px;top:10px}
+.copy{font:600 .72rem var(--mono);border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:6px;padding:3px 8px;cursor:pointer;float:right}
+/* traps */
+.traps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.trap{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg);text-align:left;font:inherit;color:inherit;cursor:pointer}
+.trap .t1{font:600 .72rem var(--mono);color:var(--bad);text-transform:uppercase;letter-spacing:.06em}
+.trap .q{font-weight:600;margin:4px 0}
+.trap .a{display:none;border-top:1px dashed var(--line);margin-top:8px;padding-top:8px;font-size:.92rem}
+.trap .a b{color:var(--ok)}
+.trap.open .a{display:block}
+.trap .tap{font:.72rem var(--mono);color:var(--muted)}
+.trap.open .tap{display:none}
+/* metrics */
+.mx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
+.sym{display:flex;flex-direction:column;gap:6px}
+.sym button{text-align:left}
+.mcard{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);min-height:180px}
+.mcard .mn{font:600 1.15rem var(--mono);color:var(--teal)}
+/* triggers */
+.trg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.trg details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.trg summary{cursor:pointer;font-weight:600}
+.trg details p{margin:6px 0 0;color:var(--teal);font-weight:600}
+/* quiz */
+.bar{height:8px;background:var(--code);border-radius:99px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+/* bank-style quiz */
+.qstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.qs{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.qs b{display:block;font:800 1.5rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.qs span{font:600 .7rem var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.qctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.qctl select,.qjump input{font:500 .9rem var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.qctl select{flex:1 1 220px;min-width:0}
+.qjump{display:flex;gap:6px}
+.qjump input{width:110px}
+.qcard{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--bg)}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.qtag{font:600 .76rem var(--body);background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:4px 10px}
+.qpos{font:600 .78rem var(--mono);color:var(--muted)}
+.qz .q{font:600 1.1rem var(--body);margin:12px 0 14px}
+.qz .opts{display:grid;gap:8px}
+.qz .opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--paper);font-weight:500}
+.qz .opt .L{flex:none;width:26px;height:26px;border-radius:7px;background:var(--code);font:600 .8rem/26px var(--mono);text-align:center}
+.qz .opt:disabled{opacity:1;cursor:default}
+.qz .opt.ok{background:var(--ok-soft);border-color:var(--ok)}
+.qz .opt.no{background:var(--bad-soft);border-color:var(--bad)}
+.qz .why{margin-top:12px;font-size:.95rem;border-radius:10px;padding:10px 12px}
+.qz .why.ok{background:var(--ok-soft)}.qz .why.no{background:var(--bad-soft)}
+.qnav{display:flex;justify-content:space-between;margin-top:16px}
+@media (max-width:600px){.qstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.src{font-size:.82rem;color:var(--muted)}
+.src a{color:var(--teal)}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:0}nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);flex-direction:row;overflow-x:auto;padding-block:10px;max-height:none;border-bottom:1px solid var(--line)}nav.rail .brand{display:none}nav.rail a{white-space:nowrap}.jgrid,.sim,.mx{grid-template-columns:minmax(0,1fr)}section.ch{padding:20px 16px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#pkt,.flip .in{transition:none}.lk.anim{animation:none}}
+
+nav.rail .home{font:600 .8rem var(--mono);color:var(--teal);margin-bottom:10px;padding:0 10px}
+.node.on rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.pkt{transition:transform .8s cubic-bezier(.5,0,.3,1),opacity .3s}
+.pkt circle{fill:var(--accent)}.pkt.bad circle{fill:var(--bad)}
+.kv{margin-bottom:10px}
+.jd{line-height:1.55}
+.sim label{display:block;font:600 .85rem var(--body);margin:10px 0 4px}
+.sim label select,.sim label input.wide{display:block;margin-top:4px;width:100%;max-width:320px}
+.inline-sel{font:inherit;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.kpis.co{margin-top:0}
+.tree{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.tq{font:700 1.15rem var(--display);margin-bottom:10px}
+.crumbs{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;font-size:.88rem;color:var(--muted)}
+.leaf .big2{color:var(--teal);font-size:1.6rem}
+.deep details{border:1px solid var(--line);border-radius:12px;background:var(--bg);margin-bottom:8px}
+.deep summary{cursor:pointer;padding:12px 14px;font-weight:600;display:flex;justify-content:space-between;gap:10px}
+.deep .cnt{font:600 .72rem var(--mono);color:var(--muted);white-space:nowrap}
+.deep ul{margin:0;padding:0 18px 12px 34px}
+.deep li{margin:5px 0}
+.qz .sub{margin-bottom:14px}
+table.mini{border-collapse:collapse;font-size:.9rem;margin:8px 0}table.mini td,table.mini th{border:1px solid var(--line);padding:5px 9px;text-align:left}
+.kpis.co .v{font:700 1.05rem/1.35 var(--mono);overflow-wrap:anywhere}
+.kpi.w{grid-column:1/-1}.kpi.w .v{font-size:.92rem}
+/*MEM-CSS*/
+.memf{border:1px dashed var(--accent);border-radius:12px;background:var(--paper);padding:9px 13px;margin:8px 0;font-size:.93rem;line-height:1.5}
+.memf p{margin:0;max-width:none}.memf p+p{margin-top:4px}
+.memf .mk{font:600 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--teal);margin-right:4px}
+.memf .mk.mm{color:var(--accent)}
+li .memf{margin:6px 0 2px}
+.memgrp{margin-top:12px;display:grid;gap:2px}
+.t-mem h3{margin:22px 0 6px;font:700 1.1rem var(--display)}
+.t-mem.cov .memf p+p{filter:blur(6px);cursor:pointer;user-select:none}
+.t-mem.cov .memf.rev p+p{filter:none}
+</style>
+<style>
+/* Additions for the new bibles: lesson chapters, scope + mnemonic callouts, arrow diagrams, reworded retries. */
+.callout.scope{border-left-color:var(--teal);background:var(--teal-soft)}
+.callout.scope .sl{display:block;font:600 .72rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--teal);margin-bottom:2px}
+.mnem{border:1px dashed var(--accent);border-radius:12px;padding:10px 14px;margin:12px 0;background:var(--bg)}
+.mnem .ml{display:block;font:600 .72rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.lsvg{max-width:760px;margin:12px 0 14px}
+.lsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.lsteps li{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg);max-width:78ch}
+.lsteps .lt{display:block;font:600 .7rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.lsteps pre{margin:8px 0 2px;font-size:12px}
+.wire.a{stroke:var(--muted);stroke-width:1.5}
+.wire.a.bad{stroke:var(--bad);stroke-dasharray:5 4}
+.wire.a.ok{stroke:var(--teal)}
+.ahd{fill:var(--muted)}
+.wl{font:500 10px var(--mono);fill:var(--muted)}
+.node.k-acc rect{fill:var(--accent-soft);stroke:var(--accent)}
+.node.k-ok rect{fill:var(--ok-soft);stroke:var(--ok)}
+.node.k-bad rect{fill:var(--bad-soft);stroke:var(--bad)}
+.node.k-teal rect{fill:var(--teal-soft);stroke:var(--teal)}
+.node.on rect{stroke:var(--accent);stroke-width:3}
+.retry{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fixed{font:600 .8rem var(--mono);color:var(--ok)}
+.qtag.alt{background:var(--teal-soft);color:var(--teal)}
+</style>
+<script src="explain/tutor.js"></script><script src="explain/practice.js"></script><script src="explain/sls.js"></script>
+</head>
+<body>
+<div class="shell"><nav class="rail" id="rail" aria-label="Chapters"></nav><main id="main"></main></div>
+<script id="bible-data">window.D={
+code:"SLS",short:"SLS",title:"Serverless & Containers",
+tagline:"Lambda limits, invocation types, concurrency, cold starts, SnapStart, Lambda in a VPC, function URLs, API Gateway types and endpoints, throttling, caching, authorizers, Step Functions, Docker, ECR, ECS, task roles, Fargate, EKS, Auto Mode, App Runner, Batch, SAM",
+h1:"Where does your code run when you don't want a server?",
+intro:"AWS gives you three ways to run code without babysitting EC2 instances: functions (Lambda), containers (ECS, EKS, Fargate) and workflows that glue steps together (Step Functions), with API Gateway as the front door. This bible builds each one in tiny steps, says where everything lives, and pins every number the exam asks about.",
+hooks:["Lambda, APIs, clusters = Regional","🆕 Lambda timeout 30 min","29 s API Gateway default","task role ≠ execution role"],
+chapters:[
+{type:"story",nav:"Why serverless",title:"Why serverless and containers exist, in four panels",sub:"The problem first.",panels:[
+ ["🖥️","Servers need care","An EC2 instance runs all day. You patch it, scale it and pay for it, even at 3 a.m. when nobody visits your site."],
+ ["⚡","Functions run on events","<i>Serverless</i> means AWS runs the servers for you. You upload code, it runs only when an event arrives, and you pay per request and per millisecond."],
+ ["📦","Containers pack everything","A <i>container</i> packs your app with its runtime and libraries, exactly like the Docker image on your laptop. AWS can run containers on servers you manage, or on servers it manages."],
+ ["🧩","Glue and a front door","<i>API Gateway</i> gives your code public HTTPS routes. <i>Step Functions</i> chains steps into a workflow with retries. This bible covers all of them."]],
+ svg:{w:640,h:250,nodes:[{id:"user",x:10,y:100,w:120,h:50,t:"browser",s:"your front end"},{id:"api",x:175,y:100,w:150,h:50,t:"API Gateway",s:"HTTPS routes",k:"teal"},{id:"fn",x:380,y:15,w:150,h:50,t:"Lambda",s:"function per event",k:"acc"},{id:"ctr",x:380,y:100,w:150,h:50,t:"ECS / EKS",s:"containers",k:"acc"},{id:"sf",x:380,y:185,w:150,h:50,t:"Step Functions",s:"workflow of steps",k:"teal"},{id:"db",x:560,y:100,w:70,h:50,t:"data",s:"DB · S3"}],
+  wires:[["user","api","HTTPS"],["api","fn"],["api","ctr"],["api","sf"],["fn","db"],["ctr","db"]]},
+ scope:"Everything in this bible is <b>Regional</b>: a Lambda function, an API, a state machine, an ECS or EKS cluster and an ECR registry each live in <b>one Region of one account</b>. Functions and containers can also be placed in <b>your VPC's subnets</b> when they must reach private resources.",
+ mn:"<b>“Server-LESS, not server-NONE”</b>: servers still exist, but AWS is the one who has to wake up at 3 a.m. to fix them.",
+ callout:"<b>Web dev picture:</b> Lambda is like a serverless function on Vercel or Netlify. API Gateway is the router and reverse proxy in front. ECS and EKS are <code>docker run</code> at scale. Step Functions is a workflow engine that calls your services in order."},
+
+{type:"lesson",nav:"Lambda basics",title:"AWS Lambda: functions that run on events",sub:"Code without a server, in tiny steps.",
+ steps:[
+ ["Context","You want code to run when a file lands in S3, a message reaches a queue, or an HTTP request arrives, without keeping a server running all day."],
+ ["What","<b>AWS Lambda</b> runs a <b>function</b>: your <b>handler</b> code. Lambda calls the handler with an <b>event</b> (JSON describing what happened) and a context object, and the handler returns a result. Like an Express route handler without the Express server."],
+ ["Runtimes","You pick a <b>runtime</b>: Node.js, Python, Java, .NET or Ruby. For Go, Rust or anything else, use an <b>OS-only runtime</b> and bring your own binary. You can also ship the function as a <b>container image</b>."],
+ ["Execution environment","For each request, Lambda needs an <b>execution environment</b>: a tiny isolated micro-VM with your code loaded. It runs your init code once, then reuses the environment for later requests. One environment handles <b>one request at a time</b>."],
+ ["Triggers","Events come from many services: S3, SNS, EventBridge, API Gateway, an ALB, SQS, Kinesis, DynamoDB Streams, or a direct HTTPS <b>function URL</b>."],
+ ["Pricing","You pay per <b>request</b> and per <b>GB-second</b> of run time (memory × duration, rounded to 1 ms). No traffic, no cost."],
+ ["Logs","Each function writes logs to <b>Amazon CloudWatch</b> (AWS's metrics and logs service). <code>console.log</code> lines end up in CloudWatch Logs."],
+ ["🆕 Naming","The Lambda docs now call classic on-demand functions <b>Event Functions</b>, because AWS added new kinds, such as <b>Lambda Managed Instances</b> (Nov 2025). Exam questions just say “Lambda function”."]],
+ svg:{w:640,h:250,nodes:[{id:"s3",x:10,y:15,w:150,h:44,t:"S3 upload"},{id:"api",x:10,y:103,w:150,h:44,t:"HTTP request"},{id:"q",x:10,y:191,w:150,h:44,t:"SQS message"},{id:"fn",x:240,y:90,w:170,h:70,t:"Lambda function",s:"handler(event)",k:"acc"},{id:"ddb",x:480,y:15,w:150,h:50,t:"DynamoDB",s:"writes data"},{id:"cw",x:480,y:185,w:150,h:50,t:"CloudWatch Logs",s:"console.log"}],
+  wires:[["s3","fn","event"],["api","fn","event"],["q","fn","event"],["fn","ddb"],["fn","cw","logs"]]},
+ scope:"A Lambda function lives in <b>one Region of one account</b>. By default it runs in an <b>AWS-owned VPC</b> with internet access, not inside your VPC. You can attach it to your VPC later (chapter 6).",
+ mn:"<b>“LAMB on a doorbell”</b>: a LAMB (Lambda) sleeps by the door, jumps up only when the doorbell rings (event), does one job, and naps again (you pay only while it works)."},
+
+{type:"lesson",nav:"Lambda limits",title:"Lambda's dials and ceilings",sub:"Every number you set on a function.",
+ steps:[
+ ["Context","Lambda is built for short jobs. Each function has a few dials you set, and hard ceilings you can't pass."],
+ ["Timeout","You set a <b>timeout</b>. Default: <b>3 seconds</b>. 🆕 Maximum: <b>30 minutes</b> (1,800 s) since 19 November 2026. Older study guides and most practice questions say <b>15 minutes</b> (900 s). <b>Exam tip:</b> the SAA-C03 question pool may still treat 15 minutes as the limit. If an answer option says “longer than 15 minutes → not Lambda”, that is the answer the question writer expects; pick it unless 30 minutes is also offered. Triggers from Amazon MQ and Amazon DocumentDB stay at 14 minutes."],
+ ["Memory and CPU","Memory: <b>128 MB to 10,240 MB</b> (10 GB), in 1 MB steps. You can't set CPU directly: Lambda gives CPU <b>in proportion to memory</b>. At 1,769 MB you get one full vCPU. So “more memory” is also how you buy “more CPU”."],
+ ["/tmp","Each environment gets a scratch disk at <code>/tmp</code>: <b>512 MB</b> by default, up to <b>10,240 MB</b>. It's wiped when the environment goes away, like a container's writable layer."],
+ ["Package","A .zip package: <b>50 MB zipped</b> for a direct upload (upload bigger files through S3) and <b>250 MB unzipped</b>, layers included. A <b>container image</b> can be up to <b>10 GB</b> and is stored in ECR (chapter 11)."],
+ ["Layers","A <b>layer</b> is a .zip of shared libraries or a custom runtime, reused by many functions, like a shared npm package. Up to <b>5 layers</b> per function."],
+ ["Env vars","<b>Environment variables</b> hold config, like a <code>.env</code> file: <b>4 KB</b> total per function. Lambda encrypts them at rest with KMS."],
+ ["Payloads","Synchronous calls: <b>6 MB</b> each for request and response (streamed responses up to 200 MB). 🆕 Asynchronous calls: <b>1 MB</b> since October 2025; older guides say 256 KB."]],
+ svg:{w:640,h:250,nodes:[{id:"fn",x:235,y:100,w:170,h:50,t:"one function",s:"your settings",k:"acc"},{id:"to",x:10,y:15,w:190,h:50,t:"timeout",s:"3 s default · 🆕 30 min"},{id:"mem",x:225,y:15,w:190,h:50,t:"memory",s:"128 MB – 10,240 MB"},{id:"tmp",x:440,y:15,w:190,h:50,t:"/tmp",s:"512 MB – 10,240 MB"},{id:"pkg",x:10,y:185,w:190,h:50,t:"package",s:"zip 50/250 MB · image 10 GB"},{id:"lay",x:225,y:185,w:190,h:50,t:"layers",s:"up to 5"},{id:"env",x:440,y:185,w:190,h:50,t:"env vars",s:"4 KB total"}],
+  wires:[["to","fn"],["mem","fn","CPU follows"],["tmp","fn"],["pkg","fn"],["lay","fn"],["env","fn"]]},
+ scope:"These limits are set <b>per function</b> (each published version keeps its own settings). The concurrency limit is different: it's <b>per account, per Region</b> (chapter 5).",
+ mn:"<b>“A LAMB with a stopwatch, a backpack and a bin”</b>: the stopwatch is the timeout, the backpack is memory, and the bin is <code>/tmp</code>."},
+
+{type:"stepper",nav:"Invocation types",title:"Three ways Lambda gets invoked",sub:"Who waits, who retries, and where failures go.",
+ svg:{w:640,h:320,nodes:[{id:"sync",x:10,y:20,w:180,h:50,t:"sync caller",s:"API Gateway · ALB"},{id:"async",x:10,y:135,w:180,h:50,t:"async source",s:"S3 · SNS · EventBridge"},{id:"poll",x:10,y:250,w:180,h:50,t:"queue or stream",s:"SQS · Kinesis · DDB"},
+  {id:"q",x:235,y:135,w:165,h:50,t:"event queue",s:"inside Lambda",k:"teal"},{id:"esm",x:235,y:250,w:165,h:50,t:"event source mapping",s:"Lambda polls",k:"teal"},
+  {id:"dest",x:450,y:20,w:180,h:50,t:"on-failure destination",s:"SQS · SNS · Lambda · EB",k:"bad"},{id:"fn",x:450,y:135,w:180,h:50,t:"Lambda function",s:"your handler",k:"acc"},{id:"dlq",x:450,y:250,w:180,h:50,t:"dead-letter queue",s:"SQS or SNS",k:"bad"}],
+  wires:[["sync","fn","invoke + wait"],["async","q","202"],["q","fn","3 tries"],["q","dest","failed","bad"],["q","dlq","","bad"],["poll","esm","polled"],["esm","fn","batches"]]},
+ steps:[
+ {at:"sync",on:["sync","fn"],t:"1. Synchronous: the caller waits",d:"The caller sends the event and <b>waits</b> for the result, like an HTTP request. API Gateway, an ALB, a function URL and a default CLI call work this way. If the function fails, the error goes back to the <b>caller</b>, and the caller decides whether to retry.",kv:[["Who waits","the caller",1],["Who retries","the caller"],["Payload","6 MB each way"]]},
+ {at:"async",on:["async","q"],t:"2. Asynchronous: fire and forget",d:"S3, SNS and EventBridge hand Lambda the event and move on. Lambda answers <b>202 Accepted</b> at once and puts the event in its own <b>internal queue</b>. 🆕 Async payloads can be up to <b>1 MB</b> (was 256 KB).",kv:[["Who waits","nobody",1],["Who retries","Lambda"],["Payload","🆕 1 MB"]]},
+ {at:"q",on:["q","fn"],t:"3. Async retries",d:"If the function returns an error, Lambda tries <b>2 more times</b> (3 attempts in total), waiting about 1 minute, then 2 minutes. For throttles and system errors it keeps retrying for up to <b>6 hours</b> (the maximum event age). You can lower both settings.",kv:[["Retries","2 (so 3 attempts)",1],["Max event age","6 h"]]},
+ {at:"dest",on:["q","dest"],bad:true,t:"4. On-failure destination",d:"When all attempts fail, Lambda can send a <b>record</b> of the failed invocation (the event plus error details) to a <b>destination</b>: an SQS queue, an SNS topic, another Lambda function or an EventBridge event bus. There are <b>on-success</b> destinations too. AWS recommends destinations over DLQs.",kv:[["Targets","SQS · SNS · Lambda · EventBridge",1],["Also","on-success destination"]]},
+ {at:"dlq",on:["q","dlq"],bad:true,t:"5. Dead-letter queue (the older option)",d:"A <b>DLQ</b> on the function catches discarded async events: an <b>SQS queue</b> or an <b>SNS topic</b>. It gets only the event, not the error details.",kv:[["Targets","SQS or SNS",1],["Contains","the event only"]]},
+ {at:"poll",on:["poll","esm"],t:"6. Event source mapping: Lambda polls",d:"SQS, Kinesis Data Streams and DynamoDB Streams don't push. Lambda runs a <b>poller</b> (the <b>event source mapping</b>) that reads <b>batches</b> and invokes your function synchronously with each batch.",kv:[["Sources","SQS · Kinesis · DynamoDB Streams",1],["Who polls","Lambda"]]},
+ {at:"esm",on:["esm","fn"],t:"7. Errors with polled sources",d:"<b>SQS</b>: a failed batch goes back to the queue after the visibility timeout; the queue's own DLQ catches repeat failures. Set the queue's visibility timeout to at least <b>6× the function timeout</b>. <b>Streams</b>: a failing batch blocks its shard until it succeeds or expires; use bisect-batch, a max retry count or an on-failure destination.",kv:[["SQS visibility timeout","≥ 6 × function timeout",1],["Streams","failing batch blocks the shard"]]}],
+ scope:"DLQs and destinations are set <b>per function</b>. An event source mapping is a Lambda resource that belongs to <b>one function</b> and reads from <b>one queue or stream</b> in the same Region.",
+ mn:"<b>“Phone call, letter, or mailbox check”</b>: SYNC is a phone call (you wait on the line), ASYNC is a letter (posted, retried by the post office), and polling is the LAMB walking to the MAILBOX itself (event source mapping)."},
+
+{type:"lesson",nav:"Concurrency",title:"Concurrency, throttling and cold starts",sub:"How many copies run at once, and how fast they start.",
+ steps:[
+ ["Context","One execution environment handles one request at a time. 100 requests at the same moment need 100 environments running side by side."],
+ ["What","<b>Concurrency</b> = the number of requests your functions are handling <b>right now</b>. Rough math: requests per second × average duration in seconds. 100 requests/s × 0.5 s = 50."],
+ ["Account limit","Default: <b>1,000 concurrent executions per account per Region</b>, shared by <b>all</b> functions in that Region. It's a soft limit (raise it to tens of thousands). Each function can add <b>1,000 environments every 10 seconds</b>."],
+ ["Throttling","Above the limit Lambda <b>throttles</b>. Synchronous callers get <b>429 TooManyRequestsException</b>. Async events go back to the internal queue and retry for up to 6 hours."],
+ ["Reserved concurrency","<b>Reserved concurrency</b> sets aside N for one function: it <b>guarantees</b> N and also <b>caps</b> the function at N. It's free. Set it to 0 to stop a function completely. Use it to protect other functions, or to protect a database behind the function."],
+ ["Cold starts","A new environment must download your code and run your init code first. That extra delay is a <b>cold start</b>. Reused environments are <b>warm</b>. Keep init work (SDK clients, DB connections) outside the handler so warm calls reuse it."],
+ ["Provisioned concurrency","<b>Provisioned concurrency</b> keeps N environments <b>initialized and warm</b> all the time, so there are no cold starts, at double-digit-millisecond latency. You pay for it even when idle. It's set on a version or alias and can be scaled on a schedule."],
+ ["SnapStart","<b>SnapStart</b>: when you publish a version, Lambda runs init once, snapshots the memory and disk, and starts new environments from that snapshot. 🆕 It now supports <b>Java 11+, Python 3.12+ and .NET 8+</b> (it launched Java-only). It can't be combined with provisioned concurrency, EFS, or /tmp over 512 MB."]],
+ svg:{w:640,h:270,zones:[[10,10,620,250,"account · one Region · 1,000 concurrent"]],nodes:[{id:"a",x:30,y:50,w:180,h:50,t:"function A",s:"reserved: 100",k:"teal"},{id:"b",x:230,y:50,w:180,h:50,t:"function B",s:"provisioned: 50 warm",k:"ok"},{id:"pool",x:430,y:50,w:180,h:50,t:"shared pool",s:"the rest, for all others"},{id:"cold",x:30,y:180,w:180,h:50,t:"cold start",s:"load code + init",k:"bad"},{id:"warm",x:230,y:180,w:180,h:50,t:"warm start",s:"reuse environment",k:"ok"},{id:"thr",x:430,y:180,w:180,h:50,t:"over the limit",s:"429 throttled",k:"bad"}],
+  wires:[["a","cold","new env"],["b","warm","always"],["pool","thr","full"]]},
+ scope:"The 1,000 limit is <b>per account, per Region</b>, shared by every function in that Region. Reserved concurrency is set <b>per function</b>. Provisioned concurrency is set <b>per version or alias</b>.",
+ mn:"<b>“A LAMB concert with a THOUSAND seats”</b>: RESERVED seats are roped off for one band (guaranteed and capped), PROVISIONED fans sit warmed up in their seats before the show, and latecomers hear 429 (throttled)."},
+
+{type:"lesson",nav:"Lambda in a VPC",title:"Lambda in your VPC",sub:"Reaching private resources, and losing the internet.",
+ steps:[
+ ["Context","By default your function runs in a Lambda-owned VPC with internet access. It can't reach a database in <b>your</b> private subnet."],
+ ["What","Add a <b>VPC configuration</b> to the function: pick <b>subnets</b> (private ones, in at least 2 AZs) and a <b>security group</b>."],
+ ["How","Lambda creates <b>Hyperplane ENIs</b> in your subnets: shared network interfaces, one per subnet and security group combination. They're made when you configure the function, not on every call, so VPC functions no longer pay a big ENI cold start."],
+ ["Internet","A VPC-attached function <b>loses default internet access</b>. Its ENIs have <b>no public IP</b>, so a public subnet doesn't help. Fix: put it in <b>private subnets</b> that route <code>0.0.0.0/0</code> to a <b>NAT gateway</b> in a public subnet."],
+ ["AWS APIs","To call S3 or DynamoDB without a NAT gateway, add <b>gateway endpoints</b>. For other AWS APIs (SQS, Secrets Manager…), add <b>interface endpoints</b> (PrivateLink)."],
+ ["Permissions","The execution role needs permission to create and manage ENIs. The AWS managed policy <code>AWSLambdaVPCAccessExecutionRole</code> has it."],
+ ["Databases","Hundreds of concurrent functions can open hundreds of DB connections. Put <b>RDS Proxy</b> in front of RDS or Aurora to pool them."]],
+ svg:{w:640,h:280,zones:[[10,10,620,260,"your VPC"],[25,40,280,215,"private subnet"],[335,40,280,95,"public subnet"]],nodes:[{id:"eni",x:45,y:75,w:200,h:50,t:"Hyperplane ENI",s:"Lambda · no public IP",k:"acc"},{id:"rds",x:45,y:185,w:200,h:50,t:"RDS Proxy → DB",s:"private, pooled"},{id:"nat",x:360,y:65,w:200,h:50,t:"NAT gateway",s:"internet for private",k:"teal"},{id:"gw",x:360,y:185,w:200,h:50,t:"gateway endpoint",s:"S3 · DynamoDB",k:"ok"}],
+  wires:[["eni","rds","SG allows"],["eni","nat","0.0.0.0/0"],["eni","gw","no NAT needed"]]},
+ scope:"The function stays <b>Regional</b>. Its <b>Hyperplane ENIs</b> live in the <b>subnets you choose</b> (each subnet is in one AZ) and use <b>your security group</b>. Pick subnets in 2+ AZs for availability.",
+ mn:"<b>“A HYPER PLANE parked in your private hangar”</b>: the HYPERPLANE (Hyperplane ENI) parks in your PRIVATE hangar (private subnet) with no windows to the street (no public IP), so it must taxi past the NAT tower to see the internet."},
+
+{type:"lesson",nav:"Permissions & URLs",title:"Who the function may call, who may call it",sub:"Execution role, resource-based policy, function URLs.",
+ steps:[
+ ["Context","Two separate questions. What may the function's code do? And who may invoke the function?"],
+ ["Execution role","The <b>execution role</b> is an IAM role the function assumes when it runs. Its permission policies say what the <b>code</b> may do: write CloudWatch logs, read a DynamoDB table. Its trust policy names <code>lambda.amazonaws.com</code>."],
+ ["Resource-based policy","The function's <b>resource-based policy</b> says <b>who may invoke it</b>: S3, SNS, API Gateway, EventBridge, or another account. The console adds a statement when you add a trigger. Size limit: 20 KB."],
+ ["Polling exception","With an event source mapping (SQS, Kinesis, DynamoDB Streams), Lambda reads the source <b>as the function</b>, so the <b>execution role</b> needs permission to read the queue or stream."],
+ ["Function URL","A <b>function URL</b> is a built-in HTTPS endpoint for one function: <code>https://&lt;id&gt;.lambda-url.&lt;region&gt;.on.aws</code>. Auth type <b>AWS_IAM</b> (signed requests) or <b>NONE</b> (public), with CORS settings. Great for a webhook. It has no usage plans, API keys or caching: for those, use API Gateway."],
+ ["Code at the edge","<b>CloudFront Functions</b> (tiny JavaScript for header and URL rewrites) and <b>Lambda@Edge</b> (heavier Node.js or Python logic) run at CloudFront edge locations, not in a Region. Full detail in the EDGE bible."]],
+ svg:{w:640,h:250,nodes:[{id:"s3",x:10,y:15,w:150,h:44,t:"S3 bucket"},{id:"apig",x:10,y:103,w:150,h:44,t:"API Gateway"},{id:"url",x:10,y:191,w:150,h:44,t:"function URL"},{id:"rp",x:200,y:95,w:150,h:60,t:"resource policy",s:"who may invoke",k:"teal"},{id:"fn",x:385,y:95,w:110,h:60,t:"function",k:"acc"},{id:"er",x:525,y:15,w:105,h:50,t:"exec role",s:"what code does",k:"teal"},{id:"ddb",x:525,y:185,w:105,h:50,t:"DynamoDB",s:"table"}],
+  wires:[["s3","rp"],["apig","rp"],["url","rp","AWS_IAM/NONE"],["rp","fn","allowed"],["er","fn","assumed"],["fn","ddb","reads"]]},
+ scope:"The execution role is an <b>IAM role</b> (Global, in the function's account). The resource-based policy is part of the <b>function</b>, so it lives in the function's <b>Region</b>. A function URL belongs to <b>one function</b> (or one alias).",
+ mn:"<b>“A badge on the chest, a bouncer at the door”</b>: the EXECUTION role is the LAMB's BADGE (what it may open), the RESOURCE policy is the BOUNCER at its door (who may call it)."},
+
+{type:"lesson",nav:"API Gateway",title:"Amazon API Gateway: the front door",sub:"Three API types, three endpoint types, stages.",
+ steps:[
+ ["Context","Your front end calls <code>GET /orders</code>. Something must receive HTTPS requests, check who's calling, limit abuse and forward the request to your code."],
+ ["What","<b>Amazon API Gateway</b> is a managed front door. It handles routes, auth, throttling, caching and request transforms, then forwards each request to an <b>integration</b>: a Lambda function, any HTTP backend, an AWS service API, or private resources through a <b>VPC link</b> (to an NLB or ALB in your VPC)."],
+ ["Three API types","<b>REST API</b>: the most features (API keys, usage plans, caching, request validation, AWS WAF, private endpoints). <b>HTTP API</b>: cheaper, faster and simpler, with built-in JWT authorizers, but no caching or usage plans. <b>WebSocket API</b>: two-way, long-lived connections for chat and live dashboards."],
+ ["Endpoint types","For REST APIs: <b>edge-optimized</b> (requests enter through CloudFront's edge network, good for clients worldwide), <b>Regional</b> (clients in the same Region, or you put your own CloudFront in front) and <b>private</b> (reachable only from your VPC through an <b>interface VPC endpoint</b>)."],
+ ["Stages","A <b>deployment</b> is a snapshot of your API. A <b>stage</b> (dev, prod, v2) is a named URL that points at a deployment, like a git tag you can call. <b>Stage variables</b> work like env vars, and a stage can run a <b>canary</b> (send a % of traffic to a new deployment)."],
+ ["WebSocket limits","A WebSocket connection lasts <b>2 hours</b> at most and closes after <b>10 minutes</b> idle. Messages up to 128 KB (in 32 KB frames)."]],
+ svg:{w:640,h:260,nodes:[{id:"cl",x:10,y:105,w:120,h:50,t:"client",s:"browser · app"},{id:"rest",x:180,y:15,w:170,h:50,t:"REST API",s:"most features",k:"acc"},{id:"http",x:180,y:105,w:170,h:50,t:"HTTP API",s:"cheap · fast · JWT",k:"teal"},{id:"ws",x:180,y:195,w:170,h:50,t:"WebSocket API",s:"two-way · 2 h max",k:"teal"},{id:"fn",x:430,y:15,w:200,h:50,t:"Lambda",s:"proxy integration"},{id:"be",x:430,y:105,w:200,h:50,t:"HTTP backend",s:"any URL"},{id:"vl",x:430,y:195,w:200,h:50,t:"VPC link → NLB/ALB",s:"private resources"}],
+  wires:[["cl","rest"],["cl","http"],["cl","ws"],["rest","fn"],["http","be"],["rest","vl"]]},
+ scope:"An API lives in <b>one Region</b>. An <b>edge-optimized</b> API uses CloudFront's global edge network for the entry point, but the API itself still lives in one Region. A <b>private</b> API is reachable only through an <b>interface VPC endpoint</b> in a VPC.",
+ mn:"<b>“APES at the front door”</b>: APES (API Gateway) guard your door: they check tickets (authorizers), count heads (throttling) and keep photocopies of popular answers (cache)."},
+
+{type:"stepper",nav:"Request journey",title:"One request through API Gateway",sub:"Auth, throttling, cache, integration, response.",
+ svg:{w:640,h:330,nodes:[{id:"cl",x:10,y:20,w:170,h:50,t:"client request",s:"GET /prod/orders"},{id:"auth",x:235,y:20,w:170,h:50,t:"authorizer",s:"IAM · Cognito · Lambda",k:"teal"},{id:"thr",x:460,y:20,w:170,h:50,t:"throttling",s:"10,000 rps · 5,000 burst",k:"acc"},
+  {id:"cache",x:460,y:140,w:170,h:50,t:"stage cache",s:"REST only · 300 s TTL"},{id:"int",x:235,y:140,w:170,h:50,t:"integration",s:"29 s default timeout",k:"acc"},{id:"fn",x:10,y:140,w:170,h:50,t:"Lambda / backend",s:"does the work"},
+  {id:"resp",x:235,y:260,w:170,h:50,t:"response",s:"CORS headers",k:"ok"},{id:"e4",x:460,y:260,w:170,h:50,t:"errors",s:"401 · 403 · 429 · 504",k:"bad"}],
+  wires:[["cl","auth"],["auth","thr","ok"],["thr","cache","under limit"],["cache","int","miss"],["int","fn"],["int","resp"],["int","e4","504","bad"]]},
+ steps:[
+ {at:"cl",t:"1. The request arrives at a stage",d:"The client calls a stage URL such as <code>https://abc123.execute-api.us-east-1.amazonaws.com/prod/orders</code>. The stage (<code>prod</code>) picks which deployment answers.",kv:[["URL","api-id + Region + stage",1]]},
+ {at:"auth",t:"2. Who is calling? (authorizers)",d:"<b>IAM</b>: the caller signs the request with AWS credentials (good for AWS users, roles and services). <b>Cognito user pool</b>: <b>Amazon Cognito</b> is AWS's sign-up and sign-in service for your app's users; API Gateway checks the user's token. <b>Lambda authorizer</b>: your own function checks a token or headers and returns an IAM policy, for custom or third-party auth. HTTP APIs also have native <b>JWT</b> authorizers.",kv:[["AWS identities","IAM",1],["App users","Cognito user pool"],["Custom logic","Lambda authorizer"]]},
+ {at:"thr",t:"3. Too many requests? (throttling)",d:"Default throttle: <b>10,000 requests per second</b> with a burst of <b>5,000</b>, <b>per account, per Region</b>, shared by all your APIs (some newer Regions start lower). Over it, clients get <b>429 Too Many Requests</b>. You can set lower limits per stage or method.",kv:[["Steady","10,000 rps",1],["Burst","5,000"],["Over","429"]]},
+ {at:"thr",t:"4. Usage plans and API keys",d:"A <b>usage plan</b> gives each client its own rate, burst and <b>quota</b> (requests per day, week or month). Clients identify themselves with an <b>API key</b> in the <code>x-api-key</code> header. API keys identify and meter clients; they're <b>not</b> a security control on their own. REST APIs only.",kv:[["Per-client limits","usage plan + API key",1],["Auth?","no, use an authorizer too"]]},
+ {at:"cache",t:"5. Cached answer? (REST only)",d:"A REST API stage can cache responses. Default TTL <b>300 seconds</b>; you set <b>0 to 3,600 s</b>. Max cached response 1 MB. You pay per hour for the cache size. HTTP APIs have no cache: put CloudFront in front instead.",kv:[["Default TTL","300 s",1],["Max TTL","3,600 s"],["Types","REST only"]]},
+ {at:"int",t:"6. Call the integration",d:"API Gateway forwards to Lambda, an HTTP URL, an AWS service or a VPC link. Integration timeout: <b>50 ms to 29 s</b> by default. 🆕 Since June 2024, <b>Regional and private REST APIs</b> can request a longer timeout through a quota increase (it may lower your account throttle). Edge-optimized and WebSocket APIs stay at 29 s; HTTP APIs max out at 30 s. Payload limit: <b>10 MB</b>.",kv:[["Default","29 s",1],["🆕 Raise","Regional/private REST"],["Payload","10 MB"]]},
+ {at:"e4",bad:true,t:"7. When it goes wrong",d:"<b>401/403</b>: the authorizer said no. <b>429</b>: throttled. <b>502</b>: bad response from the integration. <b>504</b>: the integration took longer than the timeout.",kv:[["Timeout","504",1],["Throttle","429"]]},
+ {at:"resp",t:"8. The response, and CORS",d:"If your front end runs on another origin, the browser needs <b>CORS</b> headers (<code>Access-Control-Allow-Origin</code>). Enable CORS on the API; with a Lambda proxy integration, your function must return those headers itself. Logs and metrics go to CloudWatch; <b>AWS X-Ray</b> (AWS's request-tracing service) can trace each call end to end.",kv:[["Browser on other origin","enable CORS",1]]}],
+ scope:"Throttle limits are <b>per account, per Region</b>. Usage plans and API keys belong to the <b>Region</b>. A cache belongs to <b>one stage</b>.",
+ mn:"<b>“The APES' airport security line”</b>: ticket check (authorizer), crowd gate (throttling), a PHOTOCOPY desk for repeat questions (cache), then the gate agent waits TWENTY-NINE seconds for the plane (integration timeout)."},
+
+{type:"lesson",nav:"Step Functions",title:"AWS Step Functions: workflows as state machines",sub:"Retries, branches and waits without glue code.",
+ steps:[
+ ["Context","An order needs: charge the card, reserve stock, wait for a manager to approve, send an email, with retries and a rollback on failure. Lambdas calling Lambdas turns into spaghetti."],
+ ["What","<b>AWS Step Functions</b> runs a <b>state machine</b>: a workflow you write in JSON (the <b>Amazon States Language</b>) and see as a diagram. Each box is a <b>state</b>."],
+ ["States","<b>Task</b> (do work: call Lambda or an AWS API), <b>Choice</b> (if/else), <b>Wait</b> (pause), <b>Parallel</b> (branches at once), <b>Map</b> (loop over a list; <b>Distributed Map</b> handles millions of items from S3), plus Pass, Succeed and Fail."],
+ ["Errors","Every Task can have <b>Retry</b> (interval, backoff rate, max attempts) and <b>Catch</b> (jump to a fallback state), like try/catch with retries built in."],
+ ["Integrations","Step Functions can call 200+ AWS services <b>directly</b> (DynamoDB PutItem, SNS Publish, ECS RunTask) with no Lambda in between. Patterns: <b>request-response</b>; <b>run a job</b> (<code>.sync</code>: wait until the ECS task or Batch job finishes); <b>wait for callback</b> (<code>.waitForTaskToken</code>: pause until a person or outside system sends the token back, e.g. a manual approval)."],
+ ["Standard","<b>Standard</b> workflows run up to <b>1 year</b>, <b>exactly-once</b>, priced per <b>state transition</b>, with 90 days of execution history. They support <code>.sync</code> and callbacks."],
+ ["Express","<b>Express</b> workflows run up to <b>5 minutes</b>, for high-volume events (IoT, streaming). <b>At-least-once</b> (async) or <b>at-most-once</b> (sync), priced per execution, duration and memory, history in CloudWatch Logs. No <code>.sync</code> or callback. The type can't be changed after creation."]],
+ svg:{w:640,h:260,nodes:[{id:"st",x:10,y:20,w:120,h:44,t:"start"},{id:"pay",x:175,y:15,w:170,h:54,t:"Task: charge",s:"Retry ×3, Catch",k:"acc"},{id:"ch",x:400,y:15,w:230,h:54,t:"Choice: amount > 1,000?",k:"teal"},{id:"ap",x:400,y:110,w:230,h:54,t:"Task: approval",s:".waitForTaskToken"},{id:"par",x:175,y:110,w:170,h:54,t:"Parallel",s:"stock + email"},{id:"ok",x:175,y:200,w:170,h:44,t:"Succeed",k:"ok"},{id:"fail",x:10,y:110,w:150,h:44,t:"Fail: refund",k:"bad"}],
+  wires:[["st","pay"],["pay","ch"],["ch","ap","yes"],["ap","par","approved"],["ch","par","no"],["par","ok"],["pay","fail","Catch","bad"]]},
+ scope:"A state machine lives in <b>one Region of one account</b>. It runs with its own <b>IAM execution role</b>, which must allow every service its steps call.",
+ mn:"<b>“A STEP-dance choreographer”</b>: the choreographer (Step Functions) calls each dancer in order, makes them redo a STEP (Retry), and has a backup dancer ready (Catch)."},
+
+{type:"lesson",nav:"Containers & ECR",title:"Docker basics and Amazon ECR",sub:"Images, containers and where images live.",
+ steps:[
+ ["Context","“It works on my machine.” Containers fix that by shipping the machine's setup with the app."],
+ ["Docker basics","A <b>Dockerfile</b> lists build steps. <code>docker build</code> makes an <b>image</b>: your app plus runtime plus libraries, in read-only <b>layers</b>. A <b>container</b> is a running copy of an image. A <b>registry</b> stores images, like npm for images."],
+ ["What is ECR","<b>Amazon ECR</b> (Elastic Container Registry) is AWS's registry. Each account has a <b>private registry per Region</b> holding <b>repositories</b>; access is controlled with IAM and repository policies. <b>ECR Public</b> hosts public images (gallery.ecr.aws)."],
+ ["Scanning","<b>Basic scanning</b>: OS vulnerabilities (CVEs), on push or manually. <b>Enhanced scanning</b>: uses <b>Amazon Inspector</b> (AWS's vulnerability scanner) for OS <b>and</b> programming-language packages, on push and <b>continuously</b>, with findings sent to EventBridge."],
+ ["Lifecycle policies","A <b>lifecycle policy</b> is a set of rules that expire old images automatically, such as “keep the last 10 tagged images” or “delete untagged images after 14 days”. It saves storage cost."],
+ ["Replication","Registry <b>replication rules</b> copy images <b>cross-Region</b> and <b>cross-account</b>. For cross-account, the destination registry needs a permissions policy. Only images pushed <b>after</b> you turn it on are copied, and lifecycle and repository policies aren't copied."],
+ ["Other features","<b>Tag immutability</b> stops anyone overwriting <code>v1.2</code>. Images are encrypted at rest (AES-256 or KMS). A <b>pull-through cache</b> mirrors images from public registries such as Docker Hub."]],
+ svg:{w:640,h:250,nodes:[{id:"df",x:10,y:20,w:140,h:50,t:"Dockerfile",s:"build steps"},{id:"img",x:190,y:20,w:140,h:50,t:"image",s:"app + runtime"},{id:"ecr",x:370,y:20,w:260,h:50,t:"ECR private repo",s:"us-east-1 · scan · lifecycle",k:"acc"},{id:"ecr2",x:370,y:185,w:260,h:50,t:"ECR in eu-west-1",s:"replicated copy",k:"teal"},{id:"run",x:10,y:185,w:320,h:50,t:"ECS · EKS · Lambda",s:"pull and run containers"}],
+  wires:[["df","img","build"],["img","ecr","push"],["ecr","ecr2","replication"],["ecr","run","pull"]]},
+ scope:"An ECR <b>registry</b> is <b>per account, per Region</b>; repositories live inside it. Replication copies images to other Regions or accounts. Lifecycle policies are set <b>per repository</b>.",
+ mn:"<b>“The ECHO CAR”</b>: an ECHO CAR (ECR) parks your images in its garage, its LIFECYCLE robot throws out old ones, and it ECHOES (replicates) copies to garages in other cities (Regions)."},
+
+{type:"lesson",nav:"ECS basics",title:"Amazon ECS: running containers at scale",sub:"Cluster, task definition, task, service, launch types.",
+ steps:[
+ ["Context","You have an image. Now you need 20 copies, restarts when one crashes, rolling deploys, and an ALB in front. That's <b>orchestration</b>."],
+ ["What","<b>Amazon ECS</b> (Elastic Container Service) is AWS's own container orchestrator. The control plane is free; you pay for the compute your containers use."],
+ ["Cluster","A <b>cluster</b> is a logical group of capacity (EC2 instances, Fargate, or both) in one Region."],
+ ["Task definition","A <b>task definition</b> is a JSON blueprint, like <code>docker-compose.yml</code>: images, CPU and memory, ports, env vars, IAM roles, log settings and network mode. Each change makes a new <b>revision</b>."],
+ ["Task","A <b>task</b> is a running copy of a task definition: one or more containers started together. Run a standalone task for a one-off or batch job."],
+ ["Service","A <b>service</b> keeps <b>N tasks</b> running, replaces failed ones, registers them with an ALB target group and does rolling deployments. Like pm2 or systemd, but for a whole cluster."],
+ ["Launch types","<b>EC2 launch type</b>: tasks run on EC2 instances you manage (in an Auto Scaling group, with the ECS agent); you pay for the instances; choose it for GPUs, custom AMIs or Reserved and Spot savings. <b>Fargate launch type</b>: no instances to manage; you pay per task (chapter 14)."],
+ ["Capacity providers","A <b>capacity provider strategy</b> tells a service where to place tasks: <code>FARGATE</code>, <code>FARGATE_SPOT</code>, or an Auto Scaling group provider (with <b>managed scaling</b> of the instances). Mix them with a <b>base</b> and <b>weights</b>."]],
+ svg:{w:640,h:270,zones:[[180,10,450,250,"ECS cluster · one Region"]],nodes:[{id:"td",x:10,y:30,w:150,h:50,t:"task definition",s:"blueprint · revision"},{id:"alb",x:10,y:180,w:150,h:50,t:"ALB",s:"target group"},{id:"svc",x:200,y:30,w:170,h:50,t:"service",s:"keep 3 tasks running",k:"acc"},{id:"t1",x:200,y:180,w:120,h:44,t:"task 1",k:"teal"},{id:"t2",x:340,y:180,w:120,h:44,t:"task 2",k:"teal"},{id:"t3",x:480,y:180,w:130,h:44,t:"task 3",k:"teal"},{id:"cap",x:420,y:30,w:190,h:50,t:"capacity",s:"Fargate or EC2 ASG"}],
+  wires:[["td","svc","uses"],["svc","t1"],["svc","t2"],["svc","t3"],["alb","t1","routes"],["cap","t3","runs on"]]},
+ scope:"A cluster lives in <b>one Region</b>. Tasks run in the <b>subnets</b> you choose, so each task sits in <b>one AZ</b>; a service spreads its tasks across AZs.",
+ mn:"<b>“EXCESS boxes on a conveyor belt”</b>: EXCESS (ECS) boxes (tasks) are cut from one BLUEPRINT (task definition), and a SERVICE supervisor keeps exactly N on the belt."},
+
+{type:"lesson",nav:"ECS roles & network",title:"ECS roles, networking and scaling",sub:"Two roles, one ENI per task, dynamic ports.",
+ steps:[
+ ["Context","Two different jobs need AWS permissions: ECS itself (pull the image, ship logs) and your app code (read S3, write DynamoDB)."],
+ ["Task execution role","The <b>task execution role</b> is used by ECS and Fargate <b>to start your task</b>: pull the image from ECR, send logs to CloudWatch Logs, and fetch secrets for env vars."],
+ ["Task role","The <b>task role</b> is assumed by <b>your app code</b> inside the containers to call AWS APIs, like an instance profile but per task. Different tasks on the same host can have different task roles."],
+ ["Instance role","With the EC2 launch type, each instance also has a <b>container instance role</b> so the ECS agent can register the instance. Your app should use the task role, not this one."],
+ ["awsvpc mode","In <b>awsvpc</b> network mode, <b>each task gets its own ENI</b>, private IP and security group, like a mini EC2 instance. Fargate always uses awsvpc."],
+ ["Dynamic port mapping","With the EC2 launch type and <b>bridge</b> mode, set the host port to 0: each container gets a <b>random host port</b>, and the ALB target group registers <code>instance:port</code> for you. Many copies of the same app fit on one instance. The instance's security group must allow the ALB on the ephemeral port range."],
+ ["Service auto scaling","<b>Service auto scaling</b> changes the task count: target tracking (CPU, memory, ALB requests per target), step or scheduled. On EC2, a capacity provider with managed scaling also adds instances."]],
+ svg:{w:640,h:260,nodes:[{id:"ecr",x:10,y:15,w:170,h:50,t:"ECR + Logs",s:"image · log stream"},{id:"exr",x:10,y:105,w:170,h:50,t:"task execution role",s:"start the task",k:"teal"},{id:"task",x:235,y:105,w:170,h:50,t:"task",s:"awsvpc · own ENI + SG",k:"acc"},{id:"tr",x:460,y:105,w:170,h:50,t:"task role",s:"app calls AWS",k:"teal"},{id:"s3",x:460,y:15,w:170,h:50,t:"S3 / DynamoDB",s:"your app's data"},{id:"alb",x:235,y:200,w:170,h:50,t:"ALB",s:"targets by IP or port"}],
+  wires:[["exr","ecr","pull + logs"],["exr","task"],["tr","task"],["tr","s3","app code"],["alb","task","routes"]]},
+ scope:"In awsvpc mode, <b>each task's ENI</b> lives in <b>one subnet</b> (one AZ) and carries its <b>own security group</b>. Both roles are <b>IAM roles</b> (Global, in the cluster's account).",
+ mn:"<b>“The stagehand and the actor”</b>: the EXECUTION role is the STAGEHAND who fetches the costume (image) and sweeps the stage (logs); the TASK role is the ACTOR who speaks to the audience (your code calling AWS)."},
+
+{type:"lesson",nav:"Fargate",title:"AWS Fargate: containers without servers",sub:"Pay for what each task asks for.",
+ steps:[
+ ["Context","With the EC2 launch type you still patch, scale and pay for instances, even half-empty ones."],
+ ["What","<b>AWS Fargate</b> is a serverless compute engine for containers. It works with <b>ECS and EKS</b>. You say how much CPU and memory each task needs; AWS finds and runs a hidden host for it."],
+ ["Pricing","You pay per second for the <b>vCPU and memory</b> (and any extra storage) each task requests, from the moment the image starts downloading until the task stops."],
+ ["Isolation","Each task runs in its <b>own isolated environment</b>, always in awsvpc mode with its own ENI. There's no host to SSH into."],
+ ["Storage","Each task gets <b>20 GiB</b> of encrypted <b>ephemeral storage</b> by default, up to <b>200 GiB</b> if you ask. It disappears when the task stops. For persistent, shared files, mount <b>Amazon EFS</b> (a shared NFS file system; FS bible)."],
+ ["Fargate Spot","<b>Fargate Spot</b> runs interruptible tasks at a discount, with a 2-minute warning before AWS takes the capacity back. Good for batch jobs and spare workers."],
+ ["Fargate vs Lambda","Lambda: short, event-driven functions with a timeout. Fargate: long-running containers, web servers, workers, no time limit."]],
+ svg:{w:640,h:220,nodes:[{id:"td",x:10,y:85,w:160,h:50,t:"task definition",s:"1 vCPU · 2 GB"},{id:"fg",x:235,y:85,w:170,h:50,t:"Fargate",s:"AWS runs the host",k:"acc"},{id:"eni",x:470,y:15,w:160,h:50,t:"ENI + SG",s:"in your subnet"},{id:"eph",x:470,y:85,w:160,h:50,t:"ephemeral disk",s:"20 – 200 GiB",k:"teal"},{id:"efs",x:470,y:155,w:160,h:50,t:"EFS",s:"persistent, shared"}],
+  wires:[["td","fg","run"],["fg","eni"],["fg","eph"],["fg","efs","mount"]]},
+ scope:"Fargate is <b>Regional</b>. Each Fargate task's ENI lives in <b>one subnet</b> of <b>your VPC</b> (one AZ). Ephemeral storage belongs to <b>one task</b>.",
+ mn:"<b>“The FAR GATE valet”</b>: you drive your container to a FAR GATE (Fargate), a valet parks it in a garage you never see, and charges by the seat size (vCPU and memory) per second."},
+
+{type:"lesson",nav:"EKS",title:"Amazon EKS: managed Kubernetes",sub:"The control plane is AWS's; the nodes are a choice.",
+ steps:[
+ ["Context","<b>Kubernetes</b> (K8s) is the open-source container orchestrator many teams already use, with tools like <code>kubectl</code> and Helm. They want the same setup on AWS, or the same manifests across clouds and on-premises."],
+ ["What","<b>Amazon EKS</b> (Elastic Kubernetes Service) runs the Kubernetes <b>control plane</b> for you (the API server and its etcd database) across <b>multiple AZs</b>. You pay per cluster per hour, plus the compute."],
+ ["Pods","Kubernetes runs <b>pods</b>: one or more containers together, like an ECS task. A <b>Deployment</b> keeps N pods running, like an ECS service."],
+ ["Node options","Where pods run: <b>managed node groups</b> (EC2 instances in an Auto Scaling group that EKS creates and helps upgrade), <b>self-managed nodes</b> (you do it all) or <b>Fargate profiles</b> (pods matching a namespace or labels run on Fargate, one pod per isolated environment)."],
+ ["🆕 Auto Mode","<b>EKS Auto Mode</b> (December 2024): AWS also runs the <b>nodes</b>. It picks instances, scales them, patches them (locked-down Bottlerocket images, replaced every 21 days at most), and manages load balancers, EBS storage and pod networking."],
+ ["Networking and storage","The VPC CNI plugin gives each pod an IP from your VPC. Persistent volumes use EBS (one AZ) or EFS (shared across AZs)."],
+ ["App permissions","Pods get AWS permissions through <b>EKS Pod Identity</b> or IAM roles for service accounts (IRSA), the EKS version of a task role."]],
+ svg:{w:640,h:250,nodes:[{id:"cp",x:210,y:15,w:220,h:54,t:"control plane",s:"AWS-managed · multi-AZ",k:"acc"},{id:"mng",x:10,y:160,w:190,h:54,t:"managed node group",s:"EC2 in an ASG"},{id:"fp",x:225,y:160,w:190,h:54,t:"Fargate profile",s:"pod per micro-VM",k:"teal"},{id:"auto",x:440,y:160,w:190,h:54,t:"🆕 Auto Mode",s:"AWS runs the nodes",k:"ok"}],
+  wires:[["cp","mng","schedules pods"],["cp","fp"],["cp","auto"]]},
+ scope:"An EKS cluster is <b>Regional</b>. The control plane runs across <b>multiple AZs</b> in an AWS-owned account; your nodes and pods run in <b>your VPC's subnets</b>.",
+ mn:"<b>“EEK-S! A mouse at the ship's wheel”</b>: a mouse yells EEK-S (EKS) at the big Kubernetes SHIP WHEEL, but AWS steers the wheel (control plane) while you choose the rowers (nodes)."},
+
+{type:"lesson",nav:"Other options",title:"App Runner, Batch, SAM and friends",sub:"One-liners that appear as answer choices.",
+ steps:[
+ ["Context","A few more services show up as answer options. Know one line about each."],
+ ["🆕 App Runner","<b>AWS App Runner</b> turns source code or a container image into a web app with an HTTPS URL and auto scaling. 🆕 It is <b>no longer open to new customers</b> (since 2026); existing customers keep using it. Older questions may still offer it as “the simplest way to deploy a containerized web app”."],
+ ["🆕 ECS Express Mode","<b>ECS Express Mode</b> (Nov 2025) is AWS's recommended replacement: give it an image and it creates an ECS service on Fargate with an ALB, auto scaling and a URL, at no extra charge. Up to 25 Express services can share one ALB."],
+ ["AWS Batch","<b>AWS Batch</b> queues and runs containerized batch jobs on EC2 (including Spot) or Fargate, managing the compute for you. Think long or heavy jobs that don't fit Lambda."],
+ ["SAM","<b>AWS SAM</b> (Serverless Application Model) is short-hand on top of <b>CloudFormation</b> (AWS's infrastructure-as-code service) for functions, APIs and tables; <code>sam deploy</code> ships them and can shift traffic to a new version gradually."],
+ ["🆕 Lambda Managed Instances","<b>Lambda Managed Instances</b> (Nov 2025) run Lambda functions on EC2 instances in your account that Lambda manages, for steady high traffic where EC2 pricing and Savings Plans help."],
+ ["Classic patterns","S3 upload → Lambda makes a thumbnail. API Gateway → Lambda → DynamoDB. SQS in front of Lambda to absorb spikes. EventBridge rules fan out to many functions."]],
+ svg:{w:640,h:230,nodes:[{id:"ar",x:10,y:15,w:190,h:50,t:"App Runner",s:"closed to new customers",k:"bad"},{id:"ex",x:225,y:15,w:190,h:50,t:"ECS Express Mode",s:"🆕 recommended instead",k:"ok"},{id:"b",x:440,y:15,w:190,h:50,t:"AWS Batch",s:"queued batch jobs"},{id:"sam",x:10,y:150,w:190,h:50,t:"AWS SAM",s:"CloudFormation short-hand"},{id:"lmi",x:225,y:150,w:190,h:50,t:"Lambda Managed Inst.",s:"🆕 Lambda on your EC2",k:"teal"},{id:"pat",x:440,y:150,w:190,h:50,t:"patterns",s:"S3→Lambda · SQS buffer"}],
+  wires:[["ar","ex","replaced by"]]},
+ scope:"App Runner services, Batch compute environments and SAM stacks are all <b>Regional</b>, in one account.",
+ mn:"<b>“The retired APP RUNNER passes the baton”</b>: the APP RUNNER jogger (App Runner) retires and hands the baton to an EXPRESS train (ECS Express Mode)."},
+
+{type:"compare",nav:"Compute compared",title:"Lambda vs Fargate vs ECS on EC2 vs EKS",sub:"★ marks rows the exam loves.",cols:["Lambda","ECS on Fargate","ECS on EC2","EKS"],rows:[
+ ["You manage servers?",1,"No","No","Yes, the instances","Control plane no; nodes yes, unless Fargate or Auto Mode"],
+ ["Max run time",1,"🆕 30 min (older guides: 15)","No limit","No limit","No limit"],
+ ["Unit of work",0,"Function invocation","Task","Task","Pod"],
+ ["Pricing",1,"Per request + GB-second","Per vCPU + GB per second","The EC2 instances","Per cluster hour + nodes"],
+ ["Scaling",0,"Automatic, per request","Service auto scaling","Service auto scaling + capacity provider","Kubernetes autoscaling or Auto Mode"],
+ ["Networking",0,"AWS-owned VPC, or your VPC via Hyperplane ENIs","awsvpc: ENI per task","awsvpc, bridge (dynamic ports) or host","Pod IPs from your VPC"],
+ ["AWS permissions for code",1,"Execution role","Task role","Task role","Pod Identity or IRSA"],
+ ["Best for",1,"Short event-driven jobs","Containers with no servers","GPUs, custom AMIs, steady load on Reserved/Spot","Teams already on Kubernetes"]]},
+
+{type:"tree",nav:"Which service?",title:"Pick the right service",sub:"Answer the questions; get the service with the reason.",root:{q:"What are you building?",opts:[
+ ["Code that reacts to events",{q:"How long and how complex?",opts:[["Short, one step",{a:"AWS Lambda",why:"Pay per request and millisecond; scales automatically; 🆕 up to 30 minutes per call."}],["One long job (hours)",{a:"ECS task on Fargate, or AWS Batch",why:"No time limit; Batch adds a job queue and manages compute, including Spot."}],["Many steps, retries, waits, approvals",{a:"Step Functions (Standard) orchestrating Lambda and other services",why:"Retry/Catch built in; up to 1 year; waitForTaskToken for human approval."}]]}],
+ ["A long-running containerized app",{q:"What matters most?",opts:[["No servers to manage",{a:"ECS on Fargate",why:"Pay per task vCPU and memory; AWS runs the hosts."}],["The team already uses Kubernetes",{a:"Amazon EKS (with Fargate or Auto Mode for less work)",why:"Same Kubernetes tools and manifests; AWS runs the control plane."}],["GPUs, custom AMIs or lowest steady cost",{a:"ECS on EC2 with a capacity provider",why:"You choose instance types and buy Reserved or Spot capacity."}]]}],
+ ["A public HTTP front door",{q:"Which features?",opts:[["Caching, API keys, usage plans, WAF",{a:"API Gateway REST API",why:"Only REST APIs have caching, usage plans and API keys."}],["Cheap, simple, JWT auth",{a:"API Gateway HTTP API",why:"Lower cost and latency, native JWT authorizers."}],["Real-time two-way messages",{a:"API Gateway WebSocket API",why:"Long-lived connections, up to 2 hours."}],["One webhook for one function",{a:"Lambda function URL",why:"Built-in HTTPS endpoint; IAM or no auth; no extra service."}]]}]]}},
+
+{type:"numbers",nav:"The numbers",title:"The numbers wall",sub:"Guess, then tap to flip.",cards:[
+ ["Regional","scope","Where Lambda, APIs, clusters live","Functions, APIs, state machines, ECS/EKS clusters and ECR registries: one Region, one account.",""],
+ ["30 min","🆕 max","Lambda max timeout","1,800 s since 19 Nov 2026. Older guides: 15 min (900 s).","Default timeout: 3 s."],
+ ["10,240","MB","Lambda max memory","128 MB to 10,240 MB; CPU grows with memory.","1,769 MB = 1 vCPU."],
+ ["10,240","MB","Lambda /tmp max","512 MB default, up to 10,240 MB.",""],
+ ["1,000","concurrent","Lambda concurrency per Region","Per account per Region, shared by all functions. Soft limit.","Each function adds 1,000 environments per 10 s."],
+ ["5","layers","Layers per function","Shared code or runtimes; 250 MB unzipped total with the function.",""],
+ ["4 KB","total","Environment variables","All variables of one function together.",""],
+ ["50 / 250","MB","Zip package","50 MB zipped (direct upload); 250 MB unzipped, layers included.","Container image: 10 GB."],
+ ["6 MB","each way","Sync invocation payload","Request and response.","🆕 Async: 1 MB (was 256 KB)."],
+ ["2","retries","Async retries","3 attempts in total; events kept up to 6 h.",""],
+ ["10,000","rps","API Gateway throttle","Per account per Region, burst 5,000.","Over it: 429."],
+ ["29 s","default","API Gateway integration timeout","REST, WebSocket.","🆕 Regional/private REST can request more; HTTP API max 30 s."],
+ ["10 MB","payload","API Gateway payload","REST and HTTP APIs.","WebSocket message: 128 KB."],
+ ["300 s","TTL","API cache default TTL","0 to 3,600 s. REST APIs only.",""],
+ ["2 h","WebSocket","WebSocket connection max","Idle timeout: 10 minutes.",""],
+ ["1 year","Standard","Step Functions Standard max","Express: 5 minutes.",""],
+ ["20–200","GiB","Fargate ephemeral storage","20 GiB default, up to 200 GiB per task.",""]]},
+
+{type:"deep",nav:"Nano facts",title:"Nano facts",sub:"Every small rule, grouped. Open what you need.",groups:[
+ {h:"Lambda",items:["Versions are immutable snapshots of code + config; an alias (like prod) points at a version and can split traffic between two versions.","$LATEST is the editable, unpublished version.","Init code outside the handler runs once per environment and is reused by warm calls.","Lambda can mount Amazon EFS for shared, persistent files (the function must be in a VPC).","Response streaming lets a function stream up to 200 MB back to the caller.","Lambda Insights and X-Ray give per-function metrics and traces.","Recursive loop detection stops a function that keeps triggering itself through SQS, SNS or S3.","🆕 Lambda durable functions checkpoint multi-step code so an execution can pause and resume later; each single invocation still obeys the function timeout."]},
+ {h:"Lambda invocations",items:["Sync: API Gateway, ALB, function URL, Cognito triggers, CLI default (RequestResponse).","Async: S3 event notifications, SNS, EventBridge, CloudWatch Logs subscriptions (InvocationType Event).","Event source mapping: SQS, Kinesis Data Streams, DynamoDB Streams, Amazon MSK, Amazon MQ, DocumentDB.","Kinesis and DynamoDB Streams: one batch per shard at a time, in order; parallelization factor up to 10 per shard.","SQS FIFO with Lambda: order kept per message group ID.","Batch item failures: return only the failed message IDs so the rest of the batch isn't retried."]},
+ {h:"API Gateway",items:["Mapping templates (REST) transform requests and responses without code.","Request validation (REST) rejects bad bodies before they reach Lambda.","Mock integrations return a fixed response, handy for testing.","Resource policies on REST APIs can allow or deny by IP, VPC endpoint or account. Private APIs need one.","AWS WAF (web application firewall; SEC bible) attaches to REST APIs, not HTTP APIs.","Custom domain names use an ACM certificate; edge-optimized needs it in us-east-1.","🆕 REST APIs can stream responses, which avoids the 29 s limit for long answers."]},
+ {h:"Step Functions",items:["Standard: exactly-once, 1 year, per state transition, 90-day history.","Express: at-least-once (async) or at-most-once (sync), 5 minutes, per execution + duration + memory.","Synchronous Express workflows can be called from API Gateway and return the result.","Distributed Map runs up to thousands of parallel child workflows over items in S3. Standard only.","Activities let a worker anywhere poll for tasks. Standard only."]},
+ {h:"Containers",items:["ECS control plane is free; EKS charges per cluster per hour.","ECS task placement on EC2: strategies binpack, spread, random; constraints like distinctInstance.","ECS Service Connect and Cloud Map give services friendly names for service-to-service calls.","ECS Exec opens a shell in a running container without SSH.","EKS Anywhere runs EKS on your own hardware; ECS Anywhere registers your own servers with ECS.","Fargate tasks can't run in privileged mode and have no host access.","Bottlerocket is AWS's minimal Linux for running containers."]}]},
+
+{type:"traps",nav:"Trap cards",title:"Trap cards",sub:"Decide true or false, then tap.",cards:[
+ ["Lambda","You set a Lambda function's CPU separately from its memory.","<b>False.</b> CPU grows in proportion to memory. Add memory to get more CPU."],
+ ["Lambda","Putting a VPC-attached Lambda function in a public subnet gives it internet access.","<b>False.</b> Its ENIs have no public IP. Use private subnets with a NAT gateway."],
+ ["Lambda","Reserved concurrency costs extra and removes cold starts.","<b>False.</b> Reserved concurrency is free and only guarantees and caps. Provisioned concurrency removes cold starts, for a fee."],
+ ["Lambda","The 1,000 concurrency limit applies to each function separately.","<b>False.</b> It's per account per Region, shared by all functions."],
+ ["Lambda","With an S3 trigger, a failed Lambda call is retried by Lambda itself.","<b>True.</b> S3 invokes asynchronously, so Lambda retries twice and can send the failure to a destination or DLQ."],
+ ["Lambda","SnapStart and provisioned concurrency can be used together on one version.","<b>False.</b> SnapStart doesn't support provisioned concurrency."],
+ ["API Gateway","HTTP APIs support response caching and usage plans.","<b>False.</b> Caching, usage plans and API keys are REST API features."],
+ ["API Gateway","An API key is enough to secure an API.","<b>False.</b> API keys identify and meter clients. Use IAM, Cognito or a Lambda authorizer for auth."],
+ ["API Gateway","The integration timeout can never go above 29 seconds.","<b>False.</b> 🆕 Since June 2024, Regional and private REST APIs can request more. Edge-optimized and WebSocket APIs stay at 29 s."],
+ ["Step Functions","Express workflows can wait days for a human approval.","<b>False.</b> Express runs 5 minutes at most and has no callback pattern. Use Standard."],
+ ["ECS","The task role lets ECS pull the image from ECR.","<b>False.</b> That's the task execution role. The task role is for your app code."],
+ ["Fargate","Data in a Fargate task's ephemeral storage survives when the task stops.","<b>False.</b> It's deleted with the task. Use EFS for persistent data."],
+ ["App Runner","Any new AWS account can start using App Runner today.","<b>False.</b> 🆕 App Runner is closed to new customers; AWS recommends ECS Express Mode."]]},
+
+{type:"triggers",nav:"Exam triggers",title:"Exam triggers",sub:"When the question says this, think that.",items:[
+ ["“Run code when a file is uploaded to S3, no servers”","S3 event notification → Lambda (async)"],
+ ["“Job runs for hours” / “longer than Lambda allows”","ECS task on Fargate, or AWS Batch"],
+ ["“Cold starts hurt latency; must be predictable”","Provisioned concurrency (or SnapStart for Java, Python, .NET)"],
+ ["“One function must never use more than N” / “protect the database”","Reserved concurrency"],
+ ["“Too many database connections from Lambda”","RDS Proxy"],
+ ["“Lambda in a VPC can't reach the internet”","Private subnets + NAT gateway (or VPC endpoints for AWS APIs)"],
+ ["“Capture failed asynchronous invocations”","On-failure destination (or a DLQ)"],
+ ["“Per-customer request quotas for our API”","API Gateway REST API usage plan + API keys"],
+ ["“Cache API responses to reduce backend load”","REST API stage cache (TTL 300 s default)"],
+ ["“Authenticate app users with a user pool”","Cognito user pool authorizer"],
+ ["“Real-time chat / push to connected clients”","API Gateway WebSocket API"],
+ ["“Workflow with retries, branches and manual approval”","Step Functions Standard + waitForTaskToken"],
+ ["“High-volume, short event workflows, cheapest”","Step Functions Express"],
+ ["“Containers without managing servers”","Fargate (with ECS or EKS)"],
+ ["“Containers need different permissions on the same host”","ECS task roles (one per task definition)"],
+ ["“Existing Kubernetes workloads, move to AWS”","Amazon EKS"]]}
+],
+mem:[
+ {ch:"Why serverless",f:"Serverless & Container Scope (Lambda functions, APIs, state machines, ECS/EKS clusters, ECR registries are Regional: one Region, one account)",m:"SERVER-LESS (serverless) LAMBS, APES and EXCESS boxes all live in ONE TOWN (one Region) on ONE FARM (one account)."},
+ {ch:"Lambda basics",at:"runs a function",f:"AWS Lambda (event-driven function; handler gets an event; one request per execution environment at a time)",m:"A LAMB (Lambda) sleeps by the DOORBELL (event), and each LAMB answers ONE visitor at a time (one request per environment)."},
+ {ch:"Lambda basics",at:"You pay per request",f:"Lambda Pricing (per request + per GB-second of duration, rounded to 1 ms; nothing when idle)",m:"The LAMB charges a TICKET per ring (per request) plus a METER on its backpack size times minutes (GB-seconds), and nothing while it sleeps (idle = free)."},
+ {ch:"Lambda basics",at:"For Go, Rust or anything else",f:"Lambda Runtimes (Node.js, Python, Java, .NET, Ruby; OS-only runtime for Go/Rust/custom; or a container image)",m:"The LAMB speaks NODE, PYTHON, JAVA, DOT-NET and RUBY, brings a BLANK script (OS-only runtime) for GO and RUST, or arrives in a SHIPPING BOX (container image)."},
+ {ch:"Lambda limits",at:"You set a timeout",f:"Lambda Execution Limits (🆕 max timeout now 30 min since Nov 2026, was 15 min; 10 GB max RAM; 512 MB–10 GB /tmp)",m:"A LAMB (Lambda) ran for FIFTEEN minutes (15 min max), ate TEN GIGS (10 GB RAM), and dumped trash in /tmp (up to 10 GB)."},
+ {ch:"Lambda limits",at:"Maximum: 30 minutes",f:"🆕 Lambda Timeout (default 3 s; max 30 min / 1,800 s since 19 Nov 2026; older guides say 15 min / 900 s)",m:"In NOVEMBER (Nov 2026) the LAMB got a THIRTY-minute hall pass (30 min max), double the old FIFTEEN (15 min), but its alarm still rings after THREE seconds unless you change it (3 s default)."},
+ {ch:"Lambda limits",at:"At 1,769 MB you get one",f:"Lambda Memory & CPU (128 MB–10,240 MB in 1 MB steps; CPU proportional to memory; 1,769 MB = 1 vCPU)",m:"A ONE-TWENTY-EIGHT-pound lamb (128 MB) can grow to TEN-TWO-FOUR-OH pounds (10,240 MB); the bigger the BACKPACK (memory), the stronger the LEGS (CPU), and at SEVENTEEN-SIXTY-NINE (1,769 MB) it runs like ONE full horse (1 vCPU)."},
+ {ch:"Lambda limits",at:"Each environment gets a scratch disk",f:"Lambda /tmp (512 MB default, up to 10,240 MB; wiped with the environment)",m:"The LAMB's TRASH BIN (/tmp) starts at FIVE-TWELVE (512 MB), stretches to TEN-TWO-FOUR-OH (10,240 MB), and is emptied when the lamb leaves (wiped)."},
+ {ch:"Lambda limits",at:"A .zip package",f:"Lambda Package Size (zip: 50 MB zipped direct upload, 250 MB unzipped incl. layers; container image up to 10 GB)",m:"A FIFTY-pound ZIP-bag (50 MB zipped) unpacks into TWO-FIFTY pounds of gear (250 MB unzipped), but a SHIPPING CONTAINER holds TEN tons (10 GB image)."},
+ {ch:"Lambda limits",at:"Up to 5 layers per function",f:"Lambda Layers & Env Vars (up to 5 layers per function; environment variables 4 KB total)",m:"The LAMB wears FIVE LAYERS of wool (5 layers) and carries a FOUR-KILO note of settings (4 KB env vars)."},
+ {ch:"Lambda limits",at:"Synchronous calls",f:"🆕 Lambda Payloads (sync 6 MB request and response; async 1 MB since Oct 2025, was 256 KB; streaming up to 200 MB)",m:"A phone call carries SIX bags (6 MB sync) each way; since OCTOBER (Oct 2025) a LETTER holds ONE bag (1 MB async) instead of a quarter bag (256 KB); a STREAM hose pours TWO HUNDRED (200 MB)."},
+ {ch:"Invocation types",f:"Lambda Invocation Types (sync: caller waits and retries, e.g. API Gateway/ALB; async: Lambda queues and retries, e.g. S3/SNS/EventBridge; event source mapping: Lambda polls SQS/Kinesis/DynamoDB Streams)",m:"A PHONE CALL (sync) makes the caller WAIT and redial; a LETTER (async) is retried by the POST OFFICE (Lambda); and for MAILBOXES (SQS, Kinesis, DynamoDB Streams) the LAMB walks over and CHECKS them itself (event source mapping)."},
+ {ch:"Invocation types",f:"Async Retries (2 retries = 3 attempts; waits ~1 then 2 min; throttles retried up to 6 h max event age)",m:"The POST OFFICE tries TWO more times (2 retries) and keeps a stuck letter for SIX hours (6 h max event age) before giving up."},
+ {ch:"Invocation types",f:"Destinations vs DLQ (on-failure destination: SQS, SNS, Lambda, EventBridge, with error details, also on-success; DLQ: SQS or SNS, event only)",m:"A DESTINATION (on-failure destination) gets the letter PLUS the doctor's note (error details) and can go to FOUR addresses (SQS, SNS, Lambda, EventBridge); the old DEAD-LETTER box (DLQ) takes only the letter, in TWO kinds (SQS or SNS)."},
+ {ch:"Invocation types",f:"SQS + Lambda Visibility Timeout (set the queue's visibility timeout to at least 6 × the function timeout)",m:"A SQUIRREL queue (SQS) must hide each message SIX times longer (6 ×) than the LAMB's stopwatch (function timeout), or a second lamb grabs it."},
+ {ch:"Concurrency",at:"Default: 1,000 concurrent executions",f:"Lambda Concurrency Limit (1,000 per account per Region, shared by all functions, soft; each function adds 1,000 environments per 10 s)",m:"The LAMB CONCERT hall has ONE THOUSAND seats (1,000) per TOWN (per Region), shared by every band (all functions); doors let in a THOUSAND more every TEN seconds (1,000 per 10 s)."},
+ {ch:"Concurrency",at:"Above the limit Lambda throttles",f:"Lambda Throttling (sync callers get 429 TooManyRequestsException; async events go back to the queue and retry up to 6 h)",m:"A FOUR-TWO-NINE (429) sign hangs on the full hall: phone callers hear BUSY (sync 429), letters wait in the POST OFFICE (async retry up to 6 h)."},
+ {ch:"Concurrency",at:"sets aside N for one function",f:"Reserved Concurrency (guarantees AND caps one function at N; free; 0 = stop the function)",m:"RESERVED seats (reserved concurrency) are roped off for ONE band: they always get them, can't take more (guarantee + cap), pay NOTHING (free), and ZERO seats sends the band home (0 = stopped)."},
+ {ch:"Concurrency",at:"keeps N environments",f:"Provisioned Concurrency (N pre-initialized warm environments; no cold starts; costs even when idle; set per version or alias)",m:"PROVISIONED fans (provisioned concurrency) sit WARMED UP in their seats before the show (no cold starts), and you pay their tickets even if no song plays (costs when idle)."},
+ {ch:"Concurrency",at:"That extra delay is a cold start",f:"Cold Start (new environment downloads code + runs init; warm environments reuse init; keep SDK clients outside the handler)",m:"A COLD ENGINE (cold start) must be cranked (download code, run init) before the first drive, but a WARM engine just goes; park the toolbox outside the driver's seat (init outside the handler)."},
+ {ch:"Concurrency",at:"It now supports",f:"🆕 SnapStart (snapshot after init on publish; Java 11+, Python 3.12+, .NET 8+; not with provisioned concurrency, EFS, or /tmp over 512 MB)",m:"SNAP-START takes a SNAPSHOT photo of the ready lamb; first only JAVA posed, 🆕 now PYTHON and DOT-NET too, but the photo won't work with PROVISIONED fans, the ELVES (EFS) or a bin over FIVE-TWELVE (512 MB)."},
+ {ch:"Lambda in a VPC",at:"Lambda creates Hyperplane ENIs",f:"Lambda VPC Networking (Hyperplane ENIs in your chosen subnets, shared per subnet + security group; created at configuration time)",m:"A HYPER PLANE (Hyperplane ENI) parks ONE plane per HANGAR + GUARD pair (subnet + security group), and it's parked when you set up, not on every flight."},
+ {ch:"Lambda in a VPC",at:"loses default internet access",f:"Lambda VPC Internet (no public IP; public subnet doesn't help; private subnets + NAT gateway; gateway endpoints for S3/DynamoDB)",m:"The HYPER PLANE has NO street address (no public IP), so parking it near the street (public subnet) is useless; it taxis through the NAT tower (NAT gateway), or takes the PRIVATE tunnel (gateway endpoint) to S3 and DynamoDB."},
+ {ch:"Lambda in a VPC",at:"Put RDS Proxy in front",f:"Lambda + RDS (many concurrent functions exhaust DB connections; use RDS Proxy to pool them)",m:"A FLOCK of LAMBS (concurrent functions) crowds the DATABASE door, so a PROXY usher (RDS Proxy) lets them in through a few shared turnstiles (connection pool)."},
+ {ch:"Permissions & URLs",at:"is an IAM role the function assumes",f:"Execution Role vs Resource-based Policy (execution role = what the function's code may do; resource-based policy = who may invoke the function)",m:"The LAMB's BADGE (execution role) says which doors it may open; the BOUNCER at its own door (resource-based policy) says who may ring it."},
+ {ch:"Permissions & URLs",at:"Lambda reads the source as the function",f:"Event Source Mapping Permissions (the execution role needs read access to the SQS queue or stream)",m:"When the LAMB walks to the MAILBOX itself (event source mapping), its own BADGE (execution role) must open the mailbox (read the queue or stream)."},
+ {ch:"Permissions & URLs",at:"is a built-in HTTPS endpoint",f:"Function URL (built-in HTTPS endpoint for one function; auth AWS_IAM or NONE; CORS; no usage plans, keys or caching)",m:"A FUNCTION URL is the LAMB's own DOORBELL on the street: TWO lock modes (AWS_IAM or NONE), a CORS sign, but no TICKET booth (no usage plans, keys or cache)."},
+ {ch:"API Gateway",at:"the most features",f:"API Gateway (REST, HTTP, WebSocket — 29 s default integration timeout; 🆕 Regional/private REST APIs can request more)",m:"APES (API Gateway) throw REST (REST), HTTP (HTTP), and SOCKETS (WebSocket), but get bored after TWENTY-NINE seconds (29s max timeout)."},
+ {ch:"API Gateway",at:"the most features",f:"REST vs HTTP API (REST: API keys, usage plans, caching, request validation, WAF, private endpoints; HTTP: cheaper, faster, native JWT, no cache or usage plans)",m:"The REST ape owns the whole TOOLBOX (keys, plans, cache, WAF, private), while the HTTP ape travels LIGHT and CHEAP with only a JWT badge scanner."},
+ {ch:"API Gateway",at:"edge-optimized",f:"API Endpoint Types (edge-optimized = via CloudFront edges for global clients; Regional = same-Region clients; private = only from a VPC via an interface VPC endpoint)",m:"The APES open THREE doors: an AIRPORT door (edge-optimized, global travellers), a TOWN door (Regional, locals) and a SECRET tunnel door (private, only through an interface endpoint)."},
+ {ch:"API Gateway",at:"is a named URL that points",f:"Stages & Deployments (deployment = snapshot; stage = named URL like prod pointing to a deployment; stage variables; canary on a stage)",m:"Each DEPLOYMENT is a PHOTO of the API; a STAGE (prod, dev) is a picture FRAME on the wall showing one photo, with sticky NOTES (stage variables) and a little CANARY bird testing a new photo."},
+ {ch:"API Gateway",at:"A WebSocket connection lasts",f:"WebSocket Limits (2 h max connection; 10 min idle timeout; 128 KB message, 32 KB frames)",m:"The SOCKET ape talks for TWO hours max (2 h), hangs up after TEN quiet minutes (10 min idle), and passes notes of ONE-TWENTY-EIGHT (128 KB) torn into THIRTY-TWO pieces (32 KB frames)."},
+ {ch:"Request journey",f:"API Gateway Throttling (10,000 rps steady + 5,000 burst per account per Region, shared by all APIs; over = 429)",m:"The APES let TEN THOUSAND (10,000 rps) visitors through per second per TOWN (per Region), with FIVE THOUSAND extra (5,000 burst) on a rush; more get a FOUR-TWO-NINE (429) stamp."},
+ {ch:"Request journey",f:"Usage Plans & API Keys (per-client rate, burst and quota per day/week/month; API key in x-api-key header; identifies, doesn't secure; REST only)",m:"A USAGE PLAN is a GYM MEMBERSHIP: each member's KEY card (API key) counts their visits (quota) and pace (rate, burst), but a key card is not a passport (not auth)."},
+ {ch:"Request journey",f:"API Caching (REST only; per stage; TTL default 300 s, 0–3,600 s; 1 MB max cached response)",m:"The REST ape keeps PHOTOCOPIES (cache) for THREE HUNDRED seconds (300 s) by default, never more than THIRTY-SIX HUNDRED (3,600 s), and only on REST desks."},
+ {ch:"Request journey",f:"Authorizers (IAM = signed AWS requests; Cognito user pool = app users' tokens; Lambda authorizer = custom logic returns an IAM policy; HTTP APIs: native JWT)",m:"Three TICKET checkers: the IAM GUARD checks AWS signatures, the COGNITO COGS check app users' tokens (Cognito user pool), and a LAMB at the gate runs your own rules (Lambda authorizer)."},
+ {ch:"Request journey",f:"🆕 Integration Timeout (50 ms–29 s default; since Jun 2024 Regional/private REST APIs can request more; edge-optimized + WebSocket stay 29 s; HTTP API max 30 s; payload 10 MB)",m:"The APES get bored after TWENTY-NINE seconds (29 s), but since JUNE (Jun 2024) the TOWN and SECRET doors (Regional/private REST) can buy more patience; the HTTP ape quits at THIRTY (30 s); every parcel weighs at most TEN (10 MB)."},
+ {ch:"Request journey",f:"API Errors (401/403 auth; 429 throttled; 502 bad integration response; 504 integration timeout)",m:"FOUR-OH-ONE and FOUR-OH-THREE are the BOUNCERS (auth), FOUR-TWO-NINE is the CROWD control (throttle), FIVE-OH-TWO is a GARBLED reply, and FIVE-OH-FOUR is the backend that FELL ASLEEP (timeout)."},
+ {ch:"Step Functions",at:"Task (do work",f:"Step Functions States (Task, Choice, Wait, Parallel, Map/Distributed Map, Pass, Succeed, Fail; Retry and Catch per state)",m:"The STEP-dance choreographer calls a TASK dancer, a CHOICE fork, a WAIT pose, PARALLEL lines, a MAP conga line, and shouts RETRY or CATCH when someone trips."},
+ {ch:"Step Functions",at:"wait for callback",f:"Integration Patterns (request-response; run a job .sync waits for ECS/Batch; wait for callback .waitForTaskToken for human approval)",m:"The choreographer can TAP and move on (request-response), WATCH a dancer finish (.sync), or hand out a TOKEN and freeze until it comes back (waitForTaskToken, human approval)."},
+ {ch:"Step Functions",at:"Standard workflows run up to",f:"Standard vs Express (Standard: up to 1 year, exactly-once, per state transition, 90-day history; Express: up to 5 min, at-least-once/at-most-once, per execution+duration, high volume, no .sync/callback)",m:"STANDARD dancers perform for ONE YEAR (1 year) and never repeat a step (exactly-once), paid per STEP (state transition); EXPRESS dancers sprint FIVE minutes (5 min), might repeat (at-least-once) and are paid by the MINUTE (duration)."},
+ {ch:"Containers & ECR",at:"Each account has a private registry",f:"Amazon ECR (private registry per account per Region; repositories; IAM + repository policies; ECR Public for public images)",m:"The ECHO CAR (ECR) has ONE GARAGE per TOWN (registry per Region) with many PARKING bays (repositories); a PUBLIC lot (ECR Public) is open to all."},
+ {ch:"Containers & ECR",at:"Enhanced scanning",f:"ECR Scanning (basic = OS CVEs, on push or manual; enhanced = Amazon Inspector, OS + language packages, continuous)",m:"BASIC scanning is a quick X-RAY of the car's ENGINE (OS only, on push), while ENHANCED hires INSPECTOR Gadget (Amazon Inspector) to check engine AND passengers (language packages) around the clock (continuous)."},
+ {ch:"Containers & ECR",at:"A lifecycle policy is a set of rules",f:"ECR Lifecycle Policies (rules that expire old/untagged images automatically to save storage)",m:"The ECHO CAR's LIFECYCLE robot tows away OLD and NAMELESS cars (old/untagged images) every night to keep the garage cheap."},
+ {ch:"Containers & ECR",at:"copy images cross-Region",f:"ECR Replication (cross-Region and cross-account; destination needs a registry policy; only new pushes copied; lifecycle/repo policies not copied)",m:"The ECHO CAR ECHOES new cars to other TOWNS and other FARMS (cross-Region, cross-account), only cars arriving AFTER you switch it on, and never the garage RULES (policies)."},
+ {ch:"ECS basics",at:"is a JSON blueprint",f:"ECS Building Blocks (cluster = capacity group in a Region; task definition = JSON blueprint with revisions; task = running copy; service = keeps N tasks + ALB + rolling deploys)",m:"EXCESS (ECS) boxes: the FACTORY (cluster) cuts boxes (tasks) from a BLUEPRINT (task definition), and a SUPERVISOR (service) keeps exactly N on the belt."},
+ {ch:"ECS basics",at:"tasks run on EC2 instances you manage",f:"ECS Launch Types (EC2: you manage instances, pay for instances, GPUs/custom AMIs; Fargate: no instances, pay per task vCPU + memory)",m:"EXCESS boxes ride your own TRUCKS (EC2 launch type: you fuel and fix them) or a FAR GATE delivery van (Fargate: pay per box size)."},
+ {ch:"ECS basics",at:"tells a service where to place tasks",f:"Capacity Providers (FARGATE, FARGATE_SPOT or an Auto Scaling group provider with managed scaling; base + weights)",m:"The CAPACITY PROVIDER dispatcher splits boxes between FAR GATE vans, cheap SPOT vans and your own TRUCK fleet, with a BASE count and WEIGHTS."},
+ {ch:"ECS roles & network",at:"is used by ECS and Fargate",f:"Task Execution Role vs Task Role (execution role: ECS pulls image from ECR, sends logs, fetches secrets; task role: your app code calls AWS APIs)",m:"The STAGEHAND (task execution role) fetches the COSTUME from the ECHO CAR (image from ECR) and sweeps the LOGS; the ACTOR (task role) speaks to the audience (app calls AWS APIs)."},
+ {ch:"ECS roles & network",at:"each task gets its own ENI",f:"awsvpc Network Mode (each task gets its own ENI, private IP and security group; required for Fargate)",m:"In AWS-VPC mode every EXCESS box gets its own ANNIE (ENI) and its own SECURITY GUARD (security group), and FAR GATE vans only ride this way."},
+ {ch:"ECS roles & network",at:"each container gets a random host port",f:"Dynamic Port Mapping (EC2 launch type, bridge mode, host port 0; ALB registers instance:port; many copies per instance)",m:"With DYNAMIC ports each box picks a RANDOM door number on the truck (random host port), and the ALB usher writes down truck + door (instance:port), so many boxes share one truck."},
+ {ch:"Fargate",at:"of encrypted ephemeral storage",f:"Fargate Ephemeral Storage (20 GiB default, up to 200 GiB per task; deleted when the task stops; use EFS for persistence)",m:"Each FAR GATE van has a TWENTY-box trunk (20 GiB) that stretches to TWO HUNDRED (200 GiB), emptied at the end of the trip (deleted on stop); for keeps, call the ELVES (EFS)."},
+ {ch:"Fargate",at:"You pay per second",f:"Fargate Pricing (per second for requested vCPU and memory, plus extra storage; works with ECS and EKS)",m:"The FAR GATE valet bills by the SEAT size (vCPU + memory) per SECOND, and parks cars for both EXCESS and EEK-S (ECS and EKS)."},
+ {ch:"EKS",at:"runs the Kubernetes control plane",f:"Amazon EKS (managed Kubernetes control plane across multiple AZs; pay per cluster hour + compute; pods ≈ tasks)",m:"EEK-S (EKS)! the mouse squeaks while AWS steers the SHIP WHEEL (control plane) across several ISLANDS (multiple AZs), charging a fare per HOUR per ship (per cluster hour)."},
+ {ch:"EKS",at:"managed node groups",f:"EKS Node Options (managed node groups = EC2 ASG managed by EKS; self-managed nodes; Fargate profiles = pods on Fargate by namespace/labels)",m:"The ship's ROWERS come from a MANAGED crew agency (managed node groups), your OWN friends (self-managed) or the FAR GATE temp agency, picked by NAME TAG (Fargate profiles by namespace/labels)."},
+ {ch:"EKS",at:"AWS also runs the nodes",f:"🆕 EKS Auto Mode (Dec 2024; AWS manages nodes, scaling, patching with 21-day max node lifetime, load balancers, EBS storage, pod networking)",m:"Since DECEMBER (Dec 2024) the AUTO-PILOT (Auto Mode) hires, trains and swaps the ROWERS every TWENTY-ONE days (21-day node lifetime), and handles the SAILS (load balancers) and CARGO (EBS)."},
+ {ch:"Other options",at:"no longer open to new customers",f:"🆕 App Runner & ECS Express Mode (App Runner closed to new customers in 2026, existing keep using it; AWS recommends ECS Express Mode, Nov 2025, image → service with ALB + URL, no extra charge)",m:"The APP RUNNER jogger (App Runner) RETIRES and won't take new fans (closed to new customers), passing the baton to the EXPRESS train (ECS Express Mode) that ships your image with a ticket booth (ALB) and an address (URL) for free."},
+ {ch:"Other options",at:"queues and runs containerized batch jobs",f:"AWS Batch & SAM (Batch: queued containerized batch jobs on EC2/Spot/Fargate; SAM: CloudFormation short-hand for serverless apps)",m:"A BATCH of homework (AWS Batch) waits in a QUEUE for any free desk (EC2, Spot or Fargate), while SAM the SCRIBE writes the CLOUD FORMATION blueprint in short-hand (SAM)."}
+],
+quiz:[
+ {q:"What is the scope of a Lambda function?",o:["One Region of one account","Global, like IAM","One Availability Zone","One subnet"],a:0,e:"A function lives in one Region. Deploy it again to use another Region.",
+  r:{q:"A team deploys a function in eu-west-1. Where can it be invoked by its ARN?",o:["Only as a function in eu-west-1","In every Region automatically","Only in the AZ it was created in","In every account of the organization"],a:0,e:"Lambda is Regional; there's no automatic copy to other Regions."}},
+ {q:"How is Lambda priced?",o:["Per request plus GB-seconds of run time","Per hour the function exists","Per vCPU reserved each month","A flat fee per function"],a:0,e:"Memory × duration (GB-seconds) plus a per-request charge. Idle costs nothing.",
+  r:{q:"A function gets no traffic all weekend. What does it cost for those two days (ignoring provisioned concurrency and storage)?",o:["Nothing for compute","The same as a running EC2 instance","A per-hour standby fee","Half the weekday price"],a:0,e:"Lambda charges only for requests and run time."}},
+ {q:"What is the maximum timeout of a Lambda function today?",o:["30 minutes","15 minutes","5 minutes","1 hour"],a:0,e:"🆕 Since 19 Nov 2026 it's 30 minutes (1,800 s). Older guides say 15 minutes.",
+  r:{q:"A report job takes 25 minutes. Can it run as one on-demand Lambda invocation now?",o:["Yes, the maximum is now 30 minutes","No, the maximum is 15 minutes","No, the maximum is 5 minutes","Only with provisioned concurrency"],a:0,e:"🆕 The cap doubled from 15 to 30 minutes in Nov 2026. Over 30 minutes, use Fargate, Batch or Step Functions."}},
+ {q:"How do you give a Lambda function more CPU power?",o:["Increase its memory setting","Set a vCPU count","Add a layer","Increase the timeout"],a:0,e:"CPU is allocated in proportion to memory; 1,769 MB ≈ 1 vCPU.",
+  r:{q:"A CPU-heavy function is slow at 512 MB. Which change speeds it up?",o:["Raise memory, which also raises CPU","Raise the timeout","Move it to a public subnet","Add environment variables"],a:0,e:"More memory means more CPU in Lambda."}},
+ {q:"What is the largest /tmp storage a Lambda function can have?",o:["10,240 MB","512 MB","250 MB","100 GB"],a:0,e:"512 MB by default, configurable up to 10,240 MB.",
+  r:{q:"A function must unpack a 4 GB file to local disk. What do you change?",o:["Raise /tmp (ephemeral storage) above 4 GB, up to 10,240 MB","Nothing; /tmp is unlimited","Add a layer","It's impossible; /tmp is fixed at 512 MB"],a:0,e:"Ephemeral storage is configurable from 512 MB to 10,240 MB."}},
+ {q:"A function's dependencies are 3 GB. How can you deploy it?",o:["As a container image (up to 10 GB)","As a .zip file uploaded directly","As 5 layers of 600 MB","It can't run on Lambda"],a:0,e:".zip packages are limited to 250 MB unzipped including layers; container images go up to 10 GB.",
+  r:{q:"What is the unzipped size limit for a .zip deployment package, including layers?",o:["250 MB","50 MB","10 GB","1 GB"],a:0,e:"50 MB zipped for direct upload, 250 MB unzipped in total. Container images: 10 GB."}},
+ {q:"What is a Lambda layer?",o:["A .zip of shared libraries or a runtime that many functions can use","A network layer for VPC access","A version of the function","A security group for the function"],a:0,e:"Up to 5 layers per function, like a shared npm package.",
+  r:{q:"Ten functions use the same large library. How do you avoid packaging it ten times?",o:["Put it in a Lambda layer and attach the layer to each function","Use environment variables","Use reserved concurrency","Store it in /tmp"],a:0,e:"Layers share code across functions (max 5 per function)."}},
+ {q:"How does Amazon S3 invoke a Lambda function for an event notification?",o:["Asynchronously","Synchronously","Through an event source mapping","Through a function URL"],a:0,e:"S3, SNS and EventBridge invoke asynchronously; Lambda queues and retries.",
+  r:{q:"Which of these sources invokes Lambda asynchronously?",o:["Amazon SNS","Application Load Balancer","Amazon SQS","API Gateway (default proxy integration)"],a:0,e:"SNS is async. ALB and API Gateway are sync; SQS uses an event source mapping."}},
+ {q:"How many times does Lambda retry a failed asynchronous invocation by default?",o:["2 times (3 attempts in total)","0 times","5 times","Until the event is 24 hours old"],a:0,e:"Two retries, about 1 and 2 minutes apart.",
+  r:{q:"An S3-triggered function throws an error every time. How many times does it run for one upload, by default?",o:["3","1","2","6"],a:0,e:"The first attempt plus 2 retries."}},
+ {q:"Which feature sends a record of a failed async invocation, including error details, to SQS, SNS, Lambda or EventBridge?",o:["An on-failure destination","A dead-letter queue","Reserved concurrency","A Lambda layer"],a:0,e:"DLQs only get the event, and only to SQS or SNS. Destinations include error details.",
+  r:{q:"How does a dead-letter queue differ from an on-failure destination?",o:["A DLQ gets only the event and supports SQS or SNS; a destination includes error details and supports more targets","A DLQ includes error details; a destination doesn't","They are the same feature","A DLQ works only for synchronous calls"],a:0,e:"AWS recommends destinations for new designs."}},
+ {q:"For which source does Lambda poll for records using an event source mapping?",o:["Amazon SQS","Amazon S3","Amazon SNS","API Gateway"],a:0,e:"SQS, Kinesis and DynamoDB Streams are polled by Lambda.",
+  r:{q:"Who reads the messages when an SQS queue triggers a Lambda function?",o:["Lambda's event source mapping polls the queue","SQS pushes each message to Lambda","SNS forwards them","API Gateway"],a:0,e:"SQS never pushes; Lambda polls and sends batches."}},
+ {q:"What is the default Lambda concurrency limit?",o:["1,000 per account per Region, shared by all functions","1,000 per function","100 per account","Unlimited"],a:0,e:"It's a soft limit you can raise.",
+  r:{q:"Three busy functions run in the same Region of one account. How much concurrency do they share by default?",o:["1,000 in total","1,000 each","3,000 each","100 each"],a:0,e:"The pool is per account per Region."}},
+ {q:"What does a synchronous caller receive when Lambda throttles it?",o:["HTTP 429 (TooManyRequestsException)","HTTP 504","HTTP 403","Nothing; it waits forever"],a:0,e:"Throttled async events are retried instead.",
+  r:{q:"API Gateway calls a function that hits its concurrency limit. What error does Lambda return?",o:["429 Too Many Requests","500 Internal Error","401 Unauthorized","404 Not Found"],a:0,e:"429 means throttled."}},
+ {q:"What does reserved concurrency do for a function?",o:["Guarantees it N concurrent executions and caps it at N","Keeps N environments warm to avoid cold starts","Raises the account limit","Lets it run longer"],a:0,e:"Reserved concurrency is free; provisioned concurrency is the one that pre-warms.",
+  r:{q:"You need to stop a function from ever running more than 50 copies, so it can't overload a database. What do you set?",o:["Reserved concurrency of 50","Provisioned concurrency of 50","A timeout of 50 s","50 layers"],a:0,e:"Reserved concurrency is also a cap."}},
+ {q:"Which setting removes cold starts by keeping environments initialized?",o:["Provisioned concurrency","Reserved concurrency","A longer timeout","More layers"],a:0,e:"Provisioned concurrency keeps N environments warm, for a fee.",
+  r:{q:"What's the trade-off of provisioned concurrency?",o:["No cold starts, but you pay for it even when idle","It's free but caps the function","It removes the timeout","It only works in a VPC"],a:0,e:"You pay for the warm environments all the time."}},
+ {q:"What does Lambda SnapStart do?",o:["Starts new environments from a snapshot taken after init","Keeps a fixed number of environments always running","Moves the function to the edge","Compresses the deployment package"],a:0,e:"🆕 It supports Java 11+, Python 3.12+ and .NET 8+.",
+  r:{q:"Which runtimes can use SnapStart today?",o:["Java, Python and .NET","Java only","Node.js only","Every runtime, including OS-only runtimes"],a:0,e:"🆕 Python and .NET joined Java. Node.js and OS-only runtimes aren't supported."}},
+ {q:"A Lambda function attached to a VPC must call a public internet API. What is required?",o:["Run it in private subnets that route to a NAT gateway","Put it in a public subnet","Give it an Elastic IP","Nothing; VPC functions always have internet"],a:0,e:"Its ENIs never get a public IP, so a public subnet doesn't help.",
+  r:{q:"A VPC-attached function placed in a public subnet times out calling the internet. Why?",o:["Its ENI has no public IP; it needs a private subnet with a NAT gateway","The security group blocks all outbound traffic by default","Lambda never allows internet access","The timeout is too short"],a:0,e:"Public subnets don't give Lambda ENIs internet access."}},
+ {q:"What does Lambda create in your subnets when you attach a function to a VPC?",o:["Hyperplane ENIs shared per subnet and security group","One ENI per invocation","A NAT gateway","An internet gateway"],a:0,e:"They're created when you configure the function, not per call.",
+  r:{q:"Why don't VPC-attached functions create a new network interface on every cold start anymore?",o:["Lambda uses shared Hyperplane ENIs created at configuration time","They use the default VPC","They share the NAT gateway's interface","They use the internet gateway"],a:0,e:"One Hyperplane ENI per subnet + security group combination."}},
+ {q:"Which policy controls who may invoke a Lambda function?",o:["The function's resource-based policy","The execution role","The task role","A permissions boundary"],a:0,e:"The execution role controls what the function's code may do.",
+  r:{q:"What does a function's execution role control?",o:["What AWS actions the function's code may perform","Who may invoke the function","Which Region it runs in","How many copies may run"],a:0,e:"Invoking is controlled by the resource-based policy."}},
+ {q:"What is a Lambda function URL?",o:["A built-in HTTPS endpoint for one function, with AWS_IAM or NONE auth","A URL to download the code","An API Gateway stage","A CloudFront distribution"],a:0,e:"Simple, but no usage plans, API keys or caching.",
+  r:{q:"A webhook needs one HTTPS endpoint for one function, with no extra service. What fits?",o:["A Lambda function URL","An ECS service","A Step Functions Express workflow","A Lambda layer"],a:0,e:"Function URLs give a dedicated HTTPS endpoint."}},
+ {q:"Which API Gateway API type supports caching, API keys and usage plans?",o:["REST API","HTTP API","WebSocket API","All three"],a:0,e:"HTTP APIs are cheaper and simpler but lack these features.",
+  r:{q:"Why might you pick an HTTP API over a REST API?",o:["Lower cost and latency when you don't need caching or usage plans","It supports caching","It supports API keys","It's the only type with Lambda integrations"],a:0,e:"HTTP APIs trade features for price and speed."}},
+ {q:"Which API Gateway API type suits a real-time chat app that pushes messages to connected clients?",o:["WebSocket API","REST API","HTTP API","A function URL"],a:0,e:"WebSocket APIs keep two-way connections open (up to 2 hours).",
+  r:{q:"What is the maximum duration of a WebSocket API connection?",o:["2 hours","10 minutes","29 seconds","24 hours"],a:0,e:"Plus a 10-minute idle timeout."}},
+ {q:"How do clients reach a private REST API?",o:["Through an interface VPC endpoint in a VPC","Through CloudFront edge locations","Directly from the internet","Through an internet gateway"],a:0,e:"Private APIs aren't reachable from the internet.",
+  r:{q:"Which endpoint type sends requests through CloudFront's edge network to reach clients worldwide?",o:["Edge-optimized","Regional","Private","WebSocket"],a:0,e:"The API itself still lives in one Region."}},
+ {q:"What is API Gateway's default throttle limit?",o:["10,000 requests per second with a 5,000 burst, per account per Region","1,000 requests per second per API","5,000 requests per second per stage","Unlimited"],a:0,e:"Shared by all APIs in the Region; over it, clients get 429.",
+  r:{q:"Across all your APIs in one Region, how many steady requests per second does API Gateway allow by default?",o:["10,000","1,000","5,000","100,000"],a:0,e:"10,000 rps, plus a 5,000 burst."}},
+ {q:"How do you give each paying customer their own request quota on a REST API?",o:["A usage plan with an API key per customer","A Lambda layer","Reserved concurrency","A stage variable"],a:0,e:"Usage plans set rate, burst and quota per API key.",
+  r:{q:"What is an API key in API Gateway mainly for?",o:["Identifying and metering clients in usage plans","Strong authentication of users","Encrypting the payload","Choosing the stage"],a:0,e:"Use an authorizer for real auth."}},
+ {q:"What is the default TTL of an API Gateway REST API cache?",o:["300 seconds","60 seconds","3,600 seconds","24 hours"],a:0,e:"Configurable from 0 to 3,600 s.",
+  r:{q:"What is the maximum TTL you can set on an API Gateway cache?",o:["3,600 seconds","300 seconds","86,400 seconds","900 seconds"],a:0,e:"Default 300 s, maximum 3,600 s."}},
+ {q:"Your mobile app's users sign in with Amazon Cognito. How should API Gateway check them?",o:["A Cognito user pool authorizer","An API key","Reserved concurrency","A resource policy on Lambda"],a:0,e:"API Gateway validates the user's token from the user pool.",
+  r:{q:"Which authorizer fits requests signed with AWS credentials from IAM users and roles?",o:["IAM authorization","Cognito user pool","API keys","CORS"],a:0,e:"IAM auth checks SigV4-signed requests."}},
+ {q:"When do you use a Lambda authorizer?",o:["For custom or third-party token logic that returns an IAM policy","To cache responses","To raise the throttle limit","To connect to a VPC"],a:0,e:"Your function decides allow or deny.",
+  r:{q:"Your API must accept tokens from an in-house auth system that Cognito can't validate. What do you add?",o:["A Lambda authorizer","An API key","A usage plan","An edge-optimized endpoint"],a:0,e:"Lambda authorizers run your own validation code."}},
+ {q:"What is API Gateway's default integration timeout?",o:["29 seconds","15 minutes","60 seconds","5 seconds"],a:0,e:"🆕 Regional and private REST APIs can request a longer timeout since June 2024.",
+  r:{q:"Which API Gateway APIs can raise the integration timeout above 29 seconds?",o:["Regional and private REST APIs","Edge-optimized REST APIs","WebSocket APIs","None"],a:0,e:"🆕 Via a quota request, which may lower the account throttle."}},
+ {q:"What is the maximum duration of a Step Functions Standard workflow?",o:["1 year","5 minutes","15 minutes","24 hours"],a:0,e:"Express workflows run up to 5 minutes.",
+  r:{q:"Which Step Functions type is built for very high volume, short (under 5 minutes) event processing?",o:["Express","Standard","Distributed","Activity"],a:0,e:"Express is priced per execution and duration."}},
+ {q:"Which Step Functions feature pauses a workflow until a person approves?",o:["The callback pattern (.waitForTaskToken)","A Pass state","An Express workflow","A Choice state"],a:0,e:"The workflow waits until the token is sent back.",
+  r:{q:"A workflow must wait for an outside system to call back with a result. Which integration pattern fits?",o:["Wait for callback with a task token","Request-response","A Wait state of 5 minutes","Run in an Express workflow"],a:0,e:".waitForTaskToken pauses until SendTaskSuccess or SendTaskFailure."}},
+ {q:"How do you automatically delete old, untagged images in Amazon ECR?",o:["An ECR lifecycle policy","Enhanced scanning","Cross-Region replication","Tag immutability"],a:0,e:"Lifecycle rules expire images by age or count.",
+  r:{q:"An ECR repository keeps growing and costing more. What cleans it up automatically?",o:["Lifecycle policy rules, e.g. keep the last 10 images","An S3 lifecycle rule","A task execution role","Reserved concurrency"],a:0,e:"ECR lifecycle policies expire images."}},
+ {q:"Which ECR scanning type uses Amazon Inspector to scan continuously for OS and language-package vulnerabilities?",o:["Enhanced scanning","Basic scanning","Manual scanning only","Lifecycle scanning"],a:0,e:"Basic scanning covers OS CVEs on push or manually.",
+  r:{q:"What does ECR basic scanning check?",o:["Operating system vulnerabilities, on push or manually","Programming-language packages continuously","Running containers' memory","IAM permissions"],a:0,e:"Enhanced scanning (Inspector) adds language packages and continuous scans."}},
+ {q:"Which ECS role lets your application code read from an S3 bucket?",o:["The task role","The task execution role","The container instance role","A service-linked role"],a:0,e:"The task execution role is for ECS itself: pulling images and sending logs.",
+  r:{q:"A task can't start because it fails to pull its image from ECR. Which role is missing permissions?",o:["The task execution role","The task role","The Lambda execution role","The Step Functions role"],a:0,e:"ECS uses the task execution role to pull images and write logs."}},
+ {q:"In awsvpc network mode, what does each ECS task get?",o:["Its own ENI, private IP and security group","A share of the host's ENI","A public IP always","A NAT gateway"],a:0,e:"Fargate always uses awsvpc mode.",
+  r:{q:"You need a different security group for each ECS task. Which network mode allows it?",o:["awsvpc","bridge","host","none"],a:0,e:"Each task's own ENI carries its own security group."}},
+ {q:"How do many copies of the same container run on one EC2 instance behind an ALB?",o:["Dynamic port mapping: random host ports registered in the target group","Each copy needs its own instance","Use one fixed host port for all","Use a Network ACL"],a:0,e:"Bridge mode with host port 0; the ALB tracks instance:port.",
+  r:{q:"With the EC2 launch type in bridge mode, what does a host port of 0 mean?",o:["ECS picks a random host port for each container","The container has no network","Port 80 is used","The task runs on Fargate"],a:0,e:"That's dynamic port mapping."}},
+ {q:"How much ephemeral storage can a Fargate task have?",o:["20 GiB by default, up to 200 GiB","512 MB to 10 GB","Unlimited","4 GB fixed"],a:0,e:"It's deleted when the task stops.",
+  r:{q:"A Fargate task needs 120 GiB of scratch space. What do you do?",o:["Set ephemeral storage to 120 GiB in the task definition (max 200 GiB)","It's impossible; Fargate gives 20 GiB only","Attach an EBS snapshot","Use Lambda /tmp"],a:0,e:"Fargate ephemeral storage goes from 20 to 200 GiB."}},
+ {q:"What does AWS manage in Amazon EKS by default?",o:["The Kubernetes control plane","Your application pods' code","Only the worker nodes","Your container images"],a:0,e:"🆕 With Auto Mode (Dec 2024), AWS also manages the nodes.",
+  r:{q:"Which EKS option, launched Dec 2024, also hands node scaling, patching and load balancers to AWS?",o:["EKS Auto Mode","Self-managed nodes","EKS Anywhere","ECS Anywhere"],a:0,e:"🆕 Auto Mode manages compute, storage and networking for the cluster."}},
+ {q:"A new AWS customer wants App Runner's simple “image in, web app out” experience. What does AWS recommend now?",o:["Amazon ECS Express Mode","AWS App Runner","AWS Batch","Step Functions Express"],a:0,e:"🆕 App Runner is closed to new customers; ECS Express Mode is the suggested path.",
+  r:{q:"What is true about AWS App Runner today?",o:["It's closed to new customers; existing customers can keep using it","It was renamed AWS Fargate","It only runs Lambda functions","It's the only way to run containers on AWS"],a:0,e:"🆕 AWS recommends ECS Express Mode instead."}},
+ {q:"A video-encoding job takes 2 hours per file. Which compute choice fits best without managing servers?",o:["An ECS task on Fargate (or AWS Batch)","A Lambda function","A Step Functions Express workflow","API Gateway"],a:0,e:"Lambda caps at 30 minutes and Express at 5; containers have no time limit.",
+  r:{q:"A nightly batch job needs 3 hours of compute and can be interrupted and retried. What's a cost-effective fit?",o:["AWS Batch or ECS on Fargate Spot","Lambda with provisioned concurrency","An HTTP API","Lambda@Edge"],a:0,e:"Long, interruptible jobs fit Batch or Fargate Spot."}},
+ {q:"During a sale, hundreds of Lambda copies exhaust the connections on an RDS database. What helps most?",o:["Put RDS Proxy between Lambda and the database","Raise the Lambda timeout","Add a Lambda layer","Use an edge-optimized API"],a:0,e:"RDS Proxy pools and reuses connections.",
+  r:{q:"Which two changes protect a database from too many Lambda connections?",o:["RDS Proxy and reserved concurrency to cap the function","A bigger /tmp and more layers","A function URL and CORS","Enhanced scanning and lifecycle policies"],a:0,e:"Pool connections and cap concurrency."}},
+ {q:"A runaway function uses all the account's concurrency, and a payment function gets throttled. How do you protect the payment function?",o:["Give the payment function reserved concurrency","Give it a longer timeout","Move it to another AZ","Add a layer"],a:0,e:"Reserved concurrency guarantees it capacity from the shared pool.",
+  r:{q:"How do you make sure a critical function always has 200 concurrent executions available?",o:["Set reserved concurrency to 200","Set the timeout to 200 s","Use 200 MB of memory","Create 200 aliases"],a:0,e:"Reserved concurrency sets that capacity aside."}},
+ {q:"An order workflow must charge a card, wait up to 3 days for a manager's approval, then ship. Which service and type fit?",o:["Step Functions Standard with a callback task token","Step Functions Express","One Lambda function with a long timeout","An SQS queue only"],a:0,e:"Standard runs up to a year and supports .waitForTaskToken.",
+  r:{q:"Why can't an Express workflow handle a 3-day human approval?",o:["Express runs 5 minutes at most and doesn't support callbacks","Express can't call Lambda","Express has no Retry","Express only works in one AZ"],a:0,e:"Use Standard for long waits and callbacks."}},
+ {q:"A Lambda function in private subnets must write to S3 and DynamoDB without any internet path. What do you add?",o:["Gateway VPC endpoints for S3 and DynamoDB","A NAT gateway","An internet gateway","A function URL"],a:0,e:"Gateway endpoints keep the traffic private and are free.",
+  r:{q:"How can a VPC-attached function reach S3 with no NAT gateway?",o:["Through an S3 gateway endpoint","Through an internet gateway","Through a public subnet","It can't"],a:0,e:"Add a gateway endpoint and its route."}},
+ {q:"A company runs its apps on Kubernetes on-premises and wants to move them to AWS with the same tools. What fits best?",o:["Amazon EKS","Amazon ECS","AWS Lambda","AWS App Runner"],a:0,e:"EKS runs standard Kubernetes; manifests and kubectl still work.",
+  r:{q:"Which AWS service runs a managed Kubernetes control plane?",o:["Amazon EKS","Amazon ECS","AWS Batch","Amazon ECR"],a:0,e:"ECS is AWS's own orchestrator; EKS is Kubernetes."}}
+],
+checked:"Dec 2026",
+sources:[["Lambda quotas","https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html"],["Lambda 30-minute timeout (Nov 2026)","https://aws.amazon.com/about-aws/whats-new/2026/11/aws-lambda-30-minute-ondemand-event-functions/"],["Lambda async payload 1 MB (Oct 2025)","https://aws.amazon.com/about-aws/whats-new/2025/10/aws-lambda-payload-size-256-kb-1-mb-invocations/"],["Lambda async error handling","https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-error-handling.html"],["Lambda SnapStart","https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html"],["Lambda VPC internet access","https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc-internet.html"],["Lambda Managed Instances (Nov 2025)","https://aws.amazon.com/about-aws/whats-new/2025/11/aws-lambda-managed-instances/"],["API Gateway account quotas","https://docs.aws.amazon.com/apigateway/latest/developerguide/limits.html"],["API Gateway REST API quotas","https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-execution-service-limits-table.html"],["API Gateway HTTP API quotas","https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-quotas.html"],["API Gateway WebSocket quotas","https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-execution-service-websocket-limits-table.html"],["Integration timeout beyond 29 s (Jun 2024)","https://aws.amazon.com/about-aws/whats-new/2024/06/amazon-api-gateway-integration-timeout-limit-29-seconds/"],["Step Functions workflow types","https://docs.aws.amazon.com/step-functions/latest/dg/choosing-workflow-type.html"],["ECR replication","https://docs.aws.amazon.com/AmazonECR/latest/userguide/replication.html"],["ECR image scanning","https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.html"],["Fargate ephemeral storage","https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-task-storage.html"],["EKS Auto Mode","https://docs.aws.amazon.com/eks/latest/userguide/automode.html"],["Announcing EKS Auto Mode (Dec 2024)","https://aws.amazon.com/about-aws/whats-new/2024/12/amazon-eks-auto-mode/"],["App Runner availability","https://docs.aws.amazon.com/apprunner/latest/dg/what-is-apprunner.html"],["ECS Express Mode (Nov 2025)","https://aws.amazon.com/about-aws/whats-new/2025/11/announcing-amazon-ecs-express-mode/"]]
+};
+window.BANK=[];</script>
+<script>
+/* Bible engine: renders window.D (topic data) and window.BANK (bank questions for this topic). */
+(function(){
+const D=window.D,BANK=window.BANK||[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const main=$("main"),rail=$("rail");
+document.title=D.short+" Bible";
+rail.innerHTML=`<a class="home" href="index.html">← All bibles</a><div class="brand">${esc(D.short)} <span>Bible</span></div>`;
+let html=`<header class="hero"><div class="eyebrow">SAA-C03 field guide · ${esc(D.title)}</div><h1>${D.h1}</h1><p>${D.intro}</p>${D.hooks?`<div class="tags">${D.hooks.map(h=>`<span class="tag">${h}</span>`).join("")}</div>`:""}</header>`;
+let n=0;
+const chs=D.chapters.concat(D.mem&&D.mem.length?[{type:"mem",nav:"Memory sheet",title:"Memory sheet: every fact + mnemonic",sub:"Every exam fact in this bible with its mnemonic, in the order taught. Cover the mnemonics to test yourself; tap one to peek."}]:[]).concat([{type:"quiz",title:"Boss quiz",sub:""}]);
+chs.forEach((c,i)=>{n++;const id="c"+n,num=String(n).padStart(2,"0");
+  rail.insertAdjacentHTML("beforeend",`<a href="#${id}"><b>${num}</b>${esc(c.nav||c.title)}</a>`);
+  html+=`<section class="ch t-${c.type}" id="${id}"><div class="num">CHAPTER ${num}</div><h2>${c.title}</h2>${c.sub?`<p class="sub">${c.sub}</p>`:""}<div class="cb" data-i="${i}"></div>${c.scope?`<div class="callout scope"><span class="sl">📍 Where it lives</span>${c.scope}</div>`:""}${c.mn?`<div class="mnem"><span class="ml">🎈 Memory picture</span>${c.mn}</div>`:""}${c.callout?`<div class="callout">${c.callout}</div>`:""}${c.after||""}</section>`;});
+main.innerHTML=html;
+const links=[...rail.querySelectorAll("a[href^='#']")];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle("cur",a.getAttribute("href")==="#"+e.target.id));}),{rootMargin:"-40% 0px -55% 0px"});
+document.querySelectorAll("section.ch").forEach(s=>io.observe(s));
+
+/* Line diagram from {w,h,zones,nodes,wires}. Wires: [fromId,toId,label?,kind?] drawn as arrows clipped to the boxes. Returns the open <svg> (caller closes it). */
+let SV=0;
+function drawSvg(S,label){const uid="ah"+(++SV)+Math.random().toString(36).slice(2,5),R={},ctr={},dot={};
+  S.nodes.forEach(nd=>{R[nd.id]=nd;ctr[nd.id]=[nd.x+nd.w/2,nd.y+nd.h/2];dot[nd.id]=[nd.x+nd.w-14,nd.y+nd.h/2];});
+  const edge=(nd,dx,dy)=>{const hw=nd.w/2+3,hh=nd.h/2+3,t=Math.min(dx?hw/Math.abs(dx):1e9,dy?hh/Math.abs(dy):1e9),c=ctr[nd.id];return [c[0]+dx*t,c[1]+dy*t];};
+  let svg=`<svg viewBox="0 0 ${S.w} ${S.h}" role="img" aria-label="${esc(label||"diagram")}"><defs><marker id="${uid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahd" d="M0,0 L10,5 L0,10 z"/></marker></defs>`;
+  (S.zones||[]).forEach(z=>svg+=`<rect class="zone" x="${z[0]}" y="${z[1]}" width="${z[2]}" height="${z[3]}" rx="12"/><text class="zl" x="${z[0]+10}" y="${z[1]+18}">${esc(z[4])}</text>`);
+  (S.wires||[]).forEach(w=>{if(typeof w==="string"){svg+=`<path class="wire" d="${w}"/>`;return;}
+    const a=R[w[0]],b=R[w[1]];if(!a||!b)return;const dx=ctr[b.id][0]-ctr[a.id][0],dy=ctr[b.id][1]-ctr[a.id][1],p=edge(a,dx,dy),q=edge(b,-dx,-dy);
+    svg+=`<path class="wire a ${w[3]||""}" d="M${p[0].toFixed(1)},${p[1].toFixed(1)} L${q[0].toFixed(1)},${q[1].toFixed(1)}" marker-end="url(#${uid})"/>`;
+    if(w[2]){const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,hz=Math.abs(dx)>=Math.abs(dy);svg+=`<text class="wl" x="${(hz?mx:mx+6).toFixed(0)}" y="${(hz?my-5:my+3).toFixed(0)}"${hz?' text-anchor="middle"':""}>${esc(w[2])}</text>`;}});
+  S.nodes.forEach(nd=>svg+=`<g class="node${nd.k?" k-"+nd.k:""}" data-id="${nd.id}"><rect x="${nd.x}" y="${nd.y}" width="${nd.w}" height="${nd.h}" rx="9"/><text x="${nd.x+10}" y="${nd.y+(nd.s?20:nd.h/2+4)}">${esc(nd.t)}</text>${nd.s?`<text class="s" x="${nd.x+10}" y="${nd.y+37}">${esc(nd.s)}</text>`:""}</g>`);
+  return {svg,ctr,dot};}
+
+const T={
+story(c,el){el.innerHTML=`<div class="story">${c.panels.map(p=>`<div class="panel"><div class="em">${p[0]}</div><b>${p[1]}</b>${p[2]}</div>`).join("")}</div>${c.svg?`<div class="jsvg lsvg">${drawSvg(c.svg,c.title).svg}</svg></div>`:""}${c.body||""}`;},
+html(c,el){el.innerHTML=c.body;},
+lesson(c,el){const sv=c.svgRaw||(c.svg?drawSvg(c.svg,c.title).svg+"</svg>":"");const li=s=>`<li><span class="lt">${s[0]}</span>${s[1]}</li>`;
+  el.innerHTML=`<ol class="lsteps">${li(c.steps[0])}</ol>${sv?`<div class="jsvg lsvg">${sv}</div>`:""}<ol class="lsteps">${c.steps.slice(1).map(li).join("")}</ol>${c.body||""}`;},
+stepper(c,el){const G=drawSvg(c.svg,c.title),ctr=G.ctr,dot=G.dot;
+  const svg=G.svg+`<g class="pkt"><circle r="8" cx="0" cy="0"/></g></svg>`;
+  el.innerHTML=`<div class="jgrid"><div><div class="jsvg">${svg}</div><div class="row" style="margin-top:10px"><button class="btn sp" type="button">← Back</button><button class="btn pri sn" type="button">Next step →</button><button class="btn sr" type="button">Restart</button></div></div><div><div class="kv"></div><div class="jtext"><div class="stepn"></div><h4></h4><div class="jd"></div></div></div></div>`;
+  let k=0;const pk=el.querySelector(".pkt");
+  function go(i){k=Math.max(0,Math.min(c.steps.length-1,i));const s=c.steps[k];
+    if(s.at&&ctr[s.at]){pk.style.opacity=1;pk.style.transform=`translate(${dot[s.at][0]}px,${dot[s.at][1]}px)`;}else pk.style.opacity=0;
+    pk.classList.toggle("bad",!!s.bad);
+    el.querySelectorAll(".node").forEach(g=>g.classList.toggle("on",(s.on||[s.at]).includes(g.dataset.id)));
+    el.querySelector(".kv").innerHTML=s.kv?`<div class="hdr">${s.kv.map(r=>`<div class="r"><div class="k">${esc(r[0])}</div><div class="v${r[2]?" chg":""}">${r[1]}</div></div>`).join("")}</div>`:"";
+    el.querySelector(".stepn").textContent=`STEP ${k+1} OF ${c.steps.length}`;el.querySelector("h4").innerHTML=s.t;el.querySelector(".jd").innerHTML=s.d;
+    el.querySelector(".sp").disabled=k===0;el.querySelector(".sn").disabled=k===c.steps.length-1;}
+  el.querySelector(".sp").onclick=()=>go(k-1);el.querySelector(".sn").onclick=()=>go(k+1);el.querySelector(".sr").onclick=()=>go(0);go(0);},
+numbers(c,el){el.innerHTML=`<div class="nums">${c.cards.map(n=>`<button type="button" class="flip" aria-label="${esc(n[2])}: tap to flip"><div class="in"><div class="fa"><span class="lab">${n[2]}</span><span class="hint">tap to flip</span><span class="big">${n[0]}</span><span class="hint">${n[1]}</span></div><div class="ba">${n[3]}${n[4]?`<i>${n[4]}</i>`:""}</div></div></button>`).join("")}</div>`;
+  el.querySelectorAll(".flip").forEach(f=>f.onclick=()=>f.classList.toggle("f"));},
+tree(c,el){let path=[];function node(){let nd=c.root;path.forEach(i=>nd=nd.opts[i][1]);return nd;}
+  function draw(){const nd=node();let crumbs="";let cur=c.root;path.forEach(i=>{crumbs+=`<span class="crumb">${cur.q} → <b>${cur.opts[i][0]}</b></span>`;cur=cur.opts[i][1];});
+    el.innerHTML=`<div class="tree">${crumbs?`<div class="crumbs">${crumbs}</div>`:""}${nd.a?`<div class="leaf"><div class="src">Answer</div><div class="big2">${nd.a}</div><p>${nd.why||""}</p></div>`:`<div class="tq">${nd.q}</div><div class="row">${nd.opts.map((o,i)=>`<button class="btn" type="button" data-i="${i}">${o[0]}</button>`).join("")}</div>`}<div class="row" style="margin-top:12px">${path.length?`<button class="btn" type="button" data-b="1">← Back</button><button class="btn" type="button" data-r="1">Start over</button>`:""}</div></div>`;
+    el.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{path.push(+b.dataset.i);draw();});
+    const bb=el.querySelector("[data-b]");if(bb)bb.onclick=()=>{path.pop();draw();};const rr=el.querySelector("[data-r]");if(rr)rr.onclick=()=>{path=[];draw();};}
+  draw();},
+compare(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn ox" type="button" aria-pressed="false">Show ★ rows only</button></div><div class="tw"><table class="cmp"><thead><tr><th>Feature</th>${c.cols.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${c.rows.map(r=>`<tr class="${r[1]?"ex":""}"><td>${r[0]}</td>${r.slice(2).map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const b=el.querySelector(".ox");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);el.querySelector(".cmp").classList.toggle("only",on);};},
+deep(c,el){el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn oa" type="button">Open all</button><button class="btn ca" type="button">Close all</button></div><div class="deep">${c.groups.map(g=>`<details><summary>${g.h}<span class="cnt">${g.items.length} facts</span></summary><ul>${g.items.map(x=>`<li>${x}</li>`).join("")}</ul></details>`).join("")}</div>`;
+  el.querySelector(".oa").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=true);el.querySelector(".ca").onclick=()=>el.querySelectorAll("details").forEach(d=>d.open=false);},
+traps(c,el){el.innerHTML=`<div class="traps">${c.cards.map(t=>`<button type="button" class="trap"><span class="t1">${t[0]} · true or false?</span><div class="q">${t[1]}</div><span class="tap">tap to reveal</span><div class="a">${t[2]}</div></button>`).join("")}</div>`;
+  el.querySelectorAll(".trap").forEach(b=>b.onclick=()=>b.classList.toggle("open"));},
+triggers(c,el){el.innerHTML=`<div class="trg">${c.items.map(g=>`<details><summary>${g[0]}</summary><p>→ ${g[1]}</p></details>`).join("")}</div>`;},
+mem(c,el){const g={};D.mem.forEach(x=>(g[x.ch]=g[x.ch]||[]).push(x));
+  el.innerHTML=`<div class="row" style="margin-bottom:6px"><button class="btn mcov" type="button" aria-pressed="false">Cover the mnemonics (self-test)</button></div>`+Object.keys(g).map(k=>`<h3>${k}</h3>${g[k].map(memHTML).join("")}`).join("");
+  const sec=el.closest("section"),b=el.querySelector(".mcov");b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);sec.classList.toggle("cov",on);};
+  el.querySelectorAll(".memf").forEach(m=>m.onclick=()=>{if(sec.classList.contains("cov"))m.classList.toggle("rev");});},
+quiz(c,el){quiz(el);}
+};
+/*MEM-ENGINE*/
+const memHTML=x=>`<div class="memf"><p><span class="mk">Knowledge fact to remember:</span> ${x.f}</p><p><span class="mk mm">Mnemonic:</span> ${x.m}</p></div>`;
+function placeMem(){if(!D.mem)return;const secs=[...document.querySelectorAll("section.ch")];
+  const norm=s=>String(s).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().toLowerCase();
+  const findSec=ch=>secs.find(s=>{const cb=s.querySelector(".cb");const c=cb&&chs[+cb.dataset.i];return c&&c.type!=="mem"&&(norm(c.nav||"")===norm(ch)||norm(c.title)===norm(ch));});
+  D.mem.forEach(x=>{const sec=findSec(x.ch);if(!sec)return;const cb=sec.querySelector(".cb");let el=null;
+    if(x.at){const t=norm(x.at);el=[...cb.querySelectorAll("li,.flip,.panel,.trap,tbody tr,.trg details")].find(e=>norm(e.textContent).includes(t));}
+    const h=memHTML(x);
+    if(el&&el.tagName==="LI"){el.insertAdjacentHTML("beforeend",h);return;}
+    const anchor=el?(el.closest(".nums,.story,.traps,.trg,.tw")||el):cb;
+    let box=anchor.nextElementSibling;
+    if(!box||!box.classList.contains("memgrp")){anchor.insertAdjacentHTML("afterend",'<div class="memgrp"></div>');box=anchor.nextElementSibling;}
+    box.insertAdjacentHTML("beforeend",h);});}
+document.querySelectorAll(".cb").forEach(el=>{const c=chs[+el.dataset.i];T[c.type](c,el);});
+placeMem();
+
+/* ---- quiz (question-bank pattern) + reworded retries ----
+   st[id] = {p, ok} for the first try; st[id].r = {p, ok} for the reworded retry (question field r).
+   Accuracy counts first tries; "Missed" counts misses not yet fixed by a correct reworded retry. */
+function quiz(el){
+  const sec=el.closest("section");sec.classList.add("qz");
+  const QB=[];(D.quiz||[]).forEach(q=>QB.push(Object.assign({c:"X"},q)));BANK.forEach(q=>QB.push({c:"B",q:q.q,o:q.o,a:q.a,e:q.e,n:q.n,r:q.r}));
+  QB.forEach((q,i)=>q.id=i);
+  const QC={X:"Bible questions",B:"From your question bank"};
+  const hasBank=BANK.length>0;
+  sec.querySelector(".sub")?.remove();
+  el.innerHTML=`<p class="sub">${hasBank?`${QB.length} questions: ${(D.quiz||[]).length} new ones from this bible, plus all ${BANK.length} from your question bank's "${esc(D.title)}" topic (each shows its bank Q#).`:`${QB.length} questions written for this bible, facts first, then scenarios.`} Miss one and you can retry it in new wording. Progress saves in this browser.</p>
+  <div class="qstats"><div class="qs"><b class="qTotal">0</b><span>Questions</span></div><div class="qs"><b class="qDone">0</b><span>Answered</span></div><div class="qs"><b class="qPct">–</b><span>First-try accuracy</span></div><div class="qs"><b class="qMiss">0</b><span>Missed, not fixed</span></div></div>
+  <div class="bar"><i class="qBar"></i></div>
+  <div class="qctl"><select class="qCat" aria-label="Source"${hasBank?"":" hidden"}><option value="all">All questions (${QB.length})</option><option value="X">Bible questions (${(D.quiz||[]).length})</option><option value="B">From your bank (${BANK.length})</option></select>
+  <select class="qMode" aria-label="Mode"><option value="all">All questions</option><option value="new">Unanswered only</option><option value="miss">Missed only (reworded)</option></select>
+  <button class="btn qShuf" type="button">Shuffle: off</button><button class="btn qReset" type="button">Reset ${D.code} progress</button>
+  <form class="qjump"><input type="number" min="1" inputmode="numeric" placeholder="Go to Q#" aria-label="Go to question number"><button class="btn" type="submit">Go</button></form></div>
+  <div class="qcard"></div><p class="src">Keys (while the quiz is on screen): 1–4 or A–D to answer · ← → to move · Enter for next</p>
+  ${D.sources?`<p class="src" style="margin-top:22px">Sources: ${D.sources.map(s=>`<a href="${s[1]}">${esc(s[0])}</a>`).join(" · ")}. Checked ${D.checked||"Nov 2026"}.</p>`:""}`;
+  const q$=s=>el.querySelector(s);
+  const KEY="bible-"+D.code+"-v1";let st={};try{st=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+  const perm={},alt={};const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const fixed=id=>!!(st[id]&&st[id].r&&st[id].r.ok);
+  const missed=id=>!!(st[id]&&!st[id].ok);
+  /* The card a question shows right now: the original, or its reworded twin. */
+  function view(q){const useAlt=q.r&&missed(q.id)&&(alt[q.id]||q$(".qMode").value==="miss");
+    if(!useAlt)return {alt:false,q,s:st[q.id],pk:q.id};
+    return {alt:true,q:{id:q.id,c:q.c,n:q.n,q:q.r.q,o:q.r.o,a:q.r.a,e:q.r.e||q.e},s:st[q.id].r,pk:"r"+q.id};}
+  const ord=V=>perm[V.pk]||(perm[V.pk]=sh(V.q.o.map((_,i)=>i)));
+  let deck=[],pos=0,shuf=false;
+  function build(){const c=q$(".qCat").value,m=q$(".qMode").value;deck=QB.filter(q=>(c==="all"||q.c===c)&&(m==="all"||(m==="new"&&!st[q.id])||(m==="miss"&&missed(q.id)&&!fixed(q.id))));if(shuf)deck=sh(deck);pos=0;}
+  function stats(){const ans=QB.filter(q=>st[q.id]),ok=ans.filter(q=>st[q.id].ok).length,unfixed=ans.filter(q=>!st[q.id].ok&&!fixed(q.id)).length;q$(".qTotal").textContent=QB.length;q$(".qDone").textContent=ans.length;q$(".qPct").textContent=ans.length?Math.round(ok/ans.length*100)+"%":"–";q$(".qMiss").textContent=unfixed;q$(".qBar").style.width=(ans.length/QB.length*100)+"%";}
+  function render(){stats();const box=q$(".qcard");if(!deck.length){box.innerHTML=`<p>${q$(".qMode").value==="miss"?"No unfixed misses. Nice work.":"No questions match this filter."}</p>`;return;}
+    const base=deck[pos],V=view(base),q=V.q,s=V.s,L="ABCD";
+    let retry="";
+    if(!V.alt&&s&&!s.ok&&base.r)retry=fixed(base.id)?`<span class="fixed">✓ Fixed on a reworded retry</span>`:`<button type="button" class="btn rtry">🔁 Retry in new wording</button>`;
+    if(V.alt&&s&&!s.ok)retry=`<button type="button" class="btn rtry2">🔁 Try the reworded one again</button><button type="button" class="btn rorig">See the original</button>`;
+    if(V.alt&&s&&s.ok)retry=`<span class="fixed">✓ Fixed: you got it in new wording</span><button type="button" class="btn rorig">See the original</button>`;
+    if(V.alt&&!s)retry=`<button type="button" class="btn rorig">See the original</button>`;
+    box.innerHTML=`<div class="qhead"><span class="qtag${V.alt?" alt":""}">${V.alt?"🔁 Reworded retry":QC[q.c]}${q.n?` · bank Q${q.n}`:""}</span><span class="qpos">Q${q.id+1} · ${pos+1} / ${deck.length}</span></div><div class="q">${esc(q.q)}</div>
+    <div class="opts">${ord(V).map((oi,k)=>{let cl="";if(s){if(oi===q.a)cl=" ok";else if(oi===s.p)cl=" no";}return `<button type="button" class="btn opt${cl}" data-o="${oi}"${s?" disabled":""}><span class="L">${L[k]}</span><span>${esc(q.o[oi])}</span></button>`;}).join("")}</div>
+    ${s?`<div class="why ${s.ok?"ok":"no"}"><b>${s.ok?"✓ Correct.":"✗ Not quite."}</b> ${esc(q.e)}</div>`:""}
+    ${retry?`<div class="retry">${retry}</div>`:""}
+    <div class="qnav"><button class="btn qp" type="button"${pos===0?" disabled":""}>← Prev</button><button class="btn pri qn" type="button"${pos===deck.length-1?" disabled":""}>Next →</button></div>`;
+    box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(+b.dataset.o));window.Tutor&&Tutor.attach(box,q,s);box.querySelector(".qp").onclick=()=>go(-1);box.querySelector(".qn").onclick=()=>go(1);
+    const r1=box.querySelector(".rtry");if(r1)r1.onclick=()=>{alt[base.id]=true;render();};
+    const r2=box.querySelector(".rtry2");if(r2)r2.onclick=()=>{delete st[base.id].r;delete perm["r"+base.id];save();render();};
+    const ro=box.querySelector(".rorig");if(ro)ro.onclick=()=>{alt[base.id]=false;if(q$(".qMode").value==="miss"){q$(".qMode").value="all";const id=base.id;build();pos=Math.max(0,deck.findIndex(x=>x.id===id));}render();};}
+  function pick(oi){const base=deck[pos];if(!base)return;const V=view(base);if(V.s)return;const rec={p:oi,ok:oi===V.q.a};
+    if(V.alt)st[base.id].r=rec;else st[base.id]=rec;save();render();}
+  function go(d){const k=pos+d;if(k<0||k>=deck.length)return;pos=k;render();try{history.replaceState(null,"","#q="+(deck[pos].id+1));}catch(e){}}
+  function jump(v){v=parseInt(v,10);if(!(v>=1&&v<=QB.length))return false;let i=deck.findIndex(q=>q.id===v-1);if(i<0){q$(".qCat").value="all";q$(".qMode").value="all";build();i=deck.findIndex(q=>q.id===v-1);}pos=i;render();try{history.replaceState(null,"","#q="+v);}catch(e){}return true;}
+  q$(".qCat").onchange=q$(".qMode").onchange=()=>{build();render();};
+  q$(".qShuf").onclick=()=>{shuf=!shuf;q$(".qShuf").textContent="Shuffle: "+(shuf?"on":"off");build();render();};
+  q$(".qReset").onclick=()=>{if(!confirm("Reset all "+D.code+" quiz answers? Your other bibles keep their progress."))return;st={};save();for(const k in perm)delete perm[k];for(const k in alt)delete alt[k];build();render();};
+  q$(".qjump").onsubmit=e=>{e.preventDefault();const inp=q$(".qjump input");if(jump(inp.value)){inp.value="";q$(".qcard").scrollIntoView({block:"nearest"});}};
+  let vis=false;new IntersectionObserver(es=>es.forEach(e=>vis=e.isIntersecting),{threshold:.2}).observe(sec);
+  document.addEventListener("keydown",e=>{if(!vis||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;const base=deck[pos];if(!base)return;const V=view(base);const k=e.key.toUpperCase();
+    let idx="1234".indexOf(k);if(idx<0)idx="ABCD".indexOf(k);
+    if(k.length===1&&idx>=0){const oi=ord(V)[idx];if(oi!==undefined){pick(oi);e.preventDefault();}}
+    else if(e.key==="ArrowRight"||(e.key==="Enter"&&V.s)){go(1);e.preventDefault();}else if(e.key==="ArrowLeft"){go(-1);e.preventDefault();}});
+  build();const m=(location.hash+"&"+location.search).match(/(?:^|[#?&])(?:q|page)=(\d+)/i);if(m&&jump(m[1]))setTimeout(()=>sec.scrollIntoView(),60);else render();
+}
+})();
+</script>
+</body>
+</html>
